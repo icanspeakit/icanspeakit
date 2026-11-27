@@ -1,0 +1,376 @@
+# Shared engine: analysis and plan
+
+Status: analysis done 2026-11-27 (queue item `analysis`, branch `shared-engine`). Nothing has moved yet.
+The owner reviews this plan before the first `extract-*` item runs.
+
+Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
+committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their
+findings are folded in below), the apps' ARCHITECTURE.md, DEPLOY.md, and the Upstream sync queue.
+
+Scope of the numbers: per course app `src/lib`, `src/components`, `src/layouts`, `src/integrations`,
+`src/styles`, `src/middleware.js` and the app's own `scripts/`. **Not** counted: `src/pages`, `src/data`,
+`src/content`, `public/` (pages are discussed in §6).
+
+---
+
+## 1. The numbers
+
+828 distinct paths; per course 716 (english) to 759 (portuguese) files. Lines = the longest copy.
+
+| class | files | lines | meaning |
+|---|---:|---:|---|
+| identical | 233 | 22,940 | byte-identical in all five |
+| normalised | 5 | 310 | identical after whitespace + the course's own strings (base path, course name, locale, code) |
+| diverged | 455 | 111,786 | in all five, different after normalising |
+| partial | 35 | 5,326 | in 2-4 courses |
+| course-specific | 100 | 8,837 | in one course only |
+
+The 455 diverged files split by **kind of difference** (comments stripped, then string literals and
+HTML text blanked, to separate "same logic, other data" from real drift):
+
+| kind | files | lines | what it means for extraction |
+|---|---:|---:|---|
+| comments only | 88 | 12,356 | the code is identical; pick neutral comments and move |
+| data only | 65 | 11,002 | same code shape, only literals differ (slugs, `lang="es"`, exam names): literals → config |
+| code | 302 | 88,428 | the logic differs somewhere |
+
+How far the 302 code-diverged files are apart (lowest pairwise code-shape similarity): **161 at 97-99 %**
+(a handful of lines), 64 at 90-96 %, 52 at 70-89 %, 15 at 40-69 %, 10 below 40 % (the language-logic
+files: `answerMatch`, `artikelDiktat`, `verbtabellen`, `einfach-view`, `nussnacht/woerter`,
+`exam/names`, `routes`, `generate-*-karte`, `check-links`).
+
+Who is the odd one out (copies sharing one code shape): **4-1: 169 files** (the odd one is English in
+160, French in 7, Portuguese in 2), 1-1-1-1-1: 64, 2-1-1-1: 32, 3-1-1: 30, 3-2: 4, 2-2-1: 3.
+
+Course-specific files: english 17 (dead German-fork landing components, Life-in-the-UK PDF, mail
+previews), spanish 3, french 0, italian 36, portuguese 44 (most of both: lexicon import sources under
+`scripts/`, the business-course module).
+
+**Summary.** Of the 693 files all five courses have, 391 (56 %) are already the same engine
+(identical, normalised, comments-only or data-only), and another 161 (23 %) differ in only a few lines
+of code: **~80 % of the shared files can become one copy with config and a few hooks.** The real
+work is 141 files (~25k lines) whose code differs by more than a few lines: language logic and drift.
+
+**Import graph.** 156 of the identical files (14,786 lines) can move today: nothing they import,
+transitively, is diverged. The other 82 identical files are blocked by a handful of diverged
+modules they import: `lib/languages.js` (blocks 37), `lib/paths.js` (29), `lib/backend.js` (24),
+`lib/i18n.js` (20), `lib/langCss.js` (20), `lib/reviewBanner.js` (20, missing in 3 courses),
+`lib/scriptFonts.js` (20), `lib/mascots.js` (15), `lib/audioSlug.js` (14), `lib/articles.js` (12,
+French/Italian only), `lib/lexicon.js` (12), `lib/api.js` (9). Merging those first unblocks the rest.
+
+### Why the copies differ (the five course reviews)
+
+1. **Course data written into code** (the bulk). Route slugs (`/ejercicios`, `/exercices`,
+   `/esercizi` …), `lang="es"`, voice locales (`es-ES`), exam names (DELE/SIELE, DELF/TCF, CILS/CELI,
+   CIPLE/CAPLE, Trinity/IELTS) in `exam/names.js`, `ExamRail`, `LearnShell`, `Layout.astro`; town and
+   office names in the games (Villabruno/Montbruno/Casalbruno/Brambleford, Questura, DEVUELTO);
+   search keywords; mock quiz items; SEO strings; `CORE` UI locales. All of it becomes per-course config
+   or data.
+2. **English vs. the Romance line.** Spanish was cloned from English and then improved; French,
+   Italian and Portuguese were cloned from Spanish. English kept the German fork's state in many
+   places: old palette and logo (no `Wordmark`/`PartOfIcanspeak`, teal gradient, Sora/Fredoka), German
+   leftovers (`lang="de"` on English text, the dead "Erklärung auf Deutsch" toggle, `aria-label="Abspielen"`,
+   German search keywords, German `lead` strings in `LearnShell`, `UMLAUT_MAP` audio slugs), missing
+   `withBase` on image sources, search rows, live-practice links and print links, `stripBase` missing in
+   `SiteNav`/`ExamRail` (dead active states), `/preise`/`/mein-zugang` nav links that only 302, the
+   German→English redirect layer in `routes.js`/`astro.config.mjs` where the Romance courses use
+   `legacy-redirects.json` + `integrations/legacy-redirects.mjs`. English is **ahead** on: `withBase`
+   for the live-quiz music (`liveQuiz/sound.js`, 2026-11-23), consistent `currentPath()`/`stripBase`,
+   `audioSource.js` deriving its URL from `paths.js`, `data-base` on `<html>`, English strings in
+   `grammarRun.js` (Spanish regressed to German).
+3. **Genuine language logic** (needs a per-course hook, not a merge): articles and gender (`articles.js`
+   in FR/IT; inline in ES/PT `lexicon.js`; a/an/some in English) used by the article games, cards,
+   practice colours, Nut Night, Impostor, domino; conjugation (`verbtabellen`, `verbtabellenCore`,
+   `conjugationTrainer`, live-quiz verb questions, vosotros/es-419 via `variety.js`); answer matching
+   (`answerMatch.normalize`/`accentOnly`, apostrophe folding, ñ as a letter, œ); typography (French
+   nbsp before `? ! : ;` and « », Spanish ¿¡, no opening mark in Portuguese) in `spielKit`,
+   `knigge`, `lindenau`, `satzregen/check`, `partneruebungen`; audio slug letter maps (`audioSlug`,
+   `drillAudio`: filenames must stay stable); pronunciation drill patterns (`pronunciation/patterns.ts`,
+   `ausspracheTipps`, `satzmelodie` question words); writing checks (`schreibKorrektur`); clause
+   swapping in `grammarWorkspace`; the example-gap stemmer (`exampleGap`); closed-class word lists
+   (`klassentest/pool`); ending radars (`nussnacht`).
+4. **One Romance course ahead of the others.**
+   - Spanish (+French): review banner for draft UI languages and `COURSE_LANG` first-visit language
+     (`i18n.js`, `languages.js`, `reviewBanner.js`, `Layout.astro`), worksheet versions
+     (`lib/worksheet/version.js`, also English), the fuller `downloads.js` (Italian/Portuguese still
+     have the earlier one), the dark-mode wordmark pill in `SiteFooter` (ES/FR/EN).
+   - French: language switcher and slash-free canonical in `integrations/entry-pages.mjs`, entry
+     languages derived in `llms-txt.mjs` and `build-suche-seiten.mjs`, `varsOf(el, globals)` in
+     `i18n.js`, `examLabel()` (DALF at C1), `check-paid-leak` skipping `sourcing`, silent-instead-of-
+     wrong-voice in `spielKit`, `articles.js` split out of `lexicon.js`, phrase field = course code in
+     the business module.
+   - Italian/Portuguese: `<Wordmark/>` in `SiteFooter`, favicon `?v=5`; Italian apostrophe folding in
+     `answerMatch`, `withBase` on the Impostor join URL.
+   - Portuguese: Listening-Safari level top-up (`hoerSafari/levels.js`, 2026-11-22), `makeVoice(lang)`,
+     pt-PT-first voice order, the Brazilianism deny-list with self-tests.
+5. **Clone leftovers** to clean up as content (not engine) work, listed for the owner: Italian
+   `hoerSafari` variable `esVoice`, Portuguese `scripts/prune-a2-refs.mjs` naming Spanish ids and its
+   stale CLAUDE.md, `scripts/crawl-links.mjs` comments saying `/english/`, the French/Spanish
+   `businessSpanish*` file names, Portuguese slugs that are still English (`/civics`,
+   `/nationality/ciple-a2`, grammar slugs), English's eleven unused landing components.
+
+---
+
+## 2. Proposed packages
+
+Six workspace packages under `packages/` (the workspace already includes `packages/*`). Layered so
+lower packages never import higher ones:
+
+| package | contents (families) | depends on |
+|---|---|---|
+| `@icanspeak/core` | course-config contract and helpers (`createPaths`, route helpers), language registry, i18n loader, backend stand-ins (`backend`, `api`, `supabase/browser`, `monitoring`), analytics guard (`analytics`, `track`, `touchpoints`, consent), storage (`courseStorage`), small utilities (`notReady`, `safeNext`, `seededShuffle`, `fold`, `theme` …), the build integrations (`base-language`, `sitemap`, `entry-pages`, `llms-txt`, `legacy-redirects`, middleware), the language-plugin interface with defaults | — |
+| `@icanspeak/ui` | layout shell (`Layout.astro`, `LearnShell`, `NavDrawer`, `Header`, `SiteNav`, `NavMenubar`, `SiteFooter`, `Wordmark`, `PartOfIcanspeak`, `CourseBar`, `SiteSearch`), mascots, the shared components and `styles/*.css` | core |
+| `@icanspeak/learn` | audio (`audioPlayer`, `audioSource`, `audioSlug`, `drillAudio`, `uiSound`), progress (`progress`, `topicStatus`, `versuche`, `nextStep`, `examDashboard`), cards/SRS (`srs`, `srsSync`, `wortschatz-app`, `VokabelTrainer`, `deckSwap`, `cardLang*`, `bildkarten`, `lexicon`, `glossen`, `vokabelFoto`), grammar workspace/practice (`grammarWorkspace`, `practiceWorkspace`, `grammarRun`, `answerMatch`, `ruleIntro`, `ruleColumn`, `practicePicker`), search index, exam engine (`exam/*`, `examApp`, `pruefungsplan`), pronunciation, the step-by-step path (`einfach-*`) | core, ui |
+| `@icanspeak/games` | game kit (`spielKit`, `spiele/*`, `spieleEinstellungen`, `spielMelden`), Quaki, Sentence Rain, Listening Safari, Article Sprint, Nut Night, Impostor, Brambleford/Lindenau, Knigge, Front Desk, Melody Labyrinth | core, learn |
+| `@icanspeak/classroom` | live quiz, live practice, classes, class test, surveys, lesson mode (`unterricht`), timetable, partner exercises, worksheets (`arbeitsblatt`, `worksheet`), presentation | core, learn, games |
+| `@icanspeak/course-scripts` | the shared build/check scripts (`check-paid-leak`, `check-lehrwerk-leak`, `build-paid-manifest`, `clean-prerender`, `check-base`, `check-links`, PDF generators, `lang-coverage` …), run as `node ../../packages/course-scripts/<x>.mjs` with the app as cwd | core |
+
+Language plugins are **not** a package: each course keeps its own in `apps/<course>/src/course/`
+(see below), because they are course content.
+
+### How course config and data get in
+
+- **`apps/<course>/src/course/config.js`**: one plain-JS object, no Vite or Astro imports, so
+  `astro.config.mjs`, Node scripts and browser code can all import it. Keys, from the five reviews:
+  `id` (english/spanish/…), `code` (en/es/fr/it/pt), `locale` (en-GB, es-ES, fr-FR, it-IT, pt-PT),
+  `name`, `native`, `siteOrigin`, `basePath`, `uiBaseLang: "en"`, `courseLang` (null for English),
+  `consentApp`, `seo { title, description, ogAlt, sameAs, parentOrg, titleSuffix, ogLocales }`,
+  `speech { locale, langPrefix, voicePrefs, strictVoice }`, `exams { slots { goethe, telc, testdaf,
+  dtz, lid }, rail, label(set) }`, `ui { coreLocales, collation }`, `brand { pill, hubCards, wordmark }`,
+  `games { articles, lindenau.townName, civic { town, office, stampReject } … }`, `features { reviewBanner,
+  autoUiLang, entrySwitcher, worksheetVersions, … }` (the per-course switches that keep today's
+  behaviour, see §4).
+- **`apps/<course>/src/course/routes.js`**: the slug tables (today's `routes.js` data, moved, plus
+  named section paths such as `progress`, `account`, `quizHost`, `quizPlay`, `lesson`, `teachers`).
+  The helper functions (`topicSlug`, `itemPath`, `sheetPath` …) move to core as factories over the
+  tables. `src/lib/routes.js` and `src/lib/paths.js` stay as one-line stubs so `astro.config.mjs` and
+  the scripts keep importing them unchanged.
+- **`apps/<course>/src/course/*.js` language plugins**, one interface defined (JSDoc typedef + default
+  implementation) in core: `articles` (`list`, `colours`, `withArticle`, `genderOf`, `indefinite`,
+  `pluralArticle`, `stripArticle`, `drillChoice`, `validate`), `answer` (`normalize`, `accentOnly`),
+  `typography` (`screenSpacing`, `questionOpen`, `nbspBeforeQuestion`), `audioSlug` (letter map,
+  capital regex: must reproduce today's filenames), `conjugation`, `pronunciation` (patterns, question
+  words), `writing` (rules, greeting, LanguageTool language), `grammar` (`clauseSwap`, `foldForDistance`,
+  `closedClassWords`, `articleColour`), `gap` (stemmer). Each course starts from its own current code,
+  so nothing changes in behaviour.
+- **Data stays in the app** (`src/data`, `src/content`, `src/paid`, `public/`). Engine code that reads
+  it today with relative `import.meta.glob("../data/…")` switches to **root-relative globs**
+  (`import.meta.glob("/src/data/grammatik/*.json")`), which Vite resolves against the app's root, i.e.
+  per course. `process.cwd()` reads keep working (the build runs in the app folder).
+- **How engine modules get the config without breaking Node scripts.** About 40 different `src/lib`
+  modules are imported directly by the apps' Node scripts (`scripts/*.mjs`, `astro.config.mjs`), where
+  no Vite alias exists, and Node resolves a bare import from the package's own folder, not the app's.
+  So:
+  1. Every moved module leaves a **stub at its old path** (`src/lib/srs.js` →
+     `export * from "@icanspeak/learn/srs.js";`). Pages, components and scripts keep their imports;
+     the diff per step stays small.
+  2. Engine modules that need course values and are used from Node are **factories**
+     (`createAudioSlug(course)`), and the app stub applies them:
+     `import course from "../course/config.js"; export const { slugOf, … } = createAudioSlug(course);`.
+  3. Browser-only modules and `.astro` components may instead import the virtual module
+     `virtual:icanspeak/course` (config + routes + plugins), registered by an Astro integration
+     `@icanspeak/core/integration` that each app adds in `astro.config.mjs`. A check
+     (`scripts/check-engine.mjs`, written in `extract-scaffold`) fails if a module that a Node script
+     reaches imports the virtual module.
+- **UI strings**: unchanged. The engine keeps using `data-i18n` keys; each app's `public/i18n/*.json`
+  stays the dictionary and `base-language` renders it. (A shared base dictionary with per-course
+  overrides is possible later; not part of this queue.)
+
+### Astro components and CSS
+
+`.astro`, `.css`, `.json` and `.ts` files are shipped as source inside the packages (no build step).
+pnpm links `packages/*` into each app's `node_modules`; Vite resolves the symlink to a path outside
+`node_modules`, so it treats the package as source: it compiles the `.astro` files, runs PostCSS
+(including `postcss-rtlcss` from the app's config) on the package CSS and bundles the JS. Components
+are imported as `import Header from "@icanspeak/ui/Header.astro"` (through the stub, so pages don't
+change). Package `exports` use a wildcard (`"./*": "./src/*"`). Third-party imports used by engine
+code (`qrcode`, `pitchy`, `fflate`, `@supabase/supabase-js`) are declared as `dependencies` of the
+package with the apps' exact versions, so `pnpm install --offline` links them from the store.
+
+### How each app's build bundles them
+
+Nothing changes in the deploy model: each app is still built on its own (`astro build` in the app),
+and Vite inlines the package code into that app's `dist/` (static HTML, `_astro/*.js`, CSS). There is
+no runtime dependency between Workers: the packages exist only at build time. Each app's
+`package.json` gets `"@icanspeak/core": "workspace:*"` (etc.). Consequences, handled in
+`extract-scaffold`: a change under `packages/` must rebuild and redeploy **all five** courses
+(`.githooks/pre-push` today only maps `apps/<x>/` paths and would build nothing; `pnpm run deploy`
+already deploys all live apps), and `check:base` must still pass (no `/packages/…` path in `dist/`).
+
+---
+
+## 3. Migration order
+
+Rules for every item: one family per item; the copies are replaced by imports (stubs at the old
+paths) plus per-course config; all five courses build; `check-parity`, `check:base`, the apps'
+postbuild checks and `check:i18n` stay green; **`scripts/dist-diff.mjs` shows no unintended change in
+the built HTML/JS of any course** (§4). Sizes: S = up to ~15 files per course, M = ~15-40,
+L = ~40-80, XL = split before running.
+
+Order = value (fan-in, how identical, how much upcoming upstream work lands there) against risk;
+blockers first.
+
+| # | item | size | contents | why here |
+|---:|---|---|---|---|
+| 1 | `extract-scaffold` | S | `packages/core` skeleton + `@icanspeak/core/integration`, `src/course/config.js` in all five, deps + `pnpm install --offline`, `scripts/dist-diff.mjs`, `scripts/check-engine.mjs`, pre-push hook builds all courses on a `packages/` change, first move: a few identical leaf utilities and one identical `.astro` component (proves .astro, CSS and root-relative glob from a package) | everything depends on it; proves the build mechanics on trivial files |
+| 2 | `extract-core-config` | M | `paths.js` (factory), `languages.js` (shared registry + per-course surfaces/status/`courseLang`), `i18n.js` (union: French `varsOf`, Spanish review banner + auto UI language behind `features.*`, English `stripBase`), `langCss`, `scriptFonts`, `backend`, `api`, `supabase/browser`, `monitoring`, `reviewBanner` | the top blockers: unblocks 82 identical files; fan-in ~415 |
+| 3 | `extract-identical` | M (mechanical) | every identical/normalised file movable after #2 (~200 files: lib, components, 37 CSS files), one commit per family, stubs left | largest file count at zero logic risk |
+| 4 | `extract-analytics-guard` | S | `analytics`, `track`, `touchpoints`, `intent`, `ConsentBanner`, iframe guard | small, used everywhere, identical except the app id |
+| 5 | `extract-routes-config` | M | route helpers into core, slug tables into `src/course/routes.js`, named section paths (`progress`, `account`, `quizHost` …) | prerequisite for every "data only" file and the shell |
+| 6 | `extract-near-identical` | M | the 88 comments-only files (neutral comments) and the data-only files whose literals are slugs/codes now in config | 150 files become one copy cheaply |
+| 7 | `extract-integrations` | M | `base-language`, `sitemap`, `entry-pages` (French switcher behind `features.entrySwitcher`), `llms-txt`, `legacy-redirects` (English keeps its astro.config redirects as an optional plugin), `middleware` | build pipeline, low fan-in, clear diffs |
+| 8 | `extract-layout-shell` | L | `Layout.astro`, `LearnShell`, `NavDrawer`, `Header`, `SiteNav`, `NavMenubar`, `SiteFooter`, `Wordmark`, `PartOfIcanspeak`, `CourseBar`, `global/nav/site-nav/mobile` CSS; English keeps its palette via a per-course `theme.css` token override and its own logo via `brand.*` | highest fan-in after core (~290); every upstream UI port touches it |
+| 9 | `extract-language-plugins` | M | plugin interface + defaults in core; `src/course/{articles,answer,typography,audioSlug,…}.js` per course from today's code (FR/IT `articles.js`, ES/PT from `lexicon.js`, EN a/an/some) | needed by audio, cards, grammar and the games |
+| 10 | `extract-audio` | S | `audioPlayer`, `audioSource`, `audioSlug`, `drillAudio`, `uiSound`, `redewendungenAudio` | small; slug maps must keep filenames (checked against `public/audio`) |
+| 11 | `extract-progress` | M | `progress`, `topicStatus`, `versuche`, `nextStep`, `examDashboard`, `aufgabenStatus`, `fehler*` | core learner state; upstream progress ports land here |
+| 12 | `extract-cards-srs` | L | `srs`, `srsSync`, `wortschatz-app`, `VokabelTrainer`, `deckSwap`, `cardLang*`, `bildkarten`, `lernsets`, `lexicon`, `glossen`, `vokabelFoto`, `LernsetPicker` | high value, 12 of 24 files identical |
+| 13 | `extract-grammar-workspace` | L | `grammarWorkspace`, `practiceWorkspace`, `grammarRun`, `grammarTasks`, `answerMatch` (via `answer` plugin), `ruleIntro`, `ruleColumn`, `exerciseRule`, `practicePicker`, `exampleGap` (via `gap`), `GrammarActions`, `TopicRail` | most-used learning engine; many upstream ports |
+| 14 | `extract-live-quiz` | L | `liveQuiz/*`, `liveQuizNav`, `quiz`, live-quiz CSS | 10 of 22 identical; recently ported upstream features |
+| 15 | `extract-live-practice` | M | `liveUebung/*`, CSS | small, high upstream activity |
+| 16 | `extract-search` | M | `searchIndex` (keywords → data), `SiteSearch`, `build-suche-seiten` | fixes English `withBase` gap on the way (flagged) |
+| 17 | `extract-games-kit` | L | `spielKit`, `spiele/*`, `spieleEinstellungen`, `spielMelden`, Quaki, Sentence Rain, Listening Safari | many upstream game ports wait for it |
+| 18 | `extract-games-articles` | L | Article Sprint, Nut Night, Impostor, `artikelDiktat`, `artikelPacks`, `generoDrill` | language-heavy; needs #9 |
+| 19 | `extract-games-story` | L | Brambleford/Lindenau, Knigge, Front Desk (`buergeramt`), `zimmer*`, sims | story text → data, mechanics shared |
+| 20 | `extract-classroom` | L | `klassen*`, `klassentest`, `umfrage`, `unterricht`, `stundenplan` | teacher tools; upstream timetable/teacher ports |
+| 21 | `extract-worksheets` | M | `arbeitsblatt/*`, `worksheet/*`, `partneruebungen/*`, `praesentation*`, `folien` | Spanish/English worksheet versions behind a flag |
+| 22 | `extract-exam` | M | `exam/*`, `examApp`, `examHoeren`, `pruefungsplan`, `dtzTrainer`, `ExamRail`, `ExamShell` | registry → config `exams` |
+| 23 | `extract-pronunciation` | M | `ausspracheCheck*`, `aussprache*`, `pronunciation/*`, `satzmelodie*` | patterns via plugin |
+| 24 | `extract-einfach` | M | `einfach-*`, step-by-step path | all five copies differ; late on purpose |
+| 25 | `extract-components-rest` | L | the remaining shared components and CSS | cleanup of the long tail |
+| 26 | `extract-scripts` | M | the identical and near-identical build/check scripts → `@icanspeak/course-scripts` | 41 identical scripts; no runtime effect |
+| 27 | `extract-pages-eval` | S (analysis) | measure page duplication; prototype `injectRoute` with localised slugs for one family | decides how far a new course can go without copying pages (§6) |
+
+Total: ~27 runs. Items 1-8 make the next upstream ports 1x for shell/core work; 9-19 cover the
+families the open upstream items touch.
+
+---
+
+## 4. Risks and how each step is verified
+
+**Verification in every item**
+1. Before the change: build the five courses (or reuse the previous item's snapshot) and store each
+   `dist/` outside the repo (`scripts/dist-diff.mjs snapshot`).
+2. After the change: build again, `scripts/dist-diff.mjs compare`: every HTML file and every JS/CSS
+   asset compared with hashed file names normalised (`_astro/x.AbC123.js` → `_astro/x.js`). Expected:
+   **no difference** in HTML; JS/CSS differences only where the item says so (e.g. a module now
+   bundled from another path), each one listed in the item's report.
+3. The repo checks: `node C:/Users/Edgar/Projects/overclaude/buildlock.mjs "timeout 2400 pnpm build …"`,
+   `node scripts/check-parity.mjs`, `pnpm check:base`, `pnpm check:i18n`, the apps' postbuild checks
+   (paid/lehrwerk leak), `node scripts/check-engine.mjs`.
+4. `node scripts/dup-report.mjs`: the moved files are now stubs (identical); report before/after counts.
+5. Shell, games and live tools additionally: `scripts/visual-pass.mjs` on a few pages per course.
+
+**Risks**
+| risk | mitigation |
+|---|---|
+| Vite/Astro treat a workspace package differently than expected (`.astro` compile, PostCSS RTL on package CSS, `import.meta.glob` from a package, SSR externalising) | `extract-scaffold` proves each on a trivial file before anything else moves; root-relative globs for app data |
+| Node scripts importing `src/lib/*` can't see Vite aliases | stubs at the old paths + factories; `check-engine.mjs` guards the virtual module |
+| "Keep the best version" silently changes a course's behaviour | policy below: features become per-course switches set to today's behaviour; dist-diff proves it |
+| Conflicts with the Upstream sync queue (it edits the same files five times) | §5: pause and gate; never both queues on one family |
+| `pnpm install` / lockfile: new workspace links, offline machine | no new external packages; `pnpm install --offline`; the lockfile change is committed with the scaffold |
+| Audio filenames change when slug code moves (progress keys, `public/audio`) | slug maps move verbatim per course; `audit-audio.mjs`/`check-built-audio.mjs` and dist-diff |
+| i18n keys used by engine code missing in one course's dictionaries | `check:i18n` and `check-parity` in every item |
+| Package code leaks a `/packages/…` path or a root-absolute URL into `dist/` | `check:base` per app; dist-diff |
+| A change in a package is deployed to one course only | pre-push builds all courses on `packages/` changes; `pnpm run deploy` deploys all; noted in DEPLOY.md in `final` |
+| Build time (five full course builds per item, twice with the snapshot) | the snapshot of item N is the "before" of item N+1 |
+| English dead code (German leftovers, 11 unused components) tempts deletion | never delete content in this queue: unused files stay where they are; listed for the owner |
+
+**Behaviour policy where copies diverged** (the constraint says "exactly as before"):
+- *Features one course has* (review banner, auto UI language, entry-page switcher, worksheet versions,
+  Safari level top-up, footer pill vs. Wordmark, favicon version …): the engine gets the most recent
+  implementation; a `features.*` switch in each course's config keeps today's behaviour (on where it
+  was, off elsewhere). Switching a course on later is a one-line config change for the owner.
+- *Language logic*: each course's current code becomes its plugin; nothing is unified that isn't
+  identical.
+- *Latent bugs that only one copy has fixed* (e.g. missing `withBase` on English image sources, search
+  rows and live-practice links, `stripBase` in `SiteNav`/`ExamRail`, Spanish live-quiz music path):
+  the fixed version is taken only where the old one produces the same output on today's pages
+  (dist-diff proves it, e.g. `withBase` is idempotent); where the output would change, keep a switch,
+  and list it in the item report as "fix available, off for <course>". The owner decides.
+- Every behaviour change an item could not avoid is listed in its report and collected in
+  `_FINAL-REPORT.md`.
+
+---
+
+## 5. Sequencing with the Upstream sync queue
+
+State today: `upstream-sync` has **9 finished port items not yet in `monorepo`** (439 files,
++14.7k/−1.8k lines: live quiz, live practice, grammar engine, progress, layout, cards/audio, persona
+fixes), touching exactly the files this queue moves (`liveQuiz/*`, `liveUebung/*`, `grammarWorkspace`,
+`i18n`, `Layout`, `LearnShell`, `NavDrawer`, `progress` …). **36 port items** are still open.
+
+**Recommendation**
+1. **Pause Upstream sync now**, after the item that is running (if any).
+2. **Merge `upstream-sync` into `monorepo`, then `monorepo` into `shared-engine`**, before
+   `extract-scaffold` runs. Extracting from the pre-port code and merging the ports afterwards would
+   mean re-doing all nine ports by hand in the packages. `extract-scaffold` checks
+   `git merge-base --is-ancestor upstream-sync HEAD` and ends BLOCKED otherwise.
+3. Run `extract-scaffold` … `extract-layout-shell` (items 1-8) with Upstream sync paused: they touch
+   nearly every file.
+4. Then **resume Upstream sync item by item, each gated on its family** being extracted (table
+   below), with the port prompt changed from "build in apps/english, roll out to the four others" to
+   "build once in `packages/<pkg>`, add per-course data/config/plugin entries in each app". Never run
+   a port and an extract item on the same family at the same time; merge to `monorepo` between them.
+5. Brand-new features (Connect, writing board, dice, group games, group poster, practice counter,
+   alphabet/numbers, directions, level ladder) are written directly into the packages once their
+   gate is done: they never exist five times.
+
+| open port item | gate (extract item that must be done) |
+|---|---|
+| `port-live-ueben-join` | `extract-live-practice` |
+| `port-games-hub`, `port-game-volume`, `port-quaki-update`, `port-satzregen-polish`, `port-satzregen-modes`, `port-wege` | `extract-games-kit` |
+| `port-nussnacht-update` | `extract-games-articles` |
+| `port-small-game-fixes` | `extract-games-story` (touches Brambleford, Safari, Impostor) |
+| `port-front-desk-update` | `extract-games-story` |
+| `port-topicbar`, `port-grammar-actions-menu`, `port-brief-zeilen`, `port-stufenleiter`, `port-einfach-regel`, `port-ausfuehrlich-ueben` | `extract-grammar-workspace` (+ `extract-progress` for the last) |
+| `port-print-grid` | `extract-layout-shell` |
+| `port-kurzfilm-standard`, `port-hub-photos` | `extract-components-rest` (or move `MascotGuide`/`HubBild` earlier if wanted) |
+| `port-guided-run-weekplan` | `extract-einfach` + `extract-progress` |
+| `port-lernzaehler` | `extract-progress` |
+| `port-vokabel-foto` | `extract-cards-srs` |
+| `port-search-ux` | `extract-search` |
+| `port-unterricht-clock`, `port-stundenplan-layout`, `port-stundenplan-words`, `port-teachers-hub`, `port-teachers-material` | `extract-classroom` |
+| `port-partner-worksheets` | `extract-worksheets` |
+| `port-verbinden`, `port-group-games`, `port-dice-tools` | `extract-games-kit` |
+| `port-schreibtafel`, `port-gruppenplakat-bilderkiste` | `extract-classroom` |
+| `port-konjugation` | `extract-language-plugins` (conjugation plugin) |
+| `port-alphabet-numbers` | `extract-audio` |
+| `retriage` | any time; new items get a gate when queued |
+
+Effect: today each port is built once in English and copied four times by hand (the done ports'
+commits all say "in all five courses"). After the gate, the engine part is written once; only
+genuinely per-course parts (word pools, slugs, UI strings, language rules) are touched per course.
+Rough estimate: the engine share of the remaining items is most of their work, so the 36 items shrink
+to roughly a third of the effort, and the five copies stop drifting further apart.
+
+---
+
+## 6. Effect on adding a course later (e.g. Greek)
+
+After this queue a new course needs:
+
+1. **The app shell**: `apps/greek/` with `package.json` (workspace deps), `astro.config.mjs` (base
+   path, the engine integration; a small helper in core builds the redirects/vite/postcss part),
+   `wrangler.jsonc`, and the brand kit files that check-parity expects.
+2. **`src/course/config.js`**: code `el`, locale `el-GR`, name/native, base path (e.g. `/ellinika`),
+   SEO, exam slots (e.g. Ellinomatheia levels), speech voices, feature switches.
+3. **`src/course/routes.js`**: the slug table in Greek (transliterated or Greek script, see the URL
+   rule in memory: slugs in the learned language).
+4. **Language plugins** in `src/course/`: articles (ο/η/το with case forms: a bigger plugin than the
+   Romance ones), answer normalisation (tonos/diaeresis folding, final sigma), typography (the Greek
+   question mark `;`), audio slugs for Greek script (a transliteration map that stays stable),
+   pronunciation patterns, conjugation, writing checks. These are the real per-language work.
+5. **Content and data**: lexicon, grammar topics, word pools, culture, exams, idioms, audio
+   (`generate-vocab-audio.mjs`), UI dictionaries (`public/i18n/*.json`: today copied per course;
+   most keys are identical, so a shared base dictionary would cut this further).
+6. **Pages**: `src/pages` is still copied per course today (not part of the numbers above; the page
+   files carry the localised slugs in their file names). Until `extract-pages-eval` decides on
+   injected routes, a new course copies `src/pages` from the closest course and renames the folders.
+   With `injectRoute` and the routes table, pages could become engine templates too; then a new course
+   is config + plugins + data only.
+7. Non-Latin script specifics the engine must already handle generally: `scriptFonts` (Greek
+   glyph coverage), search folding, `langCss`, slug transliteration. Check them in the first Greek
+   item; nothing in the five Latin-script courses exercises them today.
+
+No engine code would be copied: a fix in a game, the live quiz, the cards or the shell reaches Greek
+and the other five courses with one change.
