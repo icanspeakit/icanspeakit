@@ -7,6 +7,8 @@
 
 ROOT=$(git rev-parse --show-toplevel) || { echo "pre-push: not in a git repo" >&2; exit 1; }
 ZERO=0000000000000000000000000000000000000000
+# Course apps that bundle the shared engine from packages/ (see docs/shared-engine/PLAN.md).
+COURSE_APPS="english spanish french italian portuguese"
 
 buildable_all() {
   for pkg in "$ROOT"/apps/*/package.json; do
@@ -31,6 +33,10 @@ else
     fi
     files=$(git -C "$ROOT" diff --name-only "$remote_sha" "$local_sha" 2>/dev/null) || { all=1; continue; }
     changed="$changed $(printf '%s\n' "$files" | sed -n 's#^apps/\([^/]*\)/.*#\1#p' | sort -u | tr '\n' ' ')"
+    # Shared engine (packages/*) is bundled into every course: a change there rebuilds all five.
+    if printf '%s\n' "$files" | grep -q '^packages/'; then
+      changed="$changed $COURSE_APPS"
+    fi
   done
   [ "$seen_ref" = 0 ] && all=1                         # no ref info: be safe
 fi

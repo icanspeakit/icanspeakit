@@ -1,7 +1,12 @@
 # Shared engine: analysis and plan
 
-Status: analysis done 2026-11-27 (queue item `analysis`, branch `shared-engine`). Nothing has moved yet.
-The owner reviews this plan before the first `extract-*` item runs.
+Status: analysis done 2026-11-27 (queue item `analysis`, branch `shared-engine`). `extract-scaffold` done
+2026-11-27: `packages/core` (`@icanspeak/core`) with the integration and `virtual:icanspeak/course`,
+`src/course/config.js` in all five courses, `scripts/dist-diff.mjs`, `scripts/check-engine.mjs`, the
+pre-push hook builds all five courses on a `packages/` change; first moves: `theme.js`, `premium.js`,
+`safeNext.js`, `ModeSwitch.astro`, the partner-sheet loader (root-relative glob). Note for §4: two builds
+of the same commit differ in `quiz-chapters/*.json` (answer order shuffled with `Math.random()` at build
+time) and in `LidGrafik.astro`'s SVG title ids; dist-diff skips/blanks them by default.
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their

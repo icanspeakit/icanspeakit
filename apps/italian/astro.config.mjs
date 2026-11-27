@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import icanspeakCourse from '@icanspeak/core/integration';
 import postcssRTLCSS from 'postcss-rtlcss';
 import { topicSlug, refSlug } from './src/lib/routes.js';
 import sitemap from './src/integrations/sitemap.mjs';
@@ -63,7 +64,8 @@ export default defineConfig({
 
   // React is available for islands; the site itself is vanilla .astro plus the JS modules in
   // src/lib/ — the zero-JS default on content pages is deliberate.
-  integrations: [react(), baseLanguage(), entryPages(), sitemap(), llmsTxt(), legacyRedirectsIntegration()],
+  // icanspeakCourse: the shared engine (packages/core): virtual:icanspeak/course = src/course/config.js.
+  integrations: [icanspeakCourse(), react(),baseLanguage(), entryPages(), sitemap(), llmsTxt(), legacyRedirectsIntegration()],
 
   redirects: {
     ...legacyRedirects(),
