@@ -16,10 +16,26 @@
  * @property {string} locale      BCP 47 locale of the course language ("es-ES")
  * @property {string} name        English name of the course language ("Spanish")
  * @property {string} native      the language's own name ("Español")
- * @property {string} siteOrigin  the domain, no trailing slash (same as SITE_ORIGIN in src/lib/paths.js)
- * @property {string} basePath    the base path, no trailing slash (same as BASE_PATH in src/lib/paths.js)
- * @property {string} uiBaseLang  the base interface language, the one without a URL prefix
- * @property {Record<string, boolean>} features  per-course switches (filled by later extract items)
+ * @property {string} siteOrigin  the domain, no trailing slash (SITE_ORIGIN in src/lib/paths.js comes from here)
+ * @property {string} basePath    the base path, no trailing slash (BASE_PATH in src/lib/paths.js, `base` in
+ *                                astro.config.mjs come from here)
+ * @property {string} uiBaseLang  the base interface language, the one without a URL prefix (BASE in languages.js)
+ * @property {string | null} [courseLang]  the course's own language as an interface language: the first-visit
+ *                                fallback (COURSE_LANG in languages.js, Layout.astro) where `features.autoUiLang`
+ *                                is on; null where the course does not offer its own language as UI
+ * @property {CourseFeatures} features  per-course switches that keep today's behaviour where the copies diverged
+ */
+
+/**
+ * The switches (all off unless a course sets them). Each one names the course(s) whose copy had the
+ * behaviour when the copies were merged (docs/shared-engine/PLAN.md §4).
+ * @typedef {object} CourseFeatures
+ * @property {boolean} [autoUiLang]    i18n getLang(): with no stored choice, use `data-lang-auto` (set by
+ *                                     Layout.astro from the browser language or courseLang). Spanish, French.
+ * @property {boolean} [reviewBanner]  i18n applyLang(): show the "needs a native speaker's review" note
+ *                                     (src/lib/reviewBanner.js). Spanish, French.
+ * @property {boolean} [i18nAttrVars]  i18n: [data-i18n-attr] strings get the element's data-i18n-vars, not
+ *                                     only the page globals. French.
  */
 
 const REQUIRED = /** @type {const} */ (['id', 'code', 'locale', 'name', 'native', 'siteOrigin', 'basePath', 'uiBaseLang']);
@@ -39,6 +55,8 @@ export function defineCourse(config) {
     problems.push(`basePath: "${config.basePath}" must start with / and have no trailing slash`);
   if (config?.siteOrigin && (!/^https?:\/\//.test(config.siteOrigin) || config.siteOrigin.endsWith('/')))
     problems.push(`siteOrigin: "${config.siteOrigin}" must be an origin with no trailing slash`);
+  if (config?.courseLang != null && (typeof config.courseLang !== 'string' || !/^[a-z]{2,3}$/.test(config.courseLang)))
+    problems.push(`courseLang: "${config.courseLang}" must be a language code or null`);
   if (problems.length) throw new Error(`course config invalid:\n  ${problems.join('\n  ')}`);
   return Object.freeze({ ...config, features: Object.freeze({ ...(config.features ?? {}) }) });
 }

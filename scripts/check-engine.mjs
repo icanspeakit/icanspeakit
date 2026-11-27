@@ -11,8 +11,9 @@
 //    be a factory applied by a stub in the app instead.
 // 2. Package code never reaches into an app: no relative import in packages/*/ that leaves
 //    its own package.
-// 3. Each course's src/course/config.js agrees with src/lib/paths.js (siteOrigin/basePath),
-//    until paths.js is built from the config (extract-core-config).
+// 3. Each course's src/course/config.js loads (defineCourse checks its shape), its id is the app
+//    folder, and src/lib/paths.js (a stub over @icanspeak/core/paths.js since extract-core-config)
+//    really serves the config's siteOrigin/basePath.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';

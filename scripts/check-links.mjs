@@ -23,8 +23,12 @@ let dir, base;
 if (a2 === undefined) {
   const app = join(root, 'apps', a1);
   if (!a1 || !existsSync(app)) { console.error('usage: check-links.mjs <app> | <dist dir> <base>'); process.exit(2); }
+  // The course apps keep the base in src/course/config.js (basePath, shared engine); other apps
+  // may still write it in src/lib/paths.js.
+  const cj = join(app, 'src/course/config.js');
   const pj = join(app, 'src/lib/paths.js');
-  base = existsSync(pj) ? (readFileSync(pj, 'utf8').match(/BASE_PATH\s*=\s*['"]([^'"]*)['"]/)?.[1] ?? '') : '';
+  base = (existsSync(cj) ? readFileSync(cj, 'utf8').match(/\bbasePath:\s*['"]([^'"]*)['"]/)?.[1] : undefined)
+    ?? (existsSync(pj) ? (readFileSync(pj, 'utf8').match(/BASE_PATH\s*=\s*['"]([^'"]*)['"]/)?.[1] ?? '') : '');
   dir = ['dist', 'cf-dist'].map((d) => join(app, d)).find(existsSync);
   if (!dir) { console.error(`check:links: no dist/ or cf-dist/ in apps/${a1}; build it first`); process.exit(2); }
 } else { dir = resolve(a1); base = a2; }
