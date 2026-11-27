@@ -7,6 +7,13 @@ pre-push hook builds all five courses on a `packages/` change; first moves: `the
 `safeNext.js`, `ModeSwitch.astro`, the partner-sheet loader (root-relative glob). Note for §4: two builds
 of the same commit differ in `quiz-chapters/*.json` (answer order shuffled with `Math.random()` at build
 time) and in `LidGrafik.astro`'s SVG title ids; dist-diff skips/blanks them by default.
+`extract-identical` done 2026-11-27: packages `ui`, `learn`, `games`, `classroom` created; 135 identical
+files + `seo/title.js` moved (stubs at the old paths, `scripts/engine-move.mjs`). New mechanism:
+engine code that still needs a module the app keeps (a config stub like `lib/i18n.js`, app data, a
+not-yet-moved module) imports `virtual:icanspeak/app/<path under src>`, resolved per app by the
+integration; Vite only (check-engine guards it), replaced by a package import once that module moves.
+`styles/brand-tokens.css`, `tiles.css` (brand-kit copies checked by check-parity) and `home4.css` stay
+in the apps.
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their
