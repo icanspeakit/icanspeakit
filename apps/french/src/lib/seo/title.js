@@ -1,13 +1,6 @@
-// Page titles for templated pages (SEO-BRAND-TIERED-PROMPT.md, Tier 2).
-//
-// Pattern: "<topic> – <section> – icanspeak French", at most ~60 characters so Google shows it
-// whole. Pass the candidates from most to least detailed; the first that fits wins. If none
-// fits (the topic alone is long), the shortest candidate is used. The first " – " segment
-// must stay the topic: src/lib/progress.js names the "Weitermachen" card after it.
-export const BRAND = "icanspeak French";
-export const MAX_TITLE = 60;
+// Moved to the shared engine: packages/core/src/seo/title.js (@icanspeak/core, docs/shared-engine/PLAN.md),
+// applied to this course's config (BRAND = "icanspeak " + config name). Keeps the old import path.
+import course from "../../course/config.js";
+import { createSeoTitle } from "@icanspeak/core/seo/title.js";
 
-export function fitTitle(...candidates) {
-  const full = candidates.filter(Boolean).map((c) => `${c} – ${BRAND}`);
-  return full.find((t) => t.length <= MAX_TITLE) ?? full[full.length - 1];
-}
+export const { BRAND, MAX_TITLE, fitTitle } = createSeoTitle(course);
