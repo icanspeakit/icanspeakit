@@ -20,7 +20,8 @@ export const NEW_PER_SESSION = 10;
 const KEY = "da_srs_v1";
 
 /** Today in Europe/Berlin, "YYYY-MM-DD" — the same day boundary as the server meter. */
-export const today = (d = new Date()) => d.toLocaleDateString("sv-SE", { timeZone: "Europe/Berlin" });
+import { today } from "@icanspeak/core/day.js";
+export { today };
 const addDays = (ymd, n) => {
   const d = new Date(`${ymd}T12:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);

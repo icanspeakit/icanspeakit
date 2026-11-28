@@ -435,8 +435,8 @@ import NavProgress from "../components/NavProgress.astro";
     )}
     {!noTracking && (
       // PostHog, and the consent banner that decides cookieless or replay (src/lib/analytics.js).
-      // Pages with noTracking skip both.
-      <ConsentBanner app="french" privacyHref={withBase("/confidentialite")} />
+      // Pages with noTracking skip both. Its app id is the course id (src/course/config.js).
+      <ConsentBanner privacyHref={withBase("/confidentialite")} />
     )}
     <script>
       import { initI18n } from "../lib/i18n.js";
@@ -447,7 +447,9 @@ import NavProgress from "../components/NavProgress.astro";
       initI18n();
       // PostHog for this course. ConsentBanner starts it too (same app name, and initAnalytics
       // runs only once per page); pages with noTracking have no banner and stay untracked.
-      if (document.querySelector("[data-consent]")) initAnalytics("french");
+      // The app id: the banner's data-app, i.e. the course id from src/course/config.js.
+      const consentBox = document.querySelector<HTMLElement>("[data-consent]");
+      if (consentBox) initAnalytics(consentBox.dataset.app);
       // Which language entry page (/es/, /pt-br/ …, src/integrations/entry-pages.mjs) brought
       // the visitor: one event per view, sent like every other (consent in analytics.js).
       const entryLang = document.documentElement.dataset.entryLang;

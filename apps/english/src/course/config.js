@@ -17,6 +17,9 @@ export default defineCourse({
   uiBaseLang: 'en',
   // The course's own language as an interface language (COURSE_LANG in src/lib/languages.js).
   courseLang: null,
+  // Pages the onboarding hints link to (@icanspeak/core/touchpoints.js).
+  touchpoints: { progress: '/progress', vocabulary: '/vocabulary' },
   // Switches documented in packages/core/src/course.js (CourseFeatures).
-  features: {},
+  // touchpointsNoBase: English's hint links had no base path; kept as it was (fix: drop the switch).
+  features: { touchpointsNoBase: true },
 });

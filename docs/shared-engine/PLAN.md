@@ -14,6 +14,15 @@ not-yet-moved module) imports `virtual:icanspeak/app/<path under src>`, resolved
 integration; Vite only (check-engine guards it), replaced by a package import once that module moves.
 `styles/brand-tokens.css`, `tiles.css` (brand-kit copies checked by check-parity) and `home4.css` stay
 in the apps.
+`extract-analytics-guard` done 2026-11-27: `analytics.js` (with the iframe/dev/intern/app guard
+`blocked()`), `track.js`, `intent.js`, `touchpoints.js` + `styles/touchpoints.css` and
+`components/ConsentBanner.astro` in `@icanspeak/core` (stubs at the old paths). `core/analytics.js` stays
+byte-identical with `apps/hub/src/lib/analytics.js` (check-parity compares them now; hub and
+linguistics keep their own copies, they don't use the engine). The app id is `course.id`
+(ConsentBanner's default `app`; Layout reads the banner's `data-app`); new config key `touchpoints
+{ progress, vocabulary }` (joins `routes.js` in `extract-routes-config`) and switch
+`features.touchpointsNoBase` (English: hint links without base path, kept). `today()` (Berlin day)
+moved to `core/day.js`, `learn/srs.js` re-exports it (core must not import learn).
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their
