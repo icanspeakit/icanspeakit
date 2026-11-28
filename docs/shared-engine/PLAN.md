@@ -33,6 +33,15 @@ factory under the old export names; English keeps its German→English legacy la
 (`sections`: progress, account, quizHost, quizPlay, lesson, teacherLesson, teachers, liveJoin, timetable
 … 24 keys) are required and `check-engine` checks each has a page. The `touchpoints` config key is gone:
 `touchpoints.js` reads `SECTION_PATHS`.
+`extract-near-identical` done 2026-11-28: 88 files moved (75 comments-only, 13 whose only course
+differences were section paths or config values). `scripts/engine-move.mjs` gained `comments: true`
+(copies equal without comments, `scripts/lib/code-views.mjs`), relative globs become root-relative
+(`globValuesOnly`), and stubs forward self-closing slots (one `Astro.slots.has()` slot forwarded only
+when filled). Engine comments name pages by their section key (`sections.progress`), never by one
+course's slug. Section links in engine code read `SECTION_PATHS` (Vite modules through
+`virtual:icanspeak/app/lib/routes.js`); Node-reachable ones are link factories
+(`createLernenHrefs`, `createSpeichernHrefs`) applied by the app stub. Remaining data-only files and
+why they stay: `reports/extract-near-identical.md` (outside the repo).
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their

@@ -10,6 +10,9 @@
 //   pkg   target package folder: packages/<pkg>, name @icanspeak/<pkg>
 //   dest  path under packages/<pkg>/src (default: lib/x → x, components/x and styles/x unchanged)
 //   normalised  copies may differ in whitespace only (the Spanish copy is taken)
+//   comments    copies may differ in comments only: equal without comments, as the `bare` view of
+//               scripts/lib/code-views.mjs (the Spanish copy is taken; check after the move that
+//               its comments are neutral, i.e. name no single course)
 //
 // Import rewriting in the moved file (each relative specifier, resolved in the Spanish app):
 //   - target moves in this manifest     → relative path in the same package, else @icanspeak/<pkg>/<dest>
@@ -22,6 +25,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { codeViews } from './lib/code-views.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const APPS = ['english', 'spanish', 'french', 'italian', 'portuguese'];
@@ -120,8 +124,25 @@ function transform(e, text, fromAppFile) {
     if (/url\(\s*["']?\.\.?\//.test(text)) problems.push(`${e.key}: relative CSS url()`);
     return text;
   }
-  if (/import\.meta\.glob\(\s*\[?\s*["']\./.test(text)) problems.push(`${e.key}: relative import.meta.glob`);
-  if (ext === 'astro' && /<slot\b/.test(text)) problems.push(`${e.key}: has <slot> (the stub would drop it)`);
+  // A relative glob becomes root-relative ("/src/…"): Vite resolves it against the app's root, so
+  // each app still globs its own files. Only for globs whose keys the code never reads (checked
+  // by hand: Object.values / eager defaults), since the keys change from "../x" to "/src/x".
+  text = text.replace(/(import\.meta\.glob\(\s*)(["'])(\.\.?\/[^"']+)\2/g, (m, pre, q, p) => {
+    const abs = toPosix(relative(appSrc(CANON), resolve(dirname(fromAppFile), p)));
+    if (abs.startsWith('..')) { problems.push(`${e.key}: glob "${p}" leaves src/`); return m; }
+    if (!e.globValuesOnly) problems.push(`${e.key}: relative import.meta.glob "${p}" (set "globValuesOnly": true once checked that only the values are used)`);
+    return `${pre}${q}/src/${abs}${q}`;
+  });
+  if (/import\.meta\.glob\(\s*\[\s*["']\./.test(text)) problems.push(`${e.key}: relative import.meta.glob array`);
+  if (ext === 'astro' && /<slot\b/.test(text)) {
+    // Forwarded by the stub when every slot is self-closing (no fallback content) and the
+    // component never asks Astro.slots: then an empty forwarded slot renders the same.
+    // Astro.slots.has("x") on one named slot is fine too: the stub forwards x only when its
+    // caller passed it. Anything else about Astro.slots is refused.
+    const asked = [...text.matchAll(/Astro\.slots\.has\(\s*["']([^"']+)["']\s*\)/g)].map((m) => m[1]);
+    const other = text.replace(/Astro\.slots\.has\(\s*["'][^"']+["']\s*\)/g, '');
+    if (/Astro\.slots/.test(other) || new Set(asked).size > 1 || /<slot\b[^>]*[^/]>/.test(text)) problems.push(`${e.key}: has <slot> with fallback content or Astro.slots (the stub cannot forward it)`);
+  }
   if (/url\(\s*["']?\.\.?\//.test(text)) problems.push(`${e.key}: relative url()`);
   return text.replace(SPEC_RE, (m, pre1, q1, s1, pre2, q2, s2) => {
     if (s1 !== undefined) return `${pre1}${q1}${rewriteSpec(e, fromAppFile, s1)}${q1}`;
@@ -138,7 +159,16 @@ function stubFor(e) {
   if (ext === 'css') return `/* Moved to the shared engine: ${where}.\n * This stub keeps the old import path working. */\n@import "${spec}";\n`;
   if (ext === 'astro') {
     const name = e.key.split('/').pop().replace(/\.astro$/, '').replace(/[^A-Za-z0-9_$]/g, '');
-    return `---\n// Moved to the shared engine: ${where}.\n// This stub keeps the old import path working.\nimport ${name} from "${spec}";\n---\n<${name} {...Astro.props} />\n`;
+    const src = readFileSync(pkgFile(e), 'utf8');
+    const slots = [...new Set([...src.matchAll(/<slot\b([^>]*)\/>/g)].map((m) => (m[1].match(/\bname=["']([^"']+)["']/) ?? [])[1] ?? ''))];
+    const head = `---\n// Moved to the shared engine: ${where}.\n// This stub keeps the old import path working.\nimport ${name} from "${spec}";\n---\n`;
+    if (!slots.length) return `${head}<${name} {...Astro.props} />\n`;
+    const asked = (src.match(/Astro\.slots\.has\(\s*["']([^"']+)["']\s*\)/) ?? [])[1];
+    const fwdOf = (list) => list.map((s) => (s ? `<slot name="${s}" slot="${s}" />` : '<slot />')).join('');
+    const tag = (list) => (list.length ? `<${name} {...Astro.props}>${fwdOf(list)}</${name}>` : `<${name} {...Astro.props} />`);
+    if (!asked) return `${head}${tag(slots)}\n`;
+    // Forward the asked slot only when this stub's caller filled it, so has() answers the same.
+    return `${head}{Astro.slots.has("${asked}") ? ${tag(slots)} : ${tag(slots.filter((s) => s !== asked))}}\n`;
   }
   const src = readFileSync(pkgFile(e), 'utf8');
   const hasDefault = /\bexport\s+default\b|\bas\s+default\b/.test(src);
@@ -158,7 +188,10 @@ for (const e of manifest) {
   const texts = copies.map((c) => readFileSync(c));
   const same = texts.every((t) => t.equals(texts[0]));
   if (!same) {
-    const ok = e.normalised && texts.every((t) => norm(t.toString('utf8')) === norm(texts[0].toString('utf8')));
+    const ext = '.' + e.key.split('.').pop();
+    const bare = (t) => codeViews(t.toString('utf8'), ext).bare.join('\n');
+    const ok = (e.normalised && texts.every((t) => norm(t.toString('utf8')) === norm(texts[0].toString('utf8'))))
+      || (e.comments && texts.every((t) => bare(t) === bare(texts[0])));
     if (!ok) { problems.push(`${e.key}: copies differ`); continue; }
   }
   if (existsSync(pkgFile(e))) { problems.push(`${e.key}: ${toPosix(relative(ROOT, pkgFile(e)))} exists already`); continue; }
