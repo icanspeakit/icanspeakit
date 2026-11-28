@@ -94,6 +94,9 @@ const KNOWN = new Map([
   ["/test", "a class test needs a backend: no page until there is one (src/lib/klassentest)"],
   ["/gioco/hochstapler", "class mode of the impostor game needs live rooms: no page in this build"],
   ["/intern/meldungen", "demo dock only, not in a visitor's page"],
+  // The entry pages per language, written after the build (src/integrations/entry-pages.mjs),
+  // listed in src/integrations/llms-txt.mjs.
+  ...["/de", "/fr", "/pt", "/es"].map((p) => [p, "an entry page, written after the build (integrations/entry-pages.mjs)"]),
 ]);
 const isKnown = (raw) => {
   const p = raw.replace(/\/+$/, "");
