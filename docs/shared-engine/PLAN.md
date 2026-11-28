@@ -23,6 +23,16 @@ linguistics keep their own copies, they don't use the engine). The app id is `co
 { progress, vocabulary }` (joins `routes.js` in `extract-routes-config`) and switch
 `features.touchpointsNoBase` (English: hint links without base path, kept). `today()` (Berlin day)
 moved to `core/day.js`, `learn/srs.js` re-exports it (core must not import learn).
+`extract-routes-config` done 2026-11-28: `core/routes.js` (`createRoutes(tables)`: every helper that was
+copied five times, plus `mapItem`, `sheetKeys`, `SECTION_PATHS`); each course's slug tables moved verbatim
+into `src/course/routes.js` (plain data, no imports; shape `RouteTables`), with the course's differences as
+data (`work.special` for the driving-test vocabulary page, French maps its groups; `business` null in
+English; `refSheetPrefix` "referencia-" in Spanish). `src/lib/routes.js` is the stub that applies the
+factory under the old export names; English keeps its German→English legacy layer (`ROUTE_RENAMES`,
+`englishPath`, `legacyRedirects` …) there until `extract-integrations`. Named section paths
+(`sections`: progress, account, quizHost, quizPlay, lesson, teacherLesson, teachers, liveJoin, timetable
+… 24 keys) are required and `check-engine` checks each has a page. The `touchpoints` config key is gone:
+`touchpoints.js` reads `SECTION_PATHS`.
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their

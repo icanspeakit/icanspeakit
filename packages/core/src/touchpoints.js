@@ -11,8 +11,8 @@
 //                     cards have never been opened
 //   attempts-progress the 10th graded answer anywhere       → "N answers saved" → progress page
 //
-// The two pages are the course's own slugs (`touchpoints` in src/course/config.js, e.g.
-// /progreso and /vocabulario in Spanish).
+// The two pages are the course's own slugs (`sections.progress` and `sections.vocabulary` in
+// src/course/routes.js, e.g. /progreso and /vocabulario in Spanish).
 //
 // Each hint shows a bounded number of times, one per page view, only in the learner's first
 // NEW_DAYS days, and the progress hints stop for good once the progress page has been opened —
@@ -23,8 +23,9 @@ import { getProgress, dayStr } from "virtual:icanspeak/app/lib/progress.js";
 import { getLang, loadDict, translate } from "virtual:icanspeak/app/lib/i18n.js";
 import { track } from "./track.js";
 import { withBase, currentPath } from "virtual:icanspeak/app/lib/paths.js";
+import { SECTION_PATHS } from "virtual:icanspeak/app/lib/routes.js";
 
-const { progress: PROGRESS, vocabulary: VOCABULARY } = course.touchpoints;
+const { progress: PROGRESS, vocabulary: VOCABULARY } = SECTION_PATHS;
 // English's copy linked the bare slug (no base path); features.touchpointsNoBase keeps that.
 const linkHref = course.features.touchpointsNoBase ? (p) => p : withBase;
 

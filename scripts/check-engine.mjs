@@ -14,6 +14,8 @@
 // 3. Each course's src/course/config.js loads (defineCourse checks its shape), its id is the app
 //    folder, and src/lib/paths.js (a stub over @icanspeak/core/paths.js since extract-core-config)
 //    really serves the config's siteOrigin/basePath.
+// 4. Each course's src/lib/routes.js (factory over src/course/routes.js) loads, and every named
+//    section path (SECTION_PATHS: progress, account, quizHost …) has a page in src/pages.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -162,6 +164,25 @@ for (const app of apps) {
     }
   } catch (e) {
     problems.push(`apps/${app}/src/course/config.js: ${e.message}`);
+  }
+}
+
+/* 4. Routes: src/lib/routes.js (a stub over @icanspeak/core/routes.js since extract-routes-config)
+ *    loads, its tables pass createRoutes' shape check, and every named section path has a page. */
+for (const app of apps) {
+  const routesFile = join(ROOT, 'apps', app, 'src/lib/routes.js');
+  if (!existsSync(join(ROOT, 'apps', app, 'src/course/routes.js'))) { problems.push(`apps/${app}: src/course/routes.js missing`); continue; }
+  try {
+    const { SECTION_PATHS } = await import(pathToFileURL(routesFile).href);
+    if (!SECTION_PATHS) { problems.push(`apps/${app}/src/lib/routes.js: no SECTION_PATHS export`); continue; }
+    const pages = join(ROOT, 'apps', app, 'src/pages');
+    for (const [key, path] of Object.entries(SECTION_PATHS)) {
+      const base = join(pages, path);
+      if (![base + '.astro', join(base, 'index.astro')].some((f) => existsSync(f)))
+        problems.push(`apps/${app}: sections.${key} "${path}" has no page in src/pages`);
+    }
+  } catch (e) {
+    problems.push(`apps/${app}/src/lib/routes.js: ${e.message}`);
   }
 }
 

@@ -23,16 +23,10 @@
  * @property {string | null} [courseLang]  the course's own language as an interface language: the first-visit
  *                                fallback (COURSE_LANG in languages.js, Layout.astro) where `features.autoUiLang`
  *                                is on; null where the course does not offer its own language as UI
- * @property {CourseTouchpoints} touchpoints  the pages the onboarding hints link to (touchpoints.js)
  * @property {CourseFeatures} features  per-course switches that keep today's behaviour where the copies diverged
- */
-
-/**
- * Pages the onboarding hints (@icanspeak/core/touchpoints.js) point to, as the course's slugs without
- * the base path. They join the named section paths of src/course/routes.js in `extract-routes-config`.
- * @typedef {object} CourseTouchpoints
- * @property {string} progress    the progress page ("/progreso")
- * @property {string} vocabulary  the flashcards page ("/vocabulario")
+ *
+ * The course's URLs (slug tables and the named section paths such as progress, account, quizHost)
+ * are not here but in `src/course/routes.js` (shape: RouteTables in ./routes.js).
  */
 
 /**
@@ -69,14 +63,11 @@ export function defineCourse(config) {
     problems.push(`siteOrigin: "${config.siteOrigin}" must be an origin with no trailing slash`);
   if (config?.courseLang != null && (typeof config.courseLang !== 'string' || !/^[a-z]{2,3}$/.test(config.courseLang)))
     problems.push(`courseLang: "${config.courseLang}" must be a language code or null`);
-  for (const key of ['progress', 'vocabulary']) {
-    const v = config?.touchpoints?.[key];
-    if (typeof v !== 'string' || !v.startsWith('/')) problems.push(`touchpoints.${key}: missing or not a /slug`);
-  }
+  if (config && 'touchpoints' in config)
+    problems.push('touchpoints: moved to sections.progress / sections.vocabulary in src/course/routes.js');
   if (problems.length) throw new Error(`course config invalid:\n  ${problems.join('\n  ')}`);
   return Object.freeze({
     ...config,
-    touchpoints: Object.freeze({ ...config.touchpoints }),
     features: Object.freeze({ ...(config.features ?? {}) }),
   });
 }
