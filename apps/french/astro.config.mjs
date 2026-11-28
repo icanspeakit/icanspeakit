@@ -9,7 +9,7 @@ import sitemap from './src/integrations/sitemap.mjs';
 import baseLanguage from './src/integrations/base-language.mjs';
 import entryPages from './src/integrations/entry-pages.mjs';
 import llmsTxt from './src/integrations/llms-txt.mjs';
-import legacyRedirectsIntegration from './src/integrations/legacy-redirects.mjs';
+import legacyRedirectsIntegration, { astroRedirects as legacyRedirects } from './src/integrations/legacy-redirects.mjs';
 import { SITE_ORIGIN, BASE_PATH } from './src/lib/paths.js';
 
 const r301 = (destination) => ({ status: 301, destination });
@@ -18,11 +18,8 @@ const r301 = (destination) => ({ status: 301, destination });
  * (English routes, English grammar topic slugs, translated-later item slugs) is listed in
  * legacy-redirects.json and redirects to its French page: "patterns" are dynamic
  * routes whose last segment did not change, "redirects" are single pages. The same list is
- * written as real 301s for Cloudflare by src/integrations/legacy-redirects.mjs. */
-function legacyRedirects() {
-  const { patterns, redirects } = JSON.parse(readFileSync(new URL('./legacy-redirects.json', import.meta.url), 'utf8'));
-  return Object.fromEntries(Object.entries({ ...patterns, ...redirects }).map(([from, to]) => [from, r301(to)]));
-}
+ * written as real 301s for Cloudflare by src/integrations/legacy-redirects.mjs, which also
+ * gives `legacyRedirects()` (astroRedirects of the shared engine) for `redirects` below. */
 
 /* A grammar topic lives at /<slug>, but /grammaire/<slug> is the address people guess. Pages and
  * reference tables under /grammaire win over a guessed topic address. Keys are the workspaces'

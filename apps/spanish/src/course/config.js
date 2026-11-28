@@ -18,5 +18,10 @@ export default defineCourse({
   // The course's own language as an interface language (COURSE_LANG in src/lib/languages.js).
   courseLang: 'es',
   // Switches documented in packages/core/src/course.js (CourseFeatures).
-  features: { autoUiLang: true, reviewBanner: true },
+  features: { autoUiLang: true, reviewBanner: true, entryLd: true },
+  // Entry pages per language (packages/core/src/integrations/entry-pages.mjs).
+  entryPages: {
+    ogLocale: { de: 'de_DE', fr: 'fr_FR', pt: 'pt_BR', it: 'it_IT', ru: 'ru_RU' },
+    h1Langs: ['de', 'es'],
+  },
 });

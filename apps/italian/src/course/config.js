@@ -19,4 +19,9 @@ export default defineCourse({
   courseLang: null,
   // Switches documented in packages/core/src/course.js (CourseFeatures).
   features: {},
+  // Entry pages per language (packages/core/src/integrations/entry-pages.mjs).
+  entryPages: {
+    ogLocale: { de: 'de_DE', fr: 'fr_FR', pt: 'pt_BR', es: 'es_ES', ru: 'ru_RU' },
+    h1Langs: ['de', 'es'],
+  },
 });

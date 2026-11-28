@@ -42,6 +42,17 @@ course's slug. Section links in engine code read `SECTION_PATHS` (Vite modules t
 `virtual:icanspeak/app/lib/routes.js`); Node-reachable ones are link factories
 (`createLernenHrefs`, `createSpeichernHrefs`) applied by the app stub. Remaining data-only files and
 why they stay: `reports/extract-near-identical.md` (outside the repo).
+`extract-integrations` done 2026-11-28: the build integrations are factories in
+`@icanspeak/core/integrations/` (`base-language`, `entry-pages`, `sitemap`, `llms-txt`,
+`legacy-redirects`) applied by stubs in each app's `src/integrations/` (old exports kept for
+astro.config.mjs and `scripts/build-entry-pages.mjs`); `src/middleware.js` re-exports
+`@icanspeak/core/middleware.js` (Vite only). Course differences are config: `entryPages { ogLocale,
+h1Langs }` and the switches `features.entrySwitcher` / `entrySlashFree` (English, French) and
+`entryLd` (English, French, Spanish); the llms.txt section list stays in the app stub (course data);
+legacy redirects have two list formats (`split`: French, `flat` with folder grouping: ES/IT/PT) and
+give astro.config.mjs its `redirects` too (`astroRedirects()`); the plugin is optional, English keeps
+its German→English layer in `routes.js` + astro.config.mjs. Old vs new modules ran on each course's
+last build: byte-identical output.
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their

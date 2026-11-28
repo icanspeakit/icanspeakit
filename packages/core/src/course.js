@@ -24,6 +24,7 @@
  *                                fallback (COURSE_LANG in languages.js, Layout.astro) where `features.autoUiLang`
  *                                is on; null where the course does not offer its own language as UI
  * @property {CourseFeatures} features  per-course switches that keep today's behaviour where the copies diverged
+ * @property {EntryPagesConfig} [entryPages]  the entry pages per language (integrations/entry-pages.mjs)
  *
  * The course's URLs (slug tables and the named section paths such as progress, account, quizHost)
  * are not here but in `src/course/routes.js` (shape: RouteTables in ./routes.js).
@@ -42,6 +43,18 @@
  * @property {boolean} [touchpointsNoBase]  touchpoints.js: the hint's link is the bare slug, without the base
  *                                     path (a latent bug: it leaves the course). English. Off = withBase(), as in
  *                                     the other four courses.
+ * @property {boolean} [entrySwitcher] entry pages: a build-time language switcher (nav.ep-langs) at the top of
+ *                                     every version of an entry page. English, French.
+ * @property {boolean} [entrySlashFree] entry pages: hreflang URLs without a trailing slash (the canonical's
+ *                                     form; off = the home keeps its slash). English, French.
+ * @property {boolean} [entryLd]       entry pages: a copy's JSON-LD gets its language, URL, title and FAQ.
+ *                                     English, French, Spanish.
+ */
+
+/**
+ * @typedef {object} EntryPagesConfig
+ * @property {Record<string, string>} [ogLocale]  og:locale per entry language code (else its hreflang)
+ * @property {string[]} [h1Langs]  lang attributes removed from an H1 that gets its own text (default: [uiBaseLang])
  */
 
 const REQUIRED = /** @type {const} */ (['id', 'code', 'locale', 'name', 'native', 'siteOrigin', 'basePath', 'uiBaseLang']);

@@ -19,5 +19,10 @@ export default defineCourse({
   courseLang: null,
   // Switches documented in packages/core/src/course.js (CourseFeatures).
   // touchpointsNoBase: English's hint links had no base path; kept as it was (fix: drop the switch).
-  features: { touchpointsNoBase: true },
+  features: { touchpointsNoBase: true, entrySwitcher: true, entrySlashFree: true, entryLd: true },
+  // Entry pages per language (packages/core/src/integrations/entry-pages.mjs).
+  entryPages: {
+    ogLocale: { es: 'es_LA', pt: 'pt_BR', vi: 'vi_VN', hi: 'hi_IN', id: 'id_ID', ru: 'ru_RU' },
+    h1Langs: ['de'],
+  },
 });
