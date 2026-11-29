@@ -65,9 +65,10 @@ English keeps its own `global.css` (palette and pre-kit rules) and restates its 
 CSS stubs. Note for later items: Astro orders a page's CSS by import depth, so a component behind a
 stub moves its stylesheet's position; equivalence is checked rule by rule (same rules, no element
 matched by two swapped rules of equal specificity), not by byte-identical CSS.
-`extract-language-plugins` (2026-11-29, partial: the full build timed out twice at 40 min on a loaded
-machine; every touched function was checked old-vs-new in Node over each course's data, and Italian's
-completed build has no HTML difference, see `reports/extract-language-plugins.md`): the plugin contract is `@icanspeak/core/language.js`
+`extract-language-plugins` (2026-11-29, partial only because the parallel `pnpm build` does not fit
+its 40-minute limit (four timeouts). All five courses build one at a time, postbuild checks included,
+and none of them has an HTML difference caused by this item. Every touched function was checked old
+against new in Node, over each course's data. See `reports/extract-language-plugins.md`): the plugin contract is `@icanspeak/core/language.js`
 (`definePlugin(kind, impl)`: defaults for a new course + shape check; kinds `articles`, `answer`,
 `typography`, `audioSlug`, `conjugation`, `pronunciation`, `writing`, `grammar`, `gap`) with the engine
 factories whose five copies differed only in plugin data: `createAnswerMatch` (answerMatch.js),
