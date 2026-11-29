@@ -93,6 +93,14 @@ paths. `drillAudio` is the factory `createDrillAudio(audioSlug)` over two new `a
 members, `drillLetters` and `drillCapital` (each course's map moved unchanged; drill file names checked
 old against new in Node). The idioms voice is `course.locale`, the app fallback URL `siteOrigin +
 basePath`; the player's play-button fallback label is "Play" everywhere (was German in four courses).
+`extract-progress` (lane se-learn, 2026-11-29, done; check-parity and check-engine ok, old vs new checked
+in Node per course, the course builds are left to the lane's next full build): `progress`, `versuche`,
+`versucheSenden`, `nextStep`, `examDashboard`, `fehlerSeite` and the components `NextStepCta`,
+`FehlerSprache` in `@icanspeak/learn` (`topicStatus`, `aufgabenStatus`, `fehler` were already there),
+stubs at the old paths. The course's part is `src/course/progress.js`: `pageRef` (URL → exercise ref,
+moved unchanged), `recentPath` (English: `englishPath` for old recents, else null) and `examLabelKeys`.
+nextStep reads `sections.placementTest/exercises/grammar` and `levelAnchor`. English-only switches
+`progressNoBase` (latent base-path bugs kept) and `mistakesNoLang`.
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their

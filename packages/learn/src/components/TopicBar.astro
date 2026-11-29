@@ -202,7 +202,7 @@ const Title = heading ? "h1" : "span";
   // Hydrate from the store, then keep the bar in step with answers as they land. The page
   // that owns the exercise tells us about each one via a `da:progress` event, so this file
   // never has to know which of the five exercise widgets produced it.
-  import { getTopicProgress } from "virtual:icanspeak/app/lib/progress.js";
+  import { getTopicProgress } from "../progress.js";
   import { onLangChange, translate } from "virtual:icanspeak/app/lib/i18n.js";
 
   const bar = document.querySelector<HTMLElement>("[data-topic-bar]");

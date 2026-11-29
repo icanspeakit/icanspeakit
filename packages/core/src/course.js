@@ -65,6 +65,12 @@
  * @property {boolean} [navActiveNoBase] SiteNav.astro: the progress / step-by-step icons compare the path WITH
  *                                     the base, so they are never marked aria-current (a latent bug). English.
  *                                     Off = stripBase(), as in the other four.
+ * @property {boolean} [progressNoBase] progress family (@icanspeak/learn): nextStep / NextStepCta, the exam
+ *                                     dashboard's links and the mistakes page's address bar without the base
+ *                                     path (latent bugs: the links leave the course). English. Off =
+ *                                     withBase()/stripBase(), as in the other four.
+ * @property {boolean} [mistakesNoLang] FehlerSprache.astro: the wrong/right pair gets no lang attribute (off =
+ *                                     `brand.pillLang` on it, except pronunciation mistakes). English.
  */
 
 /**
