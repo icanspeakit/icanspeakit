@@ -23,6 +23,7 @@ import Layout from "../layouts/Layout.astro";
 import SiteNav from "../components/SiteNav.astro";
 import LearnShell from "../components/LearnShell.astro";
 import NaechsteStunde from "../components/NaechsteStunde.astro";
+import LernWoche from "../components/LernWoche.astro";
 import Mascot from "../components/mascots/Mascot.astro";
 import { examRegistry } from "../lib/exam/registry.js";
 import "../styles/practice.css";
@@ -70,6 +71,8 @@ import "../styles/exam-dashboard.css";
       </a>
     </section>
     {/* One card: the Stunde to do next on /licao (SCHUELER-STUNDE Tier 4). */}
+    {/* The last seven days: minutes and right answers (@icanspeak/learn LernWoche.astro). */}
+    <LernWoche />
     <NaechsteStunde />
     {/* LearnShell reads and writes only `location.search`, never a fixed path, so it
         works here unchanged — see its urlFor(), which preserves ?ansicht=. */}

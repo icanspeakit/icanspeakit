@@ -35,6 +35,7 @@
 // slugs, in src/course/progress.js, re-exported here under the old name.
 import { answerTimed, startHinweise, takeHinweise } from "virtual:icanspeak/app/lib/hinweise.js";
 import { pageRef } from "virtual:icanspeak/app/course/progress.js";
+import { uebungEnde } from "./uebungTrack.js";
 
 export { pageRef };
 
@@ -173,6 +174,8 @@ function finish() {
 
 /** Ends the open set now (the engine knows the set is over). */
 export function endSet(ref) {
+  // The practice counter's set ends here too (./uebungTrack.js), for every visitor.
+  uebungEnde(ref);
   if (open && (!ref || clean(ref) === open.ref)) finish();
 }
 

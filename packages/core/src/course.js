@@ -71,6 +71,11 @@
  *                                     withBase()/stripBase(), as in the other four.
  * @property {boolean} [mistakesNoLang] FehlerSprache.astro: the wrong/right pair gets no lang attribute (off =
  *                                     `brand.pillLang` on it, except pronunciation mistakes). English.
+ * @property {boolean} [lernZaehler]   practice counter (@icanspeak/learn lernZaehler.js, lernTageSync.js,
+ *                                     LernZaehlerBlock.astro): send the anonymous per-exercise report, read
+ *                                     the totals for the home-page block, and merge a signed-in learner's
+ *                                     days with public.lern_tage. Off in every course until Edgar applies
+ *                                     the lern_zaehler / lern_tage migrations (port-lernzaehler).
  */
 
 /**

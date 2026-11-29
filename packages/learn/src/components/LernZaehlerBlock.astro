@@ -1,0 +1,106 @@
+---
+// The numbers under a course home page's hero: hours practised, right answers, exercises done.
+// Port of deutschacademy components/LernZaehlerBlock.astro (8e5137d2, fc5a8650). Only real totals,
+// rounded down, each one only above its threshold (../lernZaehlerRegeln.js anzeigeZahlen: 100 h,
+// 5,000 right answers, 1,000 exercises); below all three there is no block.
+//
+// DIFFERENT FROM UPSTREAM: the course apps are static and have no service key at build time, so
+// the block is not rendered at build time. It stays hidden, and the script asks the database
+// function lern_zaehler_summe() once per page load (no 60-second polling: there is no server
+// cache in front of it). Off unless the course sets features.lernZaehler (../lernZaehler.js).
+---
+<section class="lz-block" data-lz-block hidden data-i18n-attr="aria-label:lern.zaehler.titel" aria-label="How much is practised here">
+  <div class="lz-grid">
+    {[["stunden", "hours practised"], ["richtig", "right answers"], ["uebungen", "exercises done"]].map(([key, label]) => (
+      <div class="lz-item" data-lz-item={key} hidden>
+        <div class="lz-num" data-lz={key} data-lz-n="0"></div>
+        <div class="lz-label" data-i18n={`lern.zaehler.${key}`}>{label}</div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style is:global>
+  .lz-block {
+    background: color-mix(in srgb, var(--brand-blue) 7%, var(--surface-card));
+    border-block: 1px solid color-mix(in srgb, var(--brand-blue) 16%, var(--border));
+  }
+  .lz-block[hidden], .lz-item[hidden] { display: none; }
+  .lz-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--lz-spalten, 3), minmax(0, 1fr));
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 22px 24px;
+    text-align: center;
+  }
+  .lz-num {
+    font-family: var(--font-display, inherit);
+    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
+    line-height: 1.15;
+    color: var(--brand-blue);
+    font-variant-numeric: tabular-nums;
+  }
+  .lz-label { margin-top: 4px; font-size: .875rem; color: var(--muted); }
+  :root[data-theme="dark"] .lz-num { color: var(--ink); }
+  @media (max-width: 560px) {
+    .lz-grid { grid-template-columns: 1fr; gap: 10px; padding: 16px 20px; text-align: start; }
+    .lz-item { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 8px; }
+    .lz-num { font-size: 1.25rem; }
+    .lz-label { margin-top: 0; }
+  }
+</style>
+
+<script>
+  import { anzeigeZahlen } from "../lernZaehlerRegeln.js";
+  import { holeSumme, lernZaehlerAn } from "../lernZaehler.js";
+  import { getLang, loadDict, onLangChange, translate, uiLocale } from "virtual:icanspeak/app/lib/i18n.js";
+
+  const block = document.querySelector<HTMLElement>("[data-lz-block]");
+  if (block && lernZaehlerAn()) {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const zahl = (n: number) => { try { return n.toLocaleString(uiLocale()); } catch { return n.toLocaleString("en-GB"); } };
+    const felder = [...block.querySelectorAll<HTMLElement>("[data-lz]")];
+
+    async function schreibe(feld: HTMLElement, n: number) {
+      const dict = await loadDict(getLang());
+      feld.textContent = translate(dict, "lern.zaehler.ueber", { n: zahl(n) });
+    }
+
+    function zaehle(feld: HTMLElement, von: number, bis: number, dauer = 1600) {
+      feld.dataset.lzN = String(bis);
+      if (calm.matches) { schreibe(feld, bis); return; }
+      const t0 = performance.now();
+      const schritt = (t: number) => {
+        const q = Math.max(0, Math.min((t - t0) / dauer, 1));
+        const n = Math.round(von + (bis - von) * (1 - (1 - q) ** 3));
+        // Round per frame too: only ever a step that is really below the total.
+        schreibe(feld, q < 1 ? n - (n % 10) : bis);
+        if (q < 1) requestAnimationFrame(schritt);
+      };
+      requestAnimationFrame(schritt);
+    }
+
+    holeSumme().then((summe) => {
+      const zahlen = anzeigeZahlen(summe);
+      if (!zahlen.length) return;
+      block.style.setProperty("--lz-spalten", String(zahlen.length));
+      for (const { key, n } of zahlen) {
+        const feld = felder.find((f) => f.dataset.lz === key);
+        if (!feld) continue;
+        feld.dataset.lzN = String(n);
+        feld.closest<HTMLElement>("[data-lz-item]")!.hidden = false;
+        schreibe(feld, n);
+      }
+      block.hidden = false;
+      onLangChange(() => felder.forEach((f) => schreibe(f, Number(f.dataset.lzN))));
+      // The first time the band scrolls into view, the numbers count up from 0.
+      new IntersectionObserver((eintraege, beobachter) => {
+        if (!eintraege.some((e) => e.isIntersecting)) return;
+        beobachter.disconnect();
+        felder.forEach((f) => Number(f.dataset.lzN) && zaehle(f, 0, Number(f.dataset.lzN)));
+      }, { threshold: 0.5 }).observe(block);
+    });
+  }
+</script>

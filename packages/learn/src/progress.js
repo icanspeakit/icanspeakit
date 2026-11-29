@@ -21,6 +21,9 @@ import { NOT_RESUMABLE } from "virtual:icanspeak/app/lib/routes.js";
 import { logAttempt, logSession } from "./versuche.js";
 import { currentPath } from "virtual:icanspeak/app/lib/paths.js";
 import { recentPath } from "virtual:icanspeak/app/course/progress.js";
+// Own practice time per day and the practice counter (port of deutschacademy 76b341aa ff.).
+import { aktiverAbstand, tagZusammen } from "./lernZaehlerRegeln.js";
+import { uebungAntwort, uebungSession } from "./uebungTrack.js";
 
 // The learner's own calendar day ("2026-11-26"), not UTC: with toISOString() an answer in the
 // evening in Lima (or after midnight in Berlin) counted for another day, and the streak broke
@@ -49,6 +52,7 @@ function load() {
         lastSkill: data.lastSkill || null,
         skills: data.skills || {},
         dailyActivity: data.dailyActivity || {},
+        tage: data.tage || {},
         vocabMastered: data.vocabMastered || [],
         topics: data.topics || {},
         drills: data.drills || {},
@@ -58,7 +62,7 @@ function load() {
       };
     }
   } catch {}
-  return { streak: 0, lastActiveDate: null, lastSkill: null, skills: {}, dailyActivity: {}, vocabMastered: [], topics: {}, drills: {}, recents: [] };
+  return { streak: 0, lastActiveDate: null, lastSkill: null, skills: {}, dailyActivity: {}, tage: {}, vocabMastered: [], topics: {}, drills: {}, recents: [] };
 }
 
 function save(data) {
@@ -113,6 +117,27 @@ function touch(data, skill) {
   for (const key of Object.keys(data.dailyActivity)) {
     if (key < cutoff) delete data.dailyActivity[key];
   }
+  for (const key of Object.keys(data.tage)) {
+    if (key < cutoff) delete data.tage[key];
+  }
+}
+
+// Active time per day, the practice counter's rule (./lernZaehlerRegeln.js): the gaps between two
+// answers, each at most 60 s. The first answer on a page adds no time. Kept in this store, so it
+// travels with the account sync like the rest; a signed-in learner's days are also merged per day
+// from the progress page (./lernTageSync.js).
+let letzteAntwort = 0;
+
+function zaehleTag(data, correct) {
+  const t = dayStr();
+  const tag = (data.tage[t] ??= { sek: 0, richtig: 0, antworten: 0 });
+  const nun = Date.now();
+  const ms = letzteAntwort ? aktiverAbstand(letzteAntwort, nun) : 0;
+  letzteAntwort = nun;
+  // Whole seconds, carrying nothing over: a 400 ms gap rounds to 0 and that is fine.
+  tag.sek += Math.round(ms / 1000);
+  tag.antworten += 1;
+  if (correct) tag.richtig += 1;
 }
 
 function ensureSkill(data, skill) {
@@ -137,6 +162,7 @@ export function recordAttempt({ skill, correct, id, trackVocab, topic, ref, item
   if (!skill) return;
   const data = load();
   touch(data, skill);
+  zaehleTag(data, !!correct);
   const s = ensureSkill(data, skill);
   s.attempts += 1;
   if (correct) s.correct += 1;
@@ -157,6 +183,7 @@ export function recordAttempt({ skill, correct, id, trackVocab, topic, ref, item
     try { window.dispatchEvent(new CustomEvent("da:attempt", { detail: { skill, total } })); } catch {}
   }
   logAttempt({ skill, correct, ref, item: item ?? id });
+  uebungAntwort({ ref, skill, correct, item: item ?? id });
 }
 
 // Call once per session for tools with no right/wrong answer (Aussprache, Sprechen, flipping
@@ -164,6 +191,7 @@ export function recordAttempt({ skill, correct, id, trackVocab, topic, ref, item
 export function recordSession(skill, { ref } = {}) {
   if (!skill) return;
   logSession({ skill, ref });
+  uebungSession({ ref, skill });
   const data = load();
   touch(data, skill);
   const s = ensureSkill(data, skill);
@@ -234,6 +262,48 @@ export function getResume({ remote } = {}) {
 // ("Fortschritt zurücksetzen"); there is no undo because there is no server.
 export function resetProgress() {
   try { localStorage.removeItem(STORE_KEY); } catch {}
+}
+
+const LEERER_TAG = { sek: 0, richtig: 0, antworten: 0 };
+
+/** { [day]: { sek, richtig, antworten } } for the last 60 days. */
+export const getTage = () => load().tage;
+
+/** Today: active seconds, right answers, answers, and the streak. */
+export function getHeute() {
+  const data = load();
+  return { ...LEERER_TAG, ...data.tage[dayStr()], streak: data.streak };
+}
+
+/** The last seven days, oldest first, today last. */
+export function getWoche() {
+  const { tage } = load();
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = daysAgoStr(6 - i);
+    return { day, ...LEERER_TAG, ...tage[day] };
+  });
+}
+
+/**
+ * Merges the account's days (public.lern_tage) into this browser: per day and value the higher
+ * one wins, so nothing is lost and a repeated merge changes nothing. Past the 60 days: left out.
+ * @returns {boolean} whether anything changed here
+ */
+export function mergeTage(rows) {
+  const data = load();
+  const cutoff = daysAgoStr(DAILY_ACTIVITY_RETENTION_DAYS);
+  let geaendert = false;
+  for (const r of rows ?? []) {
+    if (!r?.day || r.day < cutoff) continue;
+    const alt = data.tage[r.day] ?? LEERER_TAG;
+    const neu = tagZusammen(alt, r);
+    if (neu.sek !== alt.sek || neu.richtig !== alt.richtig || neu.antworten !== alt.antworten) {
+      data.tage[r.day] = neu;
+      geaendert = true;
+    }
+  }
+  if (geaendert) save(data);
+  return geaendert;
 }
 
 export function getWeeklyCount(data = load()) {
