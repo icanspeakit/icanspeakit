@@ -24,4 +24,13 @@ export default defineCourse({
     ogLocale: { de: 'de_DE', es: 'es_ES', pt: 'pt_BR', it: 'it_IT', ru: 'ru_RU' },
     h1Langs: ['de'],
   },
+  // The layout shell (@icanspeak/ui): the course pill, the default title and share card,
+  // the level fragment on the grammar hub (/grammaire#niveau-a1).
+  brand: { pill: 'français', pillLang: 'fr' },
+  seo: {
+    title: 'icanspeak French – learn the French of France for free: DELF, DALF, TCF, TEF',
+    description: 'Learn French as it is spoken in France, from A1 to C1: free grammar, vocabulary and practice for the DELF, the DALF, the TCF and the TEF.',
+    ogAlt: 'icanspeak French – learn the French of France for free',
+  },
+  levelAnchor: 'niveau-',
 });

@@ -24,4 +24,14 @@ export default defineCourse({
     ogLocale: { de: 'de_DE', es: 'es_ES', fr: 'fr_FR', pt: 'pt_BR', it: 'it_IT', ru: 'ru_RU' },
     h1Langs: ['de', 'es'],
   },
+  // The layout shell (@icanspeak/ui): the course pill, the footer logo (the <Wordmark/>
+  // component, as before), the favicon version, the default title and share card, the level
+  // fragment on the grammar hub (/gramatica#nivel-a1).
+  brand: { pill: 'português', pillLang: 'pt-PT', footerLogo: 'wordmark', faviconVersion: '5' },
+  seo: {
+    title: 'icanspeak Portuguese – learn European Portuguese for free: CIPLE and the CAPLE exams',
+    description: 'Learn Portuguese as it is spoken in Portugal, from A1 to C1: free grammar, vocabulary, practice for CIPLE A2 and the other CAPLE exams, and the Portuguese you need for life in Portugal.',
+    ogAlt: 'icanspeak Portuguese – learn European Portuguese for free',
+  },
+  levelAnchor: 'nivel-',
 });

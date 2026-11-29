@@ -24,4 +24,14 @@ export default defineCourse({
     ogLocale: { de: 'de_DE', fr: 'fr_FR', pt: 'pt_BR', es: 'es_ES', ru: 'ru_RU' },
     h1Langs: ['de', 'es'],
   },
+  // The layout shell (@icanspeak/ui): the course pill, the footer logo (the <Wordmark/>
+  // component, as before), the favicon version, the default title and share card, the level
+  // fragment on the grammar hub (/grammatica#livello-a1).
+  brand: { pill: 'italiano', pillLang: 'it', footerLogo: 'wordmark', faviconVersion: '5' },
+  seo: {
+    title: 'icanspeak Italian – learn Italian for free, A1 to C1: CILS, CELI, PLIDA, CERT.IT',
+    description: 'Learn standard Italian from A1 to C1 for life, work and citizenship in Italy: free grammar, vocabulary and practice for CILS, CELI, PLIDA and CERT.IT.',
+    ogAlt: 'icanspeak Italian – learn Italian for free',
+  },
+  levelAnchor: 'livello-',
 });

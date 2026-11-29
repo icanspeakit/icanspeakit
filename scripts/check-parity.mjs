@@ -40,6 +40,17 @@ const tags = (v) => (String(v).match(/<\/?[a-z][a-z0-9]*/gi) ?? []).map((t) => t
 const read = (p) => readFileSync(p);
 const text = (p) => readFileSync(p, "utf8");
 const same = (a, b) => existsSync(a) && existsSync(b) && read(a).equals(read(b));
+// A file of the app as it is built: a stub that moved to a package (`@import "@icanspeak/…"` in CSS,
+// `import X from "@icanspeak/…"` in a component, extract-layout-shell) is read together with the
+// package file it forwards to.
+const shipped = (p) => {
+  if (!existsSync(p)) return "";
+  const own = text(p);
+  const pkgs = [...own.matchAll(/(?:@import|from)\s+"@icanspeak\/([a-z-]+)\/([^"]+)"/g)]
+    .map(([, pkg, rest]) => join(ROOT, "packages", pkg, "src", rest))
+    .filter((f) => /\.(css|astro)$/.test(f) && existsSync(f));
+  return [own, ...pkgs.map(text)].join("\n");
+};
 const files = (dir) => (existsSync(dir) ? readdirSync(dir).filter((f) => statSync(join(dir, f)).isFile()) : []);
 function walk(dir, out = []) {
   if (!existsSync(dir)) return out;
@@ -107,7 +118,7 @@ for (const slug of apps) {
   const norm = (p) => (existsSync(p) ? text(p).replace(/\s+/g, " ").trim() : null);
   if (norm(join(KIT, "tokens.css")) !== norm(join(app, "src/styles/brand-tokens.css"))) err.push("src/styles/brand-tokens.css is not the kit's tokens.css");
   if (norm(join(KIT, "tiles.css")) !== norm(join(app, "src/styles/tiles.css"))) err.push("src/styles/tiles.css is not the kit's tiles.css");
-  const globalCss = existsSync(join(app, "src/styles/global.css")) ? text(join(app, "src/styles/global.css")) : "";
+  const globalCss = shipped(join(app, "src/styles/global.css"));
   if (!/^@import "\.\/brand-tokens\.css";/m.test(globalCss)) err.push('src/styles/global.css does not start by importing "./brand-tokens.css"');
   const root = globalCss.match(/:root\s*\{[\s\S]*?\n\}/)?.[0] ?? "";
   for (const [token, want] of [["--brand-blue", "#172a6e"], ["--accent", "#ffc21a"]]) {
@@ -132,7 +143,7 @@ for (const slug of apps) {
   if (isStub) {
     if (!same(HUB_ANALYTICS, join(ROOT, "packages/core/src/analytics.js"))) err.push("packages/core/src/analytics.js differs from apps/hub/src/lib/analytics.js");
   } else if (!same(HUB_ANALYTICS, appAnalytics)) err.push("src/lib/analytics.js differs from apps/hub/src/lib/analytics.js");
-  const layout = existsSync(join(app, "src/layouts/Layout.astro")) ? text(join(app, "src/layouts/Layout.astro")) : "";
+  const layout = shipped(join(app, "src/layouts/Layout.astro"));
   const configSrc = existsSync(join(app, "src/course/config.js")) ? text(join(app, "src/course/config.js")) : "";
   const idFromConfig = configSrc.includes(`id: '${slug}'`) && /<ConsentBanner\s+privacyHref=/.test(layout) && layout.includes("initAnalytics(consentBox.dataset.app)");
   if (!idFromConfig && !layout.includes(`initAnalytics("${slug}")`) && !layout.includes(`<ConsentBanner app="${slug}"`)) err.push(`Layout.astro does not start analytics as "${slug}" (initAnalytics("${slug}"), or ConsentBanner with the id from src/course/config.js)`);

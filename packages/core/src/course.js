@@ -25,6 +25,9 @@
  *                                is on; null where the course does not offer its own language as UI
  * @property {CourseFeatures} features  per-course switches that keep today's behaviour where the copies diverged
  * @property {EntryPagesConfig} [entryPages]  the entry pages per language (integrations/entry-pages.mjs)
+ * @property {BrandConfig} brand  the course lockup and head assets of the layout shell (@icanspeak/ui)
+ * @property {SeoConfig} seo      the layout's default title, description and share-card text
+ * @property {string} levelAnchor the prefix of a level's fragment on the grammar hub ("nivel-" → /gramatica#nivel-a1)
  *
  * The course's URLs (slug tables and the named section paths such as progress, account, quizHost)
  * are not here but in `src/course/routes.js` (shape: RouteTables in ./routes.js).
@@ -49,6 +52,43 @@
  *                                     form; off = the home keeps its slash). English, French.
  * @property {boolean} [entryLd]       entry pages: a copy's JSON-LD gets its language, URL, title and FAQ.
  *                                     English, French, Spanish.
+ * @property {boolean} [learnShellNoBase] LearnShell.astro (progress page): the rows' links and rule HTML
+ *                                     without the base path, the address bar written without it (latent bugs:
+ *                                     the links leave the course). English. Off = withBase()/rebaseHtml().
+ * @property {boolean} [routeWithBase] Layout.astro: the canonical / og:url / hub-photo route keeps the base
+ *                                     path (the home's canonical without its slash, a canonical on /404).
+ *                                     English. Off = the path without the base, as in the other four.
+ * @property {boolean} [htmlDataBase]  Layout.astro: `data-base` (the base path) on <html>. English.
+ * @property {boolean} [clickNoBaseNet] Layout.astro: the inline click handler without the safety net that
+ *                                     puts the base in front of a root-absolute href a script wrote (the older
+ *                                     handler). English. Off = with the net, as in the other four.
+ * @property {boolean} [navActiveNoBase] SiteNav.astro: the progress / step-by-step icons compare the path WITH
+ *                                     the base, so they are never marked aria-current (a latent bug). English.
+ *                                     Off = stripBase(), as in the other four.
+ */
+
+/**
+ * The course lockup ("i canspeak!" wordmark + the yellow course pill) and the head assets.
+ * @typedef {object} BrandConfig
+ * @property {string} pill        the pill's text, the course language's own name in lower case ("español")
+ * @property {string} pillLang    the pill's lang attribute ("es", "pt-PT")
+ * @property {boolean} [forkLogo] the course has no lockup of its own yet: Header shows the German fork's
+ *                                logo (public/assets/logo.png), the phone drawer the bare wordmark. English.
+ * @property {'lockup' | 'wordmark'} [footerLogo]  SiteFooter's logo: "lockup" (default: light and dark
+ *                                wordmark written out, slim footer too, ES/FR/EN) or "wordmark" (the
+ *                                <Wordmark/> component, the slim footer with the light wordmark only, IT/PT)
+ * @property {string} [faviconVersion]  the `?v=` of the favicon links (default "3"; "5" in IT/PT)
+ * @property {string[]} [fontPreload]   the fonts preloaded in <head>, in order (file names under
+ *                                public/fonts/icanspeak/, without .woff2); default Inter 400, then Fraunces 900
+ */
+
+/**
+ * @typedef {object} SeoConfig
+ * @property {string} title        Layout's default <title> (pages without their own)
+ * @property {string} description  Layout's default meta description
+ * @property {string} ogAlt        og:image:alt of the default share card
+ * @property {string[]} [titleSuffixes]  the suffixes cut from a title for the page's name in the breadcrumb
+ *                                 JSON-LD (default [`icanspeak <name>`, "icanspeak"])
  */
 
 /**
@@ -76,11 +116,18 @@ export function defineCourse(config) {
     problems.push(`siteOrigin: "${config.siteOrigin}" must be an origin with no trailing slash`);
   if (config?.courseLang != null && (typeof config.courseLang !== 'string' || !/^[a-z]{2,3}$/.test(config.courseLang)))
     problems.push(`courseLang: "${config.courseLang}" must be a language code or null`);
+  for (const key of ['pill', 'pillLang']) if (typeof config?.brand?.[key] !== 'string' || !config.brand[key]) problems.push(`brand.${key}: missing`);
+  if (config?.brand?.footerLogo != null && !['lockup', 'wordmark'].includes(config.brand.footerLogo))
+    problems.push(`brand.footerLogo: "${config.brand.footerLogo}" must be "lockup" or "wordmark"`);
+  for (const key of ['title', 'description', 'ogAlt']) if (typeof config?.seo?.[key] !== 'string' || !config.seo[key]) problems.push(`seo.${key}: missing`);
+  if (typeof config?.levelAnchor !== 'string' || !/^[a-z-]+$/.test(config.levelAnchor)) problems.push('levelAnchor: missing (e.g. "nivel-")');
   if (config && 'touchpoints' in config)
     problems.push('touchpoints: moved to sections.progress / sections.vocabulary in src/course/routes.js');
   if (problems.length) throw new Error(`course config invalid:\n  ${problems.join('\n  ')}`);
   return Object.freeze({
     ...config,
     features: Object.freeze({ ...(config.features ?? {}) }),
+    brand: Object.freeze({ footerLogo: 'lockup', faviconVersion: '3', fontPreload: ['inter-latin-400-normal', 'fraunces-latin-900-normal'], ...config.brand }),
+    seo: Object.freeze({ titleSuffixes: [`icanspeak ${config.name}`, 'icanspeak'], ...config.seo }),
   });
 }

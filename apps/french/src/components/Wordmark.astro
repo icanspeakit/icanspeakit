@@ -1,19 +1,6 @@
 ---
-// The course lockup from the icanspeak kit (docs/brand/BRAND.md §1): the "i canspeak!" wordmark
-// plus the yellow "español" course pill, as in the header (SiteNav .isk-lockup). The wordmark
-// comes as a light and a dark SVG (white letters), one of which global.css hides by theme
-// (.wordmark-img--*); the logo is never recoloured. `onDark` is for a band that is dark in both
-// themes (the footer): always the dark one. A parent's `… img { height }` rule sizes the
-// wordmark as before; the pill follows that height (.wordmark-lockup in global.css).
-interface Props {
-  alt?: string;
-  onDark?: boolean;
-  class?: string;
-}
-const { alt = "icanspeak French", onDark = false, class: cls } = Astro.props;
+// Moved to the shared engine: packages/ui/src/components/Wordmark.astro (@icanspeak/ui, docs/shared-engine/PLAN.md).
+// This stub keeps the old import path working; course values come from src/course/config.js.
+import Wordmark from "@icanspeak/ui/components/Wordmark.astro";
 ---
-<span class:list={["wordmark", "wordmark-lockup", { "wordmark--on-dark": onDark }]}>
-  <img class:list={["wordmark-img--light", cls]} src="/logos/icanspeak-wordmark.svg" alt={alt} width="1094" height="227" />
-  <img class:list={["wordmark-img--dark", cls]} src="/logos/icanspeak-wordmark-dark.svg" alt={alt} width="1094" height="227" />
-  <span class="isk-pill wordmark-pill" lang="fr" aria-hidden="true">français</span>
-</span>
+<Wordmark {...Astro.props} />

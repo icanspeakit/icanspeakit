@@ -19,10 +19,29 @@ export default defineCourse({
   courseLang: null,
   // Switches documented in packages/core/src/course.js (CourseFeatures).
   // touchpointsNoBase: English's hint links had no base path; kept as it was (fix: drop the switch).
-  features: { touchpointsNoBase: true, entrySwitcher: true, entrySlashFree: true, entryLd: true },
+  // htmlDataBase … learnShellNoBase: English's layout shell as it was (data-base is harmless; the
+  // others are latent base-path bugs: the older click handler, the dead active state of the
+  // progress / step-by-step icons, the canonical built with the base, the progress page's links
+  // without it. Fix = drop the switch; see the extract-layout-shell report).
+  features: {
+    touchpointsNoBase: true, entrySwitcher: true, entrySlashFree: true, entryLd: true,
+    htmlDataBase: true, clickNoBaseNet: true, navActiveNoBase: true, routeWithBase: true, learnShellNoBase: true,
+  },
   // Entry pages per language (packages/core/src/integrations/entry-pages.mjs).
   entryPages: {
     ogLocale: { es: 'es_LA', pt: 'pt_BR', vi: 'vi_VN', hi: 'hi_IN', id: 'id_ID', ru: 'ru_RU' },
     h1Langs: ['de'],
   },
+  // The layout shell (@icanspeak/ui). English kept the fork's logo (public/assets/logo.png) in
+  // the header and the phone drawer, preloads Fraunces first, and strips only its own suffix
+  // from page titles; its palette stays in src/styles/global.css + the theme rules in the
+  // shell CSS stubs (nav, site-nav, mobile, mobile3).
+  brand: { pill: 'english', pillLang: 'en', forkLogo: true, fontPreload: ['fraunces-latin-900-normal', 'inter-latin-400-normal'] },
+  seo: {
+    title: 'icanspeak English – practise English for free: Cambridge, IELTS, Trinity',
+    description: 'Learn English with real classroom material: free practice for Cambridge English, IELTS, Trinity ISE and the Life in the UK test.',
+    ogAlt: 'icanspeak English – learn English for free',
+    titleSuffixes: ['icanspeak English'],
+  },
+  levelAnchor: 'level-',
 });
