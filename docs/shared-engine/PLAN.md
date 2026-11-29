@@ -65,6 +65,26 @@ English keeps its own `global.css` (palette and pre-kit rules) and restates its 
 CSS stubs. Note for later items: Astro orders a page's CSS by import depth, so a component behind a
 stub moves its stylesheet's position; equivalence is checked rule by rule (same rules, no element
 matched by two swapped rules of equal specificity), not by byte-identical CSS.
+`extract-language-plugins` (2026-11-29, partial: the full build timed out twice at 40 min on a loaded
+machine; every touched function was checked old-vs-new in Node over each course's data, and Italian's
+completed build has no HTML difference, see `reports/extract-language-plugins.md`): the plugin contract is `@icanspeak/core/language.js`
+(`definePlugin(kind, impl)`: defaults for a new course + shape check; kinds `articles`, `answer`,
+`typography`, `audioSlug`, `conjugation`, `pronunciation`, `writing`, `grammar`, `gap`) with the engine
+factories whose five copies differed only in plugin data: `createAnswerMatch` (answerMatch.js),
+`createAudioSlug` (audioSlug.js), `createExampleGap` (exampleGap.js), `melodyTypeOf`
+(satzmelodie.js). Each course's language code moved **unchanged** into `src/course/<kind>.js`
+(default export = the plugin, named exports = the old helpers): FR/IT `articles.js` + `generoDrill.js`
++ lexicon `spokenForm`/`pluralArticle` (IT: `isIt`, lexicon plural renamed `nounPluralArticle`, drill
+plural `drillPluralArticle`), ES/PT the same from `lexicon.js`/`generoDrill.js`, EN `["a","an","some"]`
++ `spokenForm`; `verbtabellenCore.js` whole (EN: persons and regular forms of `verbtabellen.js`); the
+question words of `satzmelodie.js`; `schreibKorrektur.js`'s own rules, `wordRange` and LanguageTool code;
+`grammarWorkspace.js` fold, SUBORD/PRON, `lowW`, `swapClauses(words, hint, bare)` and
+`practiceWorkspace.js` article colour/lang; worksheet `joinWords`. Old modules are stubs or read the
+plugin. German/Spanish leftovers in a course's language code are kept as they were (listed in
+`reports/extract-language-plugins.md`); fixing them is content work, one plugin file each.
+`check-engine` (5) checks every course has all nine and they load in Node. Later items take a plugin
+instead of a course switch: games read `articles`, the grammar workspace `answer`/`grammar`, audio
+`audioSlug`, pronunciation `pronunciation` (patterns.ts and the sound tips still to move there).
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their
