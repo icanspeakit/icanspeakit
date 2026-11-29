@@ -1,0 +1,96 @@
+{
+  "about": "The conjugation trainer at /grammar/conjugation-trainer (port of deutschacademy's Konjugationstrainer, engine in @icanspeak/learn/conjugation/*, English verb engine in src/course/conjugationTrainer.js). Verbs: every verb of the lexicon with forms, shipped by /grammar/conjugation-trainer/verbs.json. `tenses` are the tense chips (labels are English grammar terms and stay English). `packs`: per tense, from simple to specific; `tag` is the verb's pattern in that tense (conjugationTrainer.js tags). A verb sits in the LAST pack of its tense that fits, so phrasal verbs go last. `mixed` is every verb of the chosen level. `rules`: the Rule drawer per tense, English like the rule boxes on the verb tables.",
+  "levels": ["A1", "A2", "B1", "B2", "C1", "C2"],
+  "sessionSize": 12,
+  "sprintSeconds": 60,
+  "tenses": {
+    "present": { "label": "Present simple" },
+    "past": { "label": "Past simple" },
+    "perfect": { "label": "Present perfect" },
+    "continuous": { "label": "Present continuous" }
+  },
+  "packs": [
+    { "id": "mixed", "tense": "*", "name": "All mixed", "example": "" },
+    { "id": "pr-s", "tense": "present", "tag": "s", "name": "he/she/it + -s", "example": "she works, he plays" },
+    { "id": "pr-es", "tense": "present", "tag": "es", "name": "he/she/it + -es", "example": "she watches, he goes" },
+    { "id": "pr-ies", "tense": "present", "tag": "ies", "name": "y becomes -ies", "example": "she studies, he tries" },
+    { "id": "pr-irr", "tense": "present", "tag": "irr", "name": "be and have", "example": "I am, she is, he has" },
+    { "id": "pr-phrasal", "tense": "present", "tag": "phrasal", "name": "Phrasal verbs", "example": "she gets up, he finds out" },
+    { "id": "pa-ed", "tense": "past", "tag": "ed", "name": "Regular: + -ed", "example": "worked, played" },
+    { "id": "pa-d", "tense": "past", "tag": "d", "name": "Regular: -e + -d", "example": "liked, lived" },
+    { "id": "pa-ied", "tense": "past", "tag": "ied", "name": "Regular: y becomes -ied", "example": "studied, tried" },
+    { "id": "pa-double", "tense": "past", "tag": "double", "name": "Regular: double consonant", "example": "stopped, travelled" },
+    { "id": "pa-aaa", "tense": "past", "tag": "aaa", "name": "Irregular: no change", "example": "put, cut, let" },
+    { "id": "pa-abb", "tense": "past", "tag": "abb", "name": "Irregular: one new form", "example": "bought, made, said" },
+    { "id": "pa-aba", "tense": "past", "tag": "aba", "name": "Irregular: came, ran, became", "example": "come – came – come" },
+    { "id": "pa-abc", "tense": "past", "tag": "abc", "name": "Irregular: three forms", "example": "took, went, wrote" },
+    { "id": "pa-phrasal", "tense": "past", "tag": "phrasal", "name": "Phrasal verbs", "example": "got up, found out" },
+    { "id": "pf-ed", "tense": "perfect", "tag": "ed", "name": "Regular: + -ed", "example": "has worked, have played" },
+    { "id": "pf-d", "tense": "perfect", "tag": "d", "name": "Regular: -e + -d", "example": "has liked, have lived" },
+    { "id": "pf-ied", "tense": "perfect", "tag": "ied", "name": "Regular: y becomes -ied", "example": "has studied, have tried" },
+    { "id": "pf-double", "tense": "perfect", "tag": "double", "name": "Regular: double consonant", "example": "has stopped, have travelled" },
+    { "id": "pf-aaa", "tense": "perfect", "tag": "aaa", "name": "Irregular: no change", "example": "has put, have cut" },
+    { "id": "pf-abb", "tense": "perfect", "tag": "abb", "name": "Irregular: participle = past", "example": "has bought, have made" },
+    { "id": "pf-aba", "tense": "perfect", "tag": "aba", "name": "Irregular: participle = base form", "example": "has come, have run" },
+    { "id": "pf-abc", "tense": "perfect", "tag": "abc", "name": "Irregular: own participle", "example": "has taken, have gone" },
+    { "id": "pf-phrasal", "tense": "perfect", "tag": "phrasal", "name": "Phrasal verbs", "example": "has got up, have found out" },
+    { "id": "co-ing", "tense": "continuous", "tag": "ing", "name": "+ -ing", "example": "is working, are playing" },
+    { "id": "co-e", "tense": "continuous", "tag": "drop-e", "name": "-e falls away", "example": "is making, are living" },
+    { "id": "co-double", "tense": "continuous", "tag": "double", "name": "Double consonant", "example": "is stopping, are running" },
+    { "id": "co-ie", "tense": "continuous", "tag": "ying", "name": "-ie becomes -y", "example": "is lying, are dying" },
+    { "id": "co-phrasal", "tense": "continuous", "tag": "phrasal", "name": "Phrasal verbs", "example": "is getting up, are finding out" }
+  ],
+  "rules": {
+    "present": {
+      "intro": "The present simple is for habits, routines and things that are always true: I work in a shop. She lives in Leeds.",
+      "points": [
+        { "head": "I, you, we, they", "text": "The base form, the verb as it is in the dictionary: I work, they play." },
+        { "head": "he, she, it", "text": "Add -s: she works. After s, sh, ch, x, z and o: -es: he watches, she goes. Consonant + y: -ies: he studies (but she plays)." },
+        { "head": "be and have", "text": "be: I am, he/she/it is, you/we/they are. have: he/she/it has." },
+        { "head": "Phrasal verbs", "text": "Only the verb changes, the particle stays: she gets up, he finds out." }
+      ],
+      "links": [
+        { "href": "/present-simple", "label": "Present simple" },
+        { "href": "/grammar/verbs", "label": "Verb tables" }
+      ]
+    },
+    "past": {
+      "intro": "The past simple is for finished actions at a time in the past: I worked yesterday. She went home at six.",
+      "points": [
+        { "head": "One form for everyone", "text": "I worked, she worked, they worked. Only be has two forms: I/he/she/it was, you/we/they were." },
+        { "head": "Regular verbs", "text": "Add -ed: worked. Ending in -e: only -d: liked. Consonant + y: -ied: studied. One short vowel + one consonant: double it: stopped. British English: travelled (US: traveled)." },
+        { "head": "Irregular verbs", "text": "No rule: learn the three forms together: go – went – gone, buy – bought – bought, put – put – put." },
+        { "head": "Phrasal verbs", "text": "Only the verb changes: got up, woke up, found out." }
+      ],
+      "links": [
+        { "href": "/past-simple", "label": "Past simple" },
+        { "href": "/grammar/irregular-verbs", "label": "Irregular verbs" }
+      ]
+    },
+    "perfect": {
+      "intro": "The present perfect connects the past with now: I have finished (it is done now). She has been to Spain (at some time in her life).",
+      "points": [
+        { "head": "have or has", "text": "have + past participle: I have worked. he/she/it: has: she has worked. Short forms: I've, she's." },
+        { "head": "Regular verbs", "text": "The participle is the same as the past simple: worked, liked, studied, stopped." },
+        { "head": "Irregular verbs", "text": "Some participles are the past form (bought, made), some the base form (come, run), many have a form of their own: gone, taken, written. US English also says gotten." },
+        { "head": "gone or been", "text": "She has gone to Spain: she is there now. She has been to Spain: she went and came back." }
+      ],
+      "links": [
+        { "href": "/present-perfect", "label": "Present perfect" },
+        { "href": "/grammar/irregular-verbs", "label": "Irregular verbs" }
+      ]
+    },
+    "continuous": {
+      "intro": "The present continuous is for actions happening now or around now: I am working. They are watching TV.",
+      "points": [
+        { "head": "am, is, are + -ing", "text": "I am working, she is working, you/we/they are working. Short forms: I'm, she's, they're." },
+        { "head": "Spelling", "text": "Ending in -e: the e falls away: make – making. One short vowel + one consonant: double it: stop – stopping. -ie becomes -y: lie – lying." },
+        { "head": "Not with every verb", "text": "Verbs for states, not actions, are rarely used in the continuous: I know (not I am knowing), she likes, they want. The trainer leaves them out." }
+      ],
+      "links": [
+        { "href": "/present-continuous", "label": "Present continuous" },
+        { "href": "/grammar/verbs", "label": "Verb tables" }
+      ]
+    }
+  }
+}

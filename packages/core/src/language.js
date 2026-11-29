@@ -71,6 +71,9 @@
  * @property {((inf: string) => string[]) | null} regularPraet  past (preterite) forms of a regular verb
  * @property {((inf: string) => string) | null} regularP2       past participle of a regular verb
  * @property {((file: any) => any[]) | null} buildAll  every verb of src/data/verbtabellen.json to its table rows (not EN)
+ * @property {object | null} trainer  the typed conjugation trainer's verb engine (@icanspeak/learn/conjugation/*):
+ *   { lang, speech, keys, persons, gridRows, tenses, buildVerbs, formsOf, slotsOf, slotWeight, check, why,
+ *   cardTable, answerText }; null = the course has no typed trainer (EN: src/course/conjugationTrainer.js)
  */
 
 /**
@@ -121,7 +124,7 @@ export const DEFAULTS = Object.freeze({
   answer: { normalize: lower, polite: null, withoutAccents: null },
   typography: { joinWords: (words) => words.join(" ").replace(/\s+([.,!?;:])/g, "$1") },
   audioSlug: { letterMap: {} },
-  conjugation: { persons: [], regularPraes: null, regularPraet: null, regularP2: null, buildAll: null },
+  conjugation: { persons: [], regularPraes: null, regularPraet: null, regularP2: null, buildAll: null, trainer: null },
   pronunciation: { questionWords: never, questionPrepositions: null, wordSplit: /\s+/ },
   writing: {
     languageTool: null,
@@ -157,7 +160,7 @@ const SHAPE = {
   answer: { normalize: "fn", polite: "re?", withoutAccents: "fn?" },
   typography: { joinWords: "fn" },
   audioSlug: { letterMap: "map" },
-  conjugation: { persons: "list", regularPraes: "fn?", regularPraet: "fn?", regularP2: "fn?", buildAll: "fn?" },
+  conjugation: { persons: "list", regularPraes: "fn?", regularPraet: "fn?", regularP2: "fn?", buildAll: "fn?", trainer: "obj?" },
   pronunciation: { questionWords: "re", questionPrepositions: "re?", wordSplit: "re" },
   writing: { languageTool: "str?", ownRules: "fn", wordRange: "fn" },
   grammar: { foldForDistance: "fn", subordinators: "set", pronouns: "set", lowerWord: "fn", swapClauses: "fn", articleColour: "fn", articleLang: "str" },
@@ -170,6 +173,7 @@ const IS = {
   list: (v) => Array.isArray(v),
   map: (v) => v != null && typeof v === "object" && !Array.isArray(v) && Object.values(v).every((x) => typeof x === "string"),
   str: (v) => typeof v === "string",
+  obj: (v) => v != null && typeof v === "object" && !Array.isArray(v),
 };
 
 /**

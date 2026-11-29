@@ -27,4 +27,7 @@ export function regularPraet(inf) {
 }
 export const regularP2 = (inf) => pastEd(inf);
 
-export default definePlugin("conjugation", { persons: PERSONS, regularPraes, regularPraet, regularP2 });
+// The conjugation trainer's verb engine (forms, slots, checking, explanations): conjugationTrainer.js.
+import { trainer } from "./conjugationTrainer.js";
+
+export default definePlugin("conjugation", { persons: PERSONS, regularPraes, regularPraet, regularP2, trainer });

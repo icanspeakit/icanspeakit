@@ -43,6 +43,16 @@ import { meldenLinkHtml, onMeldenClick } from "./meldung.js";
 import { cleanRef, fingerprint } from "./meldungRef.js";
 import { withBase } from "./paths.js";
 import { currentPath } from "./paths.js";
+// "Conjugation" under a verb card, with "Practise conjugating" into the trainer (port-konjugation).
+import { cardConjugationHtml } from "@icanspeak/learn/conjugation/card.js";
+import conjugationPlugin from "../course/conjugation.js";
+import conjugationData from "../data/conjugation-trainer.json";
+import { t as uiT } from "./uiText.js";
+const conjugationHtml = (card) => cardConjugationHtml(card, conjugationPlugin.trainer, {
+  href: (id) => withBase(`/grammar/conjugation-trainer?verb=${encodeURIComponent(id)}`),
+  tenseLabel: (id) => conjugationData.tenses[id]?.label ?? id,
+  t: uiT,
+});
 
 export function mountWortschatzApp(els, cards, langList, { onAnswer, onSessionStart, canContinue } = {}) {
   const { tabsEl, langTabsEl, deckChip, counterEl, contentEl, eyebrowEl } = els;
@@ -1300,7 +1310,8 @@ export function mountWortschatzApp(els, cards, langList, { onAnswer, onSessionSt
         ${pos ? `<a class="vt-info-pos vt-info-pos--${escapeHtml(card.pos)}" href="${escapeHtml(posHref(card))}">${escapeHtml(pos)}</a>` : ""}
         ${ex}
       </div>
-      ${pos ? waHtml(card) : ""}`;
+      ${pos ? waHtml(card) : ""}
+      ${conjugationHtml(card)}`;
   }
 
   /* The "Auf Deutsch" front is often a gap sentence ("Es ist kalt. … dir bitte die Jacke
