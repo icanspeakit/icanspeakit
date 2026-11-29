@@ -101,6 +101,19 @@ stubs at the old paths. The course's part is `src/course/progress.js`: `pageRef`
 moved unchanged), `recentPath` (English: `englishPath` for old recents, else null) and `examLabelKeys`.
 nextStep reads `sections.placementTest/exercises/grammar` and `levelAnchor`. English-only switches
 `progressNoBase` (latent base-path bugs kept) and `mistakesNoLang`.
+`extract-cards-srs` (lane se-learn, 2026-11-29, done; check-parity and check-engine ok, lexicon checked old
+against new in Node per course, the course builds are left to the lane's next full build):
+`wortschatz-app`, `VokabelTrainer`, `LernsetPicker`, `deckSwap`, `cardLangPicker`, `vokabelFoto/*`
+and the `bildkarten/*` drawings in `@icanspeak/learn` (`srs`, `srsSync`, `glossen`, `lernsets`,
+`cardLangGloss` were already there), stubs at the old paths. `lexicon.js` is the Node-safe factory
+`createLexicon(options)`: each course's `src/lib/lexicon.js` imports its level files and sidecars and
+passes its noun rules (`cardGender`, `cardNounExtra`) and keeps its own extras (`SPANISH_LEVELS` …,
+re-exported article helpers). The course's part of the trainer is `src/course/cards.js` (slugs,
+deckSwap's `trainerRoute`, the side list's driving/business decks, French article helpers, English's
+phrasal-verb chip); course-language text gets `brand.pillLang`. English-only switches `cardsFork`
+(the German fork's trainer: "Erklärung auf Deutsch", lang="de" labels) and `cardsNoBase` (latent
+base-path bugs). `vokabeltrainer.css` (course palette/article colours) and `lernsetKeywords.js`
+(search data) stay in the apps.
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their

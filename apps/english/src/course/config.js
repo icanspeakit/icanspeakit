@@ -28,6 +28,8 @@ export default defineCourse({
     htmlDataBase: true, clickNoBaseNet: true, navActiveNoBase: true, routeWithBase: true, learnShellNoBase: true,
     // progressNoBase, mistakesNoLang: English's progress family as it was (extract-progress report).
     progressNoBase: true, mistakesNoLang: true,
+    // cardsFork, cardsNoBase: English's flashcard trainer as it was (extract-cards-srs report).
+    cardsFork: true, cardsNoBase: true,
   },
   // Entry pages per language (packages/core/src/integrations/entry-pages.mjs).
   entryPages: {

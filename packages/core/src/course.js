@@ -76,6 +76,16 @@
  *                                     the totals for the home-page block, and merge a signed-in learner's
  *                                     days with public.lern_tage. Off in every course until Edgar applies
  *                                     the lern_zaehler / lern_tage migrations (port-lernzaehler).
+ * @property {boolean} [cardsFork]     cards family (@icanspeak/learn wortschatz-app, VokabelTrainer, LernsetPicker,
+ *                                     cardLangPicker): the German fork's trainer as it was: the "Erklärung auf
+ *                                     Deutsch" toggle (card language "de"), lang="de" and German labels on the
+ *                                     course-language text ("oder auch:", the "Deutsch" side), "Level" (not
+ *                                     "Stufe") and no i18n key on the side list, the print link based at build
+ *                                     time. English. Off = the Romance courses' trainer (lang = brand.pillLang).
+ * @property {boolean} [cardsNoBase]   cards family: the gloss/lexicon fetches, deckSwap's fetch and address bar,
+ *                                     the trainer's address bar and pictures, the class-chip link, the side
+ *                                     list's recent rows and the sign-in `next` without the base path (latent
+ *                                     bugs). English. Off = withBase()/stripBase(), as in the other four.
  */
 
 /**
