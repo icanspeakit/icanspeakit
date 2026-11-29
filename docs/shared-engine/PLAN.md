@@ -53,6 +53,18 @@ legacy redirects have two list formats (`split`: French, `flat` with folder grou
 give astro.config.mjs its `redirects` too (`astroRedirects()`); the plugin is optional, English keeps
 its German→English layer in `routes.js` + astro.config.mjs. Old vs new modules ran on each course's
 last build: byte-identical output.
+`extract-layout-shell` (2026-11-29, partial: the full build timed out twice on a loaded machine, see
+`reports/extract-layout-shell.md`): `Layout.astro` (`packages/ui/src/layouts/`), `LearnShell`,
+`SiteNav`, `NavDrawer`, `SiteFooter`, `CourseBar`, `Header`, `Wordmark`, `PartOfIcanspeak` and the
+`global/nav/site-nav/mobile/mobile3` CSS in `@icanspeak/ui`, stubs at the old paths. New config:
+`brand { pill, pillLang, forkLogo, footerLogo, faviconVersion, fontPreload }`, `seo { title,
+description, ogAlt, titleSuffixes }`, `levelAnchor`; English-only switches `htmlDataBase`,
+`clickNoBaseNet`, `navActiveNoBase`, `routeWithBase`, `learnShellNoBase` (latent base-path bugs kept,
+fix = drop the switch). LearnShell's sections literal (course content) is `src/course/learnShell.js`.
+English keeps its own `global.css` (palette and pre-kit rules) and restates its values in the shell
+CSS stubs. Note for later items: Astro orders a page's CSS by import depth, so a component behind a
+stub moves its stylesheet's position; equivalence is checked rule by rule (same rules, no element
+matched by two swapped rules of equal specificity), not by byte-identical CSS.
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their
