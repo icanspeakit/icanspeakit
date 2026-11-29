@@ -21,6 +21,8 @@
 // native speaker on a real mic scored around 50, because a calmer voice with the right
 // melody looked as different as another sentence. See the calibration note at toScore.
 import { PitchDetector } from "pitchy";
+import { melodyTypeOf } from "@icanspeak/core/language.js";
+import pronunciation from "../course/pronunciation.js";
 import { withBase } from "./paths.js";
 
 const HOP_S = 0.01;          // 10 ms between frames
@@ -28,16 +30,11 @@ const WIN = 2048;            // ~43 ms at 48 kHz: long enough for a low male voi
 const MIN_HZ = 60;
 const MAX_HZ = 500;
 const MIN_CLARITY = 0.85;
-// English wh-words, with the contracted forms: the first word is read without its
-// apostrophe ("What's" → "Whats").
-const W_WORDS = /^(what|whats|when|whens|where|wheres|who|whos|whom|whose|which|why|whys|how|hows)$/i;
 
-/** "ja-nein" (voice goes up), "w-frage" and "aussage" (voice goes down). */
+/** "ja-nein" (voice goes up), "w-frage" and "aussage" (voice goes down). The question words
+ *  are the course's (src/course/pronunciation.js). */
 export function melodyType(text) {
-  const t = text.trim();
-  if (!t.endsWith("?")) return "aussage";
-  const first = t.split(/\s+/)[0].replace(/[^\p{L}]/gu, "");
-  return W_WORDS.test(first) ? "w-frage" : "ja-nein";
+  return melodyTypeOf(text, pronunciation);
 }
 
 // Loudness gates, relative to the take's own loudest frame, so they behave the same on a

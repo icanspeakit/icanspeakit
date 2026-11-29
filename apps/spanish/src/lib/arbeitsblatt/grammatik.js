@@ -11,6 +11,7 @@
 import { shuffle, LETTERS, answersOf } from "./seed.js";
 import { isReviewed } from "../topicStatus.js";
 import { refTopics } from "./nachschlagen.js";
+import typography from "../../course/typography.js";
 
 const mods = import.meta.glob("../../data/grammatik/*.json", { eager: true });
 /** Every topic with a worksheet, drafts included: a draft's page has its „Drucken / PDF“
@@ -32,7 +33,7 @@ function splitGap(prompt) {
 }
 
 /** "Ich habe den Film gesehen ." → "Ich habe den Film gesehen." */
-export const joinWords = (words) => words.join(" ").replace(/\s+([.,!?;:])/g, "$1").replace(/([¿¡])\s+/g, "$1");
+export const { joinWords } = typography; // the course's (src/course/typography.js)
 
 /** The trainer's hint says "Tap/Click X, then Y" — on paper the learner writes a letter
     instead. That first sentence is replaced; anything after it (a tip) stays. */

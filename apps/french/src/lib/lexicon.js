@@ -11,7 +11,7 @@
 import { slugify } from "./audioSlug.js";
 import { wortBild } from "./wortBild.js";
 import { langsFor } from "./languages.js";
-import { GENDERS, genderOf, indefinite, pluralArticle, withArticle } from "./articles.js";
+import { GENDERS, genderOf, indefinite, pluralArticle, withArticle, spokenForm } from "../course/articles.js";
 import a1 from "../content/lexicon/a1.json" with { type: "json" };
 import a2 from "../content/lexicon/a2.json" with { type: "json" };
 import b1 from "../content/lexicon/b1.json" with { type: "json" };
@@ -188,19 +188,10 @@ export function langsOf(cards) {
 /** What a flashcard can be quizzed against: the translations, then the German hints. */
 export const CARD_LANGS = [...TRANSLATION_LANGS, "de"];
 
-/** What the voice says for a word: nouns carry their article, everything else is bare.
- *  One place, because the generator and the page have to agree on the text or the slug
- *  the page asks for is not the slug the file was written under. */
-export const spokenForm = (e) => {
-  if (e.pos !== "noun" || !e.gender) return e.lemma;
-  // le/la journaliste: the voice says one article, the masculine, as a dictionary lists it.
-  if (e.gender === "le/la") return `le ${e.lemma}`;
-  return withArticle(e);
-};
-
 // The article helpers (content-plan §1.4) live in articles.js, which has no imports, so client
 // scripts and validators can use them without the lexicon bundle. Re-exported here.
-export { withArticle, genderOf, indefinite, pluralArticle };
+// spokenForm too (what the voice says for a word).
+export { spokenForm, withArticle, genderOf, indefinite, pluralArticle };
 
 /** Shape of src/data/wortschatz.json: `{ front, note, translations }`. */
 const toCard = (e) => {

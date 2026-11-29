@@ -23,6 +23,7 @@ import { accepts, distinctOptions } from "./answerMatch.js";
 import { exerciseFingerprint, fingerprint, grammarItems } from "./meldungRef.js";
 import { mountZimmer } from "./zimmerUebung.js";
 import { eulerIconSvg } from "./eulerArt.js";
+import grammar from "../course/grammar.js";
 
 // A friendly flag next to the verb hint for items marked `irregular: true` in the topic
 // JSON (sein → sei/seid, sprechen → sprich): the form can't be built from the rule, so
@@ -68,7 +69,7 @@ function optionSet(ex, answers) {
  * look most like it (hätte → hätten, wärst, wäre), which is also the harder, fairer
  * question — the near misses are the ones worth telling apart. */
 const ITEM_CHOICES = 4;
-const fold = (w) => String(w).toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "ss");
+const fold = grammar.foldForDistance; // the course's (src/course/grammar.js)
 function editDistance(a, b) {
   const d = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
@@ -727,23 +728,12 @@ function buildReadings(correct) {
      next tap simply builds on from there. The solution line shows itself after the second
      wrong try; "Lösung zeigen" lays the tiles out in the right order ("Zurücksetzen" retries). */
 const END = /^[.?!]$/;
-const SUBORD = new Set("als wenn weil bevor nachdem während obwohl seit seitdem bis sobald damit falls sodass".split(" "));
-const PRON = new Set("ich du er sie es wir ihr man".split(" "));
+/* The clause swap and the words it knows are the course's (src/course/grammar.js). */
+const SUBORD = grammar.subordinators;
+const PRON = grammar.pronouns;
 const capW = (w) => w[0].toUpperCase() + w.slice(1);
-const lowW = (w) => (w === "Sie" ? w : w[0].toLowerCase() + w.slice(1));
-/** The same sentence with main and subordinate clause swapped, where that is just as right:
-    one comma, a pronoun subject, an adverbial clause (not dass/ob: fronted they sound odd), no
-    pronominal adverb (darauf …) pointing at it, and no hint that asks for one order. */
-function swapClauses(words, hint = "") {
-  if (/zuerst|vorne|am Anfang|beginnt/i.test(hint)) return null;
-  const c = words.indexOf(",");
-  if (c < 1 || words.indexOf(",", c + 1) !== -1) return null;
-  const a = words.slice(0, c), b = words.slice(c + 1);
-  if ([...a, ...b].some((w) => /^dar?(an|auf|aus|bei|für|mit|nach|über|um|von|vor|zu)$/i.test(bare(w)))) return null;
-  if (SUBORD.has(bare(a[0]).toLowerCase()) && b.length >= 2 && PRON.has(bare(b[1]).toLowerCase())) return [capW(b[1]), b[0], ...b.slice(2), ",", lowW(a[0]), ...a.slice(1)];
-  if (a.length >= 2 && PRON.has(bare(a[0]).toLowerCase()) && SUBORD.has(bare(b[0]))) return [capW(b[0]), ...b.slice(1), ",", a[1], lowW(a[0]), ...a.slice(2)];
-  return null;
-}
+const lowW = grammar.lowerWord;
+const swapClauses = (words, hint) => grammar.swapClauses(words, hint, bare);
 /** A sentence ready to build: its tiles (without the closing mark), that mark, and every right order. */
 function prepBuild(sentence) {
   const end = END.test(sentence.correct.at(-1)) ? sentence.correct.at(-1) : "";

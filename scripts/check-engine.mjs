@@ -16,6 +16,8 @@
 //    really serves the config's siteOrigin/basePath.
 // 4. Each course's src/lib/routes.js (factory over src/course/routes.js) loads, and every named
 //    section path (SECTION_PATHS: progress, account, quizHost …) has a page in src/pages.
+// 5. Each course has all nine language plugins (src/course/<kind>.js, kinds in
+//    @icanspeak/core/language.js), each loads in plain Node and default-exports definePlugin(kind, …).
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -183,6 +185,24 @@ for (const app of apps) {
     }
   } catch (e) {
     problems.push(`apps/${app}/src/lib/routes.js: ${e.message}`);
+  }
+}
+
+/* 5. Language plugins (extract-language-plugins): each course has every kind in src/course/<kind>.js,
+ *    it loads in plain Node and default-exports definePlugin(<kind>, …) (which checks its shape). */
+{
+  const { KINDS } = await import(pathToFileURL(join(ROOT, 'packages/core/src/language.js')).href);
+  for (const app of apps) {
+    for (const kind of KINDS) {
+      const file = join(ROOT, 'apps', app, 'src/course', `${kind}.js`);
+      if (!existsSync(file)) { problems.push(`apps/${app}: src/course/${kind}.js missing`); continue; }
+      try {
+        const { default: plugin } = await import(pathToFileURL(file).href);
+        if (plugin?.kind !== kind) problems.push(`apps/${app}/src/course/${kind}.js: default export is not definePlugin("${kind}", …)`);
+      } catch (e) {
+        problems.push(`apps/${app}/src/course/${kind}.js: ${e.message}`);
+      }
+    }
   }
 }
 

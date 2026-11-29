@@ -15,6 +15,7 @@ import { mascotSvg } from "./mascots.js";
 import { flagItems, meldenLinkHtml, onMeldenClick } from "./meldung.js";
 import { itemFingerprint } from "./meldungRef.js";
 import { withBase } from "./paths.js";
+import grammar from "../course/grammar.js";
 
 const KNOWN_DIFFICULTY_ORDER = ["leicht", "mittel", "schwer"];
 const WRONG_ATTEMPTS_BEFORE_REVEAL = 2;
@@ -33,14 +34,12 @@ const HOLD_EXTRA_MS = 2000;
 // wrongFlow, right answer: long enough for Bruno to pop up (a 0.5 s hop) and stay a moment.
 const CORRECT_ADVANCE_DELAY_WRONGFLOW_MS = 1050;
 
-/* The article in its colour, for the noun shown in full after a wrong answer: el and la take the
-   site's two gender colours. */
-const ARTICLE_COLOUR = { el: "der", la: "die" };
+/* The article in its colour, for the noun shown in full after a wrong answer: the course's
+   colours and lang (articleColour, articleLang in src/course/grammar.js). */
 function articleHtml(q) {
-  const cls = ARTICLE_COLOUR[q.answer] ?? "";
-  return `<b class="akk-art${cls ? ` akk-art--${cls}` : ""}" lang="it">${q.answer}</b>`;
+  const cls = grammar.articleColour(q);
+  return `<b class="akk-art${cls ? ` akk-art--${cls}` : ""}" lang="${grammar.articleLang}">${q.answer}</b>`;
 }
-
 function sentenceHtml(prompt) {
   // One left-to-right span: the sentence is a flex row, which a right-to-left interface
   // language would otherwise reorder.

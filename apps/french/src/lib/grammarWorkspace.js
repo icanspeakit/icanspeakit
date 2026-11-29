@@ -23,6 +23,7 @@ import { accepts, accentOnly, distinctOptions } from "./answerMatch.js";
 import { exerciseFingerprint, fingerprint, grammarItems } from "./meldungRef.js";
 import { mountZimmer } from "./zimmerUebung.js";
 import { eulerIconSvg } from "./eulerArt.js";
+import grammar from "../course/grammar.js";
 
 // A friendly flag next to the verb hint for items marked `irregular: true` in the topic
 // JSON (sein → sei/seid, sprechen → sprich): the form can't be built from the rule, so
@@ -69,7 +70,7 @@ function optionSet(ex, answers) {
  * question — the near misses are the ones worth telling apart. */
 const ITEM_CHOICES = 4;
 // Accents folded for the distance only (est → êtes, es, et), never for the check itself.
-const fold = (w) => String(w).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/œ/g, "oe");
+const fold = grammar.foldForDistance; // the course's (src/course/grammar.js)
 function editDistance(a, b) {
   const d = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
@@ -729,36 +730,12 @@ function buildReadings(correct) {
      next tap simply builds on from there. The solution line shows itself after the second
      wrong try; "Lösung zeigen" lays the tiles out in the right order ("Zurücksetzen" retries). */
 const END = /^[.?!]$/;
-/* French (grammar-a1 run, 2026-11-08). Only single-tile conjunctions whose clause reads as
-   well in front as behind: quand, lorsque, si, puisque. Not parce que (two tiles, and fronted it
-   is informal), not comme (it must come first), not que. Elided forms (S'il, Qu'il, Lorsqu'il)
-   are one tile and are left alone. */
-const SUBORD = new Set("quand lorsque si puisque".split(" "));
-const PRON = new Set("je j' tu il elle on nous vous ils elles".split(" "));
+/* The clause swap and the words it knows are the course's (src/course/grammar.js). */
+const SUBORD = grammar.subordinators;
+const PRON = grammar.pronouns;
 const capW = (w) => w[0].toUpperCase() + w.slice(1);
-const lowW = (w) => w[0].toLowerCase() + w.slice(1);
-/** The same sentence with main and subordinate clause swapped, where that is just as right.
-    French writes a comma after a fronted clause and none before a following one:
-      Quand il pleut, je reste à la maison.  ↔  Je reste à la maison quand il pleut.
-    So: a fronted clause (one comma, conjunction first, the main clause starting with a subject
-    pronoun) can move to the end without the comma; a main clause with a pronoun subject and a
-    following clause (no comma) can move behind a fronted one. A hint that asks for one order
-    ("start with …", "first") switches it off. */
-function swapClauses(words, hint = "") {
-  if (/\bfirst\b|\bstart|\bbegin/i.test(hint)) return null;
-  const c = words.indexOf(",");
-  if (c !== -1) {
-    if (c < 2 || words.indexOf(",", c + 1) !== -1) return null;
-    const a = words.slice(0, c), b = words.slice(c + 1);
-    if (SUBORD.has(bare(a[0]).toLowerCase()) && b.length >= 2 && PRON.has(bare(b[0]).toLowerCase())) return [capW(b[0]), ...b.slice(1), lowW(a[0]), ...a.slice(1)];
-    return null;
-  }
-  if (words.length < 4 || !PRON.has(bare(words[0]).toLowerCase())) return null;
-  // Not si here: behind a verb it is often "whether" (Je ne sais pas si elle vient), which can't move.
-  const k = words.findIndex((w, i) => i >= 2 && bare(w) !== "si" && SUBORD.has(bare(w)));
-  if (k === -1 || k > words.length - 3) return null;
-  return [capW(words[k]), ...words.slice(k + 1), ",", lowW(words[0]), ...words.slice(1, k)];
-}
+const lowW = grammar.lowerWord;
+const swapClauses = (words, hint) => grammar.swapClauses(words, hint, bare);
 /** A sentence ready to build: its tiles (without the closing mark), that mark, and every right order. */
 function prepBuild(sentence) {
   const end = END.test(sentence.correct.at(-1)) ? sentence.correct.at(-1) : "";

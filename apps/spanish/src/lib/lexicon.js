@@ -11,6 +11,7 @@
 import { slugify } from "./audioSlug.js";
 import { wortBild } from "./wortBild.js";
 import { langsFor } from "./languages.js";
+import { spokenForm, pluralArticle } from "../course/articles.js";
 import a1 from "../content/lexicon/a1.json" with { type: "json" };
 import a2 from "../content/lexicon/a2.json" with { type: "json" };
 import b1 from "../content/lexicon/b1.json" with { type: "json" };
@@ -194,18 +195,9 @@ export function langsOf(cards) {
 /** What a flashcard can be quizzed against: the translations, then the German hints. */
 export const CARD_LANGS = [...TRANSLATION_LANGS, "de"];
 
-/** What the voice says for a word: nouns carry their article, everything else is bare.
- *  One place, because the generator and the page have to agree on the text or the slug
- *  the page asks for is not the slug the file was written under. */
-export const spokenForm = (e) => {
-  if (e.pos !== "noun" || !e.gender) return e.lemma;
-  if (e.pluralOnly && ["el", "la"].includes(e.gender)) return `${pluralArticle(e)} ${e.plural ?? e.lemma}`;
-  // el/la estudiante: the voice says one article, the masculine, as a dictionary lists it.
-  return `${e.gender === "el/la" ? "el" : e.gender} ${e.lemma}`;
-};
-
-/** los or las for a Spanish noun: from the article, except that el agua is feminine (las aguas). */
-export const pluralArticle = (e) => (e.genus === "f" || e.gender === "la" ? "las" : "los");
+// What the voice says for a word (spokenForm) and a noun's plural article are the course's
+// article rules (src/course/articles.js).
+export { spokenForm, pluralArticle };
 
 /** Shape of src/data/wortschatz.json: `{ front, note, translations }`. */
 const toCard = (e) => {

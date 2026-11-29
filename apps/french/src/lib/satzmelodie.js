@@ -21,6 +21,8 @@
 // native speaker on a real mic scored around 50, because a calmer voice with the right
 // melody looked as different as another sentence. See the calibration note at toScore.
 import { PitchDetector } from "pitchy";
+import { melodyTypeOf } from "@icanspeak/core/language.js";
+import pronunciation from "../course/pronunciation.js";
 import { withBase } from "./paths.js";
 
 const HOP_S = 0.01;          // 10 ms between frames
@@ -28,17 +30,11 @@ const WIN = 2048;            // ~43 ms at 48 kHz: long enough for a low male voi
 const MIN_HZ = 60;
 const MAX_HZ = 500;
 const MIN_CLARITY = 0.85;
-// French question words. est-ce que after one of them still falls (Où est-ce que tu habites ?).
-const W_WORDS = /^(qui|que|qu|quoi|quel|quelle|quels|quelles|où|quand|comment|combien|pourquoi|lequel|laquelle|lesquels|lesquelles)$/i;
-// A question word often comes after a preposition: D'où viens-tu ? À quelle heure ? Depuis quand ?
-const W_PREPOSITIONS = /^(à|a|de|d|depuis|en|avec|pour|jusqu|sur|sans|vers|chez|dans|par)$/i;
 
-/** "ja-nein" (voice goes up), "w-frage" and "aussage" (voice goes down). */
+/** "ja-nein" (voice goes up), "w-frage" and "aussage" (voice goes down). The question words
+ *  are the course's (src/course/pronunciation.js). */
 export function melodyType(text) {
-  const t = text.trim();
-  if (!t.endsWith("?")) return "aussage";
-  const [first, second] = t.split(/[\s'’]+/).map((w) => w.replace(/[^\p{L}]/gu, ""));
-  return W_WORDS.test(first) || (W_PREPOSITIONS.test(first) && W_WORDS.test(second ?? "")) ? "w-frage" : "ja-nein";
+  return melodyTypeOf(text, pronunciation);
 }
 
 // Loudness gates, relative to the take's own loudest frame, so they behave the same on a

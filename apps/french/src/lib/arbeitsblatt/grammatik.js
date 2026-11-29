@@ -11,6 +11,7 @@
 import { shuffle, LETTERS, answersOf } from "./seed.js";
 import { isReviewed } from "../topicStatus.js";
 import { refTopics } from "./nachschlagen.js";
+import typography from "../../course/typography.js";
 
 const mods = import.meta.glob("../../data/grammatik/*.json", { eager: true });
 /** Every topic with a worksheet, drafts included: a draft's page has its „Drucken / PDF“
@@ -33,7 +34,7 @@ function splitGap(prompt) {
 
 /** "Tu viens ce soir ?" from ["Tu", "viens", "ce", "soir", "?"]: French typography, a no-break
     space before ? ! ; : and none before . , */
-export const joinWords = (words) => words.join(" ").replace(/\s+([.,])/g, "$1").replace(/\s+([?!;:])/g, " $1");
+export const { joinWords } = typography; // the course's (src/course/typography.js)
 
 /** What the trainer's hint says for a matching task is about tapping; on paper the learner writes
     a letter. The French hints do not start with "Tap/Click" (checked against src/data/grammatik),
