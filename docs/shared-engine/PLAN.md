@@ -86,6 +86,17 @@ plugin. German/Spanish leftovers in a course's language code are kept as they we
 `check-engine` (5) checks every course has all nine and they load in Node. Later items take a plugin
 instead of a course switch: games read `articles`, the grammar workspace `answer`/`grammar`, audio
 `audioSlug`, pronunciation `pronunciation` (patterns.ts and the sound tips still to move there).
+`extract-live-quiz` done 2026-11-29 (lane se-classroom, quick check): `liveQuiz/{host,player,builder,
+chapters,recordView,sound,questions}`, `quiz.js`, `liveQuizNav.js`, `LiveQuizLink.astro` and
+`styles/quiz-record.css` in `@icanspeak/classroom` (stubs at the old paths; `live-quiz.css` and
+`quiz-builder.css` stay where `extract-identical` put them, `@icanspeak/ui`). New per-course file
+`src/course/liveQuiz.js` (`defineLiveQuiz`, keys in `packages/classroom/src/liveQuiz/course.js`):
+`lang`, `createPath`, `emptySetHint`, the nickname lists (`names`, factory `liveQuiz/nicknames.js`
+applied by the Node-reachable `lib/liveQuiz/names.js` stub), `wortfallenArticle`, and the language
+logic of the quiz chapters as hooks (`verbItems`, `refRow`, `prepRegex`); slugs come from
+`SECTION_PATHS`. `legacy.noBaseLinks` (English) and `legacy.navQuizPaths` (French) keep latent link
+bugs as they were (fix = drop the switch). `chapters.js` gives byte-identical output old vs new in all
+five courses; see `reports/extract-live-quiz.md`.
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their
