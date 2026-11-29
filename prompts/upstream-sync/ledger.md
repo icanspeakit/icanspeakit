@@ -60,7 +60,7 @@ ALREADY = icanspeakit has it. status: open | done | blocked | needs-edgar | -
 | port-search-ux | search: dedupe, sections, partner exercises | cd743c80, 7ff12711, 442fc59a, 38da6d96 | PORT | open | | |
 | port-brief-zeilen | "In short" subtitles as lines | 2807a6a2 | PORT | open | | |
 | port-hub-photos | hub photos whole, faces on top | c559cb4d, f05b909a, 5ddc1090 | PORT | open | | |
-| port-konjugation | conjugation trainer + verb cards | e49c8da4, f7aa37df, 73ac5c1a, 767b62a0, 543c8b23, e97aecac, 29dee1ad, 6b824361, 93faef0b | ADAPT | open | | German verb engine; English needs its own (irregular verbs, tenses) |
+| port-konjugation | conjugation trainer + verb cards | e49c8da4, f7aa37df, 73ac5c1a, 767b62a0, 543c8b23, e97aecac, 29dee1ad, 6b824361, 93faef0b | ADAPT | done | b64902e4 | English only: trainer + card fold-out built once in @icanspeak/learn/conjugation/*, English verb engine = conjugation plugin `trainer` (4 tenses, 1,201 lexicon verbs, irregular packs); /grammar/conjugation-trainer; Romance courses keep their own trainers (could adopt via a `trainer` engine); full build of all 5 passed |
 | port-alphabet-numbers | alphabet + numbers listening pages | 11f0e7d9, fb42007c | ADAPT | open | | English alphabet/NATO spelling + numbers; audio needs TTS → needs-edgar for audio |
 | port-wege | directions (maps) + breakout version | 7956755a, 92d13cbb | ADAPT | open | | maps reusable, phrases English; audio needs TTS |
 | port-front-desk-update | Front Desk (Bürgeramt) layout, film, tap-to-translate | de1ef7e9, 587029e8, f7e6d3ab, 8963332f, 9a50118f | ADAPT | open | | english front-desk is an adapted copy; port layout/film only |
