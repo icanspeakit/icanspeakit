@@ -1,0 +1,141 @@
+---
+// „Teaching ▾“: a page's class tools under one pill (port of deutschacademy LiveMenu,
+// 418c5ca4 … 297d7078). Used by GrammarActions (grammar topics) and RefActions (reference
+// pages). Web only: the Android app's build drops sections.teachers, so the callers leave
+// it out there.
+//   Present           the topic as a slide deck (?mode=present)
+//   Worksheet         the topic's worksheet, answer key on its own page
+//   Live quiz         sections.quizHost?grammar=<chapter>
+//   Pair worksheet    the Tandembogen
+//   Live practice     the class does the exercises on their phones; hidden until [id].astro's
+//                     script shows it (teaching mode, ?ut=1 or a lesson running)
+// Upstream's „Ich unterrichte …“ switch (the account's teacher flag, red/green pill) is not
+// ported: icanspeak has no accounts or integrations, so every tool is open, as before.
+import ws from "../workspaceCourse.js";
+
+interface Props {
+  /** Href of the slide deck. */
+  present?: string;
+  /** Href of the worksheet. */
+  print?: string;
+  /** Href of the live quiz. */
+  quiz?: string;
+  /** Href of the pair worksheet (Tandembogen). */
+  tandem?: string;
+  /** Offer „Live practice“ (shown only where [id].astro unhides it). */
+  liveUebung?: boolean;
+}
+const { present, print, quiz, tandem, liveUebung = false } = Astro.props;
+const others = !!(present || print || quiz || tandem);
+---
+{(others || liveUebung) && (
+<details class="lm-dd" data-lm-live data-lm-only-live={others ? undefined : ""}>
+  <summary class="lm-btn" title="Present, worksheet, live quiz, pair work and live practice for your class" data-i18n-attr="title:lm.teach.title">
+    <span data-i18n="lm.teach">Teaching</span>
+    <svg class="lm-chev" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+  </summary>
+  <div class="lm-panel">
+    {present && (
+      <a class="lm-item" href={present}>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="13" rx="2"/><path d="M12 16v5M8 21h8"/></svg>
+        <span class="lm-item-t"><b data-i18n="ga.present">Present</b><small data-i18n="ga.present.title">The rule and the examples as slides, large for the projector</small></span>
+      </a>
+    )}
+    {print && (
+      <a class="lm-item" href={print}>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
+        <span class="lm-item-t"><b data-i18n={ws.print.key}>{ws.print.text}</b><small data-i18n="lm.print.sub">The exercises with the answer key, to print or save as PDF</small></span>
+      </a>
+    )}
+    {quiz && (
+      <a class="lm-item" href={quiz} target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
+        <span class="lm-item-t"><b data-i18n="pr.quizGrammar">Live quiz</b><small data-i18n="lm.quiz.sub">The class plays along on their phones</small></span>
+      </a>
+    )}
+    {tandem && (
+      <a class="lm-item" href={tandem} target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.3A6.5 6.5 0 0 1 21.5 20"/></svg>
+        <span class="lm-item-t"><b data-i18n="ga.partnerSheet">Pair worksheet</b><small data-i18n="lm.partner.sub">A tandem sheet for two learners</small></span>
+      </a>
+    )}
+    {liveUebung && (
+      <button type="button" class="lm-item" data-live-uebung hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2"/><path d="M7.5 7.5a6.5 6.5 0 0 0 0 9M16.5 7.5a6.5 6.5 0 0 1 0 9"/></svg>
+        <span class="lm-item-t"><b data-i18n="ga.live">Live practice</b><small data-i18n="ga.live.title">The class does these exercises on their phones; you see their progress</small></span>
+      </button>
+    )}
+  </div>
+</details>
+)}
+
+<style>
+  .lm-btn {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px;
+    border: 1px solid var(--border-strong, #ccc); border-radius: 999px; background: var(--surface-card, #fff);
+    color: var(--ink); font-size: .8125rem; font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap;
+  }
+  .lm-btn:hover { border-color: var(--brand-blue, #2563eb); color: var(--brand-blue-dark, #1e3a8a); }
+  .lm-btn:focus-visible { outline: 2px solid var(--brand-blue, #2563eb); outline-offset: 2px; }
+  .lm-dd { position: relative; display: inline-block; }
+  /* Only „Live practice“ and it not shown (no teaching mode): no empty menu. */
+  .lm-dd[data-lm-only-live]:not(:has([data-live-uebung]:not([hidden]))) { display: none; }
+  .lm-dd > summary { list-style: none; }
+  .lm-dd > summary::-webkit-details-marker { display: none; }
+  .lm-chev { transition: transform .15s ease; }
+  .lm-dd[open] .lm-chev { transform: rotate(180deg); }
+
+  .lm-panel { position: fixed; z-index: 60; padding: 6px; background: var(--surface-card, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 14px; box-shadow: var(--shadow-lg, 0 12px 32px rgba(0,0,0,.14)); text-align: start; transform-origin: top left; }
+  .lm-dd[open] > .lm-panel { animation: lm-panel-in .22s cubic-bezier(.2, .9, .3, 1) both; }
+  .lm-dd[open] > .lm-panel > * { animation: lm-row-in .24s ease backwards; }
+  .lm-dd[open] > .lm-panel > :nth-child(2) { animation-delay: .04s; }
+  .lm-dd[open] > .lm-panel > :nth-child(3) { animation-delay: .08s; }
+  .lm-dd[open] > .lm-panel > :nth-child(n+4) { animation-delay: .12s; }
+  .lm-dd.is-closing > .lm-panel { animation: lm-panel-out .13s ease-in both; }
+  @keyframes lm-panel-in { from { opacity: 0; transform: translateY(-6px) scale(.97); } to { opacity: 1; transform: none; } }
+  @keyframes lm-panel-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-4px) scale(.98); } }
+  @keyframes lm-row-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .lm-dd[open] > .lm-panel, .lm-dd[open] > .lm-panel > * { animation: none; }
+  }
+
+  .lm-item-t { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .lm-item-t b { font-size: .875rem; font-weight: 600; color: var(--ink); }
+  .lm-item-t small { font-size: .75rem; line-height: 1.35; color: var(--muted); }
+  .lm-item { display: flex; gap: 10px; align-items: flex-start; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: none; color: var(--ink); font: inherit; text-align: start; text-decoration: none; cursor: pointer; transition: background .15s ease; }
+  .lm-item[hidden] { display: none; }
+  .lm-item svg { flex: none; margin-top: 2px; }
+  .lm-item:hover { background: var(--page-bg, #f5f7fb); }
+  .lm-item:focus-visible { outline: 2px solid var(--brand-blue, #2563eb); outline-offset: -2px; }
+  @media print { .lm-dd { display: none !important; } }
+</style>
+
+<script>
+  // The panel is fixed (so no overflow:hidden parent clips it) and placed under its pill.
+  for (const dd of document.querySelectorAll<HTMLDetailsElement>("[data-lm-live]")) {
+    const sum = dd.querySelector("summary")!;
+    const panel = dd.querySelector<HTMLElement>(".lm-panel")!;
+    const place = () => {
+      const r = sum.getBoundingClientRect();
+      const w = Math.min(340, innerWidth - 24);
+      panel.style.width = `${w}px`;
+      panel.style.top = `${r.bottom + 8}px`;
+      panel.style.left = `${Math.max(12, Math.min(r.left, innerWidth - w - 12))}px`;
+    };
+    // Closing plays too: <details> would drop the panel at once.
+    const shut = () => {
+      if (!dd.open || dd.classList.contains("is-closing")) return;
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) { dd.open = false; return; }
+      dd.classList.add("is-closing");
+      setTimeout(() => { dd.open = false; dd.classList.remove("is-closing"); }, 130);
+    };
+    sum.addEventListener("click", (e) => { if (dd.open) { e.preventDefault(); shut(); } });
+    dd.addEventListener("toggle", () => { if (dd.open) place(); });
+    addEventListener("scroll", () => { if (dd.open) place(); }, { passive: true });
+    addEventListener("resize", () => { if (dd.open) place(); });
+    document.addEventListener("click", (e) => { if (dd.open && !dd.contains(e.target as Node)) shut(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") shut(); });
+    // A tool that stays on this page (Live practice) closes the menu.
+    dd.querySelector("[data-live-uebung]")?.addEventListener("click", () => shut());
+  }
+</script>

@@ -14,6 +14,11 @@
 //   „Live üben“      teaching mode only (shown by [id].astro's script): the class does these
 //                    exercises on their phones, the teacher sees the board (liveUebung/).
 // Neither in the Android app, whose build drops sections.teachers.
+// Since port-grammar-actions-menu (deutschacademy 418c5ca4 … 297d7078): Present, the worksheet,
+// Live-Quiz, Partnerblatt and Live üben sit under one „Teaching ▾“ pill (LiveMenu.astro), and
+// the worksheet is also a quiet printer icon at the row's right end. In the app (no menu
+// there) Präsentieren stays a pill.
+import LiveMenu from "./LiveMenu.astro";
 import { hasChapter } from "virtual:icanspeak/app/lib/liveQuiz/chapters.js";
 import { sheetTopics, topicSlug } from "virtual:icanspeak/app/lib/arbeitsblatt/grammatik.js";
 import { tandemFor } from "virtual:icanspeak/app/lib/partneruebungen/tandem.js";
@@ -49,34 +54,26 @@ const tandem = web && !!tandemFor(slug);
     </button>
   )}
   <div class:list={["ga-actions", place && `ga-actions--${place}`, place === "hero" && web && "is-folded"]}>
-    {present && (
+    {web && (
+      <LiveMenu
+        present={present ? `${topicPath(slug)}?mode=present` : undefined}
+        print={print ? sheetPath(slug) : undefined}
+        quiz={quiz ? `${SECTION_PATHS.quizHost}?grammar=${encodeURIComponent(chapter)}` : undefined}
+        tandem={tandem ? tandemPath(slug) : undefined}
+        liveUebung
+      />
+    )}
+    {!web && present && (
+      /* The Android app has no Teaching menu (no sections.teachers there); the deck stays a pill. */
       <a class="ga-btn" href={`${topicPath(slug)}?mode=present`} title="The rule and the examples as slides, large for the projector" data-i18n-attr="title:ga.present.title">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="3" width="20" height="13" rx="2"/><path d="M12 16v5M8 21h8"/></svg>
-        <span data-i18n="ga.present">Präsentieren</span>
+        <span data-i18n="ga.present">Present</span>
       </a>
     )}
     {print && (
-      <a class="ga-btn" href={sheetPath(slug)} title={ws.print.title} data-i18n-attr={ws.print.titleKey ? `title:${ws.print.titleKey}` : undefined}>
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-        <span data-i18n={ws.print.key}>{ws.print.text}</span>
-      </a>
-    )}
-    {quiz && (
-      <a class="ga-btn" href={`${SECTION_PATHS.quizHost}?grammar=${encodeURIComponent(chapter)}`} target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>
-        <span data-i18n="pr.quizGrammar">Live-Quiz</span>
-      </a>
-    )}
-    {web && (
-      <button type="button" class="ga-btn ga-btn--live" data-live-uebung hidden title="The class does these exercises on their phones; you see their progress" data-i18n-attr="title:ga.live.title">
-        <span class="ga-live-dot" aria-hidden="true"></span>
-        <span data-i18n="ga.live">Live üben</span>
-      </button>
-    )}
-    {tandem && (
-      <a class="ga-btn" href={tandemPath(slug)} target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M18.5 14.3A6.5 6.5 0 0 1 21.5 20"/></svg>
-        <span data-i18n="ga.partnerSheet">Partnerblatt</span>
+      /* The worksheet again as a quiet icon at the row's right end (it is in the menu too). */
+      <a class="ga-print" href={sheetPath(slug)} title={ws.print.title ?? ws.print.text} aria-label={ws.print.text} data-i18n-attr={ws.print.titleKey ? `title:${ws.print.titleKey};aria-label:${ws.print.key}` : `aria-label:${ws.print.key}`}>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
       </a>
     )}
   </div>
@@ -85,20 +82,24 @@ const tandem = web && !!tandemFor(slug);
 
 <style>
   /* DeckActions' pills, restated: that sheet is scoped to its own component. */
-  .ga-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .ga-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
   .ga-btn {
     display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 12px;
     border: 1px solid var(--border-strong, #ccc); border-radius: 999px; background: var(--surface-card, #fff);
     color: var(--ink); font-size: .8125rem; font-weight: 600; text-decoration: none;
   }
-  button.ga-btn { font-family: inherit; cursor: pointer; }
-  .ga-btn[hidden] { display: none; }
-  .ga-btn--live { border-color: #fca5a5; color: #b91c1c; }
-  .ga-live-dot { width: 8px; height: 8px; border-radius: 50%; background: #dc2626; }
   .ga-btn:hover { border-color: var(--brand-blue, #2563eb); color: var(--brand-blue-dark, #1e3a8a); }
   .ga-btn:focus-visible { outline: 2px solid var(--brand-blue, #2563eb); outline-offset: 2px; }
   /* The split layout starts at 1001px (verben-praepositionen.css). */
-  .ga-actions--toolbar { margin-top: 0; }
+  .ga-actions--toolbar { margin-top: 0; flex: 1 1 auto; }
+  /* The worksheet as a quiet printer icon at the row's right end (also in the Teaching menu). */
+  .ga-print {
+    display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-inline-start: auto;
+    border-radius: 999px; color: var(--muted); text-decoration: none;
+  }
+  .ga-print:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+  .ga-print:focus-visible { outline: 2px solid var(--brand-blue, #2563eb); outline-offset: 2px; }
+  @media (max-width: 1000px) { .ga-actions--hero .ga-print { margin-inline-start: 0; } }
   @media (min-width: 1001px) { .ga-actions--hero, .ga-teach { display: none; } }
   .ga-teach {
     display: inline-flex; align-items: center; min-height: 34px; margin-top: 10px; padding: 0 12px;
