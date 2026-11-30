@@ -1,6 +1,7 @@
-// Quaki springt: wires the game page (the course's Quaki Jumps page) to the run. Screens, HUD, the question
-// bar, the controls (hold to charge, aim left/up/right, release to jump), the fixed 120 Hz
-// loop and the sounds. All UI strings are in TXT so the release tier can move them to i18n.
+// Quaki springt: wires the game page (the course's Quaki Jumps page) to the run. Screens, HUD, the
+// question bar, the controls (← → walk and steer in the air, jump: the longer held, the higher,
+// X: the tongue), the fixed 120 Hz loop, the sounds and the music. All UI strings are in TXT.
+// Physics v2, birds, tongue and music: port of deutschacademy 7bc3c737, f674f30d, eb6bb0ef, 9f328374.
 
 import course from "virtual:icanspeak/course";
 import games from "virtual:icanspeak/app/course/games.js";
@@ -10,6 +11,7 @@ import { P, buildWorld } from "./physics.js";
 import { createRun, fmtTime, LEVEL_IDS } from "./game.js";
 import { createRenderer } from "./renderer.js";
 import { qsfx } from "./sound.js";
+import { createMusic } from "./music.js";
 import { unlock, setMuted, isMuted } from "../artikelSprint/sound.js";
 import { newSeed } from "../artikelSprint/rng.js";
 import { gameMuted, setGameMuted, reducedMotion, GAME_MUTE_EVENT } from "../spieleEinstellungen.js";
@@ -20,16 +22,18 @@ const MISSED_LANG = games.features.quakiLangEn ? "en" : course.locale;
 
 export const TXT = {
   title: "Quaki Jumps",
-  lead: "Hold, aim, let go: Quaki jumps up the language tower, from A1 to C1. The lily pads carry answers – the wrong one sinks.",
+  lead: "Walk, jump, steer: Quaki climbs the language tower, from A1 to C1. The lily pads carry answers – the wrong one sinks.",
   sanft: "Gentle mode",
   sanftHint: "A flag on each level catches you.",
   wut: "Rage mode",
   wutHint: "No flags. One fall can take you right back to the bottom.",
   how: "How to play",
-  how1: "<b>Hold</b> to charge the jump (space bar, mouse or finger). The longer you hold, the higher you go – after 0.9 s Quaki jumps by himself.",
-  how2: "<b>Aim:</b> hold ← / →. On a phone: tap and hold on the left, middle or right of the screen.",
-  how3: "<b>Let go</b> = jump. You can't steer in the air. Walls bounce you back, slopes make you slide.",
+  how1: "<b>Walk:</b> ← / → (or A / D). You steer in the air with them too.",
+  how2: "<b>Jump:</b> space bar or ↑. A short tap = a small hop, hold it = a high jump.",
+  how3: "<b>On a phone:</b> ◀ ▶ at the bottom left to walk, the right half to jump – with two thumbs at once. Slopes make you slide.",
   how4: "Before each gap there is a <b>sign</b> with a question. Jump onto the lily pad with the right answer.",
+  how5: "<b>Tongue:</b> X (or J, Shift), on a phone the field next to ▲. Catch the flies – every fifth one gives you a soap bubble. From A2 on, birds fly in from the side (red <b>!</b>) and push you away: jump over them, bounce on them or shoo them off with your tongue.",
+  how6: "<b>Collect:</b> pretzels are all over the tower, some of them well hidden. The feather makes your next jump huge, the soap bubble stops one bird.",
   level: "Level",
   height: "Height",
   falls: "Falls",
@@ -51,18 +55,26 @@ export const TXT = {
   levelUp: "Level {lv}: {ort}",
   winTitle: "You made it!",
   overTitle: "Run over",
-  overStats: { time: "Time", falls: "Falls", longest: "Longest fall", answers: "Questions right", height: "Highest point" },
+  overStats: { time: "Time", falls: "Falls", longest: "Longest fall", answers: "Questions right", height: "Highest point", brezeln: "Pretzels", fliegen: "Flies caught" },
   missed: "Look again",
   again: "Play again",
   toStart: "Back to start",
   touchL: "left",
-  touchU: "up",
+  touchU: "jump",
   touchR: "right",
+  touchT: "tongue",
+  brezeln: "Pretzels",
+  fliegen: "Flies",
+  blase: "Soap bubble!",
+  blasePop: "The bubble popped – nothing happened.",
+  feder: "Feather: your next jump will be huge!",
+  schubs: "Ouch!",
   canvas: "Game area: the language tower, Quaki jumps from platform to platform",
   questionFor: "Question",
   ruleLabel: "Rule",
 };
 
+const TONGUE_KEYS = new Set(["KeyX", "KeyJ", "KeyK", "ShiftLeft", "ShiftRight"]);
 const fill = (s, vars = {}) => s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
 const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[ch]);
 
@@ -83,8 +95,11 @@ export function mountQuakiSpringt(root) {
   let last = performance.now();
   let toastTimer = 0;
   let fallBanner = null; // { from } while a long fall is shown
-  const keys = { space: false, left: false, right: false };
-  let pointer = null; // { id, dir }
+  const keys = { space: false, left: false, right: false, tongue: false };
+  const pointers = new Map(); // pointerId → "l" | "r" | "t" | "j" (touch: several thumbs at once)
+  let lastLevel = 0;
+  const music = createMusic();
+  const BREZELN = world.items.filter((it) => it.kind === "brezel").length;
 
   // Idle run behind the start card.
   run = createRun({ world, fragen, seed: 1, mode: "sanft" });
@@ -107,12 +122,15 @@ export function mountQuakiSpringt(root) {
     $("[data-hud]").hidden = p === "start";
     $("[data-touch]").hidden = p !== "play";
     if (p !== "play") qsfx.chargeStop();
+    if (p === "play") music.play(run.level());
+    else music.stop();
   }
 
   function start(m) {
     unlock();
     mode = m;
     run = createRun({ world, fragen, seed: newSeed(), mode });
+    lastLevel = 0;
     renderer.reset();
     acc = 0;
     last = performance.now();
@@ -137,9 +155,13 @@ export function mountQuakiSpringt(root) {
 
   // ---- input -----------------------------------------------------------------------
   function bits() {
-    const held = keys.space || !!pointer;
-    const dir = pointer ? pointer.dir : keys.left && !keys.right ? -1 : keys.right && !keys.left ? 1 : 0;
-    return (held ? 1 : 0) | (dir < 0 ? 2 : dir > 0 ? 4 : 0);
+    const roles = new Set(pointers.values());
+    const held = keys.space || roles.has("j");
+    const left = keys.left || roles.has("l");
+    const right = keys.right || roles.has("r");
+    const tongue = keys.tongue || roles.has("t");
+    const dir = left && !right ? -1 : right && !left ? 1 : 0;
+    return (held ? 1 : 0) | (dir < 0 ? 2 : dir > 0 ? 4 : 0) | (tongue ? 8 : 0);
   }
   const syncInput = () => { if (phase === "play") run.input(bits()); };
 
@@ -155,6 +177,7 @@ export function mountQuakiSpringt(root) {
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") keys.space = true;
     else if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = true;
     else if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = true;
+    else if (TONGUE_KEYS.has(e.code)) keys.tongue = true;
     else return;
     e.preventDefault();
     syncInput();
@@ -163,43 +186,47 @@ export function mountQuakiSpringt(root) {
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") keys.space = false;
     else if (e.code === "ArrowLeft" || e.code === "KeyA") keys.left = false;
     else if (e.code === "ArrowRight" || e.code === "KeyD") keys.right = false;
+    else if (TONGUE_KEYS.has(e.code)) keys.tongue = false;
     else return;
     syncInput();
   });
-  // Pointer (mouse and touch): the stage in thirds – left, up, right. Held = charging.
-  const thirdOf = (clientX) => {
+  // Pointer (mouse and touch), like a gamepad on the glass: the left quarter walks left, the
+  // second quarter right, then the tongue, and the rest jumps. Several fingers at once (walk +
+  // jump); a thumb that slides from ◀ to ▶ turns him round.
+  const roleOf = (clientX) => {
     const r = stage.getBoundingClientRect();
     const f = (clientX - r.left) / r.width;
-    return f < 1 / 3 ? -1 : f > 2 / 3 ? 1 : 0;
+    return f < 0.25 ? "l" : f < 0.5 ? "r" : f < 0.7 ? "t" : "j";
   };
   stage.addEventListener("pointerdown", (e) => {
-    if (phase !== "play" || pointer) return;
+    if (phase !== "play") return;
     if (e.target instanceof HTMLElement && e.target.closest("button, a")) return;
     unlock();
-    pointer = { id: e.pointerId, dir: thirdOf(e.clientX) };
+    pointers.set(e.pointerId, roleOf(e.clientX));
     try { stage.setPointerCapture(e.pointerId); } catch {}
     e.preventDefault();
     syncInput();
     paintTouch();
   });
   stage.addEventListener("pointermove", (e) => {
-    if (!pointer || e.pointerId !== pointer.id) return;
-    const d = thirdOf(e.clientX);
-    if (d !== pointer.dir) { pointer.dir = d; syncInput(); paintTouch(); }
+    const was = pointers.get(e.pointerId);
+    if (!was || was === "j" || was === "t") return; // a jumping (or licking) thumb stays one
+    const r = roleOf(e.clientX);
+    if (r !== "j" && r !== "t" && r !== was) { pointers.set(e.pointerId, r); syncInput(); paintTouch(); }
   });
   const up = (e) => {
-    if (!pointer || e.pointerId !== pointer.id) return;
-    pointer = null;
+    if (!pointers.delete(e.pointerId)) return;
     syncInput();
     paintTouch();
   };
   stage.addEventListener("pointerup", up);
   stage.addEventListener("pointercancel", up);
   stage.addEventListener("contextmenu", (e) => e.preventDefault());
-  window.addEventListener("blur", () => { keys.space = keys.left = keys.right = false; pointer = null; syncInput(); });
+  window.addEventListener("blur", () => { keys.space = keys.left = keys.right = keys.tongue = false; pointers.clear(); syncInput(); });
 
   function paintTouch() {
-    for (const z of $$("[data-zone]")) z.classList.toggle("is-on", !!pointer && Number(z.dataset.zone) === pointer.dir);
+    const roles = new Set(pointers.values());
+    for (const z of $$("[data-zone]")) z.classList.toggle("is-on", roles.has(z.dataset.zone));
   }
 
   // ---- HUD, question bar, toasts -------------------------------------------------
@@ -215,6 +242,8 @@ export function mountQuakiSpringt(root) {
     $("[data-falls]").textContent = s.sturze;
     $("[data-rec]").textContent = `${Math.round(s.rekord / P.METER)} m`;
     $("[data-time]").textContent = fmtTime(run.seconds());
+    $("[data-brezeln]").textContent = s.brezeln;
+    $("[data-fliegen]").textContent = s.fliegen;
     $("[data-time-wrap]").hidden = mode === "sanft";
   }
 
@@ -243,14 +272,16 @@ export function mountQuakiSpringt(root) {
   }
 
   // ---- events from the run ------------------------------------------------------------
+  const feet = () => ({ x: run.s.x + P.W / 2, y: run.s.y + P.H });
+
   function onEvents(evs) {
     for (const e of evs) {
       switch (e.type) {
-        case "charge": qsfx.chargeStart(); break;
-        case "jump": qsfx.chargeStop(); qsfx.jump(e.c); break;
+        case "jump": qsfx.jump(e.c); renderer.fx("jump", feet()); break;
         case "bonk": qsfx.bonk(); break;
         case "land":
           qsfx.land(e.drop);
+          renderer.fx("land", { ...feet(), drop: e.drop });
           if (fallBanner) endFall(e.drop);
           break;
         case "sturz":
@@ -273,11 +304,35 @@ export function mountQuakiSpringt(root) {
             toast(mode === "sanft" ? fill(TXT.wrongSanft, { a: e.answer.right }) : TXT.wrongWut, "bad", 2600);
           }
           break;
-        case "sink": qsfx.blubb(); break;
+        case "sink": {
+          qsfx.blubb();
+          const pd = world.pads[e.pad];
+          renderer.fx("sink", { x: ((pd.c0 + pd.c1 + 1) * P.TILE) / 2, y: pd.y });
+          break;
+        }
         case "flag":
           if (mode === "sanft" && e.level > 0) { qsfx.flag(); toast(fill(TXT.flag, { lv: LEVEL_IDS[e.level] }), "ok"); }
           break;
         case "catch": toast(TXT.caught, "info"); break;
+        case "tongue": qsfx.tongue(); break;
+        case "eat":
+          qsfx.eat();
+          renderer.fx("sparkle", e);
+          renderer.fx("text", { x: e.x, y: e.y - 8, text: "+1" });
+          break;
+        case "bubble": qsfx.bubble(); toast(TXT.blase, "ok"); break;
+        case "item":
+          if (e.kind === "brezel") { qsfx.brezel(); renderer.fx("text", { x: e.x, y: e.y - 8, text: "+1" }); }
+          else if (e.kind === "feder") { qsfx.feder(); toast(TXT.feder, "ok"); }
+          else { qsfx.bubble(); toast(TXT.blase, "ok"); }
+          renderer.fx("sparkle", e);
+          break;
+        case "super": qsfx.superJump(); break;
+        case "birdWarn": qsfx.birdWarn(); break;
+        case "birdBonk": qsfx.birdBonk(); renderer.fx("feathers", e); break;
+        case "kick": qsfx.kick(); renderer.fx("feathers", feet()); renderer.fx("text", { x: feet().x, y: run.s.y - 6, text: TXT.schubs }); break;
+        case "pop": qsfx.pop(); renderer.fx("pop", feet()); toast(TXT.blasePop, "info"); break;
+        case "crumble": if (e.fall) qsfx.crumble(); break;
         case "win": finish(true); break;
       }
     }
@@ -292,6 +347,7 @@ export function mountQuakiSpringt(root) {
   }
 
   function finish(won) {
+    if (phase !== "play" && phase !== "pause") return;
     qsfx.chargeStop();
     if (won) qsfx.win();
     const s = run.s;
@@ -301,6 +357,8 @@ export function mountQuakiSpringt(root) {
     $("[data-o-longest]").textContent = `${Math.round(s.rekord / P.METER)} m`;
     $("[data-o-answers]").textContent = `${run.richtig} / ${run.richtig + run.falsch}`;
     $("[data-o-height]").textContent = `${Math.round(s.maxHeight / P.METER)} m · ${LEVEL_IDS[run.levelReached]}`;
+    $("[data-o-brezeln]").textContent = `${s.brezeln} / ${BREZELN}`;
+    $("[data-o-fliegen]").textContent = s.fliegen;
     const list = $("[data-o-missed]");
     list.innerHTML = run.missed.map((m) => `<li><span lang="${MISSED_LANG}">${esc(m.q).replace("___", `<b>${esc(m.right)}</b>`)}</span><br><small>${esc(TXT.ruleLabel)}: ${esc(m.rule)} · <s>${esc(m.picked)}</s></small></li>`).join("");
     $("[data-o-missed-wrap]").hidden = !run.missed.length;
@@ -326,11 +384,11 @@ export function mountQuakiSpringt(root) {
   setMuted(gameMuted(false));
   syncMute();
   for (const b of $$("[data-mute]")) b.addEventListener("click", () => { setGameMuted(!isMuted()); unlock(); });
-  addEventListener(GAME_MUTE_EVENT, (e) => { setMuted(e.detail.muted); syncMute(); if (e.detail.muted) qsfx.chargeStop(); });
+  addEventListener(GAME_MUTE_EVENT, (e) => { setMuted(e.detail.muted); syncMute(); music.syncMute(); if (e.detail.muted) qsfx.chargeStop(); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 
   // Checks in dev (tests/quaki-springt/browser.mjs): window.__qs.
-  if (import.meta.env.DEV) window.__qs = { get run() { return run; }, world, P, fragen, createRun, start, get phase() { return phase; } };
+  if (import.meta.env.DEV) window.__qs = { get run() { return run; }, world, P, fragen, createRun, start, finish, get phase() { return phase; } };
 
   // ---- loop -------------------------------------------------------------------------
   const ro = new ResizeObserver(() => renderer.resize());
@@ -341,7 +399,7 @@ export function mountQuakiSpringt(root) {
     let dt = (now - last) / 1000;
     last = now;
     if (dt > 0.25) dt = 0.25;
-    if (phase === "play") {
+    if (phase === "play" && !run.s.won) {
       acc += dt;
       let n = 0;
       while (acc >= P.DT && n < 40) {
@@ -349,6 +407,12 @@ export function mountQuakiSpringt(root) {
         acc -= P.DT;
         n++;
         if (phase !== "play") break;
+      }
+      const lv = run.level();
+      if (lv > lastLevel) {
+        lastLevel = lv;
+        toast(fill(TXT.levelUp, { lv: LEVEL_IDS[lv], ort: turm.levels[lv].ort }), "ok", 2400);
+        music.level(lv);
       }
       if (fallBanner) $("[data-fall-m]").textContent = `${Math.round((run.s.y - fallBanner.from) / P.METER)} m`;
       paintHud();

@@ -127,6 +127,51 @@ export const qsfx = {
   flag() {
     [523, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.07, 0.12, { type: "square", gain: 0.035 }));
   },
+  /** The tongue: a quick wet flick. */
+  tongue() {
+    tone(900, 0, 0.06, { type: "sine", gain: 0.04, to: 1600 });
+  },
+  /** A fly eaten: slurp and gulp. */
+  eat() {
+    tone(400, 0, 0.08, { type: "sine", gain: 0.08, to: 1200 });
+    tone(180, 0.07, 0.09, { type: "sine", gain: 0.1, to: 120 });
+  },
+  brezel() {
+    tone(988, 0, 0.06, { type: "square", gain: 0.035 });
+    tone(1319, 0.05, 0.16, { type: "square", gain: 0.035 });
+  },
+  feder() {
+    for (let i = 0; i < 4; i++) tone(500 + i * 220, i * 0.05, 0.12, { type: "triangle", gain: 0.05 });
+  },
+  superJump() {
+    tone(220, 0, 0.35, { type: "triangle", gain: 0.09, to: 1400 });
+  },
+  bubble() {
+    for (let i = 0; i < 3; i++) tone(600 + i * 200, i * 0.06, 0.12, { type: "sine", gain: 0.06, to: 900 + i * 250 });
+  },
+  pop() {
+    noise(0, 0.08, { gain: 0.16, freq: 3000, type: "highpass" });
+    tone(1200, 0, 0.05, { type: "sine", gain: 0.06, to: 300 });
+  },
+  /** A bird is coming: two sharp caws. */
+  birdWarn() {
+    for (const at of [0, 0.16]) {
+      tone(1400, at, 0.1, { type: "sawtooth", gain: 0.035, to: 900 });
+      noise(at, 0.08, { gain: 0.03, freq: 2200, type: "bandpass", q: 4 });
+    }
+  },
+  kick() {
+    noise(0, 0.12, { gain: 0.18, freq: 700 });
+    tone(300, 0, 0.18, { type: "square", gain: 0.05, to: 120 });
+    tone(1100, 0.03, 0.12, { type: "sawtooth", gain: 0.03, to: 700 });
+  },
+  birdBonk() {
+    tone(700, 0, 0.12, { type: "square", gain: 0.05, to: 1400 });
+    tone(1600, 0.08, 0.2, { type: "sawtooth", gain: 0.03, to: 500 });
+  },
+  crumble() {
+    noise(0, 0.25, { gain: 0.12, freq: 400 });
+  },
   win() {
     [523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.2, { type: "triangle", gain: 0.08 }));
   },
