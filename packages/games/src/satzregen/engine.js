@@ -26,14 +26,17 @@ export const K = {
   linesPerLevel: 5, // speed level rises every 5 cleared lines
   soft: 9, // soft drop: rows per second (at least)
   tapDrop: 30, // tap-to-slot and hard drop slide: rows per second
-  showOk: 1.5, // seconds the cleared sentence stays on screen
+  showOk: 1.5, // seconds play waits after a cleared line
+  keepOk: 10, // seconds the cleared sentence + translation stay in the side column while play goes on
+  keepTop: 20, // …then seconds they stay pinned at the top of the board
   showStone: 2, // seconds the right order shows under a new Steinzeile
   pointsChunk: 25, // per chunk of a cleared line, × speed level × combo
   comboMax: 5,
   softPoint: 1, // per row of soft drop
   hardPoint: 2, // per row of hard drop
-  pRadier: 0.1, // Radiergummi before a new sentence: base chance (only with stones) …
-  pRadierStone: 0.05, // … plus this per stone in the stack
+  // Balance from upstream tier 6 (bots on the engine: an A1 beginner clears ~12 lines first time).
+  pRadier: 0.05, // Radiergummi before a new sentence: base chance (only with stones) …
+  pRadierStone: 0.03, // … plus this per stone in the stack
   pLupe: 0.035, // chance that a chunk carries the Lupe
 };
 
