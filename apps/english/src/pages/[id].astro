@@ -5,6 +5,7 @@ import Layout from "../layouts/Layout.astro";
 import SiteNav from "../components/SiteNav.astro";
 import TopicBar from "../components/TopicBar.astro";
 import TopicRail from "../components/TopicRail.astro";
+import TopicEnd from "../components/TopicEnd.astro";
 import ArtikelTrainer from "../components/ArtikelTrainer.astro";
 import ArtikelDiktat from "../components/ArtikelDiktat.astro";
 import CourseBar from "../components/CourseBar.astro";
@@ -845,6 +846,8 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
     </div>
     )}
 
+    {/* After the last exercise: the next topic as a card (the bar up top says the same, for finding your way). */}
+    {!isArtikel && <TopicEnd topic={topicKey} />}
     <GrammarRelated id={slug} />
 
     <!-- Dev only. The tour is a once-per-browser thing, so the moment you have seen

@@ -150,9 +150,16 @@ const openSection = grammarByKey(current)?.level?.toLowerCase() ?? "weg";
               data-rail-topic={item.key}
               data-rail-tasks={item.tasks}
             >
-              <span class="nv-icon"><Icon name="book" size={16} /></span>
+              {/* Progress: the icon itself fills up; empty circle = not started, ✓ = done.
+                  Exact numbers sit in the row's title (hover, screen readers). */}
+              <span class="nv-icon">
+                <svg class="tr-ring" data-rail-ring width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+                  <circle class="tr-ring-track" cx="10" cy="10" r="8" />
+                  <circle class="tr-ring-fill" cx="10" cy="10" r="8" pathLength="100" stroke-dasharray="0 100" />
+                  <path class="tr-ring-check" d="M6.2 10.4l2.6 2.5 5-5.2" />
+                </svg>
+              </span>
               <span>{item.label}</span>
-              <span class="nv-count" data-rail-count>0/{item.tasks}</span>
             </a>
           ))}
         </div>
@@ -199,8 +206,11 @@ const openSection = grammarByKey(current)?.level?.toLowerCase() ?? "weg";
         const tasks = Number(a.dataset.railTasks || 0);
         if (!tasks) continue;
         const done = Math.min(prog[a.dataset.railTopic!]?.done ?? 0, tasks);
-        const el = a.querySelector("[data-rail-count]");
-        if (el) el.textContent = `${done}/${tasks}`;
+        const pct = Math.round((done / tasks) * 100);
+        a.dataset.prog = done >= tasks ? "done" : done > 0 ? "started" : "new";
+        a.querySelector(".tr-ring-fill")?.setAttribute("stroke-dasharray", `${pct} 100`);
+        // The exact numbers stay reachable: hover and screen readers.
+        a.title = t("tr.levelDone", "{n} von {total} Aufgaben", { n: done, total: tasks });
       }
 
       // Per level: "x von N Aufgaben" under the head, the dot on the rail, and the same
