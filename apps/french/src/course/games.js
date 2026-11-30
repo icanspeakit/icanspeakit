@@ -36,5 +36,12 @@ export default defineGames({
       klammer: "Object pronouns (me, te, le, la, les, lui, leur, nous, vous, y, en) go right before the verb, or before avoir in the perfect: je le vois, il me l'a donné. Ne … pas wraps the conjugated verb: je ne travaille pas, je n'ai pas mangé.",
       nebensatz: "In an indirect question the order is the same as in a statement: question word, subject, verb. Pouvez-vous me dire où est la gare ? Je ne sais pas où il habite.",
     },
+    // The word-order modes (port-satzregen-modes); the sentences: src/data/satzregen/quelle.txt.
+    modes: [
+      { id: 'v2', level: 'A1', name: 'Word order', sub: 'Statements and questions' },
+      { id: 'janein', level: 'A1', name: 'Yes/no questions', sub: 'est-ce que, inversion or intonation' },
+      { id: 'klammer', level: 'A2', name: 'Pronouns and negation', sub: 'le, lui, y, en · ne … pas' },
+      { id: 'nebensatz', level: 'B1', name: 'Indirect questions', sub: 'je ne sais pas où …' },
+    ],
   },
 });

@@ -29,5 +29,12 @@ export default defineGames({
       klammer: "Me, te, lo, la, le, nos and os go right before the verb, and before haber in the perfect: me ha llamado.",
       nebensatz: "After dónde, cómo or cuándo the verb comes first, then the subject: no sé dónde está la estación.",
     },
+    // The word-order modes (port-satzregen-modes); the sentences: src/data/satzregen/quelle.txt.
+    modes: [
+      { id: 'v2', level: 'A1', name: 'Word order', sub: 'Statements and questions' },
+      { id: 'janein', level: 'A1', name: 'Yes/no questions', sub: 'built like a statement' },
+      { id: 'klammer', level: 'A2', name: 'Object pronouns', sub: 'me, te, lo, la … before the verb' },
+      { id: 'nebensatz', level: 'B1', name: 'Indirect questions', sub: 'no sé dónde …' },
+    ],
   },
 });

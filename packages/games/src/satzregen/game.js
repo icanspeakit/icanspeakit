@@ -9,8 +9,12 @@
 // port-satzregen-polish (upstream deutschacademy tiers 3, 4, 6 and the solved-rows column):
 // Regi beside the board, sound and music (sound.js), the notebook look and the danger
 // heartbeat, local records, the daily round, sharing (Wordle-style text, a 9:16 picture, a duel
-// link), ?clip=1, and every solved line kept as tiles in the side column. Not ported: the German
-// modes (port-satzregen-modes) and the online leaderboard (needs its own table and API).
+// link), ?clip=1, and every solved line kept as tiles in the side column. Not ported: the online
+// leaderboard (needs its own table and API).
+//
+// port-satzregen-modes (upstream 72eef42a, 6fb27f54): the course's modes (src/course/games.js
+// satzregen.modes, engine in modes.js) on the start card, plus a mix with a level choice; the
+// daily round is the mix at the chosen level, a duel link carries the mode (mix-B1 for a mix).
 //
 // Every text the learner sees goes through T() → t("sr.<key>") with the English in EN as the
 // fallback; the keys are in each app's public/i18n/*.json. Static markup carries data-sr-t
@@ -22,6 +26,7 @@ import { mascotSvg } from "virtual:icanspeak/app/lib/mascots.js";
 // French no-break space) is course language code, and scripts/build-satzregen.mjs loads it in Node.
 import { chunkLabel, sentenceText } from "virtual:icanspeak/app/lib/satzregen/check.js";
 import * as E from "./engine.js";
+import { makeModes } from "./modes.js";
 import { newSeed } from "../artikelSprint/rng.js";
 import { makeSound } from "./sound.js";
 import { clipModus, tagesSeed, teilBild, teileLauf } from "../spielTeilen.js";
@@ -42,6 +47,9 @@ const EN = {
   lead: "Words rain from the sky. Put them in the right order – then the line is a sentence and disappears. Wrong? Then it turns to stone.",
   modeLabel: "What do you want to practise?",
   modeV2: "Word order",
+  modeMix: "Mix",
+  modeMixSub: "everything up to your level",
+  levelLabel: "Your level",
   go: "Let's go",
   how: "How to play",
   howPc: "<b>Computer:</b> ← → = move the tile, ↓ = faster, space bar = drop, C = hold, P = pause.",
@@ -116,13 +124,19 @@ const T = (k, vars) => t(`sr.${k}`, EN[k], vars);
 const linesTxt = (n) => (n === 1 ? T("line1") : T("linesN", { n }));
 
 const TITLE = "Regi's Sentence Rain";
-// The modes this game offers (the German ones are not ported; port-satzregen-modes).
-const MODES = { v2: { name: "modeV2", level: "A1" } };
+// The modes this course offers (src/course/games.js satzregen.modes) and their engine.
+const M = makeModes(SR.modes);
+const HAS_MIX = M.mixLevels.length > 0;
+/** The i18n key of a mode's name: sr.modeV2, sr.modeJanein, sr.modeMix … */
+const nameKey = (id) => `mode${id.charAt(0).toUpperCase()}${id.slice(1)}`;
+const nameOf = (id) => (id === "mix" ? T("modeMix") : t(`sr.${nameKey(id)}`, M.byId(id)?.name || id));
 
 export const STR = {
   title: TITLE,
   get modes() {
-    return { v2: { name: T("modeV2"), sub: SR.v2Sub, level: "A1" } };
+    const out = Object.fromEntries(M.modes.map((m) => [m.id, { name: nameOf(m.id), sub: m.sub, level: m.level }]));
+    if (HAS_MIX) out.mix = { name: T("modeMix"), sub: T("modeMixSub"), level: M.mixLevels[0] };
+    return out;
   },
   rule: SR.rule,
 };
@@ -166,9 +180,24 @@ const tx = (k) => ` data-sr-t="${k}">${esc(T(k))}`;
 const hx = (k) => ` data-sr-h="${k}">${T(k)}`;
 const ax = (pairs) => ` data-sr-a="${pairs.join(";")}" ${pairs.map((p) => { const [a, k] = p.split(":"); return `${a}="${esc(T(k))}"`; }).join(" ")}`;
 
+/** Under a mix level: the modes it adds ("Word order + Yes/no questions", "+ Verb groups"). */
+function levelSub(l) {
+  const i = M.mixLevels.indexOf(l);
+  const prev = i > 0 ? M.sourcesOf("mix", M.mixLevels[i - 1]) : [];
+  const add = M.sourcesOf("mix", l).filter((id) => !prev.includes(id)).map(nameOf).join(" + ");
+  return prev.length ? `+ ${add}` : add;
+}
+
 function markup() {
-  const modes = Object.entries(MODES)
-    .map(([id, m], i) => `<button type="button" class="sr-seg-btn" data-mode="${id}" aria-pressed="${i === 0}"><span${tx(m.name)}</span><small>${esc(SR.v2Sub)} · ${m.level}</small></button>`)
+  const list = [...M.modes, ...(HAS_MIX ? [{ id: "mix", level: null }] : [])];
+  const modes = list
+    .map((m, i) => {
+      const sub = m.id === "mix" ? `<small data-sr-t="modeMixSub">${esc(T("modeMixSub"))}</small>` : `<small>${esc(m.sub)} · ${m.level}</small>`;
+      return `<button type="button" class="sr-seg-btn" data-mode="${m.id}" aria-pressed="${i === 0}"><span data-sr-mode="${m.id}">${esc(nameOf(m.id))}</span>${sub}</button>`;
+    })
+    .join("");
+  const levels = M.mixLevels
+    .map((l, i) => `<button type="button" class="sr-seg-btn" data-stufe="${l}" aria-pressed="${i === 0}"><span>${l}</span><small data-sr-level="${l}">${esc(levelSub(l))}</small></button>`)
     .join("");
   return `
   <div class="sr-hud" data-hud hidden>
@@ -220,6 +249,10 @@ function markup() {
     <p class="sr-lead"${tx("lead")}</p>
     <p class="sr-label"${tx("modeLabel")}</p>
     <div class="sr-seg sr-seg--modes" role="group"${ax(["aria-label:modeLabel"])}>${modes}</div>
+    <div data-stufe-wrap hidden>
+      <p class="sr-label"${tx("levelLabel")}</p>
+      <div class="sr-seg" role="group"${ax(["aria-label:levelLabel"])}>${levels}</div>
+    </div>
     <p class="sr-count" data-count></p>
     <button type="button" class="sr-go" data-go${tx("go")}</button>
     <p class="sr-best" data-best></p>
@@ -289,7 +322,8 @@ export function mountSatzregen(root, data) {
   const logList = $("[data-log-list]");
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  let mode = "v2";
+  let mode = M.modes[0]?.id || "v2";
+  let stufe = M.mixLevels[0] || "A1"; // the mix's level (the topic modes have their own)
   let kind = "frei"; // frei | tag | duell
   let duell = readDuell();
   let g = null;
@@ -302,7 +336,7 @@ export function mountSatzregen(root, data) {
 
   const setPhase = (p) => (root.dataset.phase = p);
   const sound = makeSound();
-  const levelOf = (m) => MODES[m]?.level || "A1";
+  const levelOf = (m) => M.levelOf(m, stufe);
 
   // Regi beside the board: cheers on a clear, sighs on stone, wobbles (worried) on danger.
   const regiEl = $("[data-regi]");
@@ -329,6 +363,8 @@ export function mountSatzregen(root, data) {
         el.setAttribute(a, T(k));
       }),
     );
+    root.querySelectorAll("[data-sr-mode]").forEach((el) => (el.textContent = nameOf(el.dataset.srMode)));
+    root.querySelectorAll("[data-sr-level]").forEach((el) => (el.textContent = levelSub(el.dataset.srLevel)));
   }
 
   function drawMute() {
@@ -340,15 +376,21 @@ export function mountSatzregen(root, data) {
   }
 
   const recKey = () => `${mode}-${levelOf(mode)}`;
-  const tagId = () => `satzregen-${mode}`;
-  const tagKey = (d) => `tag-${d}-${mode}`;
+  // The daily round: the mix at the chosen level (a course with one mode: that mode, as before).
+  const tagMode = () => (HAS_MIX ? "mix" : M.modes[0]?.id || "v2");
+  const tagName = () => (HAS_MIX ? `mix-${M.levelOf("mix", stufe)}` : tagMode());
+  const tagId = () => `satzregen-${tagName()}`;
+  const tagKey = (d) => `tag-${d}-${tagName()}`;
   function drawChoice() {
     root.querySelectorAll("[data-mode]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.mode === mode)));
+    root.querySelectorAll("[data-stufe]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.stufe === stufe)));
+    $("[data-stufe-wrap]").hidden = mode !== "mix";
     $("[data-count]").textContent = T("sentences", { n: pool().length });
     const rec = readRecords()[recKey()];
     $("[data-best]").textContent = rec ? T("best", { lines: linesTxt(rec.zeilen) }) : "";
     const today = readRecords()[tagKey(tagesSeed(tagId()).datum)];
-    $("[data-tag-sub]").textContent = today ? `${T("tagSub")} · ${T("tagBest", { lines: linesTxt(today.zeilen) })}` : T("tagSub");
+    const sub = HAS_MIX ? `${T("tagSub")} · ${T("modeMix")} ${M.levelOf("mix", stufe)}` : T("tagSub");
+    $("[data-tag-sub]").textContent = today ? `${sub} · ${T("tagBest", { lines: linesTxt(today.zeilen) })}` : sub;
   }
   root.querySelectorAll("[data-mode]").forEach((b) =>
     b.addEventListener("click", () => {
@@ -356,22 +398,31 @@ export function mountSatzregen(root, data) {
       drawChoice();
     }),
   );
+  root.querySelectorAll("[data-stufe]").forEach((b) =>
+    b.addEventListener("click", () => {
+      stufe = b.dataset.stufe;
+      drawChoice();
+    }),
+  );
 
-  /** ?duel=<seed base36>.<mode>.<lines>&from=<name>. */
+  /** ?duel=<seed base36>.<mode>.<lines>&from=<name>; a mix carries its level: mix-B1. */
   function readDuell() {
     try {
       const q = new URLSearchParams(location.search);
       const [seed36, m, score] = (q.get("duel") || "").split(".");
       const seed = parseInt(seed36, 36);
-      if (!Number.isFinite(seed) || !MODES[m]) return null;
-      return { seed: seed >>> 0, mode: m, score: Math.max(0, parseInt(score, 10) || 0), name: cleanName(q.get("from")) };
+      const [mid, lv] = String(m || "").split("-");
+      if (!Number.isFinite(seed) || !M.has(mid) || (mid === "mix" && !HAS_MIX)) return null;
+      if (mid === "mix" && !M.mixLevels.includes(lv)) return null;
+      return { seed: seed >>> 0, mode: mid, stufe: lv || M.levelOf(mid), score: Math.max(0, parseInt(score, 10) || 0), name: cleanName(q.get("from")) };
     } catch {
       return null;
     }
   }
   function duellUrl() {
     const u = new URL(location.pathname, location.origin);
-    u.searchParams.set("duel", `${(g.seed >>> 0).toString(36)}.${g.mode}.${g.lines}`);
+    const m = g.mode === "mix" ? `mix-${g.stufe}` : g.mode;
+    u.searchParams.set("duel", `${(g.seed >>> 0).toString(36)}.${m}.${g.lines}`);
     const n = cleanName($("[data-name]").value);
     if (n) u.searchParams.set("from", n);
     return u.toString();
@@ -384,14 +435,16 @@ export function mountSatzregen(root, data) {
       history.replaceState(history.state, "", u);
     } catch {}
   }
-  const modeName = (m) => STR.modes[m]?.name || m;
+  const modeName = (m, l) => (m === "mix" ? `${T("modeMix")} ${l || ""}`.trim() : nameOf(m));
 
   function pool() {
-    return data.filter((s) => s.mode === mode);
+    return M.poolFor(data, mode, levelOf(mode));
   }
 
   function start(seed = newSeed(), only = null, how = "frei") {
     kind = how;
+    if (how === "tag") mode = tagMode();
+    if (mode === "mix") stufe = M.levelOf("mix", stufe);
     const sentences = only ? data.filter((s) => only.includes(s.id)) : pool();
     track("satzregen_start", { modus: mode, stufe: levelOf(mode), art: how });
     g = E.createGame({ sentences, seed, mode, stufe: levelOf(mode) });
@@ -847,10 +900,12 @@ export function mountSatzregen(root, data) {
     if (!duell) return;
     $("[data-duell-text]").textContent = T("duellHead", { name: duell.name || T("someone"), lines: linesTxt(duell.score) });
     mode = duell.mode;
+    if (mode === "mix") stufe = duell.stufe;
     drawChoice();
   }
   $("[data-duell-go]").addEventListener("click", () => {
     mode = duell.mode;
+    if (mode === "mix") stufe = duell.stufe;
     track("satzregen_duell_offen", { modus: mode, stufe: levelOf(mode), ziel: duell.score });
     start(duell.seed, null, "duell");
   });
@@ -876,7 +931,7 @@ export function mountSatzregen(root, data) {
     const squares = g.history.map((h) => (h === "ok" ? "🟩" : "🟫"));
     const row = squares.length > 30 ? `${squares.slice(0, 30).join("")}…` : squares.join("");
     const head = kind === "tag" ? `${TITLE} · ${T("tag")} ${tagesSeed(tagId()).datum}` : TITLE;
-    return `${head}\n${row}\n${linesTxt(g.lines)} · ${modeName(g.mode)}`;
+    return `${head}\n${row}\n${linesTxt(g.lines)} · ${modeName(g.mode, g.stufe)}`;
   }
   $("[data-share]").addEventListener("click", async () => {
     const msg = $("[data-share-msg]");
@@ -887,7 +942,7 @@ export function mountSatzregen(root, data) {
         mascot: mascotSvg({ name: "regi", expr: "celebrate", size: 200, extra: "bleistift" }),
         titel: kind === "tag" ? T("tag") : "",
         zahl: String(g.lines),
-        zeile: `${T("lines")} · ${T("shareImgLine", { mode: modeName(g.mode), acc: E.accuracy(g) })}`,
+        zeile: `${T("lines")} · ${T("shareImgLine", { mode: modeName(g.mode, g.stufe), acc: E.accuracy(g) })}`,
         frage: T("beat"),
         url: url(),
       });
@@ -941,6 +996,6 @@ export function mountSatzregen(root, data) {
   });
 
   // For the browser tests (and curious developers): the live game and the engine.
-  root.__sr = { get g() { return g; }, E, shareText: () => shareText(), duellUrl: () => duellUrl(), start: (seed, only, how) => start(seed, only, how), setMode: (m) => ((mode = m), drawChoice()), reduced };
+  root.__sr = { get g() { return g; }, E, shareText: () => shareText(), duellUrl: () => duellUrl(), start: (seed, only, how) => start(seed, only, how), setMode: (m, l) => ((mode = m), l && (stufe = l), drawChoice()), reduced };
   drawChoice();
 }

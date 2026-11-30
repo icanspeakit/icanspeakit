@@ -30,5 +30,12 @@ export default defineGames({
       klammer: "Mi, ti, lo, la, ci, vi, li, le, gli and ne go right before the verb, and before ho/ha in the passato prossimo: mi ha chiamato.",
       nebensatz: "After dove, come or quando the verb stays in the normal order, with no question mark: non so dove si trova la stazione.",
     },
+    // The word-order modes (port-satzregen-modes); the sentences: src/data/satzregen/quelle.txt.
+    modes: [
+      { id: 'v2', level: 'A1', name: 'Word order', sub: 'Statements and questions' },
+      { id: 'janein', level: 'A1', name: 'Yes/no questions', sub: 'built like a statement' },
+      { id: 'klammer', level: 'A2', name: 'Object pronouns', sub: 'mi, ti, lo, ne … before the verb' },
+      { id: 'nebensatz', level: 'B1', name: 'Indirect questions', sub: 'non so dove …' },
+    ],
   },
 });

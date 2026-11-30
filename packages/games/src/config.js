@@ -70,7 +70,23 @@
  * @property {string | null} lang      the lang attribute of the sentence tiles (null = none, English)
  * @property {Record<string, string>} rule  the rule line per mode (v2, w, janein, klammer, nebensatz)
  * @property {string} [v2Sub]          the subtitle of the word-order mode (default "Statements and questions")
+ * @property {SatzregenMode[]} [modes] the modes the start card offers, in order (satzregen/modes.js; default: only
+ *                                     v2 at A1). A mix per level is added when two or more modes exist.
  */
+
+/**
+ * @typedef {object} SatzregenMode
+ * @property {string} id               the mode id of the sentences (quelle.txt "@<id> <level>")
+ * @property {'A1' | 'A2' | 'B1'} level  the level it is played at
+ * @property {string} name             the English name; translated through the i18n key sr.mode<Id> (sr.modeV2, sr.modeJanein …)
+ * @property {string} sub              the subtitle under the name (course config text, like the rule lines)
+ */
+
+/** Sentence Rain without a mode list plays only the word-order mode, as before the modes port. */
+function withModes(sr) {
+  const modes = sr.modes?.length ? sr.modes : [{ id: "v2", level: "A1", name: "Word order", sub: sr.v2Sub }];
+  return { ...sr, modes: Object.freeze(modes.map((m) => Object.freeze({ ...m }))) };
+}
 
 /**
  * Checks the shape and freezes it; throws on a missing key so a broken file stops the build.
@@ -86,12 +102,17 @@ export function defineGames(config) {
   if (!Array.isArray(config?.safari?.articles) || !config.safari.articles.length) problems.push("safari.articles: missing");
   if (config?.satzregen?.lang !== null && !str(config?.satzregen?.lang)) problems.push("satzregen.lang: missing (null for none)");
   for (const k of ["v2", "w", "janein", "klammer", "nebensatz"]) if (!str(config?.satzregen?.rule?.[k])) problems.push(`satzregen.rule.${k}: missing`);
+  for (const [i, m] of (config?.satzregen?.modes ?? []).entries()) {
+    if (!str(m?.id) || m.id === "mix") problems.push(`satzregen.modes[${i}].id: missing (and not "mix")`);
+    if (!["A1", "A2", "B1"].includes(m?.level)) problems.push(`satzregen.modes[${i}].level: A1, A2 or B1`);
+    if (!str(m?.name) || !str(m?.sub)) problems.push(`satzregen.modes[${i}]: name and sub needed`);
+  }
   if (problems.length) throw new Error(`games config invalid:\n  ${problems.join("\n  ")}`);
   return Object.freeze({
     ...config,
     features: Object.freeze({ ...(config.features ?? {}) }),
     print: Object.freeze({ ...config.print }),
     safari: Object.freeze({ b1Levels: ["B1", "B2"], inline: ["en"], voiceLang: "locale", ...config.safari }),
-    satzregen: Object.freeze({ v2Sub: "Statements and questions", ...config.satzregen }),
+    satzregen: Object.freeze(withModes({ v2Sub: "Statements and questions", ...config.satzregen })),
   });
 }

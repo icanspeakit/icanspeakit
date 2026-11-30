@@ -38,6 +38,15 @@ export default defineGames({
       janein: "Yes/no question: do/does, be, can or have first, then the subject.",
       klammer: "Subject, then the auxiliary or modal verb, then the main verb.",
       nebensatz: "Indirect question: subject before the verb, and no do/does.",
+      adverb: "Always, often, never, already … go before the main verb, but after be, a modal verb or have.",
     },
+    // English word-order modes (port-satzregen-modes); the sentences: src/data/satzregen/quelle.txt.
+    modes: [
+      { id: 'v2', level: 'A1', name: 'Word order', sub: 'Statements and wh-questions' },
+      { id: 'janein', level: 'A1', name: 'Yes/no questions', sub: 'do, be, can or have first' },
+      { id: 'adverb', level: 'A2', name: 'Adverbs', sub: 'always, never, already …' },
+      { id: 'klammer', level: 'A2', name: 'Verb groups', sub: 'modal verbs, perfect, going to' },
+      { id: 'nebensatz', level: 'B1', name: 'Clauses', sub: 'indirect questions, who, which, that' },
+    ],
   },
 });

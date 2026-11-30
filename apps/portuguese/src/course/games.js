@@ -30,5 +30,12 @@ export default defineGames({
       klammer: "The pronoun goes after the verb with a hyphen (ligo-te, deu-me), but before it after não, já, nunca, também, sempre and ainda: não me deu.",
       nebensatz: "After onde, quando, como or se the verb and the subject can come in either order: não sei onde fica a estação.",
     },
+    // The word-order modes (port-satzregen-modes); the sentences: src/data/satzregen/quelle.txt.
+    modes: [
+      { id: 'v2', level: 'A1', name: 'Word order', sub: 'Statements and questions' },
+      { id: 'janein', level: 'A1', name: 'Yes/no questions', sub: 'built like a statement' },
+      { id: 'klammer', level: 'A2', name: 'Object pronouns', sub: 'ligo-te or não te ligo' },
+      { id: 'nebensatz', level: 'B1', name: 'Indirect questions', sub: 'não sei onde …' },
+    ],
   },
 });
