@@ -1,0 +1,34 @@
+// @ts-check
+/* This course's game settings for the shared engine (@icanspeak/games, extract-games-kit). The keys
+ * are documented in packages/games/src/config.js. The voice locale and the course name come from
+ * src/course/config.js. Plain JS: the functions are this course's article rules for the printable
+ * games, read through its articles plugin (./articles.js). */
+import { defineGames } from '@icanspeak/games/config.js';
+import { isDrillNoun, drillPluralArticle, withArticle } from './articles.js';
+
+export default defineGames({
+  features: { quakiLangEn: true },
+  print: {
+    // "es" as the Italian copy had it (a clone leftover; "it" would sort a few lemmas differently)
+    collation: 'es',
+    dominoArticleLabel: "il / lo / la / l'",
+    dominoArticleNoun: (w) => isDrillNoun(w),
+    dominoPlural: (w) => (isDrillNoun(w) && w.plural ? [withArticle(w.gender, w.lemma), withArticle(drillPluralArticle(w), w.plural)] : null),
+  },
+  safari: {
+    page: '/giochi/safari-d-ascolto',
+    board: 'classifica',
+    articles: ['il', 'lo', 'la', "l'"],
+    articlePrompt: "il, lo, la or l'?",
+  },
+  satzregen: {
+    lang: 'it',
+    rule: {
+      v2: "Usually subject, verb, object. Time and place can go at the front, and the subject can follow the verb.",
+      w: "Question word first, then straight to the verb. There is no do or does: Dove abiti? Come ti chiami?",
+      janein: "A yes/no question is built like a statement. Only the question mark and your voice show the question: Parli italiano?",
+      klammer: "Mi, ti, lo, la, ci, vi, li, le, gli and ne go right before the verb, and before ho/ha in the passato prossimo: mi ha chiamato.",
+      nebensatz: "After dove, come or quando the verb stays in the normal order, with no question mark: non so dove si trova la stazione.",
+    },
+  },
+});

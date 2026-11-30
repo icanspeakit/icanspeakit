@@ -1,0 +1,97 @@
+// @ts-check
+/* The games' per-course config (extract-games-kit, docs/shared-engine/PLAN.md §2). Each course app
+ * has `src/course/games.js`: `export default defineGames({ … })`. Engine game modules read it as
+ * `virtual:icanspeak/app/course/games.js` (Vite only). It sits next to src/course/config.js rather
+ * than inside it so the parallel engine lanes don't all edit the same file; the voice locale and
+ * the course name still come from config.js (`locale`, `code`, `name`).
+ *
+ * Plain JS, no Vite or Astro imports. Functions here are course language code (article rules
+ * for the printable games), like the language plugins in src/course/<kind>.js.
+ */
+
+/**
+ * @typedef {object} GamesConfig
+ * @property {GamesFeatures} features  per-course switches that keep today's behaviour where the copies diverged
+ * @property {PrintGamesConfig} print  the printable group games (spiele/common.js, bingo, domino, erklaeren)
+ * @property {SafariConfig} safari     Listening Safari (hoerSafari/*)
+ * @property {SatzregenConfig} satzregen  Sentence Rain (satzregen/game.js)
+ */
+
+/**
+ * The switches (all off unless a course sets them). Each names the course(s) whose copy had the
+ * behaviour when the copies were merged.
+ * @typedef {object} GamesFeatures
+ * @property {boolean} [strictVoice]   spielKit: no voice of another language; with voices listed and none of the
+ *                                     course language the line stays silent. French.
+ * @property {boolean} [voiceClipNoBase] spielKit: a clip's URL is audioUrl() alone, without withBase() around it
+ *                                     (the same on the website). English.
+ * @property {boolean} [quakiLangEn]   Quaki Jumps: the missed-questions list is marked lang="en" (as the copies had
+ *                                     it; a latent bug outside English). English, Spanish, French, Italian. Off = the
+ *                                     course locale (Portuguese).
+ * @property {boolean} [safariTopUp]   Listening Safari: a Niveau with too few words is topped up from the Niveau below
+ *                                     (hoerSafari/levels.js wordsForLevel). Portuguese.
+ * @property {boolean} [safariLegacyVoice] Listening Safari: the older voice code: no "no voice" note, no
+ *                                     silent-on-failure, any regional voice of the language. English (its start card
+ *                                     has no [data-novoice]). Off = the newer code of the other four.
+ * @property {boolean} [safariGlossDeEn] Listening Safari: German as interface language takes the English gloss. English.
+ * @property {boolean} [safariImgNoBase] Listening Safari: the picture list's <img src> without the base path (a
+ *                                     latent bug). English.
+ * @property {boolean} [safariLoginLegacy] Listening Safari leaderboard: the sign-in link is "/anmelden", without the
+ *                                     base path (latent bugs). English. Off = withBase(sections.account).
+ * @property {boolean} [printCurrentPath] printable games: the URL written back and the tool name read with
+ *                                     currentPath() (without the base) instead of location.pathname. English.
+ */
+
+/**
+ * @typedef {object} PrintGamesConfig
+ * @property {string} collation        the locale the bingo caller's list is sorted in
+ * @property {string} dominoArticleLabel  the label of the article domino ("el / la")
+ * @property {(w: any) => boolean} [dominoArticleNoun]  may the article domino use this noun (each course writes
+ *                                     it with its articles plugin, e.g. isDrillNoun; missing = no article ring)
+ * @property {(w: any) => [string, string] | null} [dominoPlural]  the two halves of a plural tile, null = skip the noun
+ * @property {(w: any) => string} [display]  a noun as the cards show it (default `${gender} ${lemma}`)
+ * @property {(s: string) => string} [explainNorm]  a word folded for the "related word" test of the explain cards
+ */
+
+/**
+ * @typedef {object} SafariConfig
+ * @property {string} page             the game's path under the base ("/juegos/safari-auditivo")
+ * @property {string} board            the leaderboard fragment ("clasificacion")
+ * @property {string[]} articles       the article choices of the article question
+ * @property {string} articlePrompt    that question's fallback text ("el or la?")
+ * @property {string[]} [b1Levels]     the lexicon levels the B1 Niveau plays (default ["B1", "B2"])
+ * @property {string[]} [inline]       interface languages whose gloss the page inlines (default ["en"])
+ * @property {'locale' | 'voice' | 'voiceRaw'} [voiceLang]  the utterance's lang: the course locale (default), the
+ *                                     chosen voice's lang with "_" → "-" (French), or the voice's lang as is (Portuguese)
+ */
+
+/**
+ * @typedef {object} SatzregenConfig
+ * @property {string | null} lang      the lang attribute of the sentence tiles (null = none, English)
+ * @property {Record<string, string>} rule  the rule line per mode (v2, w, janein, klammer, nebensatz)
+ * @property {string} [v2Sub]          the subtitle of the word-order mode (default "Statements and questions")
+ */
+
+/**
+ * Checks the shape and freezes it; throws on a missing key so a broken file stops the build.
+ * @param {GamesConfig} config
+ * @returns {Readonly<GamesConfig>}
+ */
+export function defineGames(config) {
+  const problems = [];
+  const str = (v) => typeof v === "string" && v.length > 0;
+  if (!str(config?.print?.collation)) problems.push("print.collation: missing");
+  if (!str(config?.print?.dominoArticleLabel)) problems.push("print.dominoArticleLabel: missing");
+  for (const k of ["page", "board", "articlePrompt"]) if (!str(config?.safari?.[k])) problems.push(`safari.${k}: missing`);
+  if (!Array.isArray(config?.safari?.articles) || !config.safari.articles.length) problems.push("safari.articles: missing");
+  if (config?.satzregen?.lang !== null && !str(config?.satzregen?.lang)) problems.push("satzregen.lang: missing (null for none)");
+  for (const k of ["v2", "w", "janein", "klammer", "nebensatz"]) if (!str(config?.satzregen?.rule?.[k])) problems.push(`satzregen.rule.${k}: missing`);
+  if (problems.length) throw new Error(`games config invalid:\n  ${problems.join("\n  ")}`);
+  return Object.freeze({
+    ...config,
+    features: Object.freeze({ ...(config.features ?? {}) }),
+    print: Object.freeze({ ...config.print }),
+    safari: Object.freeze({ b1Levels: ["B1", "B2"], inline: ["en"], voiceLang: "locale", ...config.safari }),
+    satzregen: Object.freeze({ v2Sub: "Statements and questions", ...config.satzregen }),
+  });
+}

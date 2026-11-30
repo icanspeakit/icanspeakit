@@ -86,6 +86,17 @@ plugin. German/Spanish leftovers in a course's language code are kept as they we
 `check-engine` (5) checks every course has all nine and they load in Node. Later items take a plugin
 instead of a course switch: games read `articles`, the grammar workspace `answer`/`grammar`, audio
 `audioSlug`, pronunciation `pronunciation` (patterns.ts and the sound tips still to move there).
+`extract-games-kit` done 2026-11-30 (lane se-games): `spielKit`, `spielMelden`, `spiele/{common,bingo,
+domino,erklaeren}`, Quaki (`main`, `renderer`), Sentence Rain (`engine`, `game`) and Listening Safari
+(`game`, `board`, `levels`) in `@icanspeak/games`, stubs at the old paths. Per-course game config is
+its own file `src/course/games.js` (`defineGames()` in `packages/games/src/config.js`, read as
+`virtual:icanspeak/app/course/games.js`): `print { collation, dominoArticleLabel, dominoArticleNoun,
+dominoPlural, display, explainNorm }`, `safari { page, board, articles, articlePrompt, b1Levels,
+inline, voiceLang }`, `satzregen { lang, rule, v2Sub }` and switches `features.strictVoice` (FR),
+`voiceClipNoBase`, `safariLegacyVoice`, `safariGlossDeEn`, `safariImgNoBase`, `safariLoginLegacy`,
+`printCurrentPath` (EN), `quakiLangEn` (EN/ES/FR/IT), `safariTopUp` (PT). Course data stays in the
+apps: `hoerSafari/woerter.js` and `satzregen/check.js` (sentence typography, loaded in Node by
+`scripts/build-satzregen.mjs`). Details: `reports/extract-games-kit.md` (outside the repo).
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their

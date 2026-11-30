@@ -1,0 +1,40 @@
+// @ts-check
+/* This course's game settings for the shared engine (@icanspeak/games, extract-games-kit). The keys
+ * are documented in packages/games/src/config.js. The voice locale and the course name come from
+ * src/course/config.js. Plain JS: the functions are this course's article rules for the printable
+ * games, read through its articles plugin (./articles.js). */
+import { defineGames } from '@icanspeak/games/config.js';
+import { isDefiniteDrillNoun, isDrillNoun, pluralArticle, withArticle } from './articles.js';
+
+export default defineGames({
+  features: { strictVoice: true, quakiLangEn: true },
+  print: {
+    collation: 'fr',
+    dominoArticleLabel: 'le / la',
+    // le / la only: an elided noun (l'école) has no article tile that shows its gender.
+    dominoArticleNoun: (w) => isDefiniteDrillNoun(w),
+    dominoPlural: (w) => (isDrillNoun(w) && w.plural ? [withArticle(w), `${pluralArticle(w)} ${w.plural}`] : null),
+    display: (w) => withArticle(w),
+  },
+  safari: {
+    page: '/jeux/safari-d-ecoute',
+    board: 'classement',
+    // le / la only: the pool has no l' nouns (lib/hoerSafari/woerter.js)
+    articles: ['le', 'la'],
+    articlePrompt: 'le or la?',
+    // B1 also plays the A2 words: the lexicon has few B1 nouns with a clear picture (13), too few
+    // for a round of five birds. The page's word count does the same.
+    b1Levels: ['A2', 'B1', 'B2'],
+    voiceLang: 'voice',
+  },
+  satzregen: {
+    lang: 'fr',
+    rule: {
+      v2: "French word order is quite fixed: subject, verb, object. Adjectives like petit, grand, beau and bon go before the noun, and short adverbs like bien go between avoir and the participle: j'ai bien dormi.",
+      w: "Question word first. Then use est-ce que + subject + verb (où est-ce que tu habites ?), invert verb and subject (où habites-tu ?), or keep statement order in casual speech (tu habites où ?). There is no do or does.",
+      janein: "Three ways to ask yes/no: est-ce que + statement, verb and subject inverted with a hyphen (parlez-vous anglais ?), or just rising intonation (tu viens ?).",
+      klammer: "Object pronouns (me, te, le, la, les, lui, leur, nous, vous, y, en) go right before the verb, or before avoir in the perfect: je le vois, il me l'a donné. Ne … pas wraps the conjugated verb: je ne travaille pas, je n'ai pas mangé.",
+      nebensatz: "In an indirect question the order is the same as in a statement: question word, subject, verb. Pouvez-vous me dire où est la gare ? Je ne sais pas où il habite.",
+    },
+  },
+});
