@@ -11,7 +11,8 @@
 // without the base path, as its older copy did.
 import course from "virtual:icanspeak/course";
 import { isDocument, readDocument } from "./dateien.js";
-import { lexiconCard, lexiconTranslations } from "./play.js";
+import { openCrop } from "./zuschnitt.js";
+import { lexiconCard, lexiconTranslations, topicName } from "./play.js";
 import { LANGUAGE_REGISTRY } from "virtual:icanspeak/app/lib/languages.js";
 import { withBase, currentPath } from "virtual:icanspeak/app/lib/paths.js";
 import { CARD_PATHS, fullFront } from "../cardsCourse.js";
@@ -54,7 +55,10 @@ export async function mountFotoPage(root) {
   await teacherGate(root);
 
   const draft = { id: null, name: "", level: "", words: [] };
-  let photos = []; // { file, url? } — url only for images (thumbnail); PDF/Word/text show their name
+  let proposal = "", proposing = 0; // the name field's proposal (proposeName)
+  // { file, url?, orig?, rect? } — url only for images (thumbnail); PDF/Word/text show their name.
+  // orig/rect: the picture as picked and the frame, once "Crop" cut it (zuschnitt.js).
+  let photos = [];
   let dirty = false;
   const touch = () => { dirty = true; $("[data-status]").textContent = ""; };
   addEventListener("beforeunload", (e) => { if (dirty) e.preventDefault(); });
@@ -128,7 +132,20 @@ export async function mountFotoPage(root) {
     }
     renderPhotos();
   }
-  $("[data-thumbs]").addEventListener("click", (e) => {
+  $("[data-thumbs]").addEventListener("click", async (e) => {
+    const c = e.target.closest("[data-crop]")?.dataset.crop;
+    if (c != null) {
+      const p = photos[c];
+      const out = await openCrop(p.orig ?? p.file, p.rect ?? null);
+      if (!out || !photos.includes(p)) return;
+      URL.revokeObjectURL(p.url);
+      if (out.file) Object.assign(p, { orig: p.orig ?? p.file, file: out.file, rect: out.rect });
+      else Object.assign(p, { file: p.orig ?? p.file, orig: undefined, rect: undefined });
+      p.url = URL.createObjectURL(p.file);
+      renderPhotos();
+      $(`[data-crop="${photos.indexOf(p)}"]`)?.focus();
+      return;
+    }
     const i = e.target.closest("[data-unphoto]")?.dataset.unphoto;
     if (i == null) return;
     if (photos[i].url) URL.revokeObjectURL(photos[i].url);
@@ -146,10 +163,38 @@ export async function mountFotoPage(root) {
     $("[data-drop]").classList.toggle("is-compact", photos.length > 0);
     $("[data-thumbs]").innerHTML = photos
       .map((p, i) => `<li>${p.url
-        ? `<img src="${p.url}" alt="Foto ${i + 1}" />`
+        ? `<img src="${p.url}" alt="Foto ${i + 1}${p.rect ? " (cropped)" : ""}" /><button type="button" class="vf-thumb-crop${p.rect ? " is-on" : ""}" data-crop="${i}" title="Read only part of the picture, e.g. just the word list in a screenshot">${p.rect ? "✓ Cropped" : "Crop"}</button>`
         : `<span class="vf-doc"><b>${esc(p.file.name.split(".").pop().toUpperCase())}</b><small>${esc(p.file.name)}</small></span>`}<button type="button" data-unphoto="${i}" aria-label="${esc(p.url ? `Foto ${i + 1}` : p.file.name)} entfernen">×</button></li>`)
       .join("");
   }
+
+  // A screenshot of the whole screen: the photo route keeps the word list and sends what stood
+  // at the edge (browser bars, menus) apart as `rand` (vokabelFoto/bildschirm.js). Offered once
+  // here, so a word wrongly left out is one tap away. Nothing shows when the answer has no `rand`.
+  const randBox = document.createElement("p");
+  randBox.className = "vf-rand";
+  randBox.hidden = true;
+  $("[data-progress]").after(randBox);
+  let randWords = [];
+  function showRand(rand) {
+    const known = new Set(draft.words.map(wordKey));
+    randWords = (rand ?? []).filter((w) => !known.has(wordKey(w)));
+    randBox.hidden = !randWords.length;
+    if (!randWords.length) return;
+    const probe = randWords.slice(0, 4).map((w) => `“${esc(w.lemma)}”`).join(", ");
+    randBox.innerHTML = `<span>Left out because it was at the edge of the screen: ${probe}${randWords.length > 4 ? " …" : ""}</span>
+      <button type="button" class="qb-link" data-rand-add>${randWords.length === 1 ? "Add this word anyway" : `Add these ${randWords.length} words anyway`}</button>`;
+  }
+  randBox.addEventListener("click", (e) => {
+    if (!e.target.closest("[data-rand-add]") || !randWords.length) return;
+    const before = draft.words.length;
+    draft.words.push(...randWords);
+    showRand([]);
+    touch();
+    render();
+    $("[data-list]").children[before]?.scrollIntoView({ behavior: "smooth", block: "center" });
+    fillTranslations();
+  });
 
   $("[data-read]").addEventListener("click", async (e) => {
     const btn = e.currentTarget;
@@ -173,7 +218,7 @@ export async function mountFotoPage(root) {
         throw new Error(`Das sind ${files.length} Fotos bzw. gescannte Seiten. Höchstens ${MAX_PHOTOS} auf einmal, bitte in Teilen hochladen.`);
       }
       if (!files.length && !lines.length) throw new Error("In der Datei steht kein Text.");
-      const { words, stats } = await readPhotos(files, lines);
+      const { words, stats, rand } = await readPhotos(files, lines);
       const before = draft.words.length;
       const known = new Set(draft.words.map(wordKey));
       const fresh = words.filter((w) => !known.has(wordKey(w)));
@@ -186,8 +231,10 @@ export async function mountFotoPage(root) {
       const skipped = words.length - fresh.length;
       $("[data-progress]").hidden = false;
       $("[data-progress-text]").textContent = !words.length
-        ? "Es wurden keine Wörter gefunden. Bei einem Foto: schärfer und gerade von oben versuchen."
-        : `${fresh.length === 1 ? "1 Wort" : `${fresh.length} Wörter`} gelesen, ${stats.matched} davon aus unserem Wortschatz${skipped ? `, ${skipped} schon in der Liste` : ""}.${notes.length ? ` ${notes.join(" ")}` : ""}`;
+        ? "No words were found. With a photo: try again, sharper and straight from above."
+        : `${fresh.length === 1 ? "1 word" : `${fresh.length} words`} read, ${stats.matched} of them from our vocabulary${skipped ? `, ${skipped} already in the list` : ""}.${notes.length ? ` ${notes.join(" ")}` : ""}`
+          + (stats.randZeilen ? " This looks like a screenshot: we took only the word list, not the bars and menus at the edge." : "");
+      showRand(words.length ? rand : []);
       $("[data-progress]").classList.add("is-done");
       if (fresh.length) $("[data-list]").children[before]?.scrollIntoView({ behavior: "smooth", block: "center" });
       if (fresh.length) fillTranslations();
@@ -359,6 +406,24 @@ export async function mountFotoPage(root) {
     $("[data-merge]").hidden = !dups.size;
     const n = draft.words.length;
     $("[data-count]").textContent = n > MAX_WORDS ? `${n} Wörter · werden als ${Math.ceil(n / MAX_WORDS)} Sets gespeichert` : `${n} / ${MAX_WORDS}`;
+    proposeName();
+  }
+
+  // The name field's weak proposal: a placeholder from the words' topics ("Suggestion: Home"),
+  // else "My words · 18 Nov"; never a value, so typing simply replaces it. Saved only when the
+  // field is left empty (upstream d2f35acc, 7d514573).
+  function fallbackName() { return `My words · ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`; }
+  async function proposeName() {
+    const ticket = ++proposing;
+    const ids = draft.words.filter((w) => w.lemma?.trim() && w.lexId).map((w) => w.lexId);
+    let name = null;
+    try { name = await topicName(ids); } catch {}
+    if (ticket !== proposing) return;
+    proposal = name ?? "";
+    const nameIn = $("[data-name]");
+    nameIn.dataset.ph ??= nameIn.placeholder;
+    // Always what an empty field will be saved as, so the teacher need not type a name at all.
+    nameIn.placeholder = draft.words.some((w) => w.lemma?.trim()) ? `Suggestion: ${proposal || fallbackName()}` : nameIn.dataset.ph;
   }
 
   // Strip a typed "sich " into the reflexive flag, so the stored lemma matches the lexicon's form.
@@ -457,14 +522,18 @@ export async function mountFotoPage(root) {
     $("[data-status]").textContent = "Wird gespeichert …";
     try {
       const words = draft.words.filter((w) => w.lemma.trim());
-      const name = $("[data-name]").value.trim() || "Meine Wörter";
+      const name = $("[data-name]").value.trim() || proposal || fallbackName();
       const level = $("[data-level]").value;
       const row = await saveSet({ id: draft.id, name, level, words: words.slice(0, MAX_WORDS) });
       for (let k = MAX_WORDS, part = 2; k < words.length; k += MAX_WORDS, part++) {
         await saveSet({ name: `${name.slice(0, 68)} (Teil ${part})`, level, words: words.slice(k, k + MAX_WORDS) });
       }
       dirty = false;
-      location.href = `${withBase(CARD_PATHS.cards)}?gespeichert=${row.id}`;
+      // Came from the live quiz (?zurueck=quiz): straight back, the new set chosen (upstream
+      // 79f92c9f). Only this fixed address, so the parameter cannot lead anywhere else.
+      location.href = new URLSearchParams(location.search).get("zurueck") === "quiz"
+        ? `${withBase(CARD_PATHS.quiz)}?set=kartenset:${row.id}`
+        : `${withBase(CARD_PATHS.cards)}?gespeichert=${row.id}`;
     } catch (err) {
       console.error(err);
       btn.disabled = false;

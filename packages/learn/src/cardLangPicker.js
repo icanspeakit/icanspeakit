@@ -10,6 +10,9 @@
 // row kept (recentLangs/rememberLang, surface "cards"), so nothing a learner chose is lost.
 //
 //   openCardLangPicker({ anchor, items, soon, current, t, onPick })            one language
+//   … add: { codes, label, tag, onAdd }   a teacher's own card set (vokabelFoto/play.js): the
+//     „Bald" languages in `codes` are not greyed but offered – a tap has the whole set
+//     translated into that language (onAdd). The texts come with it, in English like that page.
 //   openCardLangPicker({ anchor, items, soon, t, multi: { selected, min, max, onDone } })
 //                                                                               2–4 (Klassenansicht)
 //
@@ -63,18 +66,22 @@ export const cardLangPickerOpen = () => !!open;
 /**
  * @param {{ anchor: HTMLElement, items: Array<string|object>, soon?: string[], current?: string|null,
  *           t: (key: string, vars?: object) => string, title?: string,
+ *           add?: { codes: string[], label: string, tag: string, onAdd: (code: string) => void },
  *           onPick?: (code: string) => void,
  *           multi?: { selected: string[], min: number, max: number, onDone: (codes: string[]) => void,
  *                     hint?: string, done: string, top?: HTMLElement } }} opts
  */
-export function openCardLangPicker({ anchor, items, soon = [], current = null, t, title, onPick, multi = null }) {
+export function openCardLangPicker({ anchor, items, soon = [], current = null, t, title, onPick, multi = null, add = null }) {
   const wasOwn = open?.anchor === anchor;
   closeCardLangPicker({ focus: false });
   if (wasOwn) return; // a second click on the button closes it
 
   const id = `clp${++seq}`;
   const langs = items.map(info);
-  const soonLangs = soon.filter((c) => !langs.some((l) => l.code === c)).map(info);
+  const notHere = soon.filter((c) => !langs.some((l) => l.code === c)).map(info);
+  const addCodes = new Set(!multi && add?.onAdd ? add.codes : []);
+  const addLangs = notHere.filter((l) => addCodes.has(l.code));
+  const soonLangs = notHere.filter((l) => !addCodes.has(l.code));
   const byCode = new Map(langs.map((l) => [l.code, l]));
   const chosen = new Set(multi ? multi.selected.filter((c) => byCode.has(c)) : []);
   const sheet = innerWidth < SHEET_BELOW;
@@ -117,7 +124,14 @@ export function openCardLangPicker({ anchor, items, soon = [], current = null, t
 
   const isOn = (code) => (multi ? chosen.has(code) : code === current);
 
-  function optionHtml(l, group, n, disabled) {
+  function optionHtml(l, group, n, disabled, adds = false) {
+    if (adds) {
+      return `<div role="option" class="clp-opt is-add" id="${id}-${group}-${n}" data-clp-add="${esc(l.code)}" aria-selected="false">
+      <span class="clp-check" aria-hidden="true">+</span>
+      <span class="clp-names"><span class="clp-native" lang="${esc(l.code)}" dir="${l.dir === "rtl" ? "rtl" : "auto"}">${esc(l.native)}</span>${l.de && l.de !== l.native ? `<span class="clp-sub" lang="${SUB_LANG}">${esc(l.de)}</span>` : ""}</span>
+      <span class="clp-tag clp-tag--add">${esc(add.tag)}</span>
+    </div>`;
+    }
     const on = !disabled && isOn(l.code);
     const sub = l.special ? l.sub ?? "" : l.de && l.de !== l.native ? l.de : "";
     return `<div role="option" class="clp-opt${disabled ? " is-soon" : ""}" id="${id}-${group}-${n}" data-clp-code="${esc(l.code)}"
@@ -128,12 +142,12 @@ export function openCardLangPicker({ anchor, items, soon = [], current = null, t
     </div>`;
   }
 
-  function group(key, label, rows, disabled = false) {
+  function group(key, label, rows, disabled = false, adds = false) {
     if (!rows.length) return "";
     if (!label) return `<div role="group" class="clp-group">${rows.map((l, n) => optionHtml(l, key, n, disabled)).join("")}</div>`;
     return `<div role="group" class="clp-group" aria-labelledby="${id}-h-${key}">
       <p class="clp-group-h" id="${id}-h-${key}">${esc(label)}</p>
-      ${rows.map((l, n) => optionHtml(l, key, n, disabled)).join("")}
+      ${rows.map((l, n) => optionHtml(l, key, n, disabled, adds)).join("")}
     </div>`;
   }
 
@@ -158,6 +172,7 @@ export function openCardLangPicker({ anchor, items, soon = [], current = null, t
     const html = group("x", "", special)
       + group("r", t("vt.cl.recent"), recent)
       + group("d", t("vt.cl.deck"), hits.filter((l) => !l.special))
+      + group("a", add?.label ?? "", addLangs.filter((l) => matches(l, q)), false, true)
       + group("s", t("vt.cl.soon"), soonLangs.filter((l) => matches(l, q)), true);
     list.innerHTML = html || `<p class="clp-none">${esc(t("vt.cl.none"))}</p>`;
     // Start on the current language (its row in the full list), else the first.
@@ -174,6 +189,11 @@ export function openCardLangPicker({ anchor, items, soon = [], current = null, t
   }
 
   function choose(code) {
+    if (addCodes.has(code) && !byCode.has(code)) {
+      closeCardLangPicker();
+      add.onAdd(code);
+      return;
+    }
     if (!byCode.has(code)) return;
     if (!multi) {
       if (!byCode.get(code).special) rememberLang(SURFACE, code);
@@ -227,6 +247,8 @@ export function openCardLangPicker({ anchor, items, soon = [], current = null, t
 
   input.addEventListener("input", render);
   root.addEventListener("click", (e) => {
+    const plus = e.target.closest("[data-clp-add]");
+    if (plus) return choose(plus.dataset.clpAdd);
     const opt = e.target.closest("[data-clp-code]");
     if (opt) {
       if (opt.getAttribute("aria-disabled") === "true") return;
@@ -253,7 +275,7 @@ export function openCardLangPicker({ anchor, items, soon = [], current = null, t
       setActive(e.key === "Home" ? 0 : opts.length - 1);
     } else if (e.key === "Enter" && document.activeElement === input) {
       e.preventDefault();
-      if (opts[active]) choose(opts[active].dataset.clpCode);
+      if (opts[active]) choose(opts[active].dataset.clpCode ?? opts[active].dataset.clpAdd);
       else if (multi) finish();
     } else if (e.key === " " && multi && document.activeElement === input && !input.value && opts[active]) {
       // Space toggles while nothing is typed; with text it is part of the search.

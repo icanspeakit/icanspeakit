@@ -41,6 +41,23 @@ export async function lexiconCard(lemma, article) {
   return card;
 }
 
+/**
+ * A proposed name for a list, from the topics of its lexicon words: the topic most of them
+ * share („Home“), two when both are strong („Home and Shopping“), else null. Needs at least
+ * three linked words and one topic on at least 40 % of them. Topic names: paths.cardsLexicon/
+ * themen.json (topicIndex in ./topics.js).
+ */
+export async function topicName(lexIds) {
+  if (lexIds.length < 3) return null;
+  const { names, ids } = await json(`${BASE}/themen.json`);
+  const count = new Map();
+  for (const id of lexIds) for (const t of ids[id] ?? []) count.set(t, (count.get(t) ?? 0) + 1);
+  const [first, second] = [...count].sort((a, b) => b[1] - a[1]);
+  if (!first || first[1] < 3 || first[1] < lexIds.length * 0.4) return null;
+  if (second && second[1] >= 3 && second[1] >= first[1] * 0.6) return `${names[first[0]]} and ${names[second[0]]}`;
+  return names[first[0]];
+}
+
 /** Our translation of lexicon words into `lang`: { lexId: text }. Card languages from the level
  *  files, the others from the trainer's gloss files (paths.glosses/<code>.json). */
 export async function lexiconTranslations(lexIds, lang) {
@@ -74,7 +91,10 @@ export async function cardsFor(set) {
   return words.map((w) => {
     const lex = w.lexId && tables[w.lexId];
     // A language the teacher added to the set (+ Sprache) fills what our card lacks.
-    if (lex) return w.translations ? { ...lex, translations: { ...w.translations, ...lex.translations } } : lex;
+    // `buch`: the translation the teacher's own list gave (any language, e.g. Spanish), kept
+    // beside ours so the live quiz can ask in the list's language (quizQuestionsFor).
+    const buch = w.translation ? { buch: w.translation } : {};
+    if (lex) return w.translations ? { ...lex, ...buch, translations: { ...w.translations, ...lex.translations } } : { ...lex, ...buch };
     const key = `${w.article ?? ""}-${w.lemma}`.toLowerCase().replace(/\s+/g, "-");
     return {
       id: `vs:${set.id}:${key}`,
@@ -82,6 +102,7 @@ export async function cardsFor(set) {
       note: "",
       // The book's translation counts as English unless an English one was added.
       translations: { ...(w.translation ? { en: w.translation } : {}), ...(w.translations ?? {}) },
+      ...buch,
       ...(w.pos ? { pos: w.pos } : {}),
       ...(w.separable ? { separable: true } : {}),
       ...(w.pos === "noun" || w.article ? { gender: w.article ?? null, plural: w.plural ?? null, pluralOnly: false } : {}),
@@ -124,45 +145,64 @@ function mountAddLanguage(set, all, shown) {
   if (!tabs) return;
   const open = all.filter((l) => l.code !== "all" && l.code !== "de" && !NO_MACHINE.has(l.code) && !shown.some((s) => s.code === l.code && !s.soon));
   if (!open.length) return;
+  // A clear button, not a quiet „+ Sprache“ (upstream 8d122579: two languages of a class went
+  // unseen). English like the rest of the teacher tools.
+  const LABEL = "Add a language";
   const box = document.createElement("label");
   box.className = "vs-addlang";
-  box.innerHTML = `<span class="vs-addlang-plus" aria-hidden="true">+</span><span class="vs-addlang-txt">Sprache</span>
-    <select aria-label="Übersetzung in eine weitere Sprache hinzufügen"><option value="">Übersetzung hinzufügen …</option>${open
+  box.title = "Is one of your class's languages missing (e.g. Vietnamese, Hindi)? The whole set is translated here.";
+  box.innerHTML = `<span class="vs-addlang-plus" aria-hidden="true">+</span><span class="vs-addlang-txt">${LABEL}</span>
+    <select aria-label="Translate the whole set into another language"><option value="">Choose a language …</option>${open
       .map((l) => `<option value="${l.code}">${l.label} · ${l.deName}</option>`).join("")}</select>`;
   tabs.after(box);
   const sel = box.querySelector("select");
-  sel.addEventListener("change", async () => {
-    const lang = sel.value;
-    if (!lang) return;
+  let busy = false;
+  async function add(lang) {
+    if (!lang || busy) return;
+    busy = true;
     const txt = box.querySelector(".vs-addlang-txt");
-    sel.disabled = true;
+    sel.disabled = true; // running
     box.classList.add("is-busy");
-    txt.textContent = "Wird übersetzt …";
+    txt.textContent = `${all.find((l) => l.code === lang)?.deName ?? "Language"}: translating …`;
     try {
-      const words = set.words.map((w) => ({ ...w, translations: { ...(w.translations ?? {}) } }));
-      const lexOpen = words.filter((w) => w.lexId && !w.translations[lang]);
-      const ours = await lexiconTranslations(lexOpen.map((w) => w.lexId), lang);
-      for (const w of lexOpen) if (ours[w.lexId]) w.translations[lang] = ours[w.lexId];
-      const rest = words.filter((w) => !w.translations[lang]);
-      if (rest.length) {
-        const out = await translateWords(rest.map(machineText), [lang]);
-        rest.forEach((w, i) => {
-          const text = stripArticle(out[lang]?.[i] ?? "", lang);
-          if (text) w.translations[lang] = text;
-        });
-      }
-      await saveSet({ id: set.id, name: set.name, level: set.level, words });
+      await saveSet({ id: set.id, name: set.name, level: set.level, words: await withLanguage(set.words, lang) });
       // Opens on the new language after the reload: the trainer's card-language setting.
       try { localStorage.setItem(CARD_LANG_KEY, lang); } catch {}
       location.reload();
     } catch (err) {
       console.error(err);
-      txt.textContent = err?.message && err.message.length < 140 ? err.message : "Das hat nicht geklappt. Bitte noch einmal versuchen.";
+      txt.textContent = err?.message && err.message.length < 140 ? err.message : "That didn't work. Please try again.";
       sel.disabled = false;
       sel.value = "";
       box.classList.remove("is-busy");
+      busy = false;
     }
-  });
+  }
+  sel.addEventListener("change", () => add(sel.value));
+  // The same from the language list behind the trainer's language button (cardLangPicker.js):
+  // there the missing languages stood greyed under „Bald“, which read as „not possible“. For the
+  // set's owner they are a tap away.
+  window.__vtAddLang = { codes: open.map((l) => l.code), label: "Add – the whole set gets translated", tag: "+ add", onAdd: add };
+}
+
+/**
+ * The set's words with one more language: ours for lexicon words (card or gloss file), the
+ * translator for the rest. Words that already have it keep theirs.
+ */
+export async function withLanguage(setWords, lang) {
+  const words = setWords.map((w) => ({ ...w, translations: { ...(w.translations ?? {}) } }));
+  const lexOpen = words.filter((w) => w.lexId && !w.translations[lang]);
+  const ours = await lexiconTranslations(lexOpen.map((w) => w.lexId), lang);
+  for (const w of lexOpen) if (ours[w.lexId]) w.translations[lang] = ours[w.lexId];
+  const rest = words.filter((w) => !w.translations[lang]);
+  if (rest.length) {
+    const out = await translateWords(rest.map(machineText), [lang]);
+    rest.forEach((w, i) => {
+      const text = stripArticle(out[lang]?.[i] ?? "", lang);
+      if (text) w.translations[lang] = text;
+    });
+  }
+  return words;
 }
 
 function fail(text) {
@@ -179,29 +219,29 @@ function fail(text) {
 export async function loadPlayableSet({ shared = false } = {}) {
   const params = new URLSearchParams(location.search);
   const id = shared ? params.get("t") : params.get("set");
-  if (!id) return fail(shared ? "Dieser Link ist unvollständig. Bitte fragen Sie Ihre Lehrkraft nach dem Link." : `Kein Set gewählt. <a href="${withBase(CARD_PATHS.cards)}">Zu Ihren Kartensets</a>`);
+  if (!id) return fail(shared ? "This link is incomplete. Please ask your teacher for the link." : `No set chosen. <a href="${withBase(CARD_PATHS.cards)}">To your card sets</a>`);
   let set;
   try {
     set = shared ? await getSharedSet(id) : await getSet(id);
   } catch (err) {
     console.error(err);
-    return fail("Das Kartenset konnte nicht geladen werden. Bitte prüfen Sie die Internetverbindung.");
+    return fail("The card set could not be loaded. Please check your internet connection.");
   }
   if (!set) {
     return fail(shared
-      ? "Dieses Kartenset ist nicht (mehr) geteilt. Bitte fragen Sie Ihre Lehrkraft nach einem neuen Link."
-      : `Dieses Kartenset gibt es nicht, oder Sie sind nicht angemeldet. <a href="${withBase(CARD_PATHS.signIn)}?next=${encodeURIComponent((NO_BASE ? currentPath() : location.pathname) + location.search)}">Anmelden</a> · <a href="${withBase(CARD_PATHS.cards)}">Meine Kartensets</a>`);
+      ? "This card set is not shared (any more). Please ask your teacher for a new link."
+      : `This card set does not exist, or you are not signed in. <a href="${withBase(CARD_PATHS.signIn)}?next=${encodeURIComponent((NO_BASE ? currentPath() : location.pathname) + location.search)}">Sign in</a> · <a href="${withBase(CARD_PATHS.cards)}">My card sets</a>`);
   }
   // Own words' SRS key: the set's id for the teacher, the link's token for students.
   set = { ...set, id: shared ? `t-${id}` : set.id };
-  if (!set.words?.length) return fail(shared ? "Dieses Kartenset ist noch leer." : `Das Set „${set.name.replace(/</g, "&lt;")}“ hat noch keine Wörter. <a href="${withBase(CARD_PATHS.cardsPhoto)}?set=${id}">Wörter hinzufügen</a>`);
+  if (!set.words?.length) return fail(shared ? "This card set is still empty." : `The set “${set.name.replace(/</g, "&lt;")}” has no words yet. <a href="${withBase(CARD_PATHS.cardsPhoto)}?set=${id}">Add words</a>`);
 
   let cards;
   try {
     cards = await cardsFor(set);
   } catch (err) {
     console.error(err);
-    return fail("Die Karten konnten nicht geladen werden. Bitte prüfen Sie die Internetverbindung.");
+    return fail("The cards could not be loaded. Please check your internet connection.");
   }
   const langsEl = document.getElementById("fc-langs");
   const lexCount = set.words.filter((w) => w.lexId).length;
@@ -214,7 +254,7 @@ export async function loadPlayableSet({ shared = false } = {}) {
   const h1 = document.querySelector(".vt-hero h1");
   if (h1) { h1.textContent = set.name; h1.removeAttribute("data-i18n"); }
   const sub = document.querySelector(".vt-hero-sub");
-  if (sub) sub.textContent = [set.level, `${cards.length} Wörter`, shared ? null : `${lexCount} aus unserem Wortschatz`].filter(Boolean).join(" · ");
+  if (sub) sub.textContent = [set.level, `${cards.length} words`, shared ? null : `${lexCount} from our vocabulary`].filter(Boolean).join(" · ");
   document.title = `${set.name} – icanspeak ${course.name}`;
   const edit = document.querySelector("[data-vs-edit]");
   if (edit) edit.href = `${withBase(CARD_PATHS.cardsPhoto)}?set=${id}`;
@@ -236,6 +276,12 @@ export async function loadPlayableSet({ shared = false } = {}) {
  *   own word with the book's translation      → { t: "mc", prompt: translation, options: German words of the set }
  *   own noun with an article only              → { t: "mc", der / die / das }
  * Words that fit none (no translation, no article) are left out.
+ *
+ * A list that brought its own translations (most words have `buch`, e.g. a „Spanish | word“
+ * list) is asked in that language for every word, ours included: the word ↔ the list's
+ * translation, all four options from the list, half the questions each way (upstream 79f92c9f:
+ * otherwise a lexicon word got our English and the book's language showed up only beside the
+ * teacher's own words).
  */
 export async function quizQuestionsFor(set, meaningLangs, max = 50) {
   const cards = await cardsFor(set);
@@ -243,13 +289,26 @@ export async function quizQuestionsFor(set, meaningLangs, max = 50) {
   const others = (c) => cards.filter((o) => o !== c && shown(o).toLowerCase() !== shown(c).toLowerCase());
   const pick = (list, n) => [...list].sort(() => Math.random() - 0.5).slice(0, n);
   const out = [];
+  const withBook = cards.filter((c) => c.buch);
+  if (withBook.length >= 4 && withBook.length >= cards.length * 0.6) {
+    const otherBook = (c) => withBook.filter((o) => o !== c && o.buch.toLowerCase() !== c.buch.toLowerCase() && shown(o).toLowerCase() !== shown(c).toLowerCase());
+    for (const [i, c] of pick(withBook, withBook.length).entries()) {
+      const wrong = pick(otherBook(c), 3);
+      if (!wrong.length) continue;
+      out.push(i % 2 === 0
+        ? { t: "mc", prompt: shown(c), options: [c.buch, ...wrong.map((o) => o.buch)], correct: 0, kind: "What does this mean?" }
+        : { t: "mc", prompt: c.buch, options: [shown(c), ...wrong.map(shown)], correct: 0, kind: `What is it in ${course.name}?` });
+      if (out.length >= max) break;
+    }
+    return out;
+  }
   for (const c of cards) {
     const own = String(c.id).startsWith("vs:");
     if (!own && meaningLangs.every((l) => c.translations?.[l])) {
       out.push({ t: "word", id: c.id, dir: "de-meaning", label: shown(c) });
     } else if (c.translations?.en && others(c).length >= 1) {
       const options = [shown(c), ...pick(others(c), 3).map(shown)];
-      out.push({ t: "mc", prompt: c.translations.en, options, correct: 0, kind: "Wie heißt das auf Deutsch?" });
+      out.push({ t: "mc", prompt: c.translations.en, options, correct: 0, kind: `What is it in ${course.name}?` });
     } else if (["der", "die", "das"].includes(c.gender)) {
       out.push({ t: "mc", prompt: c.front, options: ["der", "die", "das"], correct: ["der", "die", "das"].indexOf(c.gender), kind: "der, die oder das?" });
     }

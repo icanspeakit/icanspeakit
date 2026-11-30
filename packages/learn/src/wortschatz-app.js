@@ -1097,6 +1097,8 @@ export function mountWortschatzApp(els, cards, langList, { onAnswer, onSessionSt
       soon: soonCodes,
       current: pendingLang ?? (FORK && state.lang === "de" ? null : state.lang),
       t,
+      // A teacher's own card set: missing languages can be added on the spot (vokabelFoto/play.js).
+      add: window.__vtAddLang ?? null,
       onPick: (code) => { if (code !== state.lang) chooseCardLang(code, "picker"); },
     });
   }

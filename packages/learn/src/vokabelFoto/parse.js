@@ -26,6 +26,8 @@ const NOISE = /(©|www\.|https?:|isbn|verlag|\bS\.\s*\d)/i;
 const VERB_END = /(en|ern|eln|n)$/;
 // A verb's other forms in their own cell or column: „hat angeboten“, „ist gefahren“, „er bietet an“.
 // Not „es gibt“, which is a word of its own.
+// A column header naming languages: „Spanisch | Deutsch“, „Deutsch – Englisch“, „Wort  Übersetzung“.
+const LANG_NAME = /^(deutsch|englisch|spanisch|französisch|italienisch|portugiesisch|türkisch|arabisch|russisch|ukrainisch|polnisch|rumänisch|persisch|farsi|dari|wort|wörter|übersetzung|bedeutung|german|english|spanish|español|alemán|french|français|allemand)$/i;
 const VERB_FORMS = /^((hat|ist)\s+\p{L}+|(er|sie)\s+\p{L}+(\s+\p{L}+)?|es\s+\p{L}+\s+\p{L}+)$/u;
 
 /** Ä/Ö/Ü on the last a/o/u (or au) of the stem: Apfel → Äpfel, Haus → Häus(er). */
@@ -61,7 +63,8 @@ const isSentence = (s) => /[.!?]$/.test(s) && s.split(" ").length >= 4;
  *             pluralOnly?: boolean, separable?: boolean, reflexive?: boolean, raw: string } | null}
  */
 export function parseEntry(text) {
-  const raw = clean(text);
+  // „der Anlass / die Anlässe“: singular and plural as alternatives, the first is the headword.
+  const raw = clean(text).split(/\s+\/\s+/)[0];
   if (raw.length < 2 || raw.length > 80) return null;
   if (!/\p{L}{2}/u.test(raw) || HEADING.test(raw) || TOPIC.test(raw) || NOISE.test(raw) || isSentence(raw)) return null;
 
@@ -117,6 +120,23 @@ export function parseEntry(text) {
  *   right-hand German column from being taken for a translation)
  */
 export function parseLines(lines, isKnown = () => false) {
+  const rows = toRows(lines).filter((r) => !r.cells.every((c) => LANG_NAME.test(clean(c.text))));
+  // Which side is German? Course books put it left, but a teacher's own list may be
+  // „Spanisch | Deutsch“ (2026-11-09: the Spanish column was read as the words and the German
+  // as their translation). Read the page both ways and keep the reading with more clear German
+  // headwords (article, sich, separable, or known to the lexicon).
+  const links = readRows(rows, isKnown);
+  if (!rows.some((r) => r.cells.length > 1)) return links;
+  const rechts = readRows(rows.map((r) => ({ ...r, cells: [...r.cells].reverse() })), isKnown);
+  // Clear German headwords count for a reading, entries that are not (a Spanish word taken as
+  // the headword) against it.
+  const klar = (e) => e.article || e.separable || e.reflexive || isKnown(e);
+  const punkte = (list) => list.reduce((n, e) => n + (klar(e) ? 1 : -1), 0);
+  return punkte(rechts) > punkte(links) ? rechts : links;
+}
+
+/** OCR lines → rows of cells, left to right (lines without a position: one row each). */
+function toRows(lines) {
   const withBox = lines.filter((l) => l?.text?.trim());
   const rows = [];
   if (withBox.every((l) => l.box)) {
@@ -129,7 +149,11 @@ export function parseLines(lines, isKnown = () => false) {
   } else {
     for (const line of withBox) rows.push({ cells: [line] });
   }
+  return rows;
+}
 
+/** Rows → entries, the first cell of a row taken as the German headword. */
+function readRows(rows, isKnown) {
   const out = [];
   for (const row of rows) {
     let last = null;
