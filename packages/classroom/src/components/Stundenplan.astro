@@ -1,0 +1,517 @@
+---
+// The teacher's timetable page (the course's /teachers/timetable, /profesores/horario …), built once
+// for all five courses: a lesson plan for one block of the course plan, on demand. Level, block,
+// number of sessions and units per session in, timed phases with activities and links out. The
+// rules are in ../stundenplan.js (no AI, same input → same plan); the blocks come from the
+// course's src/data/kursinhalte.json, and the links to grammar pages, word lists and games are
+// resolved at build time (../stundenplanLinks.js), so the plan only links pages that exist.
+// Every setting is in the URL (?niveau=b1-1&block=2&stunden=3&min=90): the link reopens the same
+// plan, and each block on the syllabus page links here with its own. `stunden` = sessions and
+// `min` = minutes per session stay the URL's names, so old links still work.
+// English only (lang="en"), like the course plan; no i18n keys. The app's page keeps its own
+// Layout (title, description, breadcrumb) and SiteNav and renders this component.
+// Layout from deutschacademy (port-stundenplan-layout): settings in one quiet box (level and block
+// large, sessions, units and start small on one six-column grid), print as an icon at the plan,
+// thinner tables (phase as a pill, material as a list, a thin timeline), time counted in units of
+// 45 minutes, and a compact progress box (chips per session, three groups + "show all", × to
+// archive a group with undo, the group's name continues its newest open session).
+import { planLevels } from "../stundenplanLinks.js";
+import { SECTION_PATHS } from "virtual:icanspeak/app/lib/routes.js";
+import { BASE_PATH } from "virtual:icanspeak/app/lib/paths.js";
+import MascotGuide from "virtual:icanspeak/app/components/mascots/MascotGuide.astro";
+import StundenplanSim from "./sims/StundenplanSim.astro";
+import { NO_BASE } from "../classroomLinks.js";
+
+interface Props {
+  /** The course's syllabus page without the base path ("/syllabus", "/programa" …). */
+  syllabus: string;
+}
+const { syllabus } = Astro.props;
+const levels = planLevels();
+/** Start times: 07:00–21:00 every quarter hour. */
+const startTimes = Array.from({ length: 57 }, (_, i) => `${String(7 + Math.floor(i / 4)).padStart(2, "0")}:${String((i % 4) * 15).padStart(2, "0")}`);
+// On paper each site link carries its address. Under legacy.noBaseLinks (English) the links have
+// no base path, so the base goes into the printed host.
+const printHost = `"icanspeak.it${NO_BASE ? BASE_PATH : ""}"`;
+const config = { syllabus, lesson: SECTION_PATHS.teacherLesson };
+---
+<main class="practice-main sp" lang="en" style={`--sp-host: ${printHost}`}>
+  <header class="sp-hero" data-sp-hide-print>
+    <p class="sp-eyebrow"><a href={SECTION_PATHS.teachers}>For teachers</a> · Lesson plan</p>
+    <h1>Lesson plan for a topic block</h1>
+    <p class="sp-lead">Choose a level and a block, and the plan appears right below. Anyone you send the link to sees the same plan.</p>
+  </header>
+
+  <MascotGuide id="stundenplan" title="How it works" titleKey="uf.t.guide.title" extra="klemmbrett" class="sp-guide">
+    <StundenplanSim slot="sim" />
+    <li>Choose the level, the topic block, how many sessions you have and how many units (45 minutes each) per session.</li>
+    <li>The plan is ready at once: every session in stages, with timings, steps, interaction and the matching exercises.</li>
+    <li>“Start the lesson” shows a session step by step on the projector, with a timer for each stage.</li>
+    <li class="mg-tip">The settings are in the link: share it, and others get the same plan. Or print it as a PDF.</li>
+  </MascotGuide>
+
+  <section class="sp-setup" data-sp-hide-print aria-label="Plan settings">
+    <form class="sp-form" data-sp-form>
+      <label class="sp-main"><span>Level</span>
+        <select name="niveau">{levels.map((l) => <option value={l.id}>{l.label} – {l.titel}</option>)}</select>
+      </label>
+      <label class="sp-main sp-wide"><span>Topic block</span>
+        <select name="block"></select>
+      </label>
+      <div class="sp-small">
+        {/* Time is counted in units of 45 minutes; a session is 1–4 units. The URL keeps
+            stunden= (sessions) and min= (minutes per session), so old links still work. */}
+        <label><span>Sessions</span>
+          <select name="stunden">{[1, 2, 3, 4, 5, 6].map((n) => <option value={n} selected={n === 2}>{n}</option>)}</select>
+        </label>
+        <label><span>Units per session</span>
+          <select name="min">{[1, 2, 3, 4].map((ue) => <option value={ue * 45} selected={ue === 2}>{ue} {ue === 1 ? "unit" : "units"} · {ue * 45} min</option>)}</select>
+        </label>
+        {/* Optional: with a start time the Time column shows the clock (09:00–09:10), without
+            it the minutes into the session (0–10). */}
+        <label><span>Start time <small>(optional)</small></span>
+          <select name="ab"><option value="">–</option>{startTimes.map((x) => <option value={x}>{x}</option>)}</select>
+        </label>
+      </div>
+    </form>
+    <div class="sp-setup-foot">
+      <a class="sp-textlink" href={syllabus} data-sp-block-link>This block in the syllabus</a>
+    </div>
+  </section>
+
+  <div class="sp-plan" data-sp-plan aria-live="polite"></div>
+  <p class="sp-legend" data-sp-legend hidden>
+    <b>Interaction:</b> <abbr>Ind</abbr> individual work · <abbr>PW</abbr> pair work ·
+    <abbr>GW</abbr> group work · <abbr>WC</abbr> whole class
+  </p>
+  <p class="sp-note">
+    A suggestion, not a rule: the timings and activities are a guide for a group of 8–15
+    people. Adapt them to your group.
+  </p>
+</main>
+<script type="application/json" id="sp-data" set:html={JSON.stringify(levels)}></script>
+<script type="application/json" id="sp-config" set:html={JSON.stringify(config)}></script>
+
+<style>
+  /* Wide enough for the five-column plan table. */
+  .sp { max-width: 1080px; }
+  .sp-eyebrow { margin: 0 0 6px; font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--muted); }
+  .sp-eyebrow a, .sp-lead a { color: var(--brand-blue-dark); }
+  .sp-hero h1 { margin: 0 0 8px; font-size: var(--text-4xl); line-height: 1.15; }
+  .sp-lead { margin: 0 0 20px; color: var(--muted); line-height: 1.55; }
+
+  .sp :global(.sp-guide) { margin-bottom: 20px; }
+  .sp-setup {
+    display: grid; gap: 14px; padding: 18px; margin-bottom: 28px;
+    border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-card);
+  }
+  /* All five fields on one six-column grid: Level 2 columns, Topic block 4; below them
+     Sessions, Units and Start time 2 each, so Sessions sits exactly under Level and Start time
+     ends flush with Topic block. */
+  .sp-form { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px 14px; align-items: end; }
+  .sp-main { grid-column: span 2; }
+  .sp-main.sp-wide { grid-column: span 4; }
+  .sp-form label { display: grid; gap: 4px; font-size: var(--text-xs); font-weight: var(--fw-semibold); color: var(--muted); min-width: 0; }
+  .sp-form small { font-weight: var(--fw-regular); }
+  .sp-form select, .sp-form input {
+    font: inherit; font-weight: var(--fw-medium); min-height: 40px; padding: 6px 10px; width: 100%;
+    border: 1px solid var(--border-strong); border-radius: 10px; background: var(--page-bg); color: var(--ink);
+  }
+  .sp-main select { min-height: 48px; font-size: var(--text-lg); font-weight: var(--fw-semibold); }
+  /* Length and start: small and quiet, one line under the two that choose the plan. */
+  .sp-small { display: contents; }
+  .sp-small label { grid-column: span 2; }
+  .sp-small select, .sp-small input { font-size: var(--text-sm); }
+  .sp-setup-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .sp-textlink { margin-left: auto; font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--brand-blue-dark); }
+
+  .sp-plan { display: grid; gap: 20px; }
+  .sp-plan :global(.sp-head) { display: grid; gap: 4px; }
+  .sp-plan :global(.sp-title) { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .sp-plan :global(.sp-head h2) { margin: 0; font-size: var(--text-2xl); line-height: 1.2; }
+  .sp-plan :global(.sp-head p) { margin: 0; color: var(--muted); }
+  /* Print / PDF: a quiet icon beside the plan's title, not a big button. */
+  .sp-plan :global(.sp-print) {
+    flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+    border: 1px solid var(--border); border-radius: 50%; background: none; color: var(--muted); cursor: pointer;
+  }
+  .sp-plan :global(.sp-print:hover) { color: var(--ink); border-color: var(--border-strong); background: var(--surface); }
+  .sp-plan :global(.sp-head .sp-books) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px; margin-top: 2px; font-size: var(--text-sm); color: var(--muted); }
+  .sp-plan :global(.sp-book b) { color: var(--ink); font-weight: var(--fw-semibold); }
+  .sp-plan :global(.sp-book + .sp-book)::before { content: "· "; color: var(--muted); }
+  .sp-plan :global(.sp-lesson) {
+    border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface-card); overflow: hidden;
+  }
+  .sp-plan :global(.sp-lesson-head) { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; padding: 16px 18px 0; }
+  .sp-plan :global(.sp-lh-text) { display: grid; gap: 2px; min-width: 0; }
+  .sp-plan :global(.sp-lesson-head h3) { margin: 0; text-align: start; font-size: var(--text-xl); }
+  .sp-plan :global(.sp-lesson-head h3 .sp-ue) { font-size: .7em; font-weight: var(--fw-medium); color: var(--muted); }
+  .sp-plan :global(.sp-lh-text span) { color: var(--muted); font-size: var(--text-sm); }
+  .sp-plan :global(.sp-lh-actions) { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sp-plan :global(.sp-goals) { margin: 10px 18px 0; font-size: var(--text-sm); color: var(--ink); line-height: 1.5; }
+  .sp-plan :global(.sp-goals b) { color: var(--muted); font-weight: var(--fw-semibold); }
+  /* The phases as a thin timeline (each phase as wide as its minutes); the names are in the rows. */
+  .sp-plan :global(.sp-bar) { display: flex; gap: 2px; margin: 14px 18px 0; height: 6px; border-radius: 3px; overflow: hidden; }
+  .sp-plan :global(.sp-bar span) { min-width: 0; }
+
+  .sp-plan :global(.sp-table) { width: calc(100% - 36px); margin: 6px 18px 8px; border-collapse: collapse; text-align: left; table-layout: fixed; }
+  /* Same column widths in every session, so the plans line up on screen and on paper. */
+  .sp-plan :global(.sp-table th:nth-child(1)) { width: 92px; }
+  .sp-plan :global(.sp-table th:nth-child(2)) { width: 132px; }
+  .sp-plan :global(.sp-table th:nth-child(4)) { width: 92px; }
+  .sp-plan :global(.sp-table th:nth-child(5)) { width: 210px; }
+  .sp-plan :global(.sp-table th), .sp-plan :global(.sp-table td) { padding: 12px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .sp-plan :global(.sp-table th:first-child), .sp-plan :global(.sp-table td:first-child) { padding-left: 0; }
+  .sp-plan :global(.sp-table th:last-child), .sp-plan :global(.sp-table td:last-child) { padding-right: 0; }
+  .sp-plan :global(.sp-table thead th) { padding-top: 8px; padding-bottom: 6px; font-size: var(--text-xs); color: var(--muted); font-weight: var(--fw-medium); white-space: nowrap; }
+  .sp-plan :global(.sp-table tbody tr:last-child > *) { border-bottom: 0; }
+  .sp-plan :global(.sp-time) { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: var(--fw-semibold); font-size: var(--text-sm); }
+  .sp-plan :global(.sp-time small) { display: block; font-weight: var(--fw-regular); color: var(--muted); font-size: var(--text-xs); }
+  /* The phase as a soft pill in its timeline colour. */
+  .sp-plan :global(.sp-ph span) { display: inline-block; padding: 2px 10px; border-radius: var(--radius-pill); font-size: var(--text-xs); font-weight: var(--fw-semibold); color: #1f2937; white-space: nowrap; }
+  .sp-plan :global(.sp-text) { line-height: 1.55; font-size: var(--text-sm); }
+  .sp-plan :global(.sp-soc) { white-space: nowrap; }
+  .sp-plan :global(.sp-soc abbr) { margin-right: 4px; text-decoration: none; font-size: var(--text-xs); font-weight: var(--fw-semibold); color: var(--muted); cursor: help; }
+  .sp-plan :global(.sp-none) { color: var(--muted); }
+  .sp-legend { margin: 16px 0 0; font-size: var(--text-sm); color: var(--muted); }
+  .sp-legend abbr { text-decoration: none; font-weight: var(--fw-bold); color: var(--ink); }
+  .sp-plan :global(.sp-links) { display: grid; gap: 4px; justify-items: start; }
+  .sp-plan :global(.sp-links a) { font-size: var(--text-sm); font-weight: var(--fw-medium); color: var(--brand-blue-dark); text-decoration: none; line-height: 1.35; }
+  .sp-plan :global(.sp-links a:hover) { text-decoration: underline; }
+  /* Videos on other sites (YouTube, DW): told apart from the site's own pages by the ↗. */
+  .sp-plan :global(.sp-links a.sp-ext) { color: var(--ink); }
+  /* "Start the lesson": flat, one colour, a drawn play icon. */
+  .sp-plan :global(.sp-start) {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 4px 14px; border-radius: var(--radius-pill); border: 1px solid var(--brand-blue);
+    font-size: var(--text-sm); font-weight: var(--fw-bold); color: var(--brand-blue-dark); text-decoration: none; white-space: nowrap;
+  }
+  .sp-plan :global(.sp-start:hover) { background: var(--blue-50); }
+  /* "Set as homework" beside it: the same pill, quieter. */
+  .sp-plan :global(.sp-task) { margin-left: 0; background: none; border-color: var(--border-strong); color: var(--ink); font-family: inherit; cursor: pointer; }
+  .sp-plan :global(.sp-task[hidden]) { display: none; }
+  .sp-plan :global(.sp-progress) {
+    padding: 10px 14px; border-radius: var(--radius); background: var(--blue-50); border: 1px solid var(--blue-200); font-size: var(--text-sm);
+  }
+  .sp-plan :global(.sp-progress ul) { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+  .sp-plan :global(.sp-progress li) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .sp-plan :global(.sp-progress li[hidden]) { display: none; }
+  .sp-plan :global(.sp-g) { font-weight: var(--fw-semibold); min-width: 5.5em; color: var(--ink); }
+  .sp-plan :global(a.sp-g) { text-decoration: none; }
+  .sp-plan :global(a.sp-g:hover) { text-decoration: underline; }
+  .sp-plan :global(.sp-chip) {
+    padding: 1px 8px; border-radius: var(--radius-pill); border: 1px solid var(--blue-200); background: var(--surface-card);
+    color: var(--brand-blue-dark); font-weight: var(--fw-semibold); text-decoration: none; white-space: nowrap;
+  }
+  .sp-plan :global(.sp-chip.sp-done) { color: var(--ink); border-color: transparent; background: none; }
+  /* × sits right after the group's sessions, not at the far edge. */
+  .sp-plan :global(.sp-x) {
+    width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; color: var(--muted);
+    font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .sp-plan :global(.sp-x:hover) { background: var(--surface-card); color: var(--ink); }
+  .sp-plan :global(.sp-more), .sp-plan :global(.sp-undo) {
+    border: 0; background: none; padding: 0; font: inherit; font-weight: var(--fw-semibold); color: var(--brand-blue-dark); text-decoration: underline; cursor: pointer;
+  }
+  .sp-plan :global(.sp-prog-msg) { position: relative; margin: 6px 0 0; padding-bottom: 6px; }
+  /* Runs down while "Undo" still works. */
+  .sp-plan :global(.sp-undo-bar) {
+    position: absolute; left: 0; bottom: 0; width: min(240px, 100%); height: 2px; border-radius: 2px;
+    background: var(--brand-blue); opacity: .55; transform-origin: left;
+  }
+  .sp-note { margin: 20px 0 0; font-size: var(--text-sm); color: var(--muted); }
+
+  @media (max-width: 720px) {
+    /* Phone: Level and Topic block full width, Sessions and Units side by side, Start time full. */
+    .sp-main, .sp-main.sp-wide { grid-column: 1 / -1; }
+    .sp-small label { grid-column: span 3; }
+    .sp-small label:last-child { grid-column: 1 / -1; }
+    /* The table stacks: time, phase and interaction on one line, then the activity and material. */
+    .sp-plan :global(.sp-table thead) { display: none; }
+    .sp-plan :global(.sp-table), .sp-plan :global(.sp-table tbody) { display: block; }
+    .sp-plan :global(.sp-table tr) {
+      display: grid; grid-template-columns: auto 1fr auto; gap: 6px 10px; align-items: center;
+      padding: 12px 0; border-bottom: 1px solid var(--border);
+    }
+    .sp-plan :global(.sp-table tbody tr:last-child) { border-bottom: 0; }
+    .sp-plan :global(.sp-table td) { padding: 0 !important; border: 0; }
+    .sp-plan :global(.sp-time small) { display: inline; margin-left: 4px; }
+    .sp-plan :global(.sp-soc) { grid-row: 1; grid-column: 3; }
+    .sp-plan :global(.sp-text), .sp-plan :global(.sp-mat) { grid-column: 1 / -1; width: auto; }
+    .sp-plan :global(.sp-links) { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+    .sp-plan :global(.sp-mat .sp-none) { display: none; }
+  }
+  @media (max-width: 480px) {
+    .sp { padding-left: 16px; padding-right: 16px; padding-top: 24px; }
+    .sp-setup { padding: 14px; }
+    .sp-textlink { margin-left: 0; flex-basis: 100%; }
+    .sp-plan :global(.sp-lesson-head) { padding: 14px 14px 0; }
+    .sp-plan :global(.sp-goals) { margin-inline: 14px; }
+    .sp-plan :global(.sp-bar) { margin-inline: 14px; }
+    .sp-plan :global(.sp-table) { width: calc(100% - 28px); margin-inline: 14px; }
+  }
+
+  @media print {
+    :global(body:has(.sp) > :not(main)) { display: none !important; }
+    /* Global: the progress line and the start links are drawn by the script, so they
+       carry no scoped class and a scoped rule would miss them. */
+    :global([data-sp-hide-print]), :global(.sp-guide) { display: none !important; }
+    .sp { padding: 0; max-width: none; font-size: 9pt; }
+    .sp-plan :global(.sp-head h2) { font-size: 14pt; }
+    /* A session may run over a page; a row never splits, and the head, goals and bar stay
+       with the table. */
+    .sp-plan :global(.sp-lesson) { break-inside: auto; border-color: #bbb; }
+    .sp-plan :global(.sp-lesson-head), .sp-plan :global(.sp-goals), .sp-plan :global(.sp-bar) { break-after: avoid; }
+    .sp-plan :global(.sp-table tr) { break-inside: avoid; }
+    .sp-plan :global(.sp-bar) { margin: 4pt 8pt 0; height: 5pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .sp-plan :global(.sp-ph span) { padding: 0 4pt; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .sp-plan :global(.sp-print), .sp-plan :global(.sp-lh-actions) { display: none !important; }
+    .sp-plan :global(.sp-lesson-head) { padding: 4pt 8pt 0; }
+    .sp-plan :global(.sp-goals) { margin: 2pt 8pt 0; }
+    .sp-plan :global(.sp-table) { width: calc(100% - 16pt); margin: 4pt 8pt 6pt; }
+    .sp-plan :global(.sp-table th), .sp-plan :global(.sp-table td) { padding: 3pt 4pt; border-color: #ccc; }
+    .sp-plan :global(.sp-table th:nth-child(1)) { width: 62pt; }
+    .sp-plan :global(.sp-table th:nth-child(2)) { width: 70pt; }
+    .sp-plan :global(.sp-table th:nth-child(4)) { width: 50pt; }
+    .sp-plan :global(.sp-table th:nth-child(5)) { width: 140pt; }
+    .sp-plan :global(.sp-table thead th) { font-size: 6.5pt; white-space: normal; }
+    .sp-plan :global(.sp-links) { gap: 1pt; }
+    .sp-plan :global(.sp-links a) { overflow-wrap: anywhere; line-height: 1.25; }
+    .sp-plan :global(.sp-soc abbr) { border: 0; background: none; padding: 0; }
+    .sp-plan :global(.sp-links a) { border: 0; padding: 0; color: #333; }
+    .sp-plan :global(.sp-links a::after) { content: " (" var(--sp-host) attr(href) ")"; font-weight: normal; font-size: 7pt; color: #666; }
+    /* A YouTube search URL on paper is noise; the name says what to look for. */
+    .sp-plan :global(.sp-links a.sp-ext::after) { content: none; }
+  }
+</style>
+
+<script>
+  import { build } from "../stundenplan.js";
+  import { phaseColor } from "../unterricht/phasen.js";
+  import { withBase } from "virtual:icanspeak/app/lib/paths.js";
+  import { link } from "../classroomLinks.js";
+
+  const levels = JSON.parse(document.getElementById("sp-data").textContent);
+  const config = JSON.parse(document.getElementById("sp-config").textContent);
+  const form = document.querySelector("[data-sp-form]");
+  const plan = document.querySelector("[data-sp-plan]");
+  const blockLink = document.querySelector("[data-sp-block-link]");
+  const legend = document.querySelector("[data-sp-legend]");
+  const sel = (n) => form.elements.namedItem(n);
+  const ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ESC[c]);
+  const PLAY = `<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z" fill="currentColor"/></svg>`;
+  const PRINT = `<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 9V3h10v6M7 18H4v-8h16v8h-3M7 14h10v7H7z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+  const signedIn = () => /(^|;\s*)sb-[^=]*-auth-token[^=]*=/.test(document.cookie);
+
+  const fillBlocks = (level, want) => {
+    sel("block").innerHTML = level.blocks.map((b, i) => `<option value="${i + 1}">Block ${i + 1}: ${esc(b.thema)}</option>`).join("");
+    if (want && Number(want) >= 1 && Number(want) <= level.blocks.length) sel("block").value = want;
+  };
+
+  // Settings from the link, else the defaults in the form.
+  const q = new URLSearchParams(location.search);
+  if (levels.some((l) => l.id === q.get("niveau"))) sel("niveau").value = q.get("niveau");
+  if (q.get("stunden") && [...sel("stunden").options].some((o) => o.value === q.get("stunden"))) sel("stunden").value = q.get("stunden");
+  if (/^\d{2,3}$/.test(q.get("min") ?? "")) {
+    // An older link with 60 or 120 minutes (before units): it gets its own option.
+    if (![...sel("min").options].some((o) => o.value === q.get("min"))) sel("min").add(new Option(`${q.get("min")} min`, q.get("min")));
+    sel("min").value = q.get("min");
+  }
+  const ab = sel("ab");
+  if (/^\d{2}:\d{2}$/.test(q.get("ab") ?? "")) {
+    // An older link may carry a time off the quarter hour (09:05): it gets its own option.
+    if (![...ab.options].some((o) => o.value === q.get("ab"))) ab.add(new Option(q.get("ab"), q.get("ab")));
+    ab.value = q.get("ab");
+  }
+  fillBlocks(levels.find((l) => l.id === sel("niveau").value), q.get("block") ?? undefined);
+
+  // The plan's codes (EA, PA, GA, PL, from stundenplan.js) shown as English abbreviations.
+  const SOC = { EA: "individual work", PA: "pair work", GA: "group work", PL: "whole class" };
+  const SHORT = { EA: "Ind", PA: "PW", GA: "GW", PL: "WC" };
+  /** "2 units", "1 unit", "1.3 units" (an old 60-minute link). */
+  const units = (minutes) => {
+    const ue = Math.round((minutes / 45) * 10) / 10;
+    return `${ue.toLocaleString("en")} ${ue === 1 ? "unit" : "units"}`;
+  };
+
+  function render() {
+    const level = levels.find((l) => l.id === sel("niveau").value);
+    const bi = Number(sel("block").value) - 1;
+    const block = level.blocks[bi];
+    const n = Number(sel("stunden").value);
+    const minutes = Number(sel("min").value);
+    const p = build({ level, block, n, minutes, links: { grammar: block.grammar, words: level.words, game: level.game, videos: level.videos } });
+
+    const url = new URL(location.href);
+    const params = new URLSearchParams({ niveau: level.id, block: String(bi + 1), stunden: String(n), min: String(minutes) });
+    if (ab.value) params.set("ab", ab.value);
+    url.search = params.toString();
+    history.replaceState(null, "", url);
+    blockLink.href = withBase(`${config.syllabus}/${level.id}`);
+
+    const links = (ls) => ls.length
+      ? `<span class="sp-links">${ls.map((l) => l.ext
+        ? `<a class="sp-ext" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>`
+        : `<a href="${esc(link(l.href))}">${esc(l.name)}</a>`).join("")}</span>`
+      : `<span class="sp-none">–</span>`;
+    // Minutes since the start → "09:10" with a start time, else "10".
+    const [h0, m0] = ab.value ? ab.value.split(":").map(Number) : [0, 0];
+    const clock = (m) => {
+      if (!ab.value) return String(m);
+      const t = (h0 * 60 + m0 + m) % (24 * 60);
+      return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+    };
+    const u = units(minutes);
+
+    plan.innerHTML = `
+      <div class="sp-head">
+        <div class="sp-title"><h2>${esc(p.level)} · Block ${bi + 1}: ${esc(p.thema)}</h2>
+          <button type="button" class="sp-print" data-sp-print data-sp-hide-print title="Print / save as PDF" aria-label="Print / save as PDF">${PRINT}</button></div>
+        <p>${n} ${n === 1 ? "session" : "sessions"} of ${u} (${minutes} minutes) · ${esc(level.titel)}</p>
+        ${level.books?.length ? `<p class="sp-books"><span>Goes with these coursebooks:</span>${level.books.map((b) => {
+          const [name, verlag] = b.split(/\s*\((.*)\)$/);
+          return `<span class="sp-book"><b>${esc(name)}</b>${verlag ? ` ${esc(verlag)}` : ""}</span>`;
+        }).join("")}</p>` : ""}
+      </div>
+      <div class="sp-progress" data-sp-progress data-sp-hide-print hidden></div>
+      ${p.lessons.map((s) => {
+        let at = 0;
+        const rows = s.phases.map((ph) => {
+          const from = at;
+          at += ph.minutes;
+          return { ...ph, from, to: at };
+        });
+        const start = withBase(`${config.lesson}?${new URLSearchParams({ niveau: level.id, block: String(bi + 1), stunden: String(n), stunde: String(s.n), min: String(minutes) })}`);
+        return `
+        <section class="sp-lesson">
+          <div class="sp-lesson-head"><div class="sp-lh-text"><h3>Session ${s.n} <small class="sp-ue">· ${u}</small></h3><span>${s.final ? "Use and revise" : `Focus: ${esc(s.focus)}`}</span></div>
+            <div class="sp-lh-actions"><a class="sp-start" data-sp-hide-print href="${esc(start)}">${PLAY}Start the lesson</a>
+            <button type="button" class="sp-start sp-task" data-sp-hide-print data-sp-task="${s.n}" data-sp-task-name="${esc(`Session ${s.n}: ${s.final ? "Use and revise" : s.focus}`)}" hidden>Set as homework</button></div></div>
+          ${s.goals.length ? `<p class="sp-goals"><b>${s.goals.length > 1 ? "Learning goals" : "Learning goal"}:</b> ${s.goals.map((g) => esc(g)).join(" ")}</p>` : ""}
+          <div class="sp-bar" aria-hidden="true">${rows.map((r) => `<span style="flex:${r.minutes};background:${phaseColor(r.id).bg}" title="${esc(r.name)} · ${r.minutes} min"></span>`).join("")}</div>
+          <table class="sp-table">
+            <thead><tr><th scope="col">Time</th><th scope="col">Stage</th><th scope="col">Procedure</th><th scope="col">Interaction</th><th scope="col">Materials</th></tr></thead>
+            <tbody>${rows.map((r) => `
+              <tr>
+                <td class="sp-time">${clock(r.from)}–${clock(r.to)}<small>${r.minutes} min</small></td>
+                <td class="sp-ph"><span style="background:${phaseColor(r.id).bg}">${esc(r.name)}</span></td>
+                <td class="sp-text">${esc(r.text)}</td>
+                <td class="sp-soc">${r.social.map((f) => `<abbr title="${SOC[f] ?? f}">${SHORT[f] ?? f}</abbr>`).join("")}</td>
+                <td class="sp-mat">${links(r.links)}</td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </section>`;
+      }).join("")}`;
+    legend.hidden = false;
+    showProgress({ niveau: level.id, block: bi + 1, stunden: n, minuten: minutes }, p);
+  }
+
+  // Per group, how far this plan got (the teacher's lesson page): one line per group, a chip per
+  // session ("S2 · Grammar"), the first three groups open, the rest behind "Show all". The
+  // group's name continues its newest open session; × archives the group (undo below). Only for
+  // a signed-in teacher; asked again whenever the plan changes, and an answer for an older plan
+  // is dropped.
+  const SHOW = 3;
+  let asked = 0;
+  async function showProgress(key, p) {
+    const box = plan.querySelector("[data-sp-progress]");
+    const ask = ++asked;
+    if (!box || !signedIn()) return;
+    try {
+      const [{ currentUser, isTeacher }, { planFortschritt }, { fortschrittJeGruppe, sessionHref }] = await Promise.all([
+        import("virtual:icanspeak/app/lib/liveQuiz/custom.js"), import("virtual:icanspeak/app/lib/unterricht/sitzung.js"), import("virtual:icanspeak/app/lib/unterricht/speichern.js"),
+      ]);
+      if (!isTeacher(await currentUser())) return;
+      // A teacher: each session can also go to a class as homework, walked alone by the learner.
+      plan.querySelectorAll("[data-sp-task]").forEach((b) => (b.hidden = false));
+      const rows = await planFortschritt(key);
+      if (ask !== asked) return;
+      const groups = fortschrittJeGruppe(rows, (stunde, i) => p.lessons[stunde - 1]?.phases[i]?.name ?? `Step ${i + 1}`);
+      if (!groups.length) { box.hidden = true; return; }
+      box.innerHTML = `<b>Progress</b><ul>${groups.map((g, gi) => `<li${gi >= SHOW ? " hidden" : ""}>${g.weiter
+        ? `<a class="sp-g" href="${esc(link(sessionHref(g.weiter)))}" title="Continue">${esc(g.gruppe)}</a>`
+        : `<span class="sp-g">${esc(g.gruppe)}</span>`}${
+        Object.keys(g.stunden).map(Number).sort((a, b) => a - b).map((st) => {
+          const x = g.stunden[st];
+          return x.done
+            ? `<span class="sp-chip sp-done" title="Session ${st} ✓">S${st} ✓</span>`
+            : `<a class="sp-chip" href="${esc(link(sessionHref(x.id)))}" title="Session ${st} at ${esc(x.step)}${x.status === "paused" ? " (paused)" : ""}">S${st} · ${esc(x.step)}${x.status === "paused" ? " ⏸" : ""}</a>`;
+        }).join("")}<button type="button" class="sp-x" data-sp-hide-group="${esc(g.klasseId)}" data-name="${esc(g.gruppe)}" title="Remove group (archive)" aria-label="Remove group (archive): ${esc(g.gruppe)}">×</button></li>`).join("")}</ul>${
+        groups.length > SHOW ? `<button type="button" class="sp-more" data-sp-more>Show all ${groups.length} groups</button>` : ""}<p class="sp-prog-msg" data-sp-prog-msg hidden></p>`;
+      box.hidden = false;
+    } catch {
+      // No progress line is fine; the plan itself does not depend on it.
+    }
+  }
+
+  // The undo after × lasts UNDO_MS (a bar runs down under it), then the line goes; with no group
+  // left the whole progress box folds away. The class stays archived and comes back on the
+  // classes page.
+  const UNDO_MS = 6000;
+  let undoTimer = 0;
+  function fadeUndo(msg) {
+    clearTimeout(undoTimer);
+    const bar = msg.querySelector(".sp-undo-bar");
+    bar?.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: UNDO_MS, easing: "linear", fill: "forwards" });
+    undoTimer = window.setTimeout(() => {
+      const box = msg.closest("[data-sp-progress]");
+      if (!box || !msg.isConnected) return;
+      const empty = !box.querySelector("li");
+      const el = empty ? box : msg;
+      const end = () => { if (empty) box.hidden = true; else { msg.hidden = true; msg.innerHTML = ""; } el.style.cssText = ""; };
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches) return end();
+      const h = el.offsetHeight;
+      el.animate([{ height: `${h}px`, opacity: 1, overflow: "clip" }, { height: "0px", opacity: 0, paddingTop: "0px", paddingBottom: "0px", marginTop: "0px", borderWidth: "0px", overflow: "clip" }],
+        { duration: 480, easing: "cubic-bezier(.4, 0, .2, 1)" }).finished.then(end, end);
+    }, UNDO_MS);
+  }
+
+  plan.addEventListener("click", async (e) => {
+    const target = e.target;
+    if (target.closest("[data-sp-print]")) { window.print(); return; }
+    if (target.closest("[data-sp-more]")) {
+      plan.querySelectorAll("[data-sp-progress] li[hidden]").forEach((li) => (li.hidden = false));
+      target.closest("[data-sp-more]").remove();
+      return;
+    }
+    // × on a group: archived, not deleted – its sessions and members stay; "Undo" (or the
+    // classes page) brings it back.
+    const hide = target.closest("[data-sp-hide-group]");
+    const undo = target.closest("[data-sp-undo]");
+    if (hide || undo) {
+      const msg = plan.querySelector("[data-sp-prog-msg]");
+      try {
+        const { klasseArchivieren } = await import("virtual:icanspeak/app/lib/klassen.js");
+        if (hide) {
+          await klasseArchivieren(hide.dataset.spHideGroup, true);
+          hide.closest("li")?.remove();
+          if (msg) {
+            msg.innerHTML = `“${esc(hide.dataset.name ?? "")}” removed. <button type="button" class="sp-undo" data-sp-undo="${esc(hide.dataset.spHideGroup ?? "")}">Undo</button><span class="sp-undo-bar" aria-hidden="true"></span>`;
+            msg.hidden = false;
+            fadeUndo(msg);
+          }
+        } else {
+          clearTimeout(undoTimer);
+          await klasseArchivieren(undo.dataset.spUndo, false);
+          render();
+        }
+      } catch {
+        if (msg) { msg.textContent = "That didn’t work. Please try again."; msg.hidden = false; }
+      }
+      return;
+    }
+    // "Set as homework": the session with this plan's exact key (unterricht/stundeAufgabe.js).
+    const btn = target.closest("[data-sp-task]");
+    if (!btn) return;
+    const key = { niveau: sel("niveau").value, block: Number(sel("block").value), stunden: Number(sel("stunden").value), stunde: Number(btn.dataset.spTask), minuten: Number(sel("min").value) };
+    const { openStundeAufgabe } = await import("virtual:icanspeak/app/lib/unterricht/stundeAufgabe.js");
+    openStundeAufgabe({ key, name: btn.dataset.spTaskName ?? "" });
+  });
+
+  form.addEventListener("change", (e) => {
+    if (e.target.getAttribute("name") === "niveau") fillBlocks(levels.find((l) => l.id === sel("niveau").value));
+    render();
+  });
+  render();
+</script>
