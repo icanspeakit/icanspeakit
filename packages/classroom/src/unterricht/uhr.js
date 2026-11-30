@@ -12,7 +12,11 @@
 // sector of the step, „ca. 10 Min.“ for it and the time spent on it so far (so the learner
 // sees it running), no red, no overrun, no total countdown, no
 // pop-out. On a phone it starts hidden (the bar shows the time as text). Its own prefs key.
-import css from "virtual:icanspeak/app/lib/unterricht/uhr.css?raw";
+// The clock's sheet goes into the page (and the pop-out window) as text: the engine's, then the
+// course's additions from its src/lib/unterricht/uhr.css (plain rules, no @import: raw text).
+import engineCss from "./uhr.css?raw";
+import courseCss from "virtual:icanspeak/app/lib/unterricht/uhr.css?raw";
+const css = `${engineCss}\n${courseCss}`;
 import { phaseColor } from "./phasen.js";
 import { view } from "virtual:icanspeak/app/lib/unterricht/steuerung.js";
 import { elapsed, mmss, plannedStarts } from "./timer.js";
