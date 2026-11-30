@@ -86,6 +86,11 @@
  *                                     the trainer's address bar and pictures, the class-chip link, the side
  *                                     list's recent rows and the sign-in `next` without the base path (latent
  *                                     bugs). English. Off = withBase()/stripBase(), as in the other four.
+ * @property {boolean} [grammarNoBase] grammar workspace family (@icanspeak/learn practicePicker, TopicRail,
+ *                                     practiceWorkspace): the practice picker's resume rows, the topic rail's
+ *                                     "continue" link (and its is-this-page check) and the sign-in `next`
+ *                                     without the base path (latent bugs). English. Off = withBase()/stripBase()
+ *                                     and location.pathname, as in the other four.
  */
 
 /**

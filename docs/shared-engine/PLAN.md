@@ -114,6 +114,16 @@ phrasal-verb chip); course-language text gets `brand.pillLang`. English-only swi
 (the German fork's trainer: "Erklärung auf Deutsch", lang="de" labels) and `cardsNoBase` (latent
 base-path bugs). `vokabeltrainer.css` (course palette/article colours) and `lernsetKeywords.js`
 (search data) stay in the apps.
+`extract-grammar-workspace` (lane se-learn, 2026-11-30, done; check-parity and check-engine ok, the course
+builds are left to the lane's next full build): `grammarWorkspace`, `practiceWorkspace`, `grammarRun`,
+`ruleIntro`, `ruleColumn`, `exerciseRule`, `practicePicker` and the components `PracticePicker`,
+`GrammarActions`, `TopicRail` in `@icanspeak/learn` (`grammarTasks`, `grammarUi` were already there;
+`answerMatch`/`exampleGap` are the `answer`/`gap` plugin factories since extract-language-plugins), stubs
+at the old paths. The course's part is `src/course/workspace.js` (defaults in `workspaceCourse.js`):
+lang attributes, the done table's plural article, the "Also correct" quoting (French « »), the sign-in
+path, the worksheet button's label (IT/PT still `pr.open`) and TopicRail's exam links; slugs come from
+`sections.*`, the print footer from `course.name`, the speech voice from `course.locale`. English-only
+switch `grammarNoBase` (latent base-path bugs).
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their

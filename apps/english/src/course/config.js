@@ -30,6 +30,8 @@ export default defineCourse({
     progressNoBase: true, mistakesNoLang: true,
     // cardsFork, cardsNoBase: English's flashcard trainer as it was (extract-cards-srs report).
     cardsFork: true, cardsNoBase: true,
+    // grammarNoBase: English's grammar workspace family as it was (extract-grammar-workspace report).
+    grammarNoBase: true,
   },
   // Entry pages per language (packages/core/src/integrations/entry-pages.mjs).
   entryPages: {
