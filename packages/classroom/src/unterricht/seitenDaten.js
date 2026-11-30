@@ -27,7 +27,8 @@ export function unterrichtDaten() {
         if (!b) return null;
         const lib = b.source ? LIBRARIES[b.source] : null;
         return {
-          src: `/assets/szenen/opt/${id}`,
+          // The whole photo (scripts/generate-einstieg-voll.mjs), not the 16:6 cut of szenen/opt/.
+          src: `/assets/szenen/voll/${id}`,
           alt: b.alt,
           credit: lib ? { label: b.photographer ? `${b.photographer} / ${lib}` : lib, href: b.pageURL ?? "" } : null,
         };

@@ -312,9 +312,7 @@ export async function mountUnterricht(root, data) {
       let body = "";
       if (ph.id === "einstieg") {
         const e = einstiegInhalt({ phase: ph, lesson, prev, block, bild, themen: data.themen ?? {}, linksOf });
-        const foto = e.bild ? `<figure class="ut-bild"><picture>
-            <source type="image/avif" srcset="${link(e.bild.src)}-800.avif 800w, ${link(e.bild.src)}-1600.avif 1600w" sizes="(min-width: 900px) 900px, 100vw" />
-            <img src="${link(e.bild.src)}-1200.webp" alt="${esc(e.bild.alt)}" width="1600" height="600" decoding="async" /></picture>
+        const foto = e.bild ? `<figure class="ut-bild"><img src="${link(e.bild.src)}-1400.webp" srcset="${link(e.bild.src)}-800.webp 800w, ${link(e.bild.src)}-1400.webp 1400w" sizes="(min-width: 900px) 700px, 100vw" alt="${esc(e.bild.alt)}" width="1400" height="933" decoding="async" />
             ${e.bild.credit ? `<figcaption>Photo: <a href="${esc(e.bild.credit.href)}" target="_blank" rel="noopener">${esc(e.bild.credit.label)}</a></figcaption>` : ""}</figure>` : "";
         const starters = e.redemittel?.length ? `<p class="ut-label">You can start like this</p><ul class="ut-starters">${e.redemittel.map((r) => `<li>${esc(r)}</li>`).join("")}</ul>` : "";
         let inhalt = "";

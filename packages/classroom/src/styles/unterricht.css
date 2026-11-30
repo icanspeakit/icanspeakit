@@ -83,7 +83,9 @@
   font-size: clamp(.85rem, 2vmin, 1.15rem); font-weight: var(--fw-semibold); cursor: default; user-select: none;
 }
 .ut-bild { margin: 0 0 clamp(14px, 3vmin, 28px); }
-.ut-bild img { display: block; width: 100%; height: clamp(140px, 32vh, 340px); object-fit: cover; border-radius: var(--radius); }
+/* The photo prompt IS the task ("What can you see?"): the whole photo, never cropped (a strip cuts off
+   heads). Height capped so the questions below stay on screen; narrower than the box = centred. */
+.ut-bild img { display: block; width: auto; max-width: 100%; height: auto; max-height: clamp(160px, 42vh, 460px); margin-inline: auto; border-radius: var(--radius); }
 .ut-bild figcaption { margin-top: 4px; font-size: var(--text-xs); color: var(--muted); }
 .ut-bild figcaption a { color: inherit; }
 .ut-goals { margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 12px; }

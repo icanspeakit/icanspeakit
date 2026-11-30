@@ -1,5 +1,6 @@
 // The lesson clock: an analogue dial whose full circle is the whole lesson (e.g. 90 min),
-// one coloured sector per phase as planned, and a hand at the time spent so far. Under the
+// one coloured sector per phase as planned, and a hand in the current phase's sector: at its
+// planned start plus the time spent on it, so switching phases moves the hand there. Under the
 // dial the current phase and its time left; past its planned end the sector is outlined
 // red, the hand turns red and it says "+3 Min.". It never moves on by itself.
 //
@@ -125,10 +126,14 @@ export function mountUhr(ctl, { mode = "lehrkraft", onToggle = () => {} } = {}) 
     const over = !lern && !!v.over;
     const col = phaseColor(v.step?.id);
     el.classList.toggle("ut-uhr--over", over);
-    const deg = Math.min(360, (v.lessonMs / v.totalMs) * 360);
+    // The hand follows the phase on screen, not the whole lesson's running time: after „→“
+    // it jumps to the new phase's start (a teacher who skipped or stretched a phase sees
+    // where the class is in the plan). Past the phase's end it waits at that end, red.
+    const inStep = Math.min(elapsed(state, Date.now()) / 60_000, v.step.minutes);
+    const deg = Math.min(360, ((starts[v.index] + inStep) / total) * 360);
     const hand = $("[data-hand]");
     hand.setAttribute("transform", `rotate(${deg.toFixed(2)} ${C} ${C})`);
-    hand.setAttribute("stroke", !lern && (over || v.lessonMs > v.totalMs) ? RED : "currentColor");
+    hand.setAttribute("stroke", over ? RED : "currentColor");
     const cur = $("[data-current]");
     const a0 = (starts[v.index] / total) * 360;
     const a1 = ((starts[v.index] + v.step.minutes) / total) * 360 - 0.0001;
