@@ -97,6 +97,16 @@ inline, voiceLang }`, `satzregen { lang, rule, v2Sub }` and switches `features.s
 `printCurrentPath` (EN), `quakiLangEn` (EN/ES/FR/IT), `safariTopUp` (PT). Course data stays in the
 apps: `hoerSafari/woerter.js` and `satzregen/check.js` (sentence typography, loaded in Node by
 `scripts/build-satzregen.mjs`). Details: `reports/extract-games-kit.md` (outside the repo).
+`extract-games-articles` done 2026-12-01 (lane se-games; check-parity ok, English built, old vs new checked
+in Node per course): Impostor (`hochstapler/{host,party,view,bruno}`), `artikelDiktat`, `artikelPacks` (the
+Node-safe factory `createArtikelPacks(config, rules)`: FR/IT/EN pass their own `ruleMatch`/`classify`),
+Nut Night (`nussnacht/{main,render,input}`, `sim.js` the Node-safe factory `createNussnachtSim(rules)`
+applied by each app's `src/lib/nussnacht/sim.js`) and Article Sprint (`artikelSprint/{main,board,
+challenge,renderer,speak}`) in `@icanspeak/games`, stubs at the old paths. games.js gained `impostor`,
+`diktat`, `nussnacht`, `sprint` and the English switches `impostorNoBase`, `impostorLangDe`,
+`sprintCurrentPath`, `sprintLoginLegacy`. Course data stays in the apps: `hochstapler/themes.js`,
+`nussnacht/{bosse,woerter,upgrades}.js`, `artikelSprint/{questions,lexWords,glosses}.js`; English keeps its
+own older `artikelDiktat.js`; `generoDrill.js` was already a stub of the articles plugin.
 `extract-audio` (lane se-learn, 2026-11-29, done; check-parity and check-engine ok, the five course
 builds are left to the lane's next full build): `audioPlayer`, `audioSource`, `redewendungenAudio` and
 `drillAudio` in `@icanspeak/learn` (`uiSound` and `audioSlug` were already done), stubs at the old
