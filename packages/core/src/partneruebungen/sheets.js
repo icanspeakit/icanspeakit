@@ -15,6 +15,8 @@
 //   sheetById(id)   one sheet, or null
 //   groupTwin(id)   the ga-… sheet for a pa-… sheet (same slug), or null
 //   pairTwin(id)    the pa-… sheet for a ga-… sheet, or null
+//   sheetsForTopic(key)  the sheets that practise a grammar topic (its key in `grammatikThemen`);
+//                   checked ones only, drafts too on the dev server
 
 const files = import.meta.glob("/src/data/partneruebungen/*.json", { eager: true, import: "default" });
 
@@ -45,5 +47,6 @@ export function createSheets({ publicSpec, validateSheet }) {
   const sheetById = (id) => load().find((s) => s.id === id) ?? null;
   const groupTwin = (id) => (id.startsWith("pa-") ? sheetById(`ga-${id.slice(3)}`) : null);
   const pairTwin = (id) => (id.startsWith("ga-") ? sheetById(`pa-${id.slice(3)}`) : null);
-  return { allSheets, publicSheets, sheetById, groupTwin, pairTwin };
+  const sheetsForTopic = (key) => (import.meta.env.DEV ? allSheets() : publicSheets()).filter((s) => s.grammatikThemen?.includes(key));
+  return { allSheets, publicSheets, sheetById, groupTwin, pairTwin, sheetsForTopic };
 }

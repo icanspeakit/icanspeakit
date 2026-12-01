@@ -8,7 +8,8 @@
 //   sheetById(id)   one sheet, or null
 //   groupTwin(id)   the ga-… sheet for a pa-… sheet (same slug), or null
 //   pairTwin(id)    the pa-… sheet for a ga-… sheet, or null
+//   sheetsForTopic(key)  the sheets that practise a grammar topic (grammatikThemen)
 import { createSheets } from "@icanspeak/core/partneruebungen/sheets.js";
 import { publicSpec, validateSheet } from "./schema.js";
 
-export const { allSheets, publicSheets, sheetById, groupTwin, pairTwin } = createSheets({ publicSpec, validateSheet });
+export const { allSheets, publicSheets, sheetById, groupTwin, pairTwin, sheetsForTopic } = createSheets({ publicSpec, validateSheet });

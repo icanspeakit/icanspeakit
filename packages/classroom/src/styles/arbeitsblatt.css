@@ -433,3 +433,13 @@ html.abm-arrive .abm-pick { animation: abm-pick-drop 380ms cubic-bezier(.2, .8, 
 /* „← Zurück zu …“ (AbOrigin.astro): the page the sheet was opened from, above the bar's own back link. */
 .ab-back.ab-origin { flex-basis: 100%; margin-right: 0; font-weight: 600; }
 .ab-origin + .ab-back { margin-top: -6px; }
+
+/* Partner sheets: photo cells of a gap table ({ bild, alt }, partneruebungen/render.js) and the
+   photos' credit line under the answers. Here rather than in the apps' partner-sheet.css, which
+   is still one copy per course. */
+.pu-table--fotos td { vertical-align: middle; }
+.pu-card .pu-table--fotos th:first-child { width: 8mm; }
+.pu-card .pu-table--fotos th:nth-child(2) { width: 18mm; }
+.pu-foto { width: 18mm; padding: 1mm !important; text-align: center !important; }
+.pu-foto img { display: block; width: 100%; max-width: 16mm; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; margin: 0 auto; border-radius: 1.5mm; }
+.pu-credits { margin-top: 4mm; font-size: 9px; line-height: 1.35; color: #666; }

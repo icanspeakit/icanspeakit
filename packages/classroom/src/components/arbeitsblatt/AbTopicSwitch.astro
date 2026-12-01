@@ -3,19 +3,28 @@
 // Tandembogen (Partnerübung). Both pages open with this switch, so a teacher moves between
 // them in one tap. The pill slides to the tapped side before the page changes (segSwitch.js),
 // and the switch keeps its place across the page change (view-transition-name).
-// Without a Tandembogen for the topic there is nothing to switch to, and nothing is shown.
+// Partner and group sheets that name the topic in `grammatikThemen` (partneruebungen/schema.js)
+// join as further options, so the switch leads to all of them (upstream 9aebf28c). With fewer
+// than two options there is nothing to switch to, and nothing is shown.
 import { mascotSvg } from "@icanspeak/ui/mascots.js";
-import { sheetPath, tandemPath } from "virtual:icanspeak/app/lib/routes.js";
+import { sheetPath, tandemPath, topicKeyFromSlug } from "virtual:icanspeak/app/lib/routes.js";
+import { sheetsForTopic } from "virtual:icanspeak/app/lib/partneruebungen/index.js";
+import classroom from "virtual:icanspeak/app/course/classroom.js";
 import "@icanspeak/ui/styles/teacher-switch.css";
 
-interface Props { slug: string; current: "blatt" | "tandem"; hasTandem: boolean }
+/** current: "blatt", "tandem" or the id of a partner sheet. slug: the topic's slug or key. */
+interface Props { slug: string; current: string; hasTandem: boolean }
 const { slug, current, hasTandem } = Astro.props;
+const fig = (...names: string[]) => names.map((name) => mascotSvg({ name, expr: "happy", view: "three", size: 30, label: "" })).join("");
+const partner = sheetsForTopic(topicKeyFromSlug(slug));
 const opts = [
-  { k: "blatt", href: sheetPath(slug), t: "ab.switch.single", label: "Einzelarbeit", st: "ab.switch.singleSub", sub: "Arbeitsblatt", fig: mascotSvg({ name: "hamsti", expr: "happy", view: "three", size: 30, label: "" }) },
-  { k: "tandem", href: tandemPath(slug), t: "ab.switch.pair", label: "Partnerübung", st: "ab.switch.pairSub", sub: "Tandem", fig: mascotSvg({ name: "bruno", expr: "happy", view: "three", size: 30, label: "" }) + mascotSvg({ name: "regi", expr: "happy", view: "three", size: 30, label: "" }) },
-];
+  { k: "blatt", href: sheetPath(slug), t: "ab.switch.single", label: "Einzelarbeit", st: "ab.switch.singleSub", sub: "Arbeitsblatt", fig: fig("hamsti") },
+  { k: "tandem", href: tandemPath(slug), t: "ab.switch.pair", label: "Partnerübung", st: "ab.switch.pairSub", sub: "Tandem", fig: fig("bruno", "regi") },
+  // A partner sheet: its title (before a colon) is the small line, in the course's language.
+  ...partner.map((p: any) => ({ k: p.id, href: `${classroom.paths.partnerSheets}/${p.id}`, t: p.modus === "gruppe" ? "ab.switch.group" : "ab.switch.pair", label: p.modus === "gruppe" ? "Gruppenübung" : "Partnerübung", st: undefined, sub: String(p.titel).split(":")[0], fig: fig("regi", "quaki") })),
+].filter((o) => o.k !== "tandem" || hasTandem);
 ---
-{hasTandem && (
+{opts.length > 1 && (
   <nav class="ab-tswitch t-sw t-sw--fill" aria-label="Übungsform" data-i18n-attr="aria-label:ab.switch.label" data-ab-tswitch>
     {opts.map((o) => (
       <a href={o.href} class:list={[o.k === current && "is-active"]} aria-current={o.k === current ? "page" : undefined}>

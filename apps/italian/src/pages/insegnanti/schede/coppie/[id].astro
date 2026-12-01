@@ -16,6 +16,9 @@ import { allSheets, groupTwin, pairTwin } from "../../../../lib/partneruebungen/
 import { FORMAT_NAMES } from "../../../../lib/partneruebungen/schema.js";
 import { renderBody, renderKey, unmark } from "../../../../lib/partneruebungen/render.js";
 import PartnerMelden from "../../../../components/arbeitsblatt/PartnerMelden.astro";
+import AbTopicSwitch from "../../../../components/arbeitsblatt/AbTopicSwitch.astro";
+import PartnerTopics from "@icanspeak/classroom/components/partneruebungen/PartnerTopics.astro";
+import { tandemFor } from "../../../../lib/partneruebungen/tandem.js";
 
 export function getStaticPaths() {
   return allSheets().map((spec) => ({ params: { id: spec.id }, props: { spec } }));
@@ -28,6 +31,8 @@ const hasPdf = !draft && existsSync(path.join(process.cwd(), "public", pdf));
 const group = groupTwin(spec.id);
 const pair = pairTwin(spec.id);
 const twin = group ?? pair;
+// The first grammar topic the sheet practises (grammatikThemen): its Einzelarbeit/Tandem switch.
+const switchSlug = spec.grammatikThemen?.[0];
 const social = spec.modus === "gruppe" ? "group work" : "pair work";
 ---
 <Layout
@@ -40,6 +45,7 @@ const social = spec.modus === "gruppe" ? "group work" : "pair work";
   <main class="ab pu-main" id="ab-root" data-mode="print" data-key="on">
     <div class="ab-bar">
       <a class="ab-back" href="/insegnanti/schede/coppie" data-i18n="ab.pg.title">Partner- und Gruppenarbeit</a>
+      {switchSlug && <AbTopicSwitch slug={switchSlug} current={spec.id} hasTandem={!!tandemFor(switchSlug)} />}
       {draft && <span class="pu-draft" data-i18n="ab.partner.draft">Entwurf – noch nicht geprüft</span>}
       <div class="ab-actions">
         <label class="ab-check"><input type="checkbox" data-ab-withkey checked /> <span data-i18n="ab.withKey">Lösungsblatt mitdrucken</span></label>
@@ -53,6 +59,8 @@ const social = spec.modus === "gruppe" ? "group work" : "pair work";
         <PartnerMelden kind="partner" id={spec.id} titel={spec.titel} loesungen={spec.loesungen} />
       </div>
     </div>
+
+    <PartnerTopics spec={spec} />
 
     <article class="ab-sheet pu-sheet" lang="it" set:html={renderBody(spec)} />
     <article class="ab-sheet ab-key pu-sheet" lang="it" aria-label="Answers" set:html={renderKey(spec)} />

@@ -11,8 +11,10 @@
 //              An item may carry `frage` + `frageKacheln`: the question the partner asks it.
 //   zusammen   ask the partner about `fragenAn` (letters of the partner's items); the card
 //              shows each item's situation and question tiles, the answer is written down.
-//   tabelle    an info-gap table: `spalten`, `zeilen` of cells; null = ask for it.
-//   rolle      a role card: `rolle`, `ziel`, `infos`, `redemittel`.
+//   tabelle    an info-gap table: `spalten`, `zeilen` of cells; null = ask for it. A cell may be a
+//              photo { bild: "/img/…", alt } (both cards show it; the alt never names the person).
+//              Photos need a `bildnachweis` [{ bild, text }] on the sheet (licence credit).
+//   rolle     a role card: `rolle`, `ziel`, `infos`, `redemittel`.
 //   raster     a 3×3 bingo/survey grid: `felder` (9).
 //   bild       a picture drawn from icons: `szene` [{ icon, x, y, text? }] in percent.
 //   wuerfel    `regel` [{ wurf, form }] and `felder` to play.
@@ -23,6 +25,12 @@
 // Shared engine (@icanspeak/classroom): createSchema(partner) with the course's `partner` part of
 // src/course/worksheets.js (punct: the punctuation dropped when tile orders are compared),
 // applied by the app's src/lib/partneruebungen/schema.js (Node-safe: the PDF and check scripts load it).
+//
+// Sheet-level options: `grammatikThemen` [topic keys] links a sheet to the grammar topics it
+// practises (the key is the topic's `slug ?? id`, as in progress and routes' topicPath): the topic
+// page then ends with a card to it (PartnerEnd.astro), the topic's Einzelarbeit/Tandem switch
+// offers it, and the sheet's page opens with a „Practise first“ card back (PartnerTopics.astro).
+// `bildnachweis` [{ bild, text }]: the credit lines of the photos, printed on the answer sheet.
 import { shuffle } from "../arbeitsblatt/seed.js";
 import { hasIcon } from "./icons.js";
 
@@ -46,6 +54,8 @@ const isStr = (v) => typeof v === "string" && v.trim() !== "";
 const isStrList = (v, min = 1) => Array.isArray(v) && v.length >= min && v.every(isStr);
 /** Table headers and cells may be empty strings (a blank corner cell). */
 const isCells = (v, min = 1) => Array.isArray(v) && v.length >= min && v.every((c) => typeof c === "string");
+/** A photo cell of a gap table: a path under /img/ and an alt text. */
+export const isPic = (c) => !!c && typeof c === "object" && typeof c.bild === "string" && /^\/img\/[\w/.-]+\.(jpe?g|png|webp)$/.test(c.bild) && isStr(c.alt);
 /** The schema for one course: `partner.punct` from its src/course/worksheets.js. */
 export function createSchema({ punct }) {
 /** Words of a sentence without punctuation, for comparing tile orders. */
@@ -78,6 +88,7 @@ function validateSheet(spec) {
   need(isStr(spec.untertitel), "untertitel", "fehlt");
   need(LEVELS.includes(spec.niveau), "niveau", `eins von ${LEVELS.join(", ")}`);
   need(isStr(spec.thema), "thema", "fehlt");
+  if (spec.grammatikThemen !== undefined) need(Array.isArray(spec.grammatikThemen) && spec.grammatikThemen.every(isStr), "grammatikThemen", "muss eine Liste von Themen-Schlüsseln sein");
   need(isStrList(spec.grammatik), "grammatik", "Liste mit mindestens einem Eintrag");
   need(FORMATS.includes(spec.format), "format", `eins von ${FORMATS.join(", ")}`);
   need(["paar", "gruppe"].includes(spec.modus), "modus", "paar oder gruppe");
@@ -156,6 +167,8 @@ function validateSheet(spec) {
   need(Array.isArray(spec.loesungen) && spec.loesungen.length >= 1 && spec.loesungen.every((l) => isStr(l.antwort)), "loesungen", "Liste von { buchstabe?, frage?, antwort }");
   for (const l of spec.loesungen ?? []) if (l.buchstabe) need(letters.has(l.buchstabe), "loesungen", `Buchstabe ${l.buchstabe} gibt es auf keiner Karte`);
 
+  if (spec.bildnachweis != null) need(Array.isArray(spec.bildnachweis) && spec.bildnachweis.every((b) => isStr(b.bild) && isStr(b.text)), "bildnachweis", "Liste von { bild, text }");
+
   const q = spec.quelle;
   need(q && q.veraenderung === 2, "quelle.veraenderung", "Website-Blätter haben Veränderungsgrad 2");
   need(q && typeof q.geprueft === "boolean", "quelle.geprueft", "true oder false");
@@ -206,7 +219,8 @@ function validateStep(s, f, { spec, card, letters, byLetter, need, err }) {
       break;
     case "tabelle":
       need(isStrList(s.spalten, 2), `${f}.spalten`, "mindestens zwei Spalten");
-      need(Array.isArray(s.zeilen) && s.zeilen.length >= 2 && s.zeilen.every((r) => Array.isArray(r) && r.length === s.spalten?.length && r.every((c) => c === null || isStr(c))), `${f}.zeilen`, "Zeilen so breit wie spalten; null = Lücke");
+      need(Array.isArray(s.zeilen) && s.zeilen.length >= 2 && s.zeilen.every((r) => Array.isArray(r) && r.length === s.spalten?.length && r.every((c) => c === null || isStr(c) || isPic(c))), `${f}.zeilen`, "Zeilen so breit wie spalten; null = Lücke, { bild, alt } = Foto");
+      for (const c of (s.zeilen ?? []).flat()) if (isPic(c)) need((spec.bildnachweis ?? []).some((b) => b.bild === c.bild), `${f}.zeilen`, `${c.bild} braucht einen Eintrag in bildnachweis`);
       need((s.zeilen ?? []).some((r) => r.includes(null)), `${f}.zeilen`, "ohne Lücke gibt es nichts zu fragen");
       break;
     case "rolle":
@@ -247,5 +261,5 @@ function publicSpec(spec) {
   return { ...rest, quelle: { veraenderung: quelle?.veraenderung, geprueft: !!quelle?.geprueft } };
 }
 
-return { FORMATS, FORMAT_NAMES, STEP_TYPES, LEVELS, tileOrder, itemsByLetter, validateSheet, publicSpec };
+return { FORMATS, FORMAT_NAMES, STEP_TYPES, LEVELS, isPic, tileOrder, itemsByLetter, validateSheet, publicSpec };
 }

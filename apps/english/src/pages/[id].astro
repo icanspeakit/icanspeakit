@@ -58,6 +58,7 @@ const qaExpr = (item: { tag?: string; expr?: string }, i: number) =>
 import LiveQuizLink from "../components/LiveQuizLink.astro";
 import GrammarActions from "../components/GrammarActions.astro";
 import GrammarRelated from "../components/GrammarRelated.astro";
+import PartnerEnd from "@icanspeak/classroom/components/partneruebungen/PartnerEnd.astro";
 import wortartenRef from "../data/wortarten.json";
 import "../styles/wortarten.css";
 import { endingHtml, stripMarks } from "../lib/endingMarks.js";
@@ -845,6 +846,8 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
     </div>
     )}
 
+    {/* After the last exercise: the partner/group sheets that practise this topic (grammatikThemen). */}
+    {!isArtikel && <PartnerEnd topic={slug} />}
     <GrammarRelated id={slug} />
 
     <!-- Dev only. The tour is a once-per-browser thing, so the moment you have seen

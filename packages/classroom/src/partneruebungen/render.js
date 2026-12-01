@@ -168,8 +168,13 @@ function stepZusammen(spec, s) {
   }).join("");
 }
 
+// A gap table's cell: null = the gap to ask for, { bild, alt } = a photo (schema.js), else text.
+const cell = (c) => (c == null ? '<td class="pu-gap"></td>'
+  : typeof c === "object" ? `<td class="pu-foto"><img src="${esc(c.bild)}" alt="${esc(c.alt)}"></td>`
+  : `<td>${fmt(c)}</td>`);
 function stepTabelle(s) {
-  return `<table class="pu-table"><thead><tr>${s.spalten.map((c) => `<th>${fmt(c)}</th>`).join("")}</tr></thead><tbody>${s.zeilen.map((r) => `<tr>${r.map((c) => (c == null ? '<td class="pu-gap"></td>' : `<td>${fmt(c)}</td>`)).join("")}</tr>`).join("")}</tbody></table>`;
+  const pics = s.zeilen.some((r) => r.some((c) => c && typeof c === "object"));
+  return `<table class="pu-table${pics ? " pu-table--fotos" : ""}"><thead><tr>${s.spalten.map((c) => `<th>${fmt(c)}</th>`).join("")}</tr></thead><tbody>${s.zeilen.map((r) => `<tr>${r.map(cell).join("")}</tr>`).join("")}</tbody></table>`;
 }
 
 function stepRolle(s) {
@@ -381,8 +386,12 @@ function solutions(spec) {
   return `<section class="pu-page pu-page--sol"><h2 class="pu-h2">Answers</h2>
     <table class="pu-table pu-sol"><thead><tr><th></th>${withQ ? "<th>Question</th>" : ""}<th>Answer</th></tr></thead><tbody>
     ${spec.loesungen.map((l) => `<tr><td class="pu-c">${esc(l.buchstabe ?? "")}</td>${withQ ? `<td>${fmt(l.frage ?? "")}</td>` : ""}<td>${fmt(l.antwort)}</td></tr>`).join("")}
-    </tbody></table></section>`;
+    </tbody></table>${credits(spec)}</section>`;
 }
+/** The photos' licence credits (bildnachweis), under the answers. */
+const credits = (spec) => (spec.bildnachweis?.length
+  ? `<p class="pu-credits"><b>Photo credits</b> (Wikimedia Commons): ${spec.bildnachweis.map((b) => esc(b.text)).join(" · ")}</p>`
+  : "");
 
 /* Round 2 of a Tandembogen with a picture: „Unterschiede finden". A and B each get a room
    (zimmerSzene.js, variants a and b) and describe it without showing it; five things differ. */
