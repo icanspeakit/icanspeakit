@@ -1,7 +1,9 @@
 // The nav's one primary action, picked from what this browser already knows.
 // Decision and table: NAV-CTA-PROMPT.md. Checked in this order:
 //
-//   A · resume     has practised           → "Weiter üben" + the topic   → last.path
+//   0 · plan       has a next lesson       → "Weiter üben" + that lesson → the guided run
+//                  (the weekly plan's "Up next", lernplan.js)
+//   A · resume     has practised          → "Weiter üben" + the topic   → last.path
 //   B · level      took the placement test → "Mit A2 starten"            → sections.grammar#<levelAnchor>a2
 //   C · placement  nothing known           → "Wo stehe ich?" + "Einstufungstest" → sections.placementTest
 //
@@ -13,6 +15,7 @@
 // base path (packages/core/src/course.js).
 import course from "virtual:icanspeak/course";
 import { getResume } from "./progress.js";
+import { getNaechste } from "./lernplan.js";
 import { withBase as based, stripBase as unbased, currentPath } from "virtual:icanspeak/app/lib/paths.js";
 import { SECTION_PATHS } from "virtual:icanspeak/app/lib/routes.js";
 
@@ -55,6 +58,14 @@ function placementLevel() {
  */
 export function getNextStep(path = typeof location !== "undefined" ? currentPath() : "/") {
   const here = norm(path);
+  // The plan's next lesson beats "where I last was": one answer to "what now?" (lernplan.js,
+  // port of deutschacademy 2026-11-15). Its path is the run's own, saved by grammarRun.js.
+  // That path is always stored without the base (currentPath()), whatever progressNoBase says.
+  const naechste = getNaechste();
+  const runPath = naechste?.t && typeof naechste.path === "string" ? naechste.path.replace(/\/+$/, "") : "";
+  if (runPath && (unbased(String(path || "").split(/[?#]/)[0]).replace(/\/+$/, "") || "/") !== runPath) {
+    return { state: "resume", labelKey: "nav.next.resume", label: "Keep practising", sub: naechste.t, href: based(runPath) };
+  }
   try {
     const resume = getResume();
     if (resume) {

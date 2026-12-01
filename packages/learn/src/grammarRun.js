@@ -18,18 +18,21 @@
  * <run>?niveau=a2, and the run starts at the first topic of that level. The
  * parameter is then removed from the address, so a reload continues where you are.
  *
- * Each topic is a lesson: when its last exercise is done, a short break says so and names
- * the next one ("Go on" / "Done for today"), instead of running straight into it. Without
- * that, a learner who is not used to teaching themselves never gets a place to stop.
+ * Each topic is a lesson: when its last exercise is done, the run does not go straight into
+ * the next one. Without a place to stop, a learner who is not used to teaching themselves
+ * never gets one. Since the weekly plan (lernplan.js, port of deutschacademy 2026-11-15) that
+ * place is the progress page: "Lesson done", the week, and the next lesson, which leads back
+ * here.
  */
 import { recordAttempt } from "./progress.js";
-import { withBase } from "virtual:icanspeak/app/lib/paths.js";
+import { withBase, currentPath } from "virtual:icanspeak/app/lib/paths.js";
 import { SECTION_PATHS } from "virtual:icanspeak/app/lib/routes.js";
 import { mountGrammarWorkspace } from "./grammarWorkspace.js";
 import { topicKeyOf } from "./grammarTasks.js";
 import { endSet, setRef } from "./versuche.js";
 import { t, onUiText, uitHtml } from "virtual:icanspeak/app/lib/uiText.js";
 import { celebrate } from "virtual:icanspeak/app/lib/mascotCelebrate.js";
+import { lektionGeschafft, setNaechste, setZuletzt } from "./lernplan.js";
 
 // The place used to be a station number (CURSOR_KEY_OLD). Halving the lessons renumbered
 // every station, so it is now kept as topic + exercise; an old number is read once and
@@ -208,66 +211,28 @@ export function mountGrammarRun(root, topics) {
     eyebrow.textContent = `${topicOf(cursor).level} · ${t("run.lessonPos", "Lektion {n} von {total}", { n: p.lesson, total: p.lessons })}`;
   }
 
-  // The break between two lessons (see the header). Built here rather than in path.astro,
-  // which differs a little per course; it borrows the end screen's look (.run-done).
-  const pause = document.createElement("div");
-  pause.className = "run-done run-pause";
-  pause.hidden = true;
-  pause.innerHTML = `
-    <h2 data-run-pause-title></h2>
-    <div class="run-can-say" data-run-can-say hidden></div>
-    <p data-run-pause-next></p>
-    <div class="run-done-actions">
-      <button type="button" class="quiz-btn quiz-btn--primary" data-run-pause-go></button>
-      <a class="quiz-btn" data-run-pause-stop></a>
-    </div>`;
-  (doneEl ?? stage).insertAdjacentElement("beforebegin", pause);
-  const pauseGo = pause.querySelector("[data-run-pause-go]");
-  const pauseStop = pause.querySelector("[data-run-pause-stop]");
-  // "Done for today" opens the learner's progress page, where the lesson just finished
-  // shows up, rather than the home page (2026-11-15, as on deutschacademy).
-  pauseStop.href = withBase(SECTION_PATHS.progress);
-  /** The station the break leads on to, while it is shown. */
-  let pauseAt = null;
-
-  function paintPause() {
-    // Crossing into the next level is the bigger milestone, so the break says that instead.
-    const done = topicOf(cursor);
-    pause.querySelector("[data-run-pause-title]").textContent =
-      done.level !== topicOf(pauseAt).level
-        ? t("run.levelDone", "{level} geschafft", { level: done.level })
-        : t("run.lessonDone", "Lesson done: {topic}", { topic: nameOf(done) });
-    // What the lesson was for, in one sentence the learner can now say (lektion-extras.json).
-    const canSay = pause.querySelector("[data-run-can-say]");
-    canSay.hidden = !done.canSay;
-    if (done.canSay) {
-      canSay.innerHTML = `<p class="run-can-say-label">${esc(t("run.canSay", "You can now say:"))}</p>
-        <p class="run-can-say-front" lang="${esc(TARGET_LANG)}">${esc(done.canSay.front)}</p>
-        ${done.canSay.translations ? `<p class="run-can-say-tr">${uitHtml(done.canSay.translations.en ?? "", done.canSay.translations, esc)}</p>` : ""}`;
-    }
-    pause.querySelector("[data-run-pause-next]").textContent =
-      t("run.lessonNext", "Next lesson: {topic}. It continues here whenever you come back.", { topic: nameOf(topicOf(pauseAt)) });
-    pauseGo.textContent = t("run.goOn", "Go on");
-    pauseStop.textContent = t("run.stopToday", "Done for today");
-  }
-
+  // The end of a lesson leads to the learner's progress page (port of deutschacademy, Edgar
+  // 2026-11-15): the weekly plan there (components/Wochenplan.astro) says "Lesson done" with
+  // the sentence they can say now, shows the week and the next lesson, and lets them choose a
+  // rhythm. "Keep learning" there comes back here, to the next lesson (the cursor is saved
+  // first). This replaced the break screen that used to sit between two lessons here.
   function showPause(next) {
-    pauseAt = next;
+    const done = topicOf(cursor);
+    const nach = topicOf(next);
     // Coming back later starts the next lesson, not the one just finished.
     saveCursor(next, stations, topics);
-    stage.innerHTML = "";
-    intro.hidden = true;
-    nextBtn.hidden = true;
-    skipBtn.hidden = true;
-    pause.hidden = false;
-    paintPause();
-    root.scrollIntoView({ block: "start", behavior: calm.matches ? "auto" : "smooth" });
+    endSet();
+    lektionGeschafft(nameOf(done));
+    const platz = placeOf(next);
+    setNaechste(nameOf(nach), nach.level, { lead: leadOf(nach), lektion: platz.lesson, lektionen: platz.lessons, path: currentPath() });
+    setZuletzt({
+      titel: nameOf(done),
+      level: done.level,
+      levelGeschafft: done.level !== nach.level,
+      canSay: done.canSay ? { front: done.canSay.front, translations: done.canSay.translations ?? null, lang: TARGET_LANG } : null,
+    });
+    location.assign(`${withBase(SECTION_PATHS.progress)}?geschafft=1`);
   }
-
-  pauseGo.addEventListener("click", () => {
-    const n = pauseAt;
-    if (n != null) go(n);
-  });
 
   function paint() {
     const station = stations[cursor];
@@ -328,11 +293,11 @@ export function mountGrammarRun(root, topics) {
   }
 
   function go(next) {
-    pause.hidden = true;
-    pauseAt = null;
     if (next >= stations.length) {
       // The end is a real end, not a silent wrap back to station 1.
       endSet();
+      lektionGeschafft(nameOf(topicOf(cursor)));
+      setNaechste("", "");
       doneEl.hidden = false;
       stage.innerHTML = "";
       intro.hidden = true;
@@ -375,10 +340,6 @@ export function mountGrammarRun(root, topics) {
 
   // A language switch relabels the chrome without remounting the exercise in progress.
   onUiText(() => {
-    if (!pause.hidden) {
-      paintPause();
-      return;
-    }
     if (!doneEl.hidden) {
       count.textContent = t("run.allDone", "A1 bis B2 geschafft");
       return;
