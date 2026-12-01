@@ -62,7 +62,7 @@ ALREADY = icanspeakit has it. status: open | done | blocked | needs-edgar | -
 | port-hub-photos | hub photos whole, faces on top | c559cb4d, f05b909a, 5ddc1090 | PORT | open | | |
 | port-konjugation | conjugation trainer + verb cards | e49c8da4, f7aa37df, 73ac5c1a, 767b62a0, 543c8b23, e97aecac, 29dee1ad, 6b824361, 93faef0b | ADAPT | open | | German verb engine; English needs its own (irregular verbs, tenses) |
 | port-alphabet-numbers | alphabet + numbers listening pages | 11f0e7d9, fb42007c | ADAPT | open | | English alphabet/NATO spelling + numbers; audio needs TTS → needs-edgar for audio |
-| port-wege | directions (maps) + breakout version | 7956755a, 92d13cbb | ADAPT | open | | maps reusable, phrases English; audio needs TTS |
+| port-wege | directions (maps) + breakout version | 7956755a, 92d13cbb | ADAPT | done | b33f93b9 | built once in @icanspeak/games (wege/: plans, drawing, engine, page body, build-time check of the course words); per course src/data/wege.json in its language + page (noindex prototype, not in menu/hub) + wege.* UI keys; listening = browser voice (recordings later); breakout/class version not ported (later item, needs the breakout kit); full build passed; ported from upstream's current files (git show refused) |
 | port-front-desk-update | Front Desk (Bürgeramt) layout, film, tap-to-translate | de1ef7e9, 587029e8, f7e6d3ab, 8963332f, 9a50118f | ADAPT | open | | english front-desk is an adapted copy; port layout/film only |
 | port-stufenleiter | level ladder + neighbours on topic pages | b2bb0573, 85fcc768, 9d7577b1, cb907501 | ADAPT | open | | engine + English topic families data |
 | port-einfach-regel | "Simple" switch on the big rule view | bf3a7311 | ADAPT | open | | |
