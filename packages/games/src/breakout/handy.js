@@ -24,7 +24,8 @@ export const maskCls = "ph-no-capture rr-mask";
 const get = (k) => { try { return JSON.parse(localStorage.getItem(k) ?? "null"); } catch { return null; } };
 const put = (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
-export const KLASSEN_EVENTS = ["hallo", "zuteilung", "wunsch", "frage", "kurz", "ende"];
+// "skizze": Draw and guess's thinned drawing for the teacher's room card (only that game sends it).
+export const KLASSEN_EVENTS = ["hallo", "zuteilung", "wunsch", "frage", "kurz", "ende", "skizze"];
 export const RAUM_BASIS = ["frage", "stand", "bitte"];
 /** The class channel / a room channel of one game, per course. */
 export const klassenKanal = (prefix, pin) => `${prefix}:${course.code}:${pin}`;
@@ -107,6 +108,7 @@ export function mountHandy(root, spiel, pinRaw, rRaw) {
     nameVon: (id) => stand?.spieler.find((s) => s.id === id)?.name ?? "?",
     aendere: (neu) => aendere(neu),
     senden: (ev, p) => raumK?.senden(ev, p),
+    klasseSenden: (ev, p) => klasse?.senden(ev, p),
     bitte: (was, extra = {}) => bitte(was, extra),
     draw: () => draw(),
     neuZeichnen: () => { zuletzt = ""; draw(); },
@@ -214,7 +216,7 @@ export function mountHandy(root, spiel, pinRaw, rRaw) {
         else if (!r && ich.raum && !wunschRaum && !wahl) setzeRaum(null);
         else draw();
       },
-      frage: () => kurzMelden(true),
+      frage: () => { kurzMelden(true); spiel.klassenFrage?.(ctx); },
       ende: () => {
         ende = true;
         raumK?.schliessen(); raumK = null;
@@ -243,12 +245,15 @@ export function mountHandy(root, spiel, pinRaw, rRaw) {
     raumK = null;
     raumKNr = ich.raum;
     stand = null; bis = 0; phaseSig = ""; hier = []; raumDa = []; bereit = false;
+    spiel.neuerRaum?.(ctx);
     if (!ich.raum) return;
     const gemerkt = get(`${KEY}.stand`);
     if (gemerkt?.r === ich.raum) nimm(spiel.liesStand(gemerkt.stand));
     const r = ich.raum;
     const spielEvents = Object.fromEntries(Object.entries(spiel.ereignisse ?? {}).map(([ev, f]) => [ev, (p) => { if (binFuehrer()) { const neu = f(ctx, p); if (neu) aendere(neu); } }]));
-    raumK = kanal(`${klassenKanal(spiel.prefix, pin)}:${r}`, ich.id, [...RAUM_BASIS, ...Object.keys(spiel.ereignisse ?? {})], {
+    // `empfang`: events every phone of the room handles (Draw and guess: the strokes, the answers).
+    const alleEvents = Object.fromEntries(Object.entries(spiel.empfang ?? {}).map(([ev, f]) => [ev, (p) => { if (stand) f(ctx, p); }]));
+    raumK = kanal(`${klassenKanal(spiel.prefix, pin)}:${r}`, ich.id, [...RAUM_BASIS, ...Object.keys(spiel.ereignisse ?? {}), ...Object.keys(spiel.empfang ?? {})], {
       verbunden: () => {
         raumK.senden("frage", { id: ich.id });
         clearTimeout(bereitT);
@@ -259,9 +264,14 @@ export function mountHandy(root, spiel, pinRaw, rRaw) {
           draw();
         }, stand ? 700 : 1500);
       },
-      frage: () => { if (stand && bereit && binFuehrer()) setTimeout(() => raumK?.senden("stand", { stand }), 100 + Math.random() * 300); },
+      frage: () => {
+        if (!stand || !bereit) return;
+        if (binFuehrer()) setTimeout(() => raumK?.senden("stand", { stand }), 100 + Math.random() * 300);
+        spiel.beiFrage?.(ctx);
+      },
       stand: (p) => nimm(spiel.liesStand(p.stand)),
       bitte: (p) => { if (typeof p.was === "string") erfuelle(p); },
+      ...alleEvents,
       ...spielEvents,
       presence: (liste) => {
         raumDa = liste.filter((p) => p.rolle === "s" && typeof p.id === "string");
@@ -321,6 +331,7 @@ export function mountHandy(root, spiel, pinRaw, rRaw) {
     if (l) l.replaceChildren(...[leiste()].filter(Boolean));
     const sb = view.querySelector("[data-start]");
     if (sb && stand) setWaiting(sb, stand.spieler.filter((x) => hier.includes(x.id)).length >= 2 ? null : t("bo.start.two", "You need at least two."));
+    if (stand) spiel.klein?.(ctx, view);
     uhr();
   }
   function voll() {

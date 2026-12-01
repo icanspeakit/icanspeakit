@@ -29,7 +29,7 @@ export const chip = (attr, wert, an, text) => `<button type="button" class="bo-c
  * lk: the game (lehrkraftSpiele.js); opts: { qr: (text) => Promise<svg>, handy: the phones' page
  * path with the base, zurueck: { href, text } back to the printable sheets }.
  */
-export function mountLehrkraft(root, lk, { qr: qrSvg, handy, zurueck }) {
+export function mountLehrkraft(root, lk, { qr: qrSvg, handy, zurueck, extra = "" }) {
   const box = document.createElement("div");
   box.className = "bo-lk";
   root.replaceChildren(box);
@@ -46,12 +46,22 @@ export function mountLehrkraft(root, lk, { qr: qrSvg, handy, zurueck }) {
   let mehrOffen = false;
   let verbunden = false, jeVerbunden = false, nichtDa = false;
   const speichern = () => schreib(KEY, klasse);
-  const link = (r) => `${location.origin}${handy}?pin=${klasse.pin}${r ? `&room=${r}` : ""}`;
+  // extra: a switch the phones' page needs besides the PIN (Draw and guess: "class").
+  const link = (r) => `${location.origin}${handy}?pin=${klasse.pin}${extra ? `&${extra}` : ""}${r ? `&room=${r}` : ""}`;
   const anzeigeLink = (r) => link(r).replace(/^https?:\/\//, "");
-  const ohnePin = () => `${location.host}${handy}`;
+  const ohnePin = () => `${location.host}${handy}${extra ? `?${extra}` : ""}`;
   const codeText = () => `${klasse.pin.slice(0, 3)} ${klasse.pin.slice(3)}`;
   const hierIn = (r) => da.filter((p) => p.raum === r).map((p) => p.id);
   const nameVon = (id) => da.find((p) => p.id === id)?.name ?? [...kurz.values()].flatMap((k) => k.spieler).find((s) => s.id === id)?.name;
+  /** What the game's teacher part (lk.ereignisse, lk.nachZeichnen) may see. */
+  const lkApi = {
+    box,
+    get raeume() { return klasse?.raeume ?? 0; },
+    get pin() { return klasse?.pin ?? ""; },
+    kurz: (r) => kurz.get(r),
+    raumKanal: (r) => `${klassenKanal(P, klasse.pin)}:${r}`,
+    raumNr: (raw) => raumNr(raw, klasse?.raeume || undefined),
+  };
 
   function neueKlasse() {
     const g = Number(lies(PK("groesse")));
@@ -183,11 +193,14 @@ export function mountLehrkraft(root, lk, { qr: qrSvg, handy, zurueck }) {
         if (teileOffeneZu()) { speichern(); sendeZuteilung(); }
         zeichne();
       },
+      // the game's own class events (Draw and guess: "skizze")
+      ...Object.fromEntries(Object.entries(lk.ereignisse ?? {}).map(([ev, f]) => [ev, (p) => { if (klasse) f(p, lkApi); }])),
     });
     netz.melde({ rolle: "l", at: Date.now() });
   }
 
   function beenden() {
+    lk.beenden?.();
     netz?.senden("ende", {});
     setTimeout(() => { netz?.schliessen(); netz = null; }, 600);
     schreib(KEY, null);
@@ -270,7 +283,7 @@ export function mountLehrkraft(root, lk, { qr: qrSvg, handy, zurueck }) {
           <header><span class="ws-raum-nr">${r}</span><b>${te("bo.room.n", "Room {r}", { r })}</b><span class="bo-zahl">${ids.length === 1 ? te("bo.k.one", "1 person") : te("bo.k.people", "{n} people", { n: ids.length })}</span></header>
           <ul class="ws-raum-namen">${namen || `<li class="ws-offline ws-leer">${te("bo.k.stillEmpty", "still empty")}</li>`}</ul>
           ${hierher}
-          <div class="ws-raum-status"><p>${status}</p></div>
+          <div class="ws-raum-status"><p>${status}</p>${lk.karte?.(r, k) ?? ""}</div>
           <details class="ws-nach" data-k-nach="${r}">
             <summary>${te("bo.k.late", "Latecomers")}</summary>
             <div class="ws-nach-qr" data-k-qr="${r}"></div>
@@ -391,6 +404,7 @@ export function mountLehrkraft(root, lk, { qr: qrSvg, handy, zurueck }) {
       const zuege = da.filter((p) => !klasse.map[p.id]).map((p) => { const r = kleinsterRaum(m, klasse.raeume, Math.random); m[p.id] = r; return [p.id, r]; });
       if (zuege.length) setzeUm(zuege);
     });
+    lk.nachZeichnen?.(box, lkApi);
   }
 
   onUiText(() => zeichne());

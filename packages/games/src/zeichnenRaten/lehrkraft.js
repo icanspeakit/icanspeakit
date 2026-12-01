@@ -47,6 +47,11 @@ function load() {
 }
 
 export function mountZeichnen(root, { data = {}, qr = null, handy = "" } = {}) {
+  // ?class: the class in breakout rooms (klasseLehrkraft.js, loaded only then).
+  if (new URLSearchParams(location.search).has("class")) {
+    import("./klasseLehrkraft.js").then((m) => m.mountKlasseLehrkraft(root, { data, qr, handy }));
+    return;
+  }
   const sprache = data.sprache ?? {};
   const artSpan = (a, w) => artSpanFor(sprache, a, w);
   const view = h("div", { class: "zr-view" });

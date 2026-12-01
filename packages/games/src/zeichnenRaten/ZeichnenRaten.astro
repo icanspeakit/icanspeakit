@@ -46,6 +46,10 @@ const payload = { sprache: data.sprache ?? {}, beispiel: data.beispiel ?? "", gr
     <span class="zr-modus-bild" aria-hidden="true">✏️📱</span>
     <span><b data-i18n="zr.modeGame.title">With phones and points</b><small data-i18n="zr.modeGame.text">One learner draws a secret word on their phone, the drawing shows here and on every phone, the others guess. You choose the words, the time and the rounds.</small></span>
   </a>
+  <a class="zr-modus zr-modus--spiel" href="?class">
+    <span class="zr-modus-bild" aria-hidden="true">✏️🚪</span>
+    <span><b data-i18n="zrk.mode.title">In breakout rooms</b><small data-i18n="zrk.mode.text">For a video call: the class plays in small groups, each room on its own. One person draws on the phone, the others guess on theirs.</small></span>
+  </a>
   <a class="zr-modus zr-modus--frei" href="?">
     <span class="zr-modus-bild" aria-hidden="true">🖍️</span>
     <span><b data-i18n="zr.modeFree.title">Just draw on the screen</b><small data-i18n="zr.modeFree.text">An endless canvas for you, the class shouts. No phones.</small></span>
@@ -70,5 +74,6 @@ const payload = { sprache: data.sprache ?? {}, beispiel: data.beispiel ?? "", gr
     try { localStorage.setItem(KEY, offen ? "1" : "0"); } catch { /* private mode */ }
   });
   // In the game the explanation of the free canvas is not needed.
-  if (new URLSearchParams(location.search).has("game")) { knopf?.remove(); info?.remove(); }
+  const q = new URLSearchParams(location.search);
+  if (q.has("game") || q.has("class")) { knopf?.remove(); info?.remove(); }
 </script>
