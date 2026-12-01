@@ -25,6 +25,7 @@ import NavMenubar from "./NavMenubar.astro";
 import SiteSearch from "virtual:icanspeak/app/components/SiteSearch.astro";
 import NextStepCta from "virtual:icanspeak/app/components/NextStepCta.astro";
 import AuthStatus from "virtual:icanspeak/app/components/AccountSlot.astro";
+import LernHeute from "virtual:icanspeak/app/components/LernHeute.astro";
 import "virtual:icanspeak/app/styles/site-nav.css";
 import "virtual:icanspeak/app/styles/nav-flach.css";
 import "virtual:icanspeak/app/styles/auth.css";
@@ -72,6 +73,9 @@ const APP_BUILD = import.meta.env.PUBLIC_TARGET === "app";
     <div class="lp-nav-right">
       {/* One next step from what this browser knows — see NextStepCta.astro. */}
       <NextStepCta variant="header" />
+
+      {/* "Today 14 min 🔥 5", only after practising today (@icanspeak/learn LernHeute.astro). */}
+      <LernHeute />
 
       {/* Opens the search overlay (SiteSearch.astro): words, grammar topics, trainers.
           Outside .lp-nav-utils because the lens stays in the row on a phone, where the

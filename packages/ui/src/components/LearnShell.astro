@@ -176,7 +176,8 @@ const slotsOf = (ex: any): number => {
   if (ex.type === "zimmer") return ex.rounds.length * 2;
   return 0;
 };
-const workspaceSlots = (w: any) => (w.exercises ?? []).reduce((a: number, e: any) => a + slotsOf(e), 0);
+// Extra exercises ("zusatz", "Practise in depth", @icanspeak/learn practiseInDepth.js) don't count.
+const workspaceSlots = (w: any) => (w.exercises ?? []).filter((e: any) => !e.zusatz).reduce((a: number, e: any) => a + slotsOf(e), 0);
 
 const workspaceItem = (w: any): Item => {
   const id = w.slug ?? w.id;

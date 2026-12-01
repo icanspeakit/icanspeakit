@@ -18,4 +18,11 @@ export const LETTER_MAP = {
   ä: "ae", ö: "oe", Ä: "Ae", Ö: "Oe", ß: "ss",
 };
 
-export default definePlugin("audioSlug", { letterMap: LETTER_MAP });
+// The pronunciation drills' file names (createDrillAudio, @icanspeak/learn/drillAudio.js), moved
+// from src/lib/drillAudio.js unchanged. An accent changes a French word (pêcheur, pécheur; a, à;
+// ou, où), so it stays in the name: a recording of one must never be played for the other.
+// A capitalised word gets its own name: a name is read differently from a word.
+export const DRILL_LETTERS = { à: "a1", â: "a2", é: "e1", è: "e2", ê: "e3", ë: "e4", î: "i1", ï: "i2", ô: "o1", ù: "u1", û: "u2", ü: "u3", ç: "c1", œ: "oe", æ: "ae" };
+export const DRILL_CAPITAL = /^[A-ZÀÂÇÉÈÊËÎÏÔÙÛŒ]/;
+
+export default definePlugin("audioSlug", { letterMap: LETTER_MAP, drillLetters: DRILL_LETTERS, drillCapital: DRILL_CAPITAL });

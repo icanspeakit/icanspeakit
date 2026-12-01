@@ -1,0 +1,240 @@
+---
+// The weekly plan on the progress page (port of deutschacademy components/Wochenplan.astro, upstream
+// 2026-11-15): the next lesson of the guided run as a big card, the week with the learner's rhythm
+// and days, and, coming from a finished lesson (?geschafft=1, grammarRun.js), "Lesson done" with the
+// sentence the learner can say now. Logic and storage: ../lernplan.js.
+//
+// Upstream sits in LearnShell's "Dein Weg" view; here it sits above LearnShell in the practice tab,
+// the same column as the cards around it. `runHref`: the course's guided run (sections.grammar +
+// its slug), with the base path.
+interface Props { runHref: string }
+const { runHref } = Astro.props;
+import "virtual:icanspeak/app/styles/ui-text.css";
+---
+<section class="wpl" aria-labelledby="wpl-h" data-wpl>
+  {/* Coming from the guided run at a lesson's end (?geschafft=1): the lesson, done, and the
+      sentence the learner can say now (lektion-extras.json). Was the run's own break screen. */}
+  <div class="wpl-done" data-wpl-done hidden>
+    <h2 class="wpl-done-h" data-wpl-done-h></h2>
+    <div class="wpl-say" data-wpl-say hidden></div>
+  </div>
+  <div class="wpl-next">
+    <div class="wpl-next-text">
+      <span class="wpl-next-label"><span data-i18n="plan.next">Up next</span><span data-wpl-next-level></span></span>
+      <h2 class="wpl-next-titel" data-wpl-next-titel></h2>
+      <p class="wpl-next-lead" data-wpl-next-lead></p>
+      <a class="quiz-btn quiz-btn--primary wpl-next-go" href={runHref} data-wpl-next-go></a>
+    </div>
+    <div class="wpl-ring" data-wpl-ring hidden>
+      <span class="wpl-ring-c" data-wpl-ring-c><b data-wpl-ring-n></b></span>
+      <span class="wpl-ring-t" data-wpl-ring-t></span>
+    </div>
+  </div>
+
+  <div class="wpl-woche">
+    <div class="wpl-woche-kopf">
+      <h3 id="wpl-h" class="wpl-h" data-i18n="plan.title">Your weekly plan</h3>
+      <span class="wpl-summe" data-wpl-summe></span>
+    </div>
+    <p class="wpl-status" data-wpl-status></p>
+    <ol class="wpl-tage" data-wpl-tage></ol>
+    <ul class="wpl-legende" aria-hidden="true">
+      <li><span class="wpl-p wpl-p--done">✓</span><span data-i18n="plan.leg.done">done</span></li>
+      <li><span class="wpl-p wpl-p--offen"></span><span data-i18n="plan.leg.open">planned</span></li>
+      <li><span class="wpl-p wpl-p--verpasst"></span><span data-i18n="plan.leg.missed">missed</span></li>
+    </ul>
+    <p class="wpl-hint" data-i18n="plan.daysHint">Tap a day to switch it on or off as a learning day.</p>
+    <details class="wpl-mehr">
+      <summary><span data-i18n="plan.rhythmChange">Change rhythm</span> · <span data-wpl-rhythm-now></span></summary>
+      <fieldset class="wpl-rhythmus">
+        <legend data-i18n="plan.rhythm">How often do you want to learn?</legend>
+        <div class="wpl-chips" data-wpl-chips role="radiogroup"></div>
+        <p class="wpl-hint" data-i18n="plan.hint">A lesson takes about 10 minutes. A little, but regularly, works best.</p>
+      </fieldset>
+    </details>
+  </div>
+</section>
+
+<style is:global>
+  .wpl { display: grid; gap: 16px; width: min(1232px, calc(100% - 48px)); box-sizing: border-box; margin: 16px auto 4px; }
+  @media (max-width: 900px) { .wpl { width: calc(100% - 32px); } }
+  .wpl-h { margin: 0; font-size: 1.0625rem; }
+  .wpl-done { padding: 18px 20px; border-radius: var(--radius); background: var(--surface-card); border: 1px solid var(--border); text-align: center; display: grid; gap: 12px; }
+  .wpl-done[hidden] { display: none; }
+  .wpl-done-h { margin: 0; font-size: 1.375rem; }
+  .wpl-say { margin: 0 auto; max-width: 46ch; padding: 12px 16px; border-radius: var(--radius); background: var(--blue-50); }
+  .wpl-say[hidden] { display: none; }
+  .wpl-say p { margin: 0; }
+  .wpl-say-label { font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; color: var(--brand-blue-dark); font-weight: var(--fw-semibold); }
+  .wpl-say-front { font-size: 1.0625rem; font-weight: var(--fw-semibold); color: var(--ink); margin-top: 4px !important; }
+  .wpl-say-tr { margin-top: 2px !important; color: var(--muted); }
+  .wpl-woche { display: grid; gap: 10px; padding: 18px 20px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface-card); }
+  .wpl-woche-kopf { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .wpl-status { margin: -4px 0 0; color: var(--muted); font-size: .9375rem; }
+  .wpl-tage { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  /* A learning day is tinted with a solid ring per lesson, a done lesson a filled ✓, a missed one
+     a grey ring, a free day just "free". */
+  .wpl-tag { display: block; }
+  .wpl-tag-btn { width: 100%; display: grid; justify-items: center; gap: 8px; padding: 12px 2px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-card); font: inherit; color: inherit; cursor: pointer; }
+  .wpl-tag-btn:hover { border-color: var(--brand-blue); }
+  .wpl-tag--lern .wpl-tag-btn { background: var(--blue-50); border-color: var(--blue-200); }
+  .wpl-tag--heute .wpl-tag-btn { border-color: var(--brand-blue); box-shadow: 0 0 0 1px var(--brand-blue); }
+  .wpl-tag--frei .wpl-tag-btn { background: transparent; border-color: transparent; }
+  .wpl-tag--frei .wpl-tag-btn:hover { border-color: var(--border); }
+  .wpl-tag-name { font-size: .875rem; font-weight: var(--fw-semibold); color: var(--ink); }
+  .wpl-tag--frei .wpl-tag-name { color: var(--muted); font-weight: 500; }
+  .wpl-tag--heute .wpl-tag-name { color: var(--brand-blue-dark); }
+  .wpl-tag-punkte { display: flex; gap: 4px; min-height: 26px; align-items: center; }
+  .wpl-p { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-size: .8125rem; font-weight: 700; line-height: 1; box-sizing: border-box; }
+  .wpl-p--offen { border: 2.5px solid var(--brand-blue); background: var(--surface-card); }
+  .wpl-p--verpasst { border: 2.5px solid color-mix(in srgb, var(--muted) 45%, transparent); }
+  .wpl-p--done { background: var(--brand-blue); color: var(--surface-card); }
+  .wpl-p--frei { width: auto; height: auto; font-size: .75rem; font-weight: 500; color: var(--muted); }
+  .wpl-legende { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; font-size: .8125rem; color: var(--muted); }
+  .wpl-legende li { display: inline-flex; align-items: center; gap: 6px; }
+  .wpl-legende .wpl-p { width: 14px; height: 14px; font-size: .5rem; border-width: 2px; }
+  .wpl-summe { font-size: .875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  /* "Up next": eyebrow, big title, the lesson's one sentence, the button; on the right the panel
+     with the ring, the lesson in its level. */
+  .wpl-next { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: start; padding: 24px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface-card); }
+  .wpl-next-text { display: grid; gap: 8px; justify-items: start; }
+  .wpl-next-label { font-size: .8125rem; font-weight: var(--fw-semibold); text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+  .wpl-next-label span + span:not(:empty)::before { content: " · "; }
+  .wpl-next-titel { margin: 0; font-size: clamp(1.5rem, 3vw, 2rem); font-weight: 500; line-height: 1.15; }
+  .wpl-next-lead { margin: 0; max-width: 60ch; color: var(--muted); line-height: 1.5; }
+  .wpl-next-lead:empty { display: none; }
+  .wpl-next-go { margin-top: 8px; }
+  .wpl-ring { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-radius: 16px; background: var(--blue-50); border: 1px solid var(--blue-200); color: var(--ink); }
+  .wpl-ring[hidden] { display: none; }
+  .wpl-ring-c { --p: 0; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--brand-blue) calc(var(--p) * 1%), var(--blue-200) 0); }
+  .wpl-ring-c b { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-size: .9375rem; background: var(--surface-card); color: var(--brand-blue-dark); }
+  .wpl-ring-t { font-size: .875rem; line-height: 1.4; max-width: 14ch; }
+  @media (max-width: 640px) {
+    .wpl-next { grid-template-columns: 1fr; padding: 18px; }
+    .wpl-ring { order: -1; padding: 10px 14px; }
+    .wpl-ring-c { width: 48px; height: 48px; } .wpl-ring-c b { width: 38px; height: 38px; font-size: .8125rem; }
+    .wpl-ring-t { max-width: none; }
+  }
+  .wpl-mehr summary { cursor: pointer; font-size: .875rem; color: var(--brand-blue-dark); font-weight: var(--fw-semibold); }
+  .wpl-mehr[open] summary { margin-bottom: 12px; }
+  .wpl-rhythmus { margin: 0; padding: 0; border: 0; display: grid; gap: 10px; }
+  .wpl-rhythmus legend { padding: 0; margin-bottom: 10px; font-weight: var(--fw-semibold); }
+  .wpl-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wpl-chip { border: 1px solid var(--border); background: var(--surface-card); color: var(--ink); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: .875rem; cursor: pointer; }
+  .wpl-chip[aria-checked="true"] { background: var(--brand-blue); border-color: var(--brand-blue); color: var(--surface-card); }
+  .wpl-hint { margin: 0; font-size: .8125rem; color: var(--muted); }
+  @media (max-width: 480px) { .wpl-tage { gap: 4px; } .wpl-p { width: 20px; height: 20px; font-size: .6875rem; border-width: 2px; } .wpl-tag-btn { padding-inline: 0; } .wpl-tag-name { font-size: .8125rem; } }
+</style>
+
+<script>
+  import { RHYTHMEN, getRhythmus, setRhythmus, tagUmschalten, getLog, getNaechste, getZuletzt, woche } from "../lernplan.js";
+  import { t, onUiText, uitHtml } from "virtual:icanspeak/app/lib/uiText.js";
+  import { uiLocale } from "virtual:icanspeak/app/lib/i18n.js";
+
+  const root = document.querySelector<HTMLElement>("[data-wpl]");
+  if (root) {
+    const $ = (s: string) => root.querySelector<HTMLElement>(s)!;
+    const NAMEN: Record<string, [string, string]> = {
+      "1w": ["plan.r.1w", "Once a week"],
+      "3w": ["plan.r.3w", "3 times a week"],
+      "5w": ["plan.r.5w", "5 times a week"],
+      "1d": ["plan.r.1d", "Every day"],
+      "2d": ["plan.r.2d", "Twice a day"],
+    };
+
+    const esc = (x: string) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+    const kommtVomLauf = new URLSearchParams(location.search).has("geschafft");
+    const zuletzt = kommtVomLauf ? getZuletzt() : null;
+    // Read once: a reload or a shared link must not congratulate again.
+    if (kommtVomLauf) {
+      const u = new URL(location.href);
+      u.searchParams.delete("geschafft");
+      try { history.replaceState(history.state, "", u.pathname + u.search + u.hash); } catch {}
+      addEventListener("load", () => root.scrollIntoView({ block: "start" }), { once: true });
+    }
+
+    function maleGeschafft() {
+      if (!zuletzt) return;
+      $("[data-wpl-done]").hidden = false;
+      $("[data-wpl-done-h]").textContent = zuletzt.levelGeschafft
+        ? t("run.levelDone", "{level} done", { level: zuletzt.level })
+        : t("run.lessonDone", "Lesson done: {topic}", { topic: zuletzt.titel });
+      const say = $("[data-wpl-say]");
+      say.hidden = !zuletzt.canSay;
+      if (zuletzt.canSay) {
+        const tr = zuletzt.canSay.translations;
+        say.innerHTML = `<p class="wpl-say-label">${esc(t("run.canSay", "You can now say:"))}</p>
+          <p class="wpl-say-front" lang="${esc(zuletzt.canSay.lang ?? "")}">${esc(zuletzt.canSay.front)}</p>
+          ${tr ? `<p class="wpl-say-tr">${uitHtml(tr.en ?? "", tr, esc)}</p>` : ""}`;
+      }
+    }
+
+    function male() {
+      maleGeschafft();
+      const r = getRhythmus();
+      const w = woche(r, getLog());
+      let locale = "en-GB";
+      try { locale = uiLocale(); } catch {}
+      const fmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
+
+      $("[data-wpl-tage]").innerHTML = w.tage.map((tag) => {
+        const d = new Date(tag.key + "T12:00:00");
+        const punkte: string[] = [];
+        for (let i = 0; i < Math.max(tag.geplant, tag.geschafft); i++) {
+          if (i < tag.geschafft) punkte.push('<span class="wpl-p wpl-p--done" aria-hidden="true">✓</span>');
+          else punkte.push(`<span class="wpl-p ${tag.vorbei ? "wpl-p--verpasst" : "wpl-p--offen"}" aria-hidden="true"></span>`);
+        }
+        const frei = tag.geplant === 0 && tag.geschafft === 0;
+        if (!punkte.length) punkte.push(`<span class="wpl-p wpl-p--frei" aria-hidden="true">${esc(t("plan.free", "free"))}</span>`);
+        const label = `${fmt.format(d)}: ${tag.geschafft} / ${tag.geplant}`;
+        return `<li class="wpl-tag${tag.heute ? " wpl-tag--heute" : ""}${frei ? " wpl-tag--frei" : tag.geplant > 0 ? " wpl-tag--lern" : ""}">
+          <button type="button" class="wpl-tag-btn" data-tag="${tag.wochentag}" aria-pressed="${tag.geplant > 0}" aria-label="${esc(label)}">
+          <span class="wpl-tag-name">${esc(fmt.format(d))}</span><span class="wpl-tag-punkte">${punkte.join("")}</span></button></li>`;
+      }).join("");
+
+      $("[data-wpl-summe]").textContent = t("plan.sum", "This week: {done} of {plan} lessons", { done: w.geschafft, plan: w.geplant });
+      const heute = w.tage.find((x) => x.heute)!;
+      $("[data-wpl-status]").textContent =
+        heute.geschafft > 0 && w.offenHeute === 0 ? t("plan.todayDone", "Done for today. See you next time!")
+        : w.offenHeute === 1 ? t("plan.todayOpen1", "One more lesson is planned for today.")
+        : w.offenHeute > 1 ? t("plan.todayOpen", "{n} more lessons are planned for today.", { n: w.offenHeute })
+        : t("plan.todayFree", "Today is a free day. You can still learn if you like.");
+
+      const n = getNaechste();
+      $("[data-wpl-next-level]").textContent = n?.level ? `${t("plan.grammar", "Grammar")} · ${n.level}` : "";
+      $("[data-wpl-next-titel]").textContent = n?.t || t("plan.startRun", "A guided path through the grammar");
+      $("[data-wpl-next-lead]").textContent = n?.t ? n.lead ?? "" : t("plan.startLead", "One lesson after another, from A1 to B2. You don't have to choose anything.");
+      $("[data-wpl-next-go]").textContent = n?.t ? t("plan.go", "Keep learning") : t("plan.start", "Start");
+      const ring = $("[data-wpl-ring]");
+      ring.hidden = !(n?.lektion && n?.lektionen);
+      if (!ring.hidden) {
+        $("[data-wpl-ring-c]").style.setProperty("--p", String(Math.round(((n.lektion - 1) / n.lektionen) * 100)));
+        $("[data-wpl-ring-n]").textContent = `${n.lektion}/${n.lektionen}`;
+        $("[data-wpl-ring-t]").textContent = t("plan.ringText", "Lesson {n} of {total} in {level} · about 10 min", { n: n.lektion, total: n.lektionen, level: n.level });
+      }
+      $("[data-wpl-rhythm-now]").textContent = (() => {
+        const x = RHYTHMEN.find((y) => y.perWeek === r.perWeek);
+        return x ? t(...NAMEN[x.k]) : t("plan.ownDays", "{n} times a week", { n: r.perWeek });
+      })();
+
+      $("[data-wpl-chips]").innerHTML = RHYTHMEN.map((x) =>
+        `<button type="button" class="wpl-chip" role="radio" aria-checked="${x.perWeek === r.perWeek}" data-k="${x.k}">${esc(t(...NAMEN[x.k]))}</button>`).join("");
+    }
+
+    $("[data-wpl-tage]").addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>("[data-tag]");
+      if (!b) return;
+      tagUmschalten(Number(b.dataset.tag));
+      male();
+      root.querySelector<HTMLElement>(`[data-tag="${b.dataset.tag}"]`)?.focus();
+    });
+    $("[data-wpl-chips]").addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>("[data-k]");
+      if (!b) return;
+      setRhythmus(b.dataset.k!);
+      male();
+    });
+    male();
+    onUiText(male);
+  }
+</script>

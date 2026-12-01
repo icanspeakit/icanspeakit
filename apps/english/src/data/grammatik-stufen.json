@@ -1,0 +1,35 @@
+{
+  "_comment": "Level ladders of the English grammar topics: the same idea one level easier or harder (@icanspeak/learn StufenLeiter.astro, format in packages/learn/src/stufenLeiter.js; port of deutschacademy's Themenfamilien, port-stufenleiter, 2026-12-01). Steps are topic keys as in grammatik-verwandt.json; level, name and URL come from the published topics, so drafts drop out until they are reviewed. Steps on one level share a rung; \"reihe\": true makes each step its own rung in this order. A topic's first ladder in this file is its main one (its rung decides the level shown on the pill).",
+  "ladders": [
+    { "id": "past", "steps": ["praeteritum-sein-haben", "perfekt", "zusammengesetzte-verben", "praeteritum-plusquamperfekt", "n-deklination"] },
+    { "id": "present", "steps": ["praesens", "konjugation", "zustandspassiv"] },
+    { "id": "future", "steps": ["futur", "futur-2"] },
+    { "id": "conditionals", "steps": ["konditionalsaetze", "konjunktiv2", "irreale-vergleiche"] },
+    { "id": "passive", "steps": ["passiv-b1", "passiv", "konjunktiv-1"] },
+    { "id": "modals", "steps": ["modalverben", "modalsaetze", "subjektive-modalverben"] },
+    { "id": "requests", "steps": ["imperativ", "konjunktiv2-hoeflich"] },
+    { "id": "relative-clauses", "steps": ["relativpronomen", "relativsaetze-was-wo", "partizipialattribute"] },
+    { "id": "questions", "steps": ["ja-nein-fragen", "w-fragen", "indirekte-fragen"] },
+    { "id": "reason-result", "steps": ["aduso", "nebensaetze-weil-dass", "finalsaetze", "konsekutivsaetze", "zumal-wohingegen"] },
+    { "id": "contrast", "steps": ["aduso", "konnektoren-grund-gegengrund", "zumal-wohingegen"] },
+    { "id": "adding", "steps": ["aduso", "zweiteilige-konnektoren"] },
+    { "id": "adjectives", "steps": ["adjektive-nach-sein", "komparativ-superlativ", "adjektivdeklination", "partizip-als-adjektiv", "adjektive-mit-praepositionen"] },
+    { "id": "verb-patterns", "steps": ["gern", "infinitiv-mit-zu", "verben-als-nomen"] },
+    { "id": "prepositions-time", "steps": ["temporale-praepositionen", "temporale-praepositionen-b1"] },
+    { "id": "prepositions-place", "reihe": true, "steps": ["lokale-praepositionen", "wechselpraepositionen"] },
+    { "id": "prepositions-after", "steps": ["verben-praepositionen", "adjektive-mit-praepositionen", "nominale-praepositionen"] },
+    { "id": "pronouns", "reihe": true, "steps": [
+      { "topic": "personalpronomen", "words": ["I", "you", "he", "she"] },
+      { "topic": "akkusativ", "words": ["me", "you", "him", "her"] },
+      { "topic": "reflexive-verben", "words": ["myself", "yourself", "himself"] }
+    ] },
+    { "id": "possession", "steps": ["possessivartikel", "genitiv"] },
+    { "id": "articles", "steps": ["artikel", "artikel-oder-nicht", "adjektive-als-nomen"] },
+    { "id": "countable", "steps": ["plural", "satzstellung"] },
+    { "id": "word-building", "steps": ["komposita", "wortbildung-nomen", "nominalisierung", "verbpraefixe"] },
+    { "id": "negatives", "steps": ["negation", "indefinitpronomen", "negationswoerter", "passiversatz"] },
+    { "id": "adverbs", "steps": ["adjektivdeklination-a2", "positionsadverbien", "fokuspartikeln"] },
+    { "id": "numbers", "steps": ["zahlen", "ordinalzahlen"] },
+    { "id": "emphasis", "steps": ["fokuspartikeln", "es-korrelat"] }
+  ]
+}
