@@ -1,0 +1,51 @@
+/* Picture box (teacher paths.teacher, phone paths.phone). ../bilderkiste/. Port of deutschacademy
+   src/styles/bilderkiste.css (03ee0271, 721faeea, da422281), without the rules of the older list
+   view that the canvas replaced; tokens come from the site. */
+.bk-top { margin-bottom: 14px; padding: 16px; background: var(--surface-card); border: 1px solid var(--border); border-radius: 16px; }
+.bk-share { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.bk-share input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--brand-blue); }
+.bk-share b { display: block; }
+.bk-share small { display: block; font-size: .85rem; color: var(--muted); }
+.bk-add { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+.bk-join { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.bk-join[hidden] { display: none; }
+.bk-qr { width: 120px; height: 120px; background: #fff; border-radius: 8px; flex: none; }
+.bk-qr svg { width: 100%; height: 100%; display: block; }
+.bk-pin { margin: 0 0 4px; display: flex; gap: 8px; align-items: baseline; }
+.bk-pin span { font-size: .8rem; color: var(--muted); }
+.bk-pin b { font-size: 1.8rem; letter-spacing: .08em; }
+.bk-small, .bk-hint, .bk-count { margin: 6px 0; font-size: .9rem; color: var(--muted); }
+.bk-btn { min-height: 40px; padding: 8px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-card); color: inherit; font: inherit; cursor: pointer; }
+.bk-btn:hover { border-color: var(--brand-blue); }
+.bk-btn:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+/* Phone */
+.bkp-title { font-size: 1.2rem; margin: 8px 0 12px; }
+.bkp-img { display: block; width: 100%; padding: 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #fff; cursor: zoom-in; }
+.bkp-img img { display: block; width: 100%; height: auto; }
+.bkp-small, .bkp-wait { color: var(--muted); font-size: .9rem; }
+.bkp-zoom { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 12px; background: rgb(0 0 0 / .86); cursor: zoom-out; }
+.bkp-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; border-radius: 6px; touch-action: pinch-zoom; }
+.bkp-zoom-x { position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #111; font-size: 1.6rem; line-height: 1; }
+
+/* The canvas: one big white board; pictures lie on it, zoom and pan like in a drawing app. */
+.bk-board { position: relative; height: 70vh; min-height: 420px; margin-bottom: 12px; background: #fff; border: 2px solid var(--border); border-radius: 16px; overflow: hidden; touch-action: none; cursor: grab; outline: none; color: #1f2937; }
+.bk-board:active { cursor: grabbing; }
+.bk-board:focus-visible, .bk-board.is-over { border-color: var(--brand-blue); }
+.bk-world { position: absolute; left: 0; top: 0; transform-origin: 0 0; --inv: 1; }
+.bk-item { position: absolute; cursor: move; user-select: none; -webkit-user-select: none; }
+.bk-item img { display: block; width: 100%; height: auto; pointer-events: none; box-shadow: 0 1px 8px rgba(0, 0, 0, .25); }
+.bk-item.is-sel { outline: calc(2px * var(--inv)) solid var(--brand-blue); }
+.bk-item.is-live { outline: calc(3px * var(--inv)) solid #16a34a; }
+.bk-handle { display: none; position: absolute; right: calc(-8px * var(--inv)); bottom: calc(-8px * var(--inv)); width: calc(16px * var(--inv)); height: calc(16px * var(--inv)); box-sizing: border-box; background: #fff; border: calc(2px * var(--inv)) solid var(--brand-blue); cursor: nwse-resize; }
+.bk-item.is-sel .bk-handle { display: block; }
+.bk-badge { display: none; position: absolute; left: 0; top: calc(-26px * var(--inv)); padding: calc(2px * var(--inv)) calc(8px * var(--inv)); border-radius: calc(6px * var(--inv)); background: #16a34a; color: #fff; font-size: calc(13px * var(--inv)); white-space: nowrap; }
+.bk-item.is-live .bk-badge { display: block; }
+.bk-blank { position: absolute; inset: 0; display: grid; gap: 6px; place-content: center; justify-items: center; text-align: center; padding: 24px; color: #5b6470; pointer-events: none; }
+.bk-blank[hidden] { display: none; }
+.bk-blank b { font-size: 1.15rem; color: #1f2937; }
+.bk-ctl, .bk-selbar { position: absolute; display: flex; gap: 6px; align-items: center; padding: 6px; background: rgba(255, 255, 255, .96); border: 1px solid #e5e7eb; border-radius: 12px; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); cursor: default; }
+.bk-ctl { right: 12px; bottom: 12px; }
+.bk-selbar { left: 50%; top: 12px; transform: translateX(-50%); }
+.bk-selbar[hidden] { display: none; }
+.bk-ctl .bk-btn, .bk-selbar .bk-btn { background: #fff; color: #1f2937; min-height: 36px; padding: 6px 12px; }
+.bk-zoom { min-width: 3.2em; text-align: center; font-size: .9rem; color: #1f2937; }

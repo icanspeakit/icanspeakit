@@ -383,6 +383,13 @@ const pruefungen = navSections.find((s) => s.id === "pruefungen");
         {navLehrkraefte.groups.map((g, gi) => (
           <div class="lp-lk-col">
             <p class="lp-panel-head"><span class="lp-panel-head-ic" aria-hidden="true"><Icon name={LK_ICONS[gi % LK_ICONS.length]} size={16} /></span><span data-i18n={g.nameKey}>{g.name}</span></p>
+            {/* The column's hub page (port of deutschacademy 7e02b7a9). */}
+            {g.primary && (
+              <a class="lp-mega-primary" href={g.primary.href} role="menuitem">
+                <b data-i18n={g.primary.titleKey}>{g.primary.title}</b>
+                <i data-i18n={g.primary.hintKey}>{g.primary.hint}</i>
+              </a>
+            )}
             <ul class="lp-panel-list">
               {navLehrkraefte.items.filter((item) => item.group === g.id).map((item) => (
                 <li>

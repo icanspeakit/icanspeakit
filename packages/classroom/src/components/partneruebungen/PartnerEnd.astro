@@ -1,0 +1,60 @@
+---
+// After the last exercise of a grammar topic: the partner/group sheets that practise it
+// (`grammatikThemen` in src/data/partneruebungen/*.json, partneruebungen/schema.js) as one card
+// each. The lesson order: first the grammar, then the class talks. A card, not a menu item
+// (upstream 9aebf28c). Web only. No linked sheet (checked ones only; drafts too on the dev
+// server): nothing is shown.
+//
+//   <PartnerEnd topic={key} />   key = the topic's `slug ?? id`, as in progress and topicPath()
+import { mascotSvg } from "@icanspeak/ui/mascots.js";
+import { sheetsForTopic } from "virtual:icanspeak/app/lib/partneruebungen/index.js";
+import { FORMAT_NAMES } from "virtual:icanspeak/app/lib/partneruebungen/schema.js";
+import { unmark } from "virtual:icanspeak/app/lib/partneruebungen/render.js";
+import classroom from "virtual:icanspeak/app/course/classroom.js";
+import ws from "virtual:icanspeak/app/course/worksheets.js";
+
+interface Props { topic: string }
+const { topic } = Astro.props;
+const web = import.meta.env.PUBLIC_TARGET !== "app";
+const sheets: any[] = web ? sheetsForTopic(topic) : [];
+const regi = mascotSvg({ name: "regi", expr: "happy", view: "three", size: 64, label: "" });
+---
+{sheets.length > 0 && (
+  <section class="pe" aria-labelledby="pe-h">
+    <p class="pe-head" id="pe-h" data-i18n="pe.head">Continue with the class</p>
+    {sheets.map((s) => (
+      <a class="pe-card" href={`${classroom.paths.partnerSheets}/${s.id}`}>
+        <span class="pe-who" aria-hidden="true" data-mascot-part set:html={regi} />
+        <span class="pe-text">
+          <span class="pe-label">{s.modus === "gruppe" ? <span data-i18n="ab.switch.group">Group work</span> : <span data-i18n="ab.switch.pair">Pair work</span>} · {s.niveau} · <span data-i18n="meta.min" data-i18n-vars={JSON.stringify({ m: s.dauerMin })}>approx. {s.dauerMin} min</span></span>
+          <span class="pe-name" lang={ws.partner.lang}>{s.titel}</span>
+          <span class="pe-sub" lang={ws.partner.lang}>{unmark(s.untertitel)}</span>
+          <span class="pe-meta"><span>{FORMAT_NAMES[s.format]}</span> · <span data-i18n="pe.meta">Worksheet to print, with answers</span></span>
+        </span>
+        <span class="pe-arrow" aria-hidden="true">›</span>
+      </a>
+    ))}
+  </section>
+)}
+
+<style>
+  .pe { max-width: 860px; margin: var(--space-8, 32px) auto 0; padding: 0 16px; }
+  .pe-head { margin: 0 0 10px; font-family: var(--font-label); font-size: var(--text-xs, .75rem); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .pe-card {
+    display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 10px;
+    background: var(--surface-card, #fff); border: 1px solid var(--border); border-radius: 18px;
+    color: var(--ink); text-decoration: none;
+    transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+  }
+  .pe-card:hover { border-color: var(--brand-blue); transform: translateY(-1px); box-shadow: var(--shadow-md, 0 6px 18px rgba(0,0,0,.08)); }
+  .pe-who { flex: none; display: inline-flex; }
+  .pe-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }
+  .pe-label { font-family: var(--font-label); font-size: var(--text-xs, .75rem); letter-spacing: .06em; text-transform: uppercase; color: var(--brand-blue); }
+  .pe-name { font-family: var(--font-display); font-size: 1.125rem; font-weight: 700; }
+  .pe-sub { font-size: .875rem; color: var(--ink); line-height: 1.4; }
+  .pe-meta { font-size: .75rem; color: var(--muted); }
+  .pe-arrow { flex: none; font-size: 1.75rem; color: var(--muted); }
+  @media (max-width: 480px) { .pe-who { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .pe-card, .pe-card:hover { transition: none; transform: none; } }
+  @media print { .pe { display: none !important; } }
+</style>

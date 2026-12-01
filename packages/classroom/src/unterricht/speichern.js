@@ -46,7 +46,7 @@ export const createSpeichernHrefs = (sections) => ({
 /**
  * Per class, what happened to each Stunde of a plan: "done" or the step it stopped at.
  * rows: planFortschritt(); stepName(stunde, index) names a step. Pure (tested).
- * → [{ klasseId, gruppe, stunden: { [n]: { done: true } | { step: "Grammatik", status } } }]
+ * → [{ klasseId, gruppe, weiter?: newest open session id, stunden: { [n]: { done: true } | { step: "Grammatik", status } } }]
  */
 export function fortschrittJeGruppe(rows, stepName) {
   const byClass = new Map();
@@ -54,7 +54,11 @@ export function fortschrittJeGruppe(rows, stepName) {
     const g = byClass.get(r.klasse_id) ?? { klasseId: r.klasse_id, gruppe: r.gruppe, stunden: {}, latest: r.updated_at };
     const was = g.stunden[r.stunde];
     // An open session says more than an older completed one; a completed one beats nothing.
-    if (r.status !== "completed") g.stunden[r.stunde] = { step: stepName(r.stunde, r.current_step), status: r.status, id: r.id };
+    if (r.status !== "completed") {
+      g.stunden[r.stunde] = { step: stepName(r.stunde, r.current_step), status: r.status, id: r.id };
+      // The group's name continues its newest open lesson, like "Continue" on the lesson page.
+      if (!g.weiterAt || r.updated_at > g.weiterAt) { g.weiter = r.id; g.weiterAt = r.updated_at; }
+    }
     else if (!was) g.stunden[r.stunde] = { done: true };
     if (r.updated_at > g.latest) g.latest = r.updated_at;
     byClass.set(r.klasse_id, g);

@@ -8,6 +8,7 @@
 // each chapter's questions come from /teachers/quiz-chapters/<slug>.json.
 import Layout from "../../../layouts/Layout.astro";
 import SiteNav from "../../../components/SiteNav.astro";
+import LkPfad from "@icanspeak/classroom/components/LkPfad.astro";
 import MascotEmpty from "../../../components/mascots/MascotEmpty.astro";
 import { chapterList } from "../../../lib/liveQuiz/chapters.js";
 import "../../../styles/live-quiz.css";
@@ -27,7 +28,7 @@ const groups = [
   <SiteNav active="lehrkraefte" />
 
   <main class="lq qb" id="qb-root">
-    <a class="qb-back" href="/teachers/quiz" data-i18n="qb.back">Zum Live-Quiz</a>
+    <LkPfad basis="/teachers/quiz" titel="Create your own quiz" titelKey="lk.quiz.build" />
     <header class="lq-head">
       <p class="lq-eyebrow" data-i18n="qb.eyebrow">Für Lehrkräfte · Eigenes Quiz</p>
       <h1 class="lq-title" data-i18n="qb.title">Quiz für ein Kapitel zusammenstellen</h1>

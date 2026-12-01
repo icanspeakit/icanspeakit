@@ -319,6 +319,17 @@ const vars = (v) => (v ? JSON.stringify(v) : undefined);
           </span>
           <svg class="lp-drawer-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
         </a>
+        {/* The column hub pages, like the boxes in the desktop panel (port of deutschacademy 7e02b7a9). */}
+        {navLehrkraefte.groups.filter((g) => g.primary).map((g) => (
+          <a class="lp-drawer-row lp-drawer-row--overview" href={g.primary.href}>
+            <span class="lp-drawer-ic"><Icon name="layers" size={18} /></span>
+            <span class="lp-drawer-txt">
+              <b data-i18n={g.primary.titleKey}>{g.primary.title}</b>
+              <i data-i18n={g.primary.hintKey}>{g.primary.hint}</i>
+            </span>
+            <svg class="lp-drawer-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
+          </a>
+        ))}
         {navLehrkraefte.items.map((item) => (
           <a class="lp-drawer-row" href={item.href}>
             <span class="lp-drawer-ic"><Icon name={item.icon} size={18} /></span>

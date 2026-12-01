@@ -1,0 +1,199 @@
+---
+// A little film of how a class works (port of deutschacademy 088b98db), for MascotGuide's "sim"
+// slot on the course's classes page and the classes card of the teacher hub (TeacherCard film
+// "classes"). Three scenes, 4 s each, in step with the guide's three numbered steps:
+//   1  laptop: the name gets typed, a level chip, the cursor taps "Create class", the code pops up
+//   2  projector: code and QR code; three phones slide up, each shows the consent card, ticks it,
+//      and turns green (joined)
+//   3  laptop: the class – members appear one by one, each with bars for what they practised
+//
+// Pure SVG + CSS, no words inside (the steps beside it carry the text, translated), colours from
+// the theme tokens so dark mode just works. Same 12 s cycle and keyframes as UmfrageSim.
+// Reduced motion: no film, the projector scene stands still.
+
+const N = 9;
+const finder = (x: number, y: number) =>
+  [[0, 0], [0, 6], [6, 0]].some(([fx, fy]) => {
+    const dx = x - fx, dy = y - fy;
+    if (dx < 0 || dy < 0 || dx > 2 || dy > 2) return false;
+    return !(dx === 1 && dy === 1);
+  });
+const scatter = "000000000000000000000110100000011010101101010110100110101011001010100110101001101011".split("");
+const qr: [number, number][] = [];
+for (let y = 0; y < N; y++)
+  for (let x = 0; x < N; x++) {
+    const inFinder = (x < 3 && y < 3) || (x < 3 && y > 5) || (x > 5 && y < 3);
+    if (inFinder ? finder(x, y) : scatter[(y * N + x) % scatter.length] === "1") qr.push([x, y]);
+  }
+// members in scene 3: bar lengths for „what they practised“
+const members = [[46, 30, 20], [38, 44], [24, 18, 34]];
+---
+<div class="sim" aria-hidden="true">
+  <svg viewBox="0 0 320 180" role="presentation">
+    <rect class="desk" x="0" y="0" width="320" height="180" rx="14" />
+
+    <!-- 1 · create a class -->
+    <g class="sc sc1">
+      <rect class="bezel" x="86" y="16" width="148" height="100" rx="7" />
+      <rect class="screen" x="93" y="23" width="134" height="86" rx="3" />
+      <path class="base" d="M66 116h188l-10 14H76z" />
+      <rect class="bar-title" x="102" y="30" width="52" height="7" rx="3.5" />
+      <rect class="field" x="102" y="43" width="84" height="13" rx="3" />
+      <rect class="type" x="106" y="47.5" width="56" height="4" rx="2" />
+      <rect class="field" x="191" y="43" width="27" height="13" rx="3" />
+      <rect class="in chip" style="animation-delay:1.3s" x="195" y="46.5" width="19" height="6" rx="3" />
+      <rect class="btn" x="102" y="62" width="50" height="10" rx="5" />
+      <rect class="btn-flash" x="102" y="62" width="50" height="10" rx="5" />
+      <g class="in" style="animation-delay:2.4s">
+        <rect class="card" x="102" y="78" width="116" height="24" rx="4" />
+        {[0, 1, 2, 3, 4, 5].map((i) => <rect class="code-box" x={110 + i * 17} y="83" width="13" height="14" rx="2.5" />)}
+      </g>
+      <path class="cursor" d="M0 0v14l4-3.5 3 6.5 2.5-1.2-3-6.3H12z" />
+    </g>
+
+    <!-- 2 · show the code, join with consent -->
+    <g class="sc sc2">
+      <rect class="wall" x="18" y="14" width="148" height="96" rx="4" />
+      <path class="stand" d="M92 110v18M78 128h28" />
+      <g transform="translate(30 34)">
+        <rect class="qr-bg" x="-4" y="-4" width="62" height="62" rx="3" />
+        {qr.map(([x, y]) => <rect class="qr" x={x * 6} y={y * 6} width="6" height="6" />)}
+      </g>
+      {[0, 1, 2].map((i) => <rect class="code-box code-box--wall" x="102" y={32 + i * 20} width="14" height="15" rx="2.5" />)}
+      {[0, 1, 2].map((i) => <rect class="code-box code-box--wall" x="122" y={32 + i * 20} width="14" height="15" rx="2.5" />)}
+      {[0, 1, 2].map((i) => {
+        const y = i === 1 ? 62 : 74;
+        const x = 182 + i * 44;
+        return (
+          <g class="up" style={`animation-delay:${4.3 + i * 0.35}s`}>
+            <rect class="phone" x={x} y={y} width="34" height="62" rx="6" />
+            <rect class="phone-screen" x={x + 3} y={y + 6} width="28" height="48" rx="2" />
+            <rect class="line" x={x + 7} y={y + 12} width="20" height="3" rx="1.5" />
+            <rect class="line" x={x + 7} y={y + 18} width="15" height="3" rx="1.5" />
+            <rect class="line" x={x + 7} y={y + 24} width="18" height="3" rx="1.5" />
+            <rect class="box" x={x + 7} y={y + 33} width="7" height="7" rx="1.5" />
+            <path class="in tick" style={`animation-delay:${5.1 + i * 0.4}s`} d={`M${x + 8.3} ${y + 36.5}l1.8 1.8 3-3.6`} />
+            <rect class="btn" x={x + 7} y={y + 44} width="20" height="6" rx="3" />
+            <g class="in" style={`animation-delay:${5.8 + i * 0.4}s`}>
+              <circle class="ok" cx={x + 17} cy={y + 28} r="11" />
+              <path class="ok-tick" d={`M${x + 11.5} ${y + 28}l4 4 7-8`} />
+            </g>
+          </g>
+        );
+      })}
+    </g>
+
+    <!-- 3 · see who practises -->
+    <g class="sc sc3">
+      <rect class="bezel" x="86" y="16" width="148" height="100" rx="7" />
+      <rect class="screen" x="93" y="23" width="134" height="86" rx="3" />
+      <path class="base" d="M66 116h188l-10 14H76z" />
+      <rect class="bar-title" x="102" y="30" width="44" height="7" rx="3.5" />
+      <rect class="chip chip--static" x="152" y="30.5" width="16" height="6" rx="3" />
+      {members.map((bars, i) => (
+        <g class="in" style={`animation-delay:${8.3 + i * 0.5}s`}>
+          <circle class="avatar" cx="108" cy={52 + i * 18} r="5.5" />
+          <rect class="line" x="118" y={49.5 + i * 18} width="30" height="5" rx="2.5" />
+        </g>
+      ))}
+      {members.map((bars, i) => {
+        let x = 156;
+        return bars.map((w, j) => {
+          const r = <rect class:list={["grow-x", j % 2 && "grow-x--alt"]} style={`animation-delay:${8.6 + i * 0.5 + j * 0.15}s`} x={x} y={49 + i * 18} width={w * 0.6} height="6" rx="2" />;
+          x += w * 0.6 + 2;
+          return r;
+        });
+      })}
+      <path class="cursor cursor--3" d="M0 0v14l4-3.5 3 6.5 2.5-1.2-3-6.3H12z" />
+    </g>
+  </svg>
+</div>
+
+<style>
+  .sim { width: 100%; }
+  .sim svg { display: block; width: 100%; height: auto; }
+
+  .desk { fill: var(--blue-100); }
+  .bezel { fill: var(--rail-surface); }
+  .screen, .wall, .qr-bg, .phone-screen, .card { fill: var(--surface-card); }
+  .card { stroke: var(--brand-blue); stroke-width: 1.4; }
+  .base { fill: var(--border-strong); }
+  .bar-title { fill: var(--blue-200); }
+  .field { fill: var(--surface-card); stroke: var(--border-strong); stroke-width: 1.2; }
+  .type { fill: var(--ink); transform-box: fill-box; transform-origin: left; }
+  .chip { fill: var(--accent); }
+  .code-box { fill: var(--blue-200); }
+  .code-box--wall { fill: var(--blue-400); }
+  .box { fill: none; stroke: var(--brand-blue); stroke-width: 1.2; }
+  .line { fill: var(--border-strong); }
+  .tick, .ok-tick { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .tick { stroke: var(--brand-blue); stroke-width: 1.6; }
+  .btn { fill: var(--brand-blue); }
+  .btn-flash { fill: var(--ink); opacity: 0; }
+  .cursor { fill: var(--ink); stroke: var(--surface-card); stroke-width: 1; }
+  .stand { fill: none; stroke: var(--border-strong); stroke-width: 3; stroke-linecap: round; }
+  .wall { stroke: var(--border-strong); stroke-width: 1.5; }
+  .qr { fill: var(--ink); }
+  .phone { fill: var(--ink); }
+  .ok { fill: var(--success); }
+  .ok-tick { stroke: #fff; stroke-width: 2.6; }
+  .avatar { fill: var(--accent); }
+  .grow-x { fill: var(--brand-blue); }
+  .grow-x--alt { fill: var(--blue-400); }
+
+  .sc, .in, .up, .grow-x, .type, .cursor, .btn-flash {
+    animation-duration: 12s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-out;
+    transform-box: fill-box;
+  }
+  .sc { opacity: 0; animation-name: kl-sim-scene; }
+  .sc2 { animation-delay: 4s; }
+  .sc3 { animation-delay: 8s; }
+  @keyframes kl-sim-scene { 0% { opacity: 0 } 2%, 31% { opacity: 1 } 33%, 100% { opacity: 0 } }
+
+  .in { opacity: 0; transform-origin: center; animation-name: kl-sim-in; }
+  @keyframes kl-sim-in {
+    0% { opacity: 0; transform: scale(.4) }
+    3% { opacity: 1; transform: scale(1.15) }
+    5%, 31% { opacity: 1; transform: scale(1) }
+    33%, 100% { opacity: 0 }
+  }
+  .up { opacity: 0; animation-name: kl-sim-up; }
+  @keyframes kl-sim-up {
+    0% { opacity: 0; transform: translateY(50px) }
+    5%, 31% { opacity: 1; transform: none }
+    33%, 100% { opacity: 0 }
+  }
+  /* scene 1: the name types itself */
+  .type { transform: scaleX(0); animation-name: kl-sim-type; animation-timing-function: steps(8, end); }
+  @keyframes kl-sim-type { 0%, 2% { transform: scaleX(0) } 10%, 31% { transform: scaleX(1) } 32%, 100% { transform: scaleX(0) } }
+  /* scene 3: the practice bars grow from the left */
+  .grow-x { transform-origin: left; transform: scaleX(0); animation-name: kl-sim-grow; }
+  @keyframes kl-sim-grow { 0% { transform: scaleX(0) } 8%, 30% { transform: scaleX(1) } 31%, 100% { transform: scaleX(0) } }
+
+  /* scene 1: glide to „Klasse anlegen“, press */
+  .sc1 .cursor { animation-name: kl-sim-cursor1; }
+  @keyframes kl-sim-cursor1 {
+    0%, 11% { transform: translate(200px, 40px) }
+    17% { transform: translate(124px, 66px) }
+    19% { transform: translate(124px, 66px) scale(.8) }
+    21%, 100% { transform: translate(124px, 66px) }
+  }
+  .btn-flash { animation-name: kl-sim-flash; }
+  @keyframes kl-sim-flash { 0%, 18% { opacity: 0 } 19% { opacity: .35 } 22%, 100% { opacity: 0 } }
+
+  /* scene 3: the cursor rests beside the list */
+  .cursor--3 { animation-name: kl-sim-cursor3; animation-delay: 8s; }
+  @keyframes kl-sim-cursor3 {
+    0%, 6% { transform: translate(210px, 96px) }
+    14%, 100% { transform: translate(140px, 72px) }
+  }
+
+  :global(.mg-paused) .sim * { animation-play-state: paused !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sim * { animation: none !important; }
+    .sc2, .sc2 .in, .sc2 .up { opacity: 1; }
+  }
+</style>

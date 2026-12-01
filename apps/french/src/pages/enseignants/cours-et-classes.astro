@@ -1,0 +1,46 @@
+---
+// /enseignants/cours-et-classes — hub sub-page of the teacher section: planning the course and
+// following the class over the weeks (port of deutschacademy 8c007011, 294e1e6c, 5776e2ed). The
+// page itself is shared by all courses: packages/classroom/src/components/LkHubSeite.astro; this
+// file keeps the course's slugs.
+import LkHubSeite from "@icanspeak/classroom/components/LkHubSeite.astro";
+import type { TeacherCardData } from "@icanspeak/classroom/components/TeacherCard.astro";
+
+const cards: TeacherCardData[] = [
+  {
+    id: "klassen", icon: "user", title: "Classes: see who practises", titleKey: "lk.kl.title",
+    text: "Create a class and share the code.", textKey: "lk.kl.text",
+    film: { sim: "classes", caption: "How a class works", captionKey: "lkh.film.classes" },
+    links: [{ href: "/enseignants/classes", label: "Go to my classes", key: "lk.kl.open", primary: true }],
+  },
+  {
+    id: "umfragen", icon: "bars", title: "Survey: what does the class want to learn?", titleKey: "lk.uf.title",
+    text: "Anonymously via QR code.", textKey: "lk.uf.text",
+    film: { sim: "survey", caption: "How a survey runs", captionKey: "lkh.film.survey" },
+    links: [{ href: "/enseignants/sondages", label: "Start a survey", key: "lk.uf.open", primary: true }],
+  },
+  {
+    id: "tests", icon: "target", title: "Placement test for your class", titleKey: "lk.kt.title",
+    text: "The class takes the test on their phones via QR code.", textKey: "lk.kt.text",
+    links: [{ href: "/enseignants/tests", label: "Create a test", key: "lk.kt.open", primary: true }],
+  },
+  {
+    id: "stundenplan", icon: "pencil", title: "Lesson plan generator", titleKey: "lkh.plan.title",
+    text: "Choose the level and topic block and you get the sequence for every session, with material and word lists. You then teach the lesson straight from the projector.", textKey: "lkh.plan.text",
+    film: { sim: "plan", caption: "How a lesson takes shape", captionKey: "lkh.film.plan" },
+    links: [{ href: "/enseignants/emploi-du-temps", label: "Plan a lesson", key: "lkh.plan.open", primary: true }],
+  },
+  {
+    id: "kursinhalte", icon: "book-open", title: "Syllabus A1–C1", titleKey: "lkh.syl.title",
+    text: "What comes when? Topics, learning goals, grammar and vocabulary for each level.", textKey: "lkh.syl.text",
+    links: [{ href: "/programme", label: "View the syllabus", key: "lkh.syl.open", primary: true }],
+  },
+];
+---
+<LkHubSeite
+  title="Course and classes – For teachers – icanspeak French"
+  description="Classes with a code, surveys, placement tests, the lesson plan generator and the syllabus A1–C1: plan your French course and follow it over the weeks."
+  heading="Course and classes" headingKey="lkh.course.title"
+  lead="Plan the course and follow it over the weeks: classes with a code, placement, lesson plans and the syllabus from A1 to C1." leadKey="lkh.course.lead"
+  cards={cards}
+/>

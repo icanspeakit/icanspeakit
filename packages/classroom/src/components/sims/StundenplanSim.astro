@@ -183,7 +183,8 @@ const rows = [[0, 64], [1, 80], [2, 70], [3, 56]] as const;
 
   /* scene 3: the clock runs; "→" is pressed and the next phase takes the pill */
   .hand { transform-box: view-box; transform-origin: 262px 74px; animation-name: sp-sim-hand; animation-delay: 8s; animation-timing-function: linear; }
-  @keyframes sp-sim-hand { 0% { transform: rotate(150deg) } 33% { transform: rotate(250deg) } 100% { transform: rotate(250deg) } }
+  /* runs through the grammar sector (108°–198°); on "→" (22 %) it jumps to the start of practice (198°), like the real clock */
+  @keyframes sp-sim-hand { 0% { transform: rotate(130deg) } 22% { transform: rotate(185deg) } 23% { transform: rotate(200deg) } 33%, 100% { transform: rotate(222deg) } }
   .pill1 { animation-name: sp-sim-out; animation-delay: 8s; }
   @keyframes sp-sim-out { 0%, 22% { opacity: 1 } 23%, 100% { opacity: 0 } }
   .cursor--3 { animation-name: sp-sim-cursor3; animation-delay: 8s; }

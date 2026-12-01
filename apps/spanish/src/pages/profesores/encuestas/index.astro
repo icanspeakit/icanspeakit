@@ -10,6 +10,7 @@
 // /profesores).
 import Layout from "../../../layouts/Layout.astro";
 import SiteNav from "../../../components/SiteNav.astro";
+import LkPfad from "@icanspeak/classroom/components/LkPfad.astro";
 import MascotGuide from "../../../components/mascots/MascotGuide.astro";
 import UmfrageSim from "../../../components/sims/UmfrageSim.astro";
 import { grammarTopics } from "../../../lib/catalog.js";
@@ -29,7 +30,7 @@ const topics = grammarTopics.map(({ id, name, level }) => ({ id, name, level }))
   <SiteNav active="lehrkraefte" />
 
   <main class="lq kl uf" id="uf-root" data-topics={JSON.stringify(topics)}>
-    <a class="qb-back" href="/profesores" data-i18n="kl.t.back">Für Lehrkräfte</a>
+    <LkPfad />
     <header class="lq-head">
       <p class="lq-eyebrow" data-i18n="uf.t.eyebrow">Für Lehrkräfte · Umfragen</p>
       <h1 class="lq-title" data-i18n="uf.t.title">Umfrage: Was will die Klasse lernen?</h1>

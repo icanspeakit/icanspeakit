@@ -1,0 +1,29 @@
+---
+// The group poster, the teacher's page (port of deutschacademy src/pages/lehrkraefte/plakat.astro,
+// 03ee0271, 721faeea, da422281): small groups make a poster together on their phones, one QR code
+// per group; this page shows all posters live and one large for the presentation. Realtime only,
+// nothing on a server. Engine: ../plakat/lehrkraft.js; the course's title, task, week labels and
+// paths: the app's src/course/plakat.js. The app's page (at its paths.teacher) only renders this.
+import Layout from "virtual:icanspeak/app/layouts/Layout.astro";
+import SiteNav from "virtual:icanspeak/app/components/SiteNav.astro";
+import classroom from "virtual:icanspeak/app/course/classroom.js";
+import LkPfad from "./LkPfad.astro";
+import "virtual:icanspeak/app/styles/live-quiz.css";
+import "../styles/plakat.css";
+---
+<Layout
+  title={`Group poster – For teachers – ${classroom.siteTitle}`}
+  description="Groups make a poster together on their phones, each group with its own QR code. You see every poster live and show one large for the presentation."
+  noindex
+>
+  <SiteNav active="lehrkraefte" />
+  <main class="lq pk-lk">
+    <LkPfad gruppe="unterricht" titel="Group poster" titelKey="lkh.pk.title" />
+    <div id="pk-root" lang="en"><noscript>JavaScript is needed.</noscript></div>
+  </main>
+</Layout>
+
+<script>
+  import { mountPlakatLehrkraft } from "../plakat/lehrkraft.js";
+  mountPlakatLehrkraft(document.getElementById("pk-root")!);
+</script>

@@ -1,0 +1,330 @@
+---
+// "What are you planning?": the guided way into the course's teacher overview, the teachers'
+// counterpart to the learners' "Where to start?". Built once for all five courses (port of
+// deutschacademy c809c5cb, 8dc40af8, 9fa0f45f, 4d601583, e6c02a58, 1624cf25):
+// - one screen per question, "‹ Back" instead of step chips (9fa0f45f);
+// - goals, levels, blocks and the material as cards in the look of the hub pages
+//   (../styles/lk-cards.css): a choice card is itself the button, a material card has a number,
+//   a sentence and one main button (8dc40af8, 4d601583);
+// - the signpost sits in its own tinted panel, the next step as a real button in a footer bar
+//   with a preview of what comes next (e6c02a58);
+// - the overview below (TeacherHubGroups.astro: data-lk-tool per card, data-lk-group per group)
+//   leaves out the tools the open material screen already offers, and a group left empty by
+//   that, so nothing shows twice (1624cf25).
+//
+//   stunde        level → block → material   (the next lesson)
+//   kurs          level → material           (a new course: test, survey, syllabus, class)
+//   kennenlernen  material                   (a new class, level unknown)
+//   vertretung    level → material           (cover lesson: no preparation, ready to play)
+//
+// The blocks are those of the course's syllabus (src/data/kursinhalte.json), the grammar
+// resolved the way the timetable resolves it (../stundenplan.js), so the signpost only links
+// sheets and quiz chapters that exist. The choice is kept in the address
+// (?ziel=stunde&niveau=a1-1&block=2) and on this device, so the next visit opens where the
+// teacher left off. The course's pages come from SECTION_PATHS and `paths` in its
+// src/course/classroom.js, all with the base path.
+// English only (lang="en"), written into the script, no i18n keys, like the timetable.
+import Icon from "virtual:icanspeak/app/components/Icon.astro";
+import data from "virtual:icanspeak/app/data/kursinhalte.json";
+import classroom from "virtual:icanspeak/app/course/classroom.js";
+import { SECTION_PATHS } from "virtual:icanspeak/app/lib/routes.js";
+import { withBase } from "virtual:icanspeak/app/lib/paths.js";
+import { grammarByKey } from "virtual:icanspeak/app/lib/grammarCatalog.js";
+import { lexiconCounts } from "virtual:icanspeak/app/lib/catalog.js";
+import { sheetTopics, topicSlug } from "virtual:icanspeak/app/lib/arbeitsblatt/grammatik.js";
+import { grammarKeys, cefrOf } from "../stundenplan.js";
+import { hasChapter } from "../liveQuiz/chapters.js";
+import "../styles/lk-cards.css";
+
+const GAME_LEVELS = ["A1", "A2", "B1", "B2"]; // what the printable games accept (src/lib/spiele/common.js)
+const sheets = new Set(sheetTopics.map(topicSlug));
+
+// The pages the screens link to, with the base path.
+const P = classroom.paths;
+const paths = Object.fromEntries(Object.entries({
+  tests: P.tests, surveys: P.surveys, classes: P.classes, syllabus: P.syllabus,
+  worksheets: P.worksheets, folder: P.worksheetFolder, games: P.teacherGames, explain: P.explainGame,
+  quiz: SECTION_PATHS.quizHost, timetable: SECTION_PATHS.timetable,
+}).map(([k, v]) => [k, withBase(v)]));
+
+const levels = data.niveaus.map((l: any) => {
+  const cefr = cefrOf(l.label);
+  return {
+    id: l.id,
+    label: l.label,
+    titel: l.titel,
+    cefr,
+    games: GAME_LEVELS.includes(cefr),
+    words: lexiconCounts[cefr]?.words ? withBase(`${SECTION_PATHS.vocabulary}/${cefr.toLowerCase()}`) : null,
+    blocks: l.bloecke.map((b: any) => {
+      const keys = [...new Set<string>(b.grammatik.flatMap((g: string) => grammarKeys(g, cefr, grammarByKey)))];
+      return {
+        thema: b.thema,
+        grammar: keys.map((k) => ({
+          key: k,
+          name: grammarByKey(k)!.name,
+          sheet: sheets.has(k),
+          quiz: hasChapter(`g-${k}`),
+        })),
+      };
+    }),
+  };
+});
+
+const goals = [
+  { id: "stunde", icon: "pencil", title: "Prepare the next lesson", text: "Lesson plan, worksheets and a quiz for one topic block, all set to your level." },
+  { id: "kurs", icon: "graduation-cap", title: "Plan a new course", text: "Test the class, ask what they want and see the course with all its topic blocks." },
+  { id: "kennenlernen", icon: "user", title: "Get to know the class first", text: "Level not clear yet: start with a relaxed quiz, then test and ask." },
+  { id: "vertretung", icon: "sparkle", title: "Cover lesson in 5 minutes", text: "No preparation and no account: a live quiz, a printable game, a worksheet." },
+];
+---
+<section class="lw" lang="en" aria-labelledby="lw-title" data-lw>
+  <div class="lw-home" data-lw-home>
+    <h2 id="lw-title" class="lw-title">What are you planning?</h2>
+    <div class="kc-grid">
+      {goals.map((g) => (
+        <button type="button" class="kc-card" data-goal={g.id}>
+          <span class="kc-ic" aria-hidden="true"><Icon name={g.icon} size={22} /></span>
+          <h3>{g.title}</h3>
+          <p>{g.text}</p>
+        </button>
+      ))}
+    </div>
+  </div>
+  <div class="lw-view" data-lw-view aria-live="polite" hidden></div>
+  <script type="application/json" data-lw-data set:html={JSON.stringify({ levels, goals, paths })}></script>
+</section>
+
+<style>
+  /* The signpost is a tool, so it sits in its own tinted panel; the cards inside stay white. */
+  .lw {
+    margin: 0 0 var(--space-10, 48px); padding: 20px 16px 22px;
+    background: linear-gradient(180deg, var(--blue-50), color-mix(in srgb, var(--blue-50) 35%, var(--surface)) 100%);
+    border: 1px solid color-mix(in srgb, var(--brand-blue) 28%, var(--border)); border-radius: 24px;
+  }
+  @media (min-width: 720px) { .lw { padding: 28px 28px 30px; } }
+  .lw-title, .lw :global(.lw-h) {
+    margin: 0 0 14px; text-align: left; font-size: var(--text-2xl); font-weight: var(--fw-bold);
+    letter-spacing: -0.01em; color: var(--ink);
+  }
+  .lw :global(.lw-sub) { margin: -8px 0 14px; font-size: var(--text-sm); color: var(--muted); }
+
+  .lw :global(.lw-back) {
+    display: inline-flex; align-items: center; gap: 4px; min-height: 36px; margin: 0 0 6px -2px; padding: 0 2px;
+    font: inherit; font-size: var(--text-base); color: var(--brand-blue-dark); background: none; border: 0; cursor: pointer;
+  }
+  .lw :global(.lw-back:hover) { text-decoration: underline; }
+  /* Footer bar under the cards: the next step as a real button, set off by a rule. */
+  .lw :global(.lw-foot) {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    margin: 20px 0 0; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--brand-blue) 20%, var(--border));
+    font-size: var(--text-sm); color: var(--muted);
+  }
+  .lw :global(.lw-foot a:not(.kc-btn)) { color: var(--brand-blue-dark); font-weight: var(--fw-semibold); }
+  .lw :global(.lw-foot .kc-btn) { margin-left: auto; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .lw :global(.lw-push) { animation: lw-push .28s cubic-bezier(.2,.8,.2,1) both; }
+    .lw :global(.lw-pop) { animation: lw-pop .28s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes lw-push { from { opacity: 0; transform: translateX(24px); } }
+    @keyframes lw-pop { from { opacity: 0; transform: translateX(-24px); } }
+  }
+</style>
+
+<script>
+  type Grammar = { key: string; name: string; sheet: boolean; quiz: boolean };
+  type Block = { thema: string; grammar: Grammar[] };
+  type Level = { id: string; label: string; titel: string; cefr: string; games: boolean; words: string | null; blocks: Block[] };
+  type Goal = { id: string; title: string; text: string };
+  type Paths = Record<"tests" | "surveys" | "classes" | "syllabus" | "worksheets" | "folder" | "games" | "explain" | "quiz" | "timetable", string>;
+  type State = { ziel?: string; niveau?: string; block?: number };
+  type Btn = { href: string; label: string; primary?: boolean; blank?: boolean };
+
+  const root = document.querySelector<HTMLElement>("[data-lw]");
+  if (root) {
+    const { levels, goals, paths: p } = JSON.parse(root.querySelector("[data-lw-data]")!.textContent!) as { levels: Level[]; goals: Goal[]; paths: Paths };
+    const home = root.querySelector<HTMLElement>("[data-lw-home]")!;
+    const view = root.querySelector<HTMLElement>("[data-lw-view]")!;
+    const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+    const KEY = "lk-wegweiser";
+
+    // Which questions each goal asks before the material.
+    const FLOW: Record<string, string[]> = {
+      stunde: ["niveau", "block", "material"],
+      kurs: ["niveau", "material"],
+      kennenlernen: ["material"],
+      vertretung: ["niveau", "material"],
+    };
+
+    let st: State = {};
+    let step = "";
+    const level = () => levels.find((l) => l.id === st.niveau) ?? null;
+    const block = () => (level() && st.block ? level()!.blocks[st.block - 1] ?? null : null);
+    // The first step of the flow whose answer is still missing.
+    const due = () => FLOW[st.ziel!].find((s) => (s === "niveau" && !level()) || (s === "block" && !block()) || s === "material")!;
+
+    function save() {
+      const q = new URLSearchParams(location.search);
+      for (const k of ["ziel", "niveau", "block"]) q.delete(k);
+      if (st.ziel) q.set("ziel", st.ziel);
+      if (st.niveau && FLOW[st.ziel!]?.includes("niveau")) q.set("niveau", st.niveau);
+      if (st.block && FLOW[st.ziel!]?.includes("block")) q.set("block", String(st.block));
+      const qs = q.toString();
+      history.replaceState(null, "", location.pathname + (qs ? `?${qs}` : "") + location.hash);
+      try { localStorage.setItem(KEY, JSON.stringify({ ziel: st.ziel, niveau: st.niveau, block: st.block })); } catch {}
+    }
+
+    // A material card (number, title, a sentence, buttons) and a choice card (the whole card is
+    // the button), in the look of the hub pages.
+    const btn = (b: Btn) => `<a class="kc-btn${b.primary ? " kc-btn--primary" : ""}" href="${esc(b.href)}"${b.blank ? ' target="_blank" rel="noopener"' : ""}>${esc(b.label)}</a>`;
+    const card = (n: number, title: string, text: string, btns: Btn[]) =>
+      `<section class="kc-card"><span class="kc-ic" aria-hidden="true">${n}</span><h3>${esc(title)}</h3><p>${esc(text)}</p><div class="kc-links">${btns.map(btn).join("")}</div></section>`;
+    const choice = (attr: string, title: string, text: string, on: boolean) =>
+      `<button type="button" class="kc-card${on ? " is-on" : ""}" ${attr}><h3>${esc(title)}</h3>${text ? `<p>${esc(text)}</p>` : ""}</button>`;
+    const grid = (items: string[], compact = false) => `<div class="kc-grid${compact ? " kc-grid--compact" : ""}">${items.join("")}</div>`;
+    const planHref = (l: Level, b: number, n: number) => `${p.timetable}?niveau=${l.id}&block=${b}&stunden=${n}&min=90`;
+    const games = (l: Level, first: "bingo" | "explain"): Btn[] => {
+      const bingo = { href: `${p.games}/bingo?level=${l.cefr}`, label: "Bingo" };
+      const domino = { href: `${p.games}/domino?level=${l.cefr}`, label: "Domino" };
+      const explain = { href: `${p.explain}?level=${l.cefr}`, label: "Explain the word" };
+      return first === "bingo" ? [{ ...bingo, primary: true }, domino, explain] : [{ ...explain, primary: true }, bingo, domino];
+    };
+
+    // The tools of the overview below (data-lk-tool) that the material screen already offers:
+    // the overview leaves them out while it shows, so nothing comes twice.
+    let uses: string[] = [];
+    function screen(): { h: string; sub?: string; body: string; foot?: string } {
+      uses = [];
+      const goal = goals.find((g) => g.id === st.ziel)!;
+      const l = level();
+      if (step === "niveau") return {
+        h: "What level?", sub: goal.title,
+        body: grid(levels.map((x) => choice(`data-niveau="${esc(x.id)}"`, x.label, x.titel, x.id === st.niveau)), true),
+        foot: `<span>Not sure? <a href="${esc(p.tests)}">Let the class take the placement test</a></span>`,
+      };
+      if (step === "block") return {
+        h: "Which topic block?", sub: `${l!.label} · ${goal.title}`,
+        body: grid(l!.blocks.map((b, i) => choice(`data-block="${i + 1}"`, `${i + 1}. ${b.thema}`, b.grammar.slice(0, 2).map((g) => g.name).join(" · "), i + 1 === st.block)), true),
+      };
+      // Material: one card per thing to use, in the order of the lesson.
+      const c: string[] = [];
+      let sub = "", foot = "";
+      if (st.ziel === "stunde" && l && block()) {
+        const b = block()!;
+        const sh = b.grammar.filter((g) => g.sheet);
+        const quiz = b.grammar.find((g) => g.quiz);
+        sub = `${l.label} · Block ${st.block}: ${b.thema}`;
+        c.push(card(1, "Lesson plan", "A plan with stages, timings and interaction patterns. You set the length and number of lessons there.",
+          [{ href: planHref(l, st.block!, 1), label: "Open lesson plan", primary: true }]));
+        c.push(sh.length
+          ? card(2, "Worksheets", `${sh.length === 1 ? "The worksheet" : `All ${sh.length} worksheets`} for this block's grammar in one PDF, with answers.`,
+              [{ href: `${p.folder}?g=${sh.map((g) => g.key).join(",")}`, label: "Open workbook", primary: true }])
+          : card(2, "Worksheets", "There is no grammar worksheet for this block yet. Vocabulary sheets are listed by study set.",
+              [{ href: p.worksheets, label: "Open worksheets", primary: true }]));
+        c.push(card(3, "Live quiz", "You show the QR code on the projector, everyone plays on their phone, no sign-up.",
+          [{ href: quiz ? `${p.quiz}?grammar=g-${quiz.key}` : p.quiz, label: "Start quiz", primary: true, blank: true }]));
+        if (l.games) c.push(card(4, "Finish with a game", `Printable, with the ${l.cefr} vocabulary, shuffled anew each time.`, games(l, "bingo")));
+        uses = ["arbeitsblaetter", "quiz", ...(l.games ? ["spiele"] : [])];
+        if (st.block! < l.blocks.length) foot = `<span>Next: ${esc(l.blocks[st.block!].thema)}</span><button type="button" class="kc-btn" data-block-next>On to block ${st.block! + 1} →</button>`;
+      } else if (st.ziel === "kurs" && l) {
+        sub = `${l.label} · ${l.titel}`;
+        c.push(card(1, "Check the level", "The class takes the placement test on their phones. You see who stands where and which topics are not secure yet. Needs a free account.",
+          [{ href: p.tests, label: "Create a test", primary: true }]));
+        c.push(card(2, "Ask what they want", "Anonymously via QR code: which grammar, more speaking or writing, what pace.",
+          [{ href: p.surveys, label: "Start a survey", primary: true }]));
+        c.push(card(3, "See the whole course", `The ${l.blocks.length} topic blocks of ${l.label} with learning goals, grammar and vocabulary.`,
+          [{ href: `${p.syllabus}/${l.id}`, label: "Open syllabus", primary: true }, { href: planHref(l, 1, 3), label: "Lesson plan for block 1" }]));
+        c.push(card(4, "Set up a class", "Share the code and see who practises between lessons. Needs a free account.",
+          [{ href: p.classes, label: "Set up a class", primary: true }]));
+        uses = ["tests", "umfragen", "klassen"];
+        foot = `<span>Course ready?</span><button type="button" class="kc-btn" data-goal-switch="stunde">Prepare the first lesson →</button>`;
+      } else if (st.ziel === "kennenlernen") {
+        sub = "Level not clear yet";
+        c.push(card(1, "Start relaxed", "A vocabulary live quiz on the projector: everyone plays on their phone, no sign-up.",
+          [{ href: p.quiz, label: "Start quiz", primary: true, blank: true }]));
+        c.push(card(2, "Find out the level", "Placement test via QR code: each person's level from A1 to B2 and the most common mistakes. Needs a free account.",
+          [{ href: p.tests, label: "Create a test", primary: true }]));
+        c.push(card(3, "Ask what they want", "Anonymously: what does the class want to learn, and at what pace?",
+          [{ href: p.surveys, label: "Start a survey", primary: true }]));
+        uses = ["quiz", "tests", "umfragen"];
+        foot = `<span>Level known?</span><button type="button" class="kc-btn" data-goal-switch="kurs">Plan the course →</button>`;
+      } else if (st.ziel === "vertretung" && l) {
+        sub = `${l.label} · no preparation, no account`;
+        c.push(card(1, "Live quiz", `In the quiz, choose “Random mix” and ${l.cefr}: words and grammar of the level, shuffled anew each round.`,
+          [{ href: p.quiz, label: "Start quiz", primary: true, blank: true }]));
+        if (l.games) c.push(card(2, "Printable game", `With the ${l.cefr} vocabulary. All you need is a printer.`, games(l, "explain")));
+        c.push(card(l.games ? 3 : 2, "Worksheet for quiet work", "For every grammar topic and study set, with an answer sheet. Or let them fill it in online.",
+          [{ href: p.worksheets, label: "Open worksheets", primary: true }, ...(l.words ? [{ href: l.words, label: `Word list ${l.cefr}` }] : [])]));
+        uses = ["quiz", "arbeitsblaetter", ...(l.games ? ["spiele"] : [])];
+      }
+      return { h: goal.title, sub, body: grid(c), foot };
+    }
+
+    /** Hides the overview cards the open screen already offers, and a group left empty by that. */
+    function dedupe() {
+      for (const el of document.querySelectorAll<HTMLElement>("[data-lk-tool]")) el.hidden = uses.includes(el.dataset.lkTool!);
+      for (const g of document.querySelectorAll<HTMLElement>("[data-lk-group]")) g.hidden = !g.querySelector("[data-lk-tool]:not([hidden])");
+    }
+
+    function render(dir: "push" | "pop" | "none" = "none") {
+      const open = !!st.ziel;
+      uses = [];
+      home.hidden = open;
+      view.hidden = !open;
+      if (!open) {
+        home.classList.remove("lw-pop");
+        if (dir === "pop") { void home.offsetWidth; home.classList.add("lw-pop"); }
+        view.innerHTML = "";
+        dedupe();
+        save();
+        return;
+      }
+      const sc = screen();
+      view.innerHTML = `<div class="${dir === "none" ? "" : `lw-${dir}`}">
+        <button type="button" class="lw-back" data-back>‹ Back</button>
+        <h2 class="lw-h">${esc(sc.h)}</h2>
+        ${sc.sub ? `<p class="lw-sub">${esc(sc.sub)}</p>` : ""}
+        ${sc.body}
+        ${sc.foot ? `<div class="lw-foot">${sc.foot}</div>` : ""}
+      </div>`;
+      dedupe();
+      save();
+    }
+
+    const go = (dir: "push" | "pop") => {
+      render(dir);
+      if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: "start" });
+    };
+
+    root.addEventListener("click", (e) => {
+      const t = e.target as HTMLElement;
+      const g = t.closest<HTMLElement>("[data-goal]");
+      const nv = t.closest<HTMLElement>("[data-niveau]");
+      const bl = t.closest<HTMLElement>("[data-block]");
+      const sw = t.closest<HTMLElement>("[data-goal-switch]");
+      if (g) { st.ziel = g.dataset.goal; step = FLOW[st.ziel!][0]; go("push"); }
+      else if (nv) { if (nv.dataset.niveau !== st.niveau) st.block = undefined; st.niveau = nv.dataset.niveau; step = FLOW[st.ziel!][FLOW[st.ziel!].indexOf("niveau") + 1]; go("push"); }
+      else if (bl) { st.block = Number(bl.dataset.block); step = "material"; go("push"); }
+      else if (t.closest("[data-block-next]")) { st.block = (st.block ?? 0) + 1; go("push"); }
+      else if (sw) { st.ziel = sw.dataset.goalSwitch; if (st.ziel === "stunde") st.block = 1; step = due(); go("push"); }
+      else if (t.closest("[data-back]")) {
+        const flow = FLOW[st.ziel!];
+        const i = flow.indexOf(step);
+        if (i > 0) step = flow[i - 1]; else st.ziel = undefined;
+        go("pop");
+      }
+    });
+
+    // From the address first (a shared or bookmarked link), else where this device left off.
+    const q = new URLSearchParams(location.search);
+    let saved: State = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) ?? "{}") ?? {}; } catch {}
+    const from = q.get("ziel") ? { ziel: q.get("ziel")!, niveau: q.get("niveau") ?? undefined, block: Number(q.get("block")) || undefined } : saved;
+    if (from.ziel && FLOW[from.ziel]) {
+      st = { ziel: from.ziel, niveau: levels.some((l) => l.id === from.niveau) ? from.niveau : undefined, block: from.block };
+      if (st.block && (!level() || !block())) st.block = undefined;
+      step = due();
+      render();
+    }
+  }
+</script>

@@ -1,0 +1,44 @@
+/* Site-wide print (port of deutschacademy ac37412b): every page that uses Layout.astro prints as
+   a clean sheet with the icanspeak wordmark and the page's address on top (.print-brand,
+   packages/ui/src/layouts/Layout.astro), without the menu, footer, banners and floating helpers.
+   Pages with their own print sheet (arbeitsblatt.css: everything but #ab-root is hidden) keep
+   it: the brand row is a body child without #ab-root, so their rule hides it too.
+   No @page size: the print dialog's paper wins, so A4 and US Letter both fit (as arbeitsblatt.css).
+   Page-specific fixes stay in the page; this file is only what every page needs. */
+
+.print-brand { display: none; }
+
+@media print {
+  @page { margin: 14mm 13mm 14mm; }
+
+  html, body { background: #fff !important; }
+  body { color: #000; font-size: 10.5pt; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+
+  /* The brand row: wordmark left, the address right, a hairline under it. */
+  .print-brand {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin: 0 0 8mm; padding: 0 0 3mm; border-bottom: .6pt solid #c9ced6;
+    break-after: avoid;
+  }
+  .print-brand img { display: block; height: 8mm; width: auto; }
+  .print-brand span { font-size: 8.5pt; color: #5b6472; letter-spacing: .01em; }
+
+  /* Off the paper: navigation, footer, banners, docks and everything that only works on screen. */
+  .lp-nav, .lp-drawer, .lp-drawer-scrim, [data-site-footer], .demo-dock,
+  .consent, .lang-offer, astro-dev-toolbar,
+  [data-print="off"], .no-print { display: none !important; }
+
+  /* Sticky and floating bits sit in the flow on paper; shadows and blur do not print well. */
+  [style*="position: sticky"], .is-sticky { position: static !important; }
+  *, *::before, *::after { box-shadow: none !important; text-shadow: none !important; backdrop-filter: none !important; }
+  main { padding-top: 0 !important; margin-top: 0 !important; }
+
+  a { color: inherit; }
+  img, svg, figure, table, tr, li, article, blockquote, pre { break-inside: avoid; }
+  h1, h2, h3, h4 { break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+
+  /* Animated content must be visible on paper even if it was never scrolled to. */
+  [data-reveal], .reveal, .is-hidden-until-seen { opacity: 1 !important; transform: none !important; }
+}

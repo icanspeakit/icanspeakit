@@ -1,0 +1,33 @@
+---
+// The cards of the teacher overview, grouped by kind of task (port of deutschacademy 4d601583,
+// e6c02a58): each group is its own section, a rule across the column, a big heading and one line
+// of explanation, then its cards (TeacherCard.astro). A group can end with a link to its hub
+// sub-page (LkHubSeite.astro). The course passes the groups with its own slugs and i18n keys.
+import TeacherCard, { type TeacherCardData } from "./TeacherCard.astro";
+import "../styles/lk-cards.css";
+
+export interface TeacherGroup {
+  title: string;
+  titleKey?: string;
+  lead: string;
+  leadKey?: string;
+  cards: TeacherCardData[];
+  more?: { href: string; label: string; key?: string };
+}
+interface Props {
+  groups: TeacherGroup[];
+}
+const { groups } = Astro.props;
+---
+{groups.map((g, i) => (
+  <section class="lk-group" id={i === 0 ? "all" : undefined} aria-labelledby={`lk-g${i}`} data-lk-group>
+    <header class="lk-group-head">
+      <h2 id={`lk-g${i}`} data-i18n={g.titleKey}>{g.title}</h2>
+      <p data-i18n={g.leadKey}>{g.lead}</p>
+    </header>
+    <div class="kc-grid">
+      {g.cards.map((c) => <TeacherCard card={c} />)}
+    </div>
+    {g.more && <p class="lk-group-more"><a href={g.more.href} data-i18n={g.more.key}>{g.more.label}</a></p>}
+  </section>
+))}
