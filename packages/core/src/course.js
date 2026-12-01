@@ -91,6 +91,10 @@
  *                                     "continue" link (and its is-this-page check) and the sign-in `next`
  *                                     without the base path (latent bugs). English. Off = withBase()/stripBase()
  *                                     and location.pathname, as in the other four.
+ * @property {boolean} [searchNoBase]  search overlay (@icanspeak/learn SiteSearch.astro): the result links without
+ *                                     the base path (a latent bug: they leave the course). English. Off = withBase().
+ * @property {boolean} [searchFork]    search overlay: lang="de" on the verb preview and the reference rows (the
+ *                                     German fork's markup). English. Off = `brand.pillLang` on the verb preview.
  */
 
 /**

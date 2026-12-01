@@ -32,6 +32,8 @@ export default defineCourse({
     cardsFork: true, cardsNoBase: true,
     // grammarNoBase: English's grammar workspace family as it was (extract-grammar-workspace report).
     grammarNoBase: true,
+    // searchNoBase, searchFork: English's search overlay as it was (extract-search report).
+    searchNoBase: true, searchFork: true,
   },
   // Entry pages per language (packages/core/src/integrations/entry-pages.mjs).
   entryPages: {

@@ -124,6 +124,16 @@ lang attributes, the done table's plural article, the "Also correct" quoting (Fr
 path, the worksheet button's label (IT/PT still `pr.open`) and TopicRail's exam links; slugs come from
 `sections.*`, the print footer from `course.name`, the speech voice from `course.locale`. English-only
 switch `grammarNoBase` (latent base-path bugs).
+`extract-search` (lane se-learn, 2026-12-01, done; check-parity and check-engine ok, the index checked old
+against new in Node per course (byte-identical), the course builds are left to the lane's next full build):
+`searchIndex.js` is the factory `createSearchIndex(src)` in `@icanspeak/learn`; each course's
+`src/lib/searchIndex.js` keeps its imports and passes them in with `src/course/searchData.js` (keywords,
+topic and page rows with `$`-marked generated blocks, slugs, verb preview/forms; generated from the old
+copies, literals and comments verbatim). `SiteSearch.astro` is in the package (stubs import the app's
+`site-search.css`); the course's part is `src/course/search.js` (`verbFormStopwords`, `sucheSeitenSkip`),
+the verb preview gets `brand.pillLang`. `build-suche-seiten` is `sucheSeiten.mjs` (reads dist/, strips
+`course.basePath`, entry languages derived from `entryLanguages()` as in French). English-only switches
+`searchNoBase` (latent base-path bug) and `searchFork` (lang="de").
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their
