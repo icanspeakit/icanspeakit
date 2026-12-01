@@ -1,0 +1,34 @@
+---
+// /insegnanti/collegare — the teachers' builder for Connect sets (port of deutschacademy
+// /lehrkraefte/verbinden): two columns typed row by row or a pasted list, a live preview, link
+// and QR code for the class, an A4 sheet with the key. Built once in @icanspeak/games
+// (verbinden/Baukasten.astro, lehrkraft.js). Saving with a class code needs the migration
+// supabase/migrations/20261201120000_verbinden_sets.sql (written, not applied: needs-edgar).
+// Students open the sets at /giochi/collegare. A prototype since 2026-12-01: noindex, not linked
+// from the teachers' hub yet.
+import Layout from "../../layouts/Layout.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import Baukasten from "@icanspeak/games/verbinden/Baukasten.astro";
+import kurs from "../../data/verbinden.json";
+import { withBase } from "../../lib/paths.js";
+import { SECTION_PATHS } from "../../lib/routes.js";
+import "../../styles/arbeitsblatt.css";
+
+const seite = withBase(`${SECTION_PATHS.games}/collegare`);
+---
+<Layout
+  title="Build a Connect exercise – icanspeak Italian for teachers"
+  description="Type two columns or paste them from a spreadsheet. A link and a QR code for the class, and a worksheet with the answers to print."
+  noindex
+>
+  <SiteNav active="lehrkraefte" />
+  <Baukasten kurs={kurs} seite={seite} anmelden={withBase(SECTION_PATHS.account)} lehrer={withBase(SECTION_PATHS.teachers)} />
+</Layout>
+
+<script>
+  import QRCode from "qrcode";
+  import { mountBaukasten } from "@icanspeak/games/verbinden/lehrkraft.js";
+  const root = document.getElementById("vb-bau");
+  const qr = (text: string) => QRCode.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
+  if (root) mountBaukasten(root, { qr });
+</script>

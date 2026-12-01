@@ -1,0 +1,106 @@
+---
+// Connect: the teachers' builder page body (port of deutschacademy /lehrkraefte/verbinden),
+// shared by the five courses. Two columns typed row by row (or a pasted list), live preview on
+// the real engine, link + QR code for the class, a class code once saved, and an A4 sheet with
+// the key. Needs no account except for saving (lehrkraft.js; saving needs the migration
+// supabase/migrations/20261201120000_verbinden_sets.sql, not applied yet).
+//
+// The course page wraps it in its Layout and passes:
+//   kurs      its src/data/verbinden.json (the words for the dot pictures)
+//   seite     the game page's path with the base (the students open sets there)
+//   anmelden  the sign-in page's path with the base
+//   lehrer    the teachers' hub path with the base (the eyebrow link)
+// The page script lives in the course page (it hands the qrcode library to mountBaukasten).
+import course from "virtual:icanspeak/course";
+import "./verbinden.css";
+
+interface Props {
+  kurs: any;
+  seite: string;
+  anmelden: string;
+  lehrer: string;
+}
+const { kurs, seite, anmelden, lehrer } = Astro.props;
+const lang = course.code;
+---
+<main class="vb" id="vb-bau" data-seite={seite} data-kurs={course.code} data-lang={lang} data-bilder={JSON.stringify(kurs.bilder ?? {})}>
+  <a class="vb-eyebrow" href={lehrer} data-i18n="vb.bau.eyebrow">For teachers</a>
+  <h1 class="vb-title" data-i18n="vb.bau.title">Build a Connect exercise</h1>
+  <p class="vb-lead" data-i18n="vb.bau.lead">Type two columns or paste a list. The class draws lines from left to right. You get a link, a QR code and a worksheet to print.</p>
+
+  <div class="vb-bau">
+    <div class="vb-niveaus vb-arten" role="group" aria-label="Type of exercise" data-i18n-attr="aria-label:vb.art">
+      <button type="button" data-art="paare" aria-pressed="true" data-i18n="vb.art.paare">Draw lines</button>
+      <button type="button" data-art="punkte" aria-pressed="false" data-i18n="vb.art.punkte">Connect the dots</button>
+    </div>
+    <div class="vb-felder">
+      <label class="vb-feld"><span data-i18n="vb.bau.titel">Title</span><input data-titel type="text" maxlength="80" /></label>
+      <label class="vb-feld"><span data-i18n="vb.bau.niveau">Level</span>
+        <select data-niveau><option value="">–</option><option>A1</option><option>A2</option><option>B1</option><option>B2</option><option>C1</option></select>
+      </label>
+      <label class="vb-feld vb-voll"><span data-i18n="vb.bau.anweisung">Task for the class (leave empty: “Connect what goes together.”)</span><input data-anweisung type="text" maxlength="200" /></label>
+    </div>
+
+    <section aria-labelledby="vb-paare-h" data-panel-paare>
+      <h2 id="vb-paare-h" class="vb-runde-titel" data-i18n="vb.bau.paare">Pairs (3 to 12)</h2>
+      <p class="vb-hinweis" data-i18n="vb.bau.paare.hilfe">One card on the left and one on the right, at most 60 characters each. You can also paste lines like “big = small” or rows from Google Sheets or Excel into a field.</p>
+      <div class="vb-zeilen" data-zeilen></div>
+      <div class="vb-leiste">
+        <button type="button" class="vb-btn" data-mehr data-i18n="vb.bau.zeile">Add a row</button>
+      </div>
+      <details class="vb-nojs">
+        <summary data-i18n="vb.bau.liste">Paste a list</summary>
+        <label class="vb-feld"><span data-i18n="vb.bau.liste.hilfe">One pair per line: left = right (or separated by a tab)</span><textarea data-liste rows="6" lang={lang}></textarea></label>
+        <div class="vb-leiste"><button type="button" class="vb-btn" data-liste-ok data-i18n="vb.bau.liste.ok">Use these rows</button></div>
+      </details>
+      <p class="vb-hinweis is-warn" data-warnung role="status" hidden></p>
+    </section>
+
+    <section aria-labelledby="vb-folge-h" data-panel-punkte hidden>
+      <h2 id="vb-folge-h" class="vb-runde-titel" data-i18n="vb.bau.folge">Words in the right order (4 to 26)</h2>
+      <p class="vb-hinweis" data-i18n="vb.bau.folge.hilfe">One word or short phrase per line. The class connects the dots in this order, then a picture appears.</p>
+      <label class="vb-feld"><span data-i18n="vb.bau.folge.feld">Words, one per line</span><textarea data-folge rows="8" lang={lang}></textarea></label>
+      <label class="vb-feld"><span data-i18n="vb.bau.bild">Picture</span><select data-bild><option value="" data-i18n="vb.bau.bildAuto">Picture: automatic</option></select></label>
+      <p class="vb-hinweis is-warn" data-warnung-punkte role="status" hidden></p>
+    </section>
+
+    <section aria-labelledby="vb-vor-h">
+      <div class="vb-kopf">
+        <h2 id="vb-vor-h" class="vb-runde-titel" data-i18n="vb.bau.vorschau">Preview</h2>
+        <button type="button" class="vb-btn" data-mischen data-i18n="vb.bau.mischen">Shuffle</button>
+      </div>
+      <p class="vb-leer" data-vorschau-leer data-i18n="vb.bau.vorschau.leer">Fill in at least three complete rows and the exercise appears here.</p>
+      <div class="vb-runde"><div data-vorschau hidden></div></div>
+    </section>
+
+    <div class="vb-leiste">
+      <button type="button" class="vb-btn vb-btn--primary" data-teilen data-braucht-set data-i18n="vb.bau.teilen">Link and QR code</button>
+      <button type="button" class="vb-btn" data-speichern data-braucht-set data-i18n="vb.bau.speichern">Save (with an account)</button>
+      <button type="button" class="vb-btn" data-drucken data-braucht-set data-i18n="vb.bau.drucken">Print as a worksheet</button>
+      <a class="vb-btn" data-anmelden href={anmelden} hidden data-i18n="vb.bau.anmeldenLink">Sign in or create an account</a>
+    </div>
+    <p class="vb-meldung" data-meldung role="status" hidden></p>
+
+    <section class="vb-teilen" data-teilen-box hidden aria-labelledby="vb-teilen-h">
+      <h2 id="vb-teilen-h" class="vb-runde-titel" data-i18n="vb.bau.teilen.h">For the class</h2>
+      <label class="vb-feld"><span data-i18n="vb.bau.link">Link (the set is inside the link, nothing is stored)</span><input data-link type="text" readonly /></label>
+      <div class="vb-leiste"><button type="button" class="vb-btn" data-link-kopieren data-i18n="vb.bau.kopieren">Copy link</button></div>
+      <p class="vb-hinweis is-warn" data-link-warn hidden></p>
+      <div data-code-box hidden>
+        <p class="vb-hinweis" data-i18n="vb.bau.code.hilfe">Or the class opens the game with this code:</p>
+        <p class="vb-code" data-code></p>
+        <label class="vb-feld"><span data-i18n="vb.bau.codelink">Link with the code</span><input data-code-link type="text" readonly /></label>
+        <div class="vb-leiste"><button type="button" class="vb-btn" data-code-kopieren data-i18n="vb.bau.kopieren">Copy link</button></div>
+      </div>
+      <div data-qr></div>
+    </section>
+
+    <section data-meine hidden aria-labelledby="vb-meine-h">
+      <h2 id="vb-meine-h" class="vb-runde-titel" data-i18n="vb.bau.meine">My sets</h2>
+      <p class="vb-leer" data-meine-leer hidden data-i18n="vb.bau.meine.leer">No set saved yet.</p>
+      <ul class="vb-meine" data-meine-liste></ul>
+    </section>
+  </div>
+  <p class="vb-sr" data-live role="status" aria-live="polite"></p>
+</main>
+<div id="ab-root" class="ab" hidden></div>

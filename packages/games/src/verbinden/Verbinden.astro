@@ -1,0 +1,124 @@
+---
+// Connect: the game page's body (port of deutschacademy /verbinden, 0ee1a08e … 7809d8f7),
+// shared by the five courses. Two rows of cards, the student draws a line from a card to the one
+// that fits (drag, tap-tap or keyboard); "Check" says which lines are right and why the wrong
+// ones are not. Packs: the course's grammar topics' `match` exercises and its opposites; Connect
+// the dots with the course's sequences (numbers, alphabet, days, months, ordinals) and the
+// sentences of its `build` exercises. A teacher's own set opens here too: ?set=CODE or #d=….
+// Live with the class: live.js.
+//
+// The course page wraps this in its Layout and passes:
+//   kurs    its src/data/verbinden.json (checked here: a broken file stops the build)
+//   themen  its grammar topic files (src/data/grammatik/*.json); drafts are left out here
+//   icons   its GRAMMAR_ICON map (topic id → emoji) for the topic picker
+//   pic     emoji → picture URL with the base path
+//   seite   this page's path with the base (links and QR codes for the class)
+//   bauen   the builder page's path with the base (a teacher's link under the round), optional
+// and its SectionMascot in the "mascot" slot. The page script lives in the course page (it hands
+// the course's qrcode library to mountVerbinden).
+import course from "virtual:icanspeak/course";
+import { isReviewed } from "@icanspeak/learn/topicStatus.js";
+import { baueQuellen, pruefeKursDaten } from "./quellen.js";
+import { BILDER } from "./punkte.js";
+import { PACKS } from "./packs.js";
+import { rundeGegenteile } from "./sets.js";
+import "./verbinden.css";
+
+interface Props {
+  kurs: any;
+  themen: any[];
+  icons: Record<string, string>;
+  pic: (emoji: string) => string;
+  seite: string;
+  bauen?: string;
+}
+const { kurs, themen, icons, pic, seite, bauen } = Astro.props;
+const probleme = pruefeKursDaten(kurs, BILDER.map((b) => b.id));
+if (probleme.length) throw new Error(`src/data/verbinden.json does not fit the Connect game:\n  ${probleme.join("\n  ")}`);
+
+const lang = course.code;
+const q = baueQuellen({ themen: themen.filter(isReviewed), gegenteile: kurs.gegenteile });
+// The pools (about 100 KB, mostly the sentences) ride in a JSON script tag, not an attribute.
+const pools = { grammatik: q.grammatik, gegenteile: q.gegenteile, saetze: q.saetze };
+const ORDNUNG = ["A1", "A2", "B1", "B2", "C1", "C2"];
+const stufenVon = (liste: any[]) => [...new Set(liste.map((x) => x.niveau).filter(Boolean))].sort((a, b) => ORDNUNG.indexOf(a) - ORDNUNG.indexOf(b));
+const folgen = kurs.folgen ?? [];
+const packs = PACKS.map((p: any) => {
+  let niveaus: string[] = [];
+  if (p.quelle === "grammatik") niveaus = stufenVon(q.grammatik);
+  else if (p.quelle === "gegenteile") niveaus = stufenVon(q.gegenteile);
+  else if (p.quelle === "saetze") niveaus = stufenVon(q.saetze);
+  else {
+    const f = folgen.find((x: any) => x.id === p.folge);
+    niveaus = f ? [f.niveau || "A1"] : [];
+  }
+  return { ...p, niveaus, bildUrl: pic(p.bild) };
+}).filter((p: any) => p.niveaus.length);
+
+// Topic picker: the topics that have match exercises, with the grammar hub's icons.
+const themenListe = q.grammatik
+  .map((e: any) => ({ id: e.thema, name: e.name, niveau: e.niveau, gruppe: "", bild: pic(icons[e.thema] || "📚") }))
+  .filter((x: any, i: number, a: any[]) => a.findIndex((y) => y.id === x.id) === i)
+  .sort((a: any, b: any) => a.name.localeCompare(b.name, lang));
+const kursDaten = { code: lang, lang, folgen, bilder: kurs.bilder, beispiele: kurs.beispiele ?? {} };
+
+// Without JavaScript: one round as a plain list, so the pairs can at least be read.
+const probe = rundeGegenteile(q.gegenteile, { seed: "start", niveau: "A1" }).set;
+const probeRows = probe ? probe.paare.map((p: any) => [probe.links.find((c: any) => c.id === p.l).text, probe.rechts.find((c: any) => c.id === p.r).text]) : [];
+---
+<main class="vb" id="vb" data-packs={JSON.stringify(packs)} data-themen={JSON.stringify(themenListe)} data-kurs={JSON.stringify(kursDaten)} data-seite={seite} data-alle-bild={pic("🗂️")}>
+  <header class="vb-hero">
+    <svg class="vb-hero-linien" viewBox="0 0 400 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <path d="M10 30 C120 30 140 90 250 90" /><path d="M60 100 C160 100 200 20 330 20" /><path d="M170 60 C250 60 290 104 392 104" />
+      <circle cx="10" cy="30" r="5" /><circle cx="250" cy="90" r="5" /><circle cx="60" cy="100" r="5" /><circle cx="330" cy="20" r="5" /><circle cx="170" cy="60" r="5" /><circle cx="392" cy="104" r="5" />
+    </svg>
+    <div class="vb-hero-txt">
+      <p class="vb-eyebrow" data-i18n="vb.eyebrow">Practice · Matching</p>
+      <h1 class="vb-title" data-i18n="vb.title">Connect</h1>
+      <p class="vb-lead" data-i18n="vb.lead">Draw a line from a card to the card that goes with it. Or tap the two cards one after the other. Then check what is right.</p>
+    </div>
+    <slot name="mascot" />
+  </header>
+
+  <div class="vb-steuer" data-steuer>
+    <button type="button" class="vb-zurueck" data-zurueck hidden></button>
+    <div class="vb-niveaus" role="group" aria-label="Level" data-i18n-attr="aria-label:vb.niveau" data-niveaus></div>
+    <ul class="vb-packs" data-packs></ul>
+    <div class="vb-thema" data-thema hidden>
+      <span class="vb-thema-label" data-i18n="vb.thema">Grammar topic</span>
+      <div class="vb-pick" data-pick></div>
+    </div>
+  </div>
+
+  <p class="vb-meldung" data-meldung role="status" hidden></p>
+
+  <section class="vb-livebox" data-livebox hidden></section>
+  <section class="vb-runde" data-runde aria-labelledby="vb-titel" hidden>
+    <div class="vb-kopf">
+      <h2 class="vb-runde-titel" id="vb-titel" dir="auto" data-titel></h2>
+      <span class="vb-zaehler" data-zaehler></span>
+      <button type="button" class="vb-druck" data-druck data-i18n="vb.drucken">Print as a worksheet</button>
+      <button type="button" class="vb-druck" data-live-an aria-pressed="false" data-i18n="vb.lv.an">Live with the class</button>
+    </div>
+    <p class="vb-anweisung" dir="auto" data-anweisung></p>
+    <div data-brett></div>
+    <div data-punkte hidden></div>
+    <p class="vb-schritt" data-schritt></p>
+    <ul class="vb-warum" data-warum lang={lang}></ul>
+    <div class="vb-ergebnis" data-ergebnis role="status" hidden></div>
+    <div class="vb-leiste" data-leiste></div>
+  </section>
+  <section class="vb-runde" data-sitzung hidden></section>
+  <aside class="vb-andere" data-andere hidden></aside>
+  {bauen && <p class="vb-bauen"><a href={bauen} data-i18n="vb.bauen">Do you teach? Build your own Connect exercise for your class</a></p>}
+  <p class="vb-sr" data-live role="status" aria-live="polite"></p>
+
+  <noscript>
+    <div class="vb-nojs vb-runde">
+      <p><strong data-i18n="vb.nojs.a">Drawing lines on this page needs JavaScript.</strong> <span data-i18n="vb.nojs.b">This is what a round looks like: these pairs go together.</span></p>
+      <ul lang={lang}>{probeRows.map((r: string[]) => <li>{r[0]} – {r[1]}</li>)}</ul>
+    </div>
+  </noscript>
+</main>
+<script type="application/json" id="vb-pools" is:inline set:html={JSON.stringify(pools).replace(/</g, "\\u003c")}></script>
+<div id="ab-root" class="ab" hidden></div>

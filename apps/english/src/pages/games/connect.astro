@@ -1,0 +1,41 @@
+---
+// /games/connect — Connect: draw a line from a card to the card that goes with it, plus
+// Connect the dots (port of deutschacademy /verbinden, 0ee1a08e … 7809d8f7, base 177aed5e).
+// The game is built once in @icanspeak/games (verbinden/: sets, line board, dots, live mode,
+// sharing, page body); this course adds its words in src/data/verbinden.json and plays the
+// match and build exercises of its grammar topics. The teachers' builder is
+// teachers/connect.astro. A prototype since 2026-12-01: noindex, not in the menu or the games hub yet.
+import Layout from "../../layouts/Layout.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import SectionMascot from "../../components/mascots/SectionMascot.astro";
+import Verbinden from "@icanspeak/games/verbinden/Verbinden.astro";
+import kurs from "../../data/verbinden.json";
+import { GRAMMAR_ICON } from "../../lib/catalog.js";
+import { emojiSrc } from "../../lib/wortBild.js";
+import { withBase } from "../../lib/paths.js";
+import { SECTION_PATHS } from "../../lib/routes.js";
+import "../../styles/arbeitsblatt.css";
+
+const themen = Object.values(import.meta.glob("../../data/grammatik/*.json", { eager: true })).map((m: any) => m.default ?? m);
+const pic = (e: string) => withBase(emojiSrc(e)!);
+const seite = withBase(`${SECTION_PATHS.games}/connect`);
+const bauen = withBase(`${SECTION_PATHS.teachers}/connect`);
+---
+<Layout
+  title="Connect: match words and sentences – icanspeak English"
+  description="Draw a line from each card to the one that fits: opposites and the grammar topics' pairs, with a check, an explanation and the answer. Plus connect the dots with numbers, days and months in English."
+  noindex
+>
+  <SiteNav active="ueben" />
+  <Verbinden kurs={kurs} themen={themen} icons={GRAMMAR_ICON} pic={pic} seite={seite} bauen={bauen}>
+    <SectionMascot slot="mascot" name="hamsti" say={kurs.mascot} class="vb-hero-maskottchen" />
+  </Verbinden>
+</Layout>
+
+<script>
+  import QRCode from "qrcode";
+  import { mountVerbinden } from "@icanspeak/games/verbinden/seite.js";
+  const root = document.getElementById("vb");
+  const qr = (text: string) => QRCode.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
+  if (root) mountVerbinden(root, { qr });
+</script>
