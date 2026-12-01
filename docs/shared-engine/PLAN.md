@@ -107,6 +107,17 @@ challenge,renderer,speak}`) in `@icanspeak/games`, stubs at the old paths. games
 `sprintCurrentPath`, `sprintLoginLegacy`. Course data stays in the apps: `hochstapler/themes.js`,
 `nussnacht/{bosse,woerter,upgrades}.js`, `artikelSprint/{questions,lexWords,glosses}.js`; English keeps its
 own older `artikelDiktat.js`; `generoDrill.js` was already a stub of the articles plugin.
+`extract-games-story` done 2026-12-01 (lane se-games; all five courses built, check-parity and check-engine ok,
+old vs new reviewed per course): the town game (`lindenau/{action,game}` + `lindenau.css`), the manners sim
+(`knigge/game` + `knigge.css`) and Bruno at the desk (`buergeramt/{spiel,tisch}` + `buergeramt.css`, the four
+Romance courses) in `@icanspeak/games`; `zimmerUebung.js` + `styles/zimmer.css` in `@icanspeak/learn` (the
+grammar workspace uses it; learn must not import games). Stubs at the old paths. Story text and names are
+per-course data: `src/lib/lindenau/story.js` (STORY) and `src/lib/buergeramt/ui.js` (UI) moved verbatim;
+`lindenau/quests.js`, `knigge/scenes.js`, `buergeramt/{faelle,regeln,daten}.js` stay in the apps. games.js
+gained `story { town, lang, roleLang, metroSign, punct, capital, notWords }`, `frontDesk { today, faxHead,
+blue, rejectKey, neutral }` and the switches `storyFrSpace` (French) and `kniggeLegacy` (English). English
+keeps its own older Front Desk (a different program: one shift, no days) and restates its old colours in
+the CSS stubs. The `sims/*` components and `zimmerSzene` were already moved by earlier items.
 `extract-live-quiz` done 2026-11-29 (lane se-classroom, quick check): `liveQuiz/{host,player,builder,
 chapters,recordView,sound,questions}`, `quiz.js`, `liveQuizNav.js`, `LiveQuizLink.astro` and
 `styles/quiz-record.css` in `@icanspeak/classroom` (stubs at the old paths; `live-quiz.css` and
