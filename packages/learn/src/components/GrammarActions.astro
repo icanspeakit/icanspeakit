@@ -18,7 +18,13 @@
 // Live-Quiz, Partnerblatt and Live üben sit under one „Teaching ▾“ pill (LiveMenu.astro), and
 // the worksheet is also a quiet printer icon at the row's right end. In the app (no menu
 // there) Präsentieren stays a pill.
+// Since port-stufenleiter (deutschacademy b2bb0573 … cb907501): the „Level A2 ▾“ pill
+// (StufenLeiter.astro, place "row") on courses with level ladders. In the toolbar it closes the
+// row; in the hero it stands before „For teachers“, outside the folded class tools, and the row
+// shows for it in the app too.
 import LiveMenu from "./LiveMenu.astro";
+import StufenLeiter from "./StufenLeiter.astro";
+import { stufenFor } from "../stufenLeiterCourse.js";
 import { hasChapter } from "virtual:icanspeak/app/lib/liveQuiz/chapters.js";
 import { sheetTopics, topicSlug } from "virtual:icanspeak/app/lib/arbeitsblatt/grammatik.js";
 import { tandemFor } from "virtual:icanspeak/app/lib/partneruebungen/tandem.js";
@@ -43,9 +49,11 @@ const print = web && sheetTopics.some((t) => topicSlug(t) === slug);
 const chapter = `g-${topic}`;
 const quiz = web && hasChapter(chapter);
 const tandem = web && !!tandemFor(slug);
+const ladder = stufenFor(slug, "row").show;
 ---
-{(print || quiz || tandem || web || present) && (
+{(print || quiz || tandem || web || present || ladder) && (
   <Fragment>
+  {place === "hero" && ladder && <span class="ga-level"><StufenLeiter slug={slug} place="row" /></span>}
   {place === "hero" && web && (
     /* Phone: the class tools are for teachers, a learner meets them above the first exercise.
        Folded away behind one quiet pill; .ga-actions--hero follows it. */
@@ -70,6 +78,7 @@ const tandem = web && !!tandemFor(slug);
         <span data-i18n="ga.present">Present</span>
       </a>
     )}
+    {place !== "hero" && ladder && <StufenLeiter slug={slug} place="row" />}
     {print && (
       /* The worksheet again as a quiet icon at the row's right end (it is in the menu too). */
       <a class="ga-print" href={sheetPath(slug)} title={ws.print.title ?? ws.print.text} aria-label={ws.print.text} data-i18n-attr={ws.print.titleKey ? `title:${ws.print.titleKey};aria-label:${ws.print.key}` : `aria-label:${ws.print.key}`}>
@@ -100,7 +109,9 @@ const tandem = web && !!tandemFor(slug);
   .ga-print:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
   .ga-print:focus-visible { outline: 2px solid var(--brand-blue, #2563eb); outline-offset: 2px; }
   @media (max-width: 1000px) { .ga-actions--hero .ga-print { margin-inline-start: 0; } }
-  @media (min-width: 1001px) { .ga-actions--hero, .ga-teach { display: none; } }
+  @media (min-width: 1001px) { .ga-actions--hero, .ga-teach, .ga-level { display: none; } }
+  /* The level pill in the hero (phone): before „For teachers“, on the same line. */
+  .ga-level { display: inline-block; margin: 10px 8px 0 0; vertical-align: top; }
   .ga-teach {
     display: inline-flex; align-items: center; min-height: 34px; margin-top: 10px; padding: 0 12px;
     border: 1px dashed var(--border-strong, #ccc); border-radius: 999px; background: transparent;
