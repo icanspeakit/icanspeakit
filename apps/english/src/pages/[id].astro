@@ -62,6 +62,7 @@ import LiveQuizLink from "../components/LiveQuizLink.astro";
 import GrammarActions from "../components/GrammarActions.astro";
 import GrammarRelated from "../components/GrammarRelated.astro";
 import StufenLeiter from "@icanspeak/learn/components/StufenLeiter.astro";
+import RuleTonSwitch from "@icanspeak/learn/components/RuleTonSwitch.astro";
 import wortartenRef from "../data/wortarten.json";
 import "../styles/wortarten.css";
 import { endingHtml, stripMarks } from "../lib/endingMarks.js";
@@ -394,7 +395,9 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
     {isArtikel ? <ArtikelTrainer /> : (
     <div class="vp-workspace">
     {/* Teilen for the rule's focus view: ruleColumn.js moves it into the column's top bar. */}
-    <div hidden data-rule-tools><ShareButton size="sm" /></div>
+    {/* "Simple" (port-einfach-regel): topics whose rule cards carry a `simple` text get a switch in
+        the focus view's top bar (ruleColumn.js moves it there; @icanspeak/learn RuleTonSwitch). */}
+    <div hidden data-rule-tools><ShareButton size="sm" /><RuleTonSwitch concept={concept} /></div>
     <aside class="vp-col vp-col--rule" id="vp-rule">
     <div class="vp-hero">
       <div class="vp-hero-badges">
@@ -529,7 +532,8 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
               <div class="vp-qa-item vp-qa-say">
                 <div class="vp-qa-bubble">
                   {item.tag && <span class="vp-qa-tag">{item.tag}</span>}
-                  <div class="vp-qa-text" set:html={rulePairsHtml(item.html)} />
+                  <div class="vp-qa-text" data-ton={(item as any).simple ? "normal" : undefined} set:html={rulePairsHtml(item.html)} />
+                  {(item as any).simple && <div class="vp-qa-text" data-ton="simple" set:html={rulePairsHtml((item as any).simple)} />}
                   <GrammarHelpText text={gx?.qa?.[i]} />
                 </div>
                 <div class="vp-qa-speaker">
@@ -570,7 +574,8 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
             (`concept.pictures` "satzrahmen"): two different things, so both are drawn. */}
         {concept.pictures === "satzrahmen" && <SatzRahmen />}
 
-        {concept.noteHtml && <p class="vp-note" set:html={concept.noteHtml} />}
+        {concept.noteHtml && <p class="vp-note" data-ton={(concept as any).noteSimple ? "normal" : undefined} set:html={concept.noteHtml} />}
+        {(concept as any).noteSimple && <p class="vp-note" data-ton="simple" set:html={(concept as any).noteSimple} />}
         <GrammarHelpText text={gx?.note} />
 
         {/* The comic, explained (`concept.comicRule`): each bubble once more, with who says

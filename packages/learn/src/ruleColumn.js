@@ -401,6 +401,10 @@ function mountExpand(page, ruleEl, key) {
   // [data-rule-tools]), moved here, so its menu and wording stay in one place.
   const share = page.querySelector("[data-rule-tools] [data-share]");
   if (share) bar.append(share);
+  // The "Simple" switch (components/RuleTonSwitch.astro), first in the bar; shown in the
+  // focus view only. Absent on topics without simple texts.
+  const ton = page.querySelector("[data-rule-tools] [data-gr-ton-switch]");
+  if (ton) bar.prepend(ton);
   bar.append(btn);
   ruleEl.prepend(bar);
   const paint = (on) => {
