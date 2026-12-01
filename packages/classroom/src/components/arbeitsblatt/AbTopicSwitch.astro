@@ -10,6 +10,7 @@ import { mascotSvg } from "@icanspeak/ui/mascots.js";
 import { sheetPath, tandemPath, topicKeyFromSlug } from "virtual:icanspeak/app/lib/routes.js";
 import { sheetsForTopic } from "virtual:icanspeak/app/lib/partneruebungen/index.js";
 import classroom from "virtual:icanspeak/app/course/classroom.js";
+import ws from "virtual:icanspeak/app/course/worksheets.js";
 import "@icanspeak/ui/styles/teacher-switch.css";
 
 /** current: "blatt", "tandem" or the id of a partner sheet. slug: the topic's slug or key. */
@@ -29,7 +30,7 @@ const opts = [
     {opts.map((o) => (
       <a href={o.href} class:list={[o.k === current && "is-active"]} aria-current={o.k === current ? "page" : undefined}>
         <span class="t-sw-ic" data-mascot-part set:html={o.fig} />
-        <span class="t-sw-txt"><b data-i18n={o.t}>{o.label}</b><small data-i18n={o.st}>{o.sub}</small></span>
+        <span class="t-sw-txt"><b data-i18n={o.t}>{o.label}</b><small data-i18n={o.st} lang={o.st ? undefined : ws.partner.lang}>{o.sub}</small></span>
       </a>
     ))}
   </nav>
