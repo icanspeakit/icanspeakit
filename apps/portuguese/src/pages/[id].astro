@@ -64,6 +64,9 @@ import GrammarActions from "../components/GrammarActions.astro";
 import GrammarRelated from "../components/GrammarRelated.astro";
 import StufenLeiter from "@icanspeak/learn/components/StufenLeiter.astro";
 import RuleTonSwitch from "@icanspeak/learn/components/RuleTonSwitch.astro";
+import InDepthPrepaint from "@icanspeak/learn/components/InDepthPrepaint.astro";
+import InDepthCard from "@icanspeak/learn/components/InDepthCard.astro";
+import { extraOf, coreNumbers } from "@icanspeak/learn/practiseInDepth.js";
 import wortartenRef from "../data/wortarten.json";
 import "../styles/wortarten.css";
 import { endingHtml, stripMarks } from "../lib/endingMarks.js";
@@ -182,6 +185,11 @@ const exampleHtml = (s: string) => String(s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   .replace(/{([^{}]+)}/g, "<strong>$1</strong>");
 const premiumPractice = isPaidLevel(level) && workspace?.exercises?.some((ex) => ex.paid);
+// "Practise in depth" (@icanspeak/learn practiseInDepth.js, port-ausfuehrlich-ueben): exercises marked
+// "zusatz" stay folded until the learner switches them on. Core exercises are numbered 1…n without
+// gaps; with the extras shown every exercise gets its place in the whole list. No extras: as before.
+const hasExtra = extraOf(workspace?.exercises).length > 0;
+const coreNo = coreNumbers(workspace?.exercises);
 // No mp3s for this topic yet, so the browser's own Portuguese voice reads every line. Say so
 // rather than let a learner conclude the site sounds like that on purpose. The check is
 // the data, not a flag, so the notice disappears by itself the moment the generator runs.
@@ -776,14 +784,15 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
     )}
 
     {premiumPractice && <PremiumLock feature="c1" variant="inline" />}
+    <InDepthPrepaint exercises={workspace?.exercises} />
     <div class="vp-ex-grid" data-needs={premiumPractice ? "premium" : undefined}>
     {workspace ? (
       workspace.exercises.map((ex, i) => (
-        <div class="vp-card" id={`uebung-${i + 1}`}>
+        <div class="vp-card" id={`uebung-${i + 1}`} data-zusatz={ex.zusatz ? "" : undefined}>
           {/* A stable name next to the number (#zimmer): uebung-N moves when exercises are added. */}
           {ex.anchor && <span id={ex.anchor} class="vp-anchor" aria-hidden="true"></span>}
           <div class="vp-ex-head">
-            <span class="badge badge-neutral vp-ex-no"><span data-i18n="vp.exNo">Exercise</span> {i + 1}</span>
+            <span class="badge badge-neutral vp-ex-no"><span data-i18n="vp.exNo">Exercise</span> {hasExtra && !ex.zusatz ? <Fragment><span class="vp-no-core">{coreNo[i]}</span><span class="vp-no-all">{i + 1}</span></Fragment> : i + 1}</span>
             <h3><UiText de={ex.title} /></h3>
 
             {/* Same control as the column's "Regel einblenden", at this exercise's
@@ -867,6 +876,7 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
         <div id="quiz-root"></div>
       </div>
     )}
+    {workspace && <InDepthCard exercises={workspace.exercises} />}
     </div>
     </section>
     </div>
