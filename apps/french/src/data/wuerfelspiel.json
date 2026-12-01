@@ -1,0 +1,82 @@
+{
+  "_note": "Dice tool (/jeux/des) and dice speaking game (/jeux/jeu-de-des), engine in @icanspeak/games/wuerfel. Own texts, not from coursebooks. numbers: 0–30 as words. Per topic exactly 6 fields; a = the person whose turn it is, b = the next person. phrases.a/b fold out on the card.",
+  "mascot": "Lance et parle !",
+  "numbers": ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf", "vingt", "vingt et un", "vingt-deux", "vingt-trois", "vingt-quatre", "vingt-cinq", "vingt-six", "vingt-sept", "vingt-huit", "vingt-neuf", "trente"],
+  "topics": [
+    {
+      "id": "faire-connaissance",
+      "title": "Faire connaissance",
+      "level": "A1",
+      "emoji": "👋",
+      "roles": { "a": "pose la question", "b": "répond" },
+      "fields": [
+        { "id": "nom", "emoji": "🙂", "title": "Le prénom", "a": "Demande : Tu t'appelles comment ?", "b": "Dis ton prénom. Puis demande : Et toi ?", "phrases": { "a": ["Tu t'appelles comment ?", "Enchanté. / Enchantée.", "Je m'appelle …"], "b": ["Je m'appelle …", "Moi, c'est …", "Et toi ?"] } },
+        { "id": "origine", "emoji": "🌍", "title": "D'où ?", "a": "Demande : Tu viens d'où ?", "b": "Dis ton pays. Puis demande : Et toi ?", "phrases": { "a": ["Tu viens d'où ?", "Je viens de …"], "b": ["Je viens du Brésil.", "Je viens de Pologne.", "Je suis marocain. / Je suis marocaine.", "Et toi ?"] } },
+        { "id": "habiter", "emoji": "🏠", "title": "Où tu habites ?", "a": "Demande : Tu habites où ?", "b": "Dis ta ville. Puis demande : Et toi ?", "phrases": { "a": ["Tu habites où ?", "J'habite à …"], "b": ["J'habite à Lyon.", "J'habite dans un petit village près de Lille.", "Et toi ?"] } },
+        { "id": "metier", "emoji": "👷", "title": "Le métier", "a": "Demande : Qu'est-ce que tu fais dans la vie ?", "b": "Dis ton métier. Puis demande : Et toi ?", "phrases": { "a": ["Qu'est-ce que tu fais dans la vie ?", "Tu travailles où ?"], "b": ["Je suis professeur.", "Je suis infirmière.", "Je travaille dans un supermarché.", "Je suis étudiant. / Je suis étudiante.", "Et toi ?"] } },
+        { "id": "loisirs", "emoji": "⚽", "title": "Les loisirs", "a": "Demande : Qu'est-ce que tu aimes faire ?", "b": "Dis un ou deux loisirs. Puis demande : Et toi ?", "phrases": { "a": ["Qu'est-ce que tu aimes faire ?", "Qu'est-ce que tu fais pendant ton temps libre ?"], "b": ["J'aime jouer au foot.", "J'aime faire la cuisine.", "J'adore lire.", "J'aime la musique et le sport.", "Et toi ?"] } },
+        { "id": "langues", "emoji": "💬", "title": "Les langues", "a": "Demande : Tu parles quelles langues ?", "b": "Dis tes langues. Puis demande : Et toi ?", "phrases": { "a": ["Tu parles quelles langues ?", "Tu parles anglais ?"], "b": ["Je parle arabe et un peu français.", "Je parle ukrainien et anglais.", "Et toi ?"] } }
+      ]
+    },
+    {
+      "id": "restaurant",
+      "title": "Au restaurant",
+      "level": "A2",
+      "emoji": "🍽️",
+      "roles": { "a": "client(e)", "b": "serveur / serveuse" },
+      "fields": [
+        { "id": "appeler", "emoji": "🙋", "title": "Appeler le serveur", "a": "Appelle le serveur.", "b": "Réponds poliment.", "phrases": { "a": ["S'il vous plaît !", "Bonjour, on peut commander ?"], "b": ["J'arrive tout de suite.", "Un instant, s'il vous plaît.", "Qu'est-ce que je vous sers ?"] } },
+        { "id": "boissons", "emoji": "🥤", "title": "Les boissons", "a": "Commande quelque chose à boire.", "b": "Demande : grand ou petit ? Avec ou sans glaçons ?", "phrases": { "a": ["Je voudrais une eau gazeuse, s'il vous plaît.", "Pour moi, un jus de pomme.", "Vous avez de la bière sans alcool ?"], "b": ["Grand ou petit ?", "Avec ou sans glaçons ?", "Et avec ceci, quelque chose à boire ?"] } },
+        { "id": "plats", "emoji": "🍝", "title": "Commander à manger", "a": "Commande une entrée et un plat.", "b": "Prends la commande et demande l'accompagnement.", "phrases": { "a": ["En entrée, je prends la soupe de tomates.", "Comme plat, je voudrais le poulet.", "Mais sans oignons, s'il vous plaît."], "b": ["Et comme plat ?", "Avec des frites ou avec de la salade ?", "Très bien."] } },
+        { "id": "manque", "emoji": "🧂", "title": "Il manque quelque chose", "a": "Il te manque quelque chose : du sel, une fourchette, une serviette … Demande-le.", "b": "Excuse-toi et apporte-le.", "phrases": { "a": ["Vous pourriez m'apporter du sel, s'il vous plaît ?", "Il me manque une fourchette.", "Je pourrais avoir une autre serviette ?"], "b": ["Oh, pardon !", "Je vous l'apporte tout de suite.", "Voilà."] } },
+        { "id": "plainte", "emoji": "😖", "title": "Une réclamation", "a": "Il y a un problème avec ton plat. Plains-toi poliment.", "b": "Demande si tout va bien et propose une solution.", "phrases": { "a": ["La soupe est froide.", "La viande est trop salée.", "Ce n'est pas ce que j'ai commandé."], "b": ["Tout se passe bien ?", "Je suis vraiment désolé(e).", "Je le dis en cuisine.", "Vous voulez autre chose ?"] } },
+        { "id": "payer", "emoji": "💶", "title": "Payer", "a": "Tu veux payer.", "b": "Demande : ensemble ou séparément ? Dis le montant.", "phrases": { "a": ["L'addition, s'il vous plaît.", "On voudrait payer.", "Ensemble, s'il vous plaît.", "Gardez la monnaie."], "b": ["Ensemble ou séparément ?", "Ça fait vingt-quatre euros cinquante.", "Merci, bonne soirée !"] } }
+      ]
+    },
+    {
+      "id": "medecin",
+      "title": "Chez le médecin",
+      "level": "A2",
+      "emoji": "🩺",
+      "roles": { "a": "patient(e)", "b": "secrétariat / médecin" },
+      "fields": [
+        { "id": "rendez-vous", "emoji": "📞", "title": "Prendre rendez-vous", "a": "Appelle le cabinet et prends rendez-vous.", "b": "Propose un rendez-vous.", "phrases": { "a": ["Je voudrais prendre rendez-vous, s'il vous plaît.", "Ce serait possible plus tôt ?", "C'est urgent."], "b": ["Mardi à neuf heures, ça vous va ?", "Vous êtes déjà venu(e) chez nous ?", "Alors à mardi."] } },
+        { "id": "accueil", "emoji": "🪪", "title": "À l'accueil", "a": "Présente-toi à l'accueil.", "b": "Demande la carte Vitale.", "phrases": { "a": ["Bonjour, j'ai rendez-vous à dix heures.", "Voici ma carte."], "b": ["Vous avez votre carte Vitale ?", "Installez-vous dans la salle d'attente, s'il vous plaît."] } },
+        { "id": "douleur", "emoji": "🤕", "title": "La douleur", "a": "Dis où tu as mal.", "b": "Demande : Depuis quand ? Où exactement ?", "phrases": { "a": ["J'ai mal à la tête.", "J'ai mal au dos.", "Depuis trois jours."], "b": ["Qu'est-ce qui ne va pas ?", "Vous avez mal depuis quand ?", "Montrez-moi où, s'il vous plaît."] } },
+        { "id": "symptomes", "emoji": "🤒", "title": "Les symptômes", "a": "Décris tes symptômes : fièvre, toux, rhume …", "b": "Pose des questions et examine (pour de faux).", "phrases": { "a": ["J'ai de la fièvre et je tousse.", "J'ai des vertiges.", "Je dors mal."], "b": ["Vous avez pris votre température ?", "Ouvrez la bouche, s'il vous plaît.", "Respirez profondément."] } },
+        { "id": "medicament", "emoji": "💊", "title": "Le médicament", "a": "Pose des questions sur le médicament : Combien de fois ? Pendant combien de temps ?", "b": "Explique comment le prendre.", "phrases": { "a": ["Je dois prendre les comprimés combien de fois par jour ?", "Avant ou après le repas ?", "Il y a des effets secondaires ?"], "b": ["Trois fois par jour, après les repas.", "Pendant une semaine.", "Je vous fais une ordonnance."] } },
+        { "id": "arret", "emoji": "📝", "title": "L'arrêt de travail", "a": "Tu as besoin d'un arrêt de travail.", "b": "Réponds et dis jusqu'à quand.", "phrases": { "a": ["Vous pouvez me faire un arrêt de travail ?", "J'ai besoin d'un certificat pour mon employeur."], "b": ["Je vous arrête jusqu'à vendredi.", "Revenez la semaine prochaine si ça ne va pas mieux.", "Bon rétablissement !"] } }
+      ]
+    },
+    {
+      "id": "logement",
+      "title": "Chercher un logement",
+      "level": "A2–B1",
+      "emoji": "🏢",
+      "roles": { "a": "locataire", "b": "propriétaire" },
+      "fields": [
+        { "id": "appel", "emoji": "📞", "title": "L'appel", "a": "Appelle pour l'annonce. L'appartement est encore libre ?", "b": "Réponds et présente-toi.", "phrases": { "a": ["J'appelle pour l'annonce.", "L'appartement est encore libre ?"], "b": ["Oui, il est encore libre.", "Désolé(e), il est déjà loué.", "C'est de la part de qui ?"] } },
+        { "id": "loyer", "emoji": "💶", "title": "Le loyer", "a": "Demande le loyer et les charges.", "b": "Dis combien ça coûte.", "phrases": { "a": ["Le loyer est de combien ?", "Les charges sont comprises ?"], "b": ["Le loyer est de sept cents euros.", "Il y a cent euros de charges en plus.", "L'électricité n'est pas comprise."] } },
+        { "id": "pieces", "emoji": "🛋️", "title": "L'appartement", "a": "Pose des questions sur les pièces, la surface, le balcon …", "b": "Décris l'appartement.", "phrases": { "a": ["Il fait combien de mètres carrés ?", "Il y a un balcon ?", "C'est à quel étage ?"], "b": ["C'est un trois-pièces de soixante-dix mètres carrés.", "La cuisine est neuve.", "C'est au deuxième étage, avec ascenseur."] } },
+        { "id": "visite", "emoji": "🔑", "title": "La visite", "a": "Prends rendez-vous pour visiter.", "b": "Propose un jour et une heure.", "phrases": { "a": ["Je pourrais visiter l'appartement ?", "Samedi, ça vous irait ?"], "b": ["Jeudi à dix-huit heures, c'est possible.", "Apportez votre dossier, s'il vous plaît."] } },
+        { "id": "animaux", "emoji": "🐱", "title": "Les animaux", "a": "Demande si les animaux sont acceptés.", "b": "Réponds et explique le règlement de l'immeuble.", "phrases": { "a": ["Les animaux sont acceptés ?", "J'ai un petit chat."], "b": ["Un chat, pas de problème.", "Les chiens, malheureusement non.", "Après vingt-deux heures, on demande le silence."] } },
+        { "id": "emmenagement", "emoji": "📦", "title": "L'emménagement", "a": "Demande le dépôt de garantie et la date d'entrée.", "b": "Réponds.", "phrases": { "a": ["Le dépôt de garantie est de combien ?", "L'appartement est libre à partir de quand ?"], "b": ["Le dépôt de garantie est d'un mois de loyer.", "À partir du premier mars.", "Ensuite, on signe le bail."] } }
+      ]
+    },
+    {
+      "id": "vetements",
+      "title": "Acheter des vêtements",
+      "level": "A1–A2",
+      "emoji": "👕",
+      "roles": { "a": "client(e)", "b": "vendeur / vendeuse" },
+      "fields": [
+        { "id": "chercher", "emoji": "🔍", "title": "Chercher", "a": "Tu cherches un vêtement. Demande.", "b": "Aide et demande la couleur et le style.", "phrases": { "a": ["Je cherche une veste.", "Vous avez ce pantalon en bleu ?"], "b": ["Je peux vous aider ?", "Vous la voulez de quelle couleur ?", "Les vestes sont là-bas."] } },
+        { "id": "taille", "emoji": "📏", "title": "La taille", "a": "Demande ta taille.", "b": "Réponds ou propose autre chose.", "phrases": { "a": ["Vous l'avez en M ?", "La taille au-dessus, s'il vous plaît."], "b": ["Vous faites quelle taille ?", "En M, on n'en a plus.", "Je vais regarder en réserve."] } },
+        { "id": "essayer", "emoji": "🪞", "title": "Essayer", "a": "Tu veux essayer quelque chose.", "b": "Montre la cabine et demande si ça va.", "phrases": { "a": ["Je peux l'essayer ?", "Où sont les cabines d'essayage ?"], "b": ["Les cabines sont au fond.", "Ça vous va ?"] } },
+        { "id": "avis", "emoji": "🤔", "title": "Ça me va ?", "a": "Dis comment ça te va et si ça te plaît.", "b": "Donne un conseil.", "phrases": { "a": ["La veste est trop serrée.", "La couleur ne me plaît pas trop.", "Je la prends !"], "b": ["Elle vous va très bien !", "Essayez donc celle-ci.", "Elle existe aussi en vert."] } },
+        { "id": "echanger", "emoji": "🔄", "title": "Échanger", "a": "Tu veux échanger quelque chose. Dis pourquoi.", "b": "Demande le ticket de caisse.", "phrases": { "a": ["Je voudrais échanger ce pull.", "Il a un trou.", "Il est trop petit."], "b": ["Vous avez le ticket de caisse ?", "Vous voulez être remboursé(e) ou prendre autre chose ?"] } },
+        { "id": "payer", "emoji": "💳", "title": "Payer", "a": "Paie à la caisse.", "b": "Dis le prix et demande : en espèces ou par carte ?", "phrases": { "a": ["Je peux payer par carte ?", "Je n'ai pas besoin de sac, merci."], "b": ["Ça fait quarante-neuf euros quatre-vingt-dix.", "En espèces ou par carte ?", "Voici votre ticket."] } }
+      ]
+    }
+  ]
+}

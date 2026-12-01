@@ -1,0 +1,62 @@
+---
+// The dice tool's page body (port of deutschacademy /spiele/wuerfel, df63ba22 … 3f95cfb8),
+// shared by the five courses: one to five dice, a short throw with sound, the result as a
+// number word in the course language (learning content, lang = course code). Each course page
+// wraps it in its Layout and passes `numbers` (0–30 as words, src/data/wuerfelspiel.json) and its
+// SectionMascot in the "mascot" slot. Logic: tool.js; the die: Wuerfel3D + kern.js.
+import course from "virtual:icanspeak/course";
+import Wuerfel3D from "./Wuerfel3D.astro";
+import "./wuerfel.css";
+
+interface Props { numbers: string[]; gameHref?: string }
+const { numbers, gameHref } = Astro.props;
+if (!Array.isArray(numbers) || numbers.length < 31 || numbers.some((n) => typeof n !== "string" || !n)) {
+  throw new Error("Wuerfel.astro: numbers must hold the words for 0 to 30");
+}
+---
+<main class="wf" id="wf-root" data-anzahl="1" data-numbers={JSON.stringify(numbers.slice(0, 31))} data-lang={course.code}>
+  <header class="wf-head">
+    <slot name="mascot" />
+    <div>
+      <p class="wf-eyebrow" data-i18n="dice.eyebrow">For board games · whole class or in pairs</p>
+      <h1 class="wf-title" data-i18n="dice.title">Dice</h1>
+    </div>
+  </header>
+
+  <div class="wf-bar">
+    <div class="wf-anzahl-wahl">
+      <span class="wf-anzahl-label" id="wf-anzahl-label" data-i18n="dice.howMany">Dice</span>
+      <div class="wf-anzahl" role="group" aria-labelledby="wf-anzahl-label" data-wf-anzahl>
+        {[1, 2, 3, 4, 5].map((n) => <button type="button" data-n={n} aria-pressed={String(n === 1)}>{n}</button>)}
+      </div>
+    </div>
+    <button type="button" class="wf-ton" data-wf-ton aria-pressed="true" aria-label="Sound off" data-i18n-attr="aria-label:dice.soundOff">
+      <svg class="wf-ton-an" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" /></svg>
+      <svg class="wf-ton-aus" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M17 9l5 6M22 9l-5 6" fill="none" /></svg>
+    </button>
+  </div>
+
+  <button type="button" class="wf-tisch" data-wf-tisch aria-label="Roll" data-i18n-attr="aria-label:dice.roll">
+    {[0, 1, 2, 3, 4].map((i) => (
+      <Wuerfel3D index={i} hidden={i > 0} />
+    ))}
+  </button>
+
+  <p class="wf-ergebnis" aria-live="polite" data-wf-ergebnis>
+    <span class="wf-ergebnis-tipp" data-i18n="dice.tap">Tap to roll</span>
+  </p>
+
+  <button type="button" class="wf-los" data-wf-los data-i18n="dice.roll">Roll</button>
+  <p class="wf-hinweis" data-i18n="dice.space">You can also press the space bar.</p>
+  {gameHref && (
+    <a class="wf-spiel-link" href={gameHref}>
+      <span aria-hidden="true">🎲</span>
+      <span><b data-i18n="dice.toGame">Dice game for speaking</b><small data-i18n="dice.toGame.sub">A board with role-play cards, for 1 to 5 people on one screen.</small></span>
+    </a>
+  )}
+</main>
+<script>
+  import { mountWuerfel } from "./tool.js";
+  const root = document.getElementById("wf-root");
+  if (root) mountWuerfel(root);
+</script>

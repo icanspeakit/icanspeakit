@@ -1,0 +1,98 @@
+/* The dice tool, see tool.js (icanspeak colours: navy, the yellow accent with navy text). */
+.wf {
+  --wf-size: min(34vw, 150px);
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 16px 48px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.wf-head { display: flex; align-items: center; gap: 12px; align-self: stretch; text-align: left; }
+.wf-head > :first-child:not(div) { flex: none; }
+.wf-eyebrow { margin: 0; font-size: .85rem; color: var(--muted); }
+.wf-title { margin: 2px 0 0; font-size: 1.9rem; line-height: 1.1; }
+
+.wf-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; align-self: stretch; margin: 18px 0 8px; }
+.wf-anzahl-wahl { display: flex; align-items: center; gap: 10px; }
+.wf-anzahl-label { font-weight: 600; color: var(--muted); }
+.wf-anzahl { display: inline-flex; padding: 4px; gap: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+.wf-anzahl button {
+  border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600;
+  min-width: 40px; padding: 10px 10px; border-radius: 999px; cursor: pointer; min-height: 44px;
+}
+.wf-anzahl button[aria-pressed="true"] { background: var(--brand-blue); color: #fff; box-shadow: 0 2px 6px rgba(23, 42, 110, .3); }
+:root[data-theme="dark"] .wf-anzahl button[aria-pressed="true"] { color: #0d1a4a; }
+.wf-ton {
+  width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink); cursor: pointer; display: grid; place-items: center;
+}
+.wf-ton svg { width: 22px; height: 22px; fill: currentColor; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.wf-ton[aria-pressed="true"] .wf-ton-aus, .wf-ton[aria-pressed="false"] .wf-ton-an { display: none; }
+.wf-ton[aria-pressed="false"] { color: var(--muted-soft); }
+
+/* The table: the whole area is the roll button. */
+.wf-tisch {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  align-self: stretch;
+  min-height: calc(var(--wf-size) * 2.1);
+  margin-top: 8px;
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; align-content: center;
+  gap: calc(var(--wf-size) * .3);
+  row-gap: calc(var(--wf-size) * .55);
+  padding: calc(var(--wf-size) * .35) 0;
+  perspective: 900px;
+  border-radius: 24px;
+  background: radial-gradient(ellipse at 50% 60%, var(--blue-50), transparent 70%);
+  -webkit-tap-highlight-color: transparent;
+}
+.wf-tisch:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 4px; }
+
+/* More dice, smaller dice: three on a phone row, then the rest below. */
+.wf[data-anzahl="3"] { --wf-size: min(24vw, 120px); }
+.wf[data-anzahl="4"], .wf[data-anzahl="5"] { --wf-size: min(24vw, 110px); }
+/* Rows of 2 + 2 and 3 + 2 instead of 4 + 1. */
+.wf[data-anzahl="4"] .wf-tisch { max-width: calc(var(--wf-size) * 2.7); align-self: center; width: 100%; }
+.wf[data-anzahl="5"] .wf-tisch { max-width: calc(var(--wf-size) * 3.9); align-self: center; width: 100%; }
+
+.wf-ergebnis {
+  min-height: 92px; margin: 22px 0 4px;
+  display: flex; align-items: baseline; justify-content: center; gap: 10px; flex-wrap: wrap;
+  color: var(--ink);
+}
+.wf-ergebnis b { font-size: 3.2rem; line-height: 1; }
+.wf-ergebnis span { font-size: 1.5rem; font-weight: 600; color: var(--brand-blue); }
+.wf-ergebnis small { font-size: 1.3rem; color: var(--muted); }
+.wf-ergebnis .wf-ergebnis-tipp { font-size: 1rem; color: var(--muted); font-weight: 400; }
+.wf-rollt .wf-ergebnis { opacity: 0; }
+.wf-da { animation: wf-da .35s ease-out; }
+@keyframes wf-da { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+:root[data-theme="dark"] .wf-ergebnis span { color: var(--brand-blue-light); }
+
+.wf-los, .ws-los {
+  min-height: 54px; padding: 12px 28px;
+  border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 1.15rem; font-weight: 700; color: #172a6e;
+  background: var(--accent); box-shadow: 0 4px 0 #c99500;
+}
+.wf-los { margin-top: 8px; min-width: 220px; }
+.wf-los:active, .ws-los:active { translate: 0 3px; box-shadow: 0 1px 0 #c99500; }
+.wf-hinweis { margin: 10px 0 0; font-size: .85rem; color: var(--muted-soft); }
+@media (hover: none) { .wf-hinweis { display: none; } }
+
+.wf-spiel-link {
+  display: flex; gap: 12px; align-items: center; margin-top: 28px; max-width: 460px; text-align: left;
+  padding: 14px 16px; border-radius: 16px; border: 2px dashed var(--border-strong);
+  color: var(--ink); text-decoration: none;
+}
+.wf-spiel-link > span:first-child { font-size: 1.8rem; }
+.wf-spiel-link small { display: block; color: var(--muted); font-size: .85rem; margin-top: 2px; }
+.wf-spiel-link:hover { border-color: var(--brand-blue); }
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-da { animation: none; }
+}

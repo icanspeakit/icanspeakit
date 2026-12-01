@@ -1,0 +1,24 @@
+---
+// /games/dice-game — a speaking board game on one screen (one phone between two, or the
+// projector): 1–5 mascot tokens, roll, hop, and each field's card gives both roles a task plus
+// phrases (port of deutschacademy /spiele/wuerfelspiel, df63ba22 … 3f95cfb8). Built once in
+// @icanspeak/games (wuerfel/); this course adds its topics in src/data/wuerfelspiel.json.
+// A prototype since 2026-12-01: noindex, not in the menu or the games hub yet.
+import Layout from "../../layouts/Layout.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import SectionMascot from "../../components/mascots/SectionMascot.astro";
+import Wuerfelspiel from "@icanspeak/games/wuerfel/Wuerfelspiel.astro";
+import data from "../../data/wuerfelspiel.json";
+import { mascotSvg } from "../../lib/mascots.js";
+import { withBase } from "../../lib/paths.js";
+---
+<Layout
+  title="Dice game for speaking – getting to know you, restaurant, doctor, flat, clothes – icanspeak English"
+  description="A board game for speaking English, for 1–5 people on one screen: roll, move and play the roles. Getting to know you (A1), at the restaurant, at the doctor's, looking for a flat, buying clothes – with useful phrases."
+  noindex
+>
+  <SiteNav active="ueben" />
+  <Wuerfelspiel topics={data.topics} numbers={data.numbers} mascot={mascotSvg} toolHref={withBase("/games/dice")}>
+    <SectionMascot slot="mascot" name="regi" say={data.mascot} />
+  </Wuerfelspiel>
+</Layout>
