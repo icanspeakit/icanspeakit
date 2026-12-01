@@ -1,0 +1,56 @@
+---
+// One of the little tool films (the wordless sims of @icanspeak/ui and @icanspeak/classroom) as
+// the picture of a page or a card, outside a MascotGuide (port of deutschacademy 279c92a8,
+// 294e1e6c): beside the heading of the teacher overview and in the tool cards of the teacher hub
+// pages (LkHubSeite.astro). Plays ONCE like the guides: paused until half on screen, frozen just
+// before the 12 s loop would jump back, then "↻ Watch again". Reduced motion: no film, the sim's
+// own still frame.
+//
+//   <HubFilm caption="How a live quiz runs" captionKey="lkh.film.quiz"><LiveQuizSim /></HubFilm>
+interface Props {
+  caption: string;
+  captionKey?: string;
+}
+const { caption, captionKey } = Astro.props;
+---
+<figure class="hf mg-paused" data-hub-film>
+  <div class="hf-sim"><slot /></div>
+  <figcaption class="hf-cap">
+    <span data-i18n={captionKey}>{caption}</span>
+    <button type="button" class="hf-replay" data-hf-replay data-i18n="guide.replay">↻ Watch again</button>
+  </figcaption>
+</figure>
+
+<script>
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (const el of document.querySelectorAll<HTMLElement>("[data-hub-film]")) {
+    let timer: number | undefined;
+    const done = () => el.classList.add("mg-paused", "hf-done");
+    const play = () => {
+      el.classList.remove("hf-done");
+      el.classList.add("hf-restart");
+      void el.offsetWidth;
+      el.classList.remove("hf-restart", "mg-paused");
+      clearTimeout(timer);
+      timer = window.setTimeout(done, 11600);
+    };
+    el.querySelector("[data-hf-replay]")?.addEventListener("click", play);
+    if (calm || !("IntersectionObserver" in window)) { done(); continue; }
+    const seen = new IntersectionObserver((es) => {
+      if (!es.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      play();
+    }, { threshold: 0.5 });
+    seen.observe(el);
+  }
+</script>
+
+<style>
+  .hf { margin: 0; display: grid; gap: 8px; padding: 12px; background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm, 0 1px 2px rgb(0 0 0 / .05)); }
+  .hf-sim { border-radius: calc(var(--radius-lg) - 6px); overflow: hidden; }
+  .hf-cap { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: var(--text-sm); color: var(--muted); }
+  .hf-replay { border: 1px solid var(--border); background: var(--surface); color: var(--ink); border-radius: var(--radius-pill); padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .hf-replay:hover { border-color: var(--border-strong); }
+  .hf:not(.hf-done) .hf-replay { visibility: hidden; }
+  .hf-restart :global(.sim *) { animation: none !important; }
+</style>

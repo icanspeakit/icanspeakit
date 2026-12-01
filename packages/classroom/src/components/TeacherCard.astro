@@ -1,0 +1,78 @@
+---
+// One card of the teacher section (port of deutschacademy 8c007011, 294e1e6c, 4d601583, 0f7afc93):
+// icon, title, a sentence or two, an optional "With a free account" tag, buttons, and optionally
+// a tool film. Used by the teacher overview (TeacherHubGroups.astro) and the hub sub-pages
+// (LkHubSeite.astro); styles in ../styles/lk-cards.css. The course passes its own links (its
+// slugs) and i18n keys; the films are the wordless sims, so no film needs translating.
+import Icon from "virtual:icanspeak/app/components/Icon.astro";
+import HubFilm from "./HubFilm.astro";
+import LiveQuizSim from "@icanspeak/ui/components/sims/LiveQuizSim.astro";
+import UmfrageSim from "@icanspeak/ui/components/sims/UmfrageSim.astro";
+import ArbeitsblattSim from "@icanspeak/ui/components/sims/ArbeitsblattSim.astro";
+import StundenplanSim from "./sims/StundenplanSim.astro";
+import "../styles/lk-cards.css";
+
+/** The films a card can show. */
+const SIMS = { quiz: LiveQuizSim, survey: UmfrageSim, sheet: ArbeitsblattSim, plan: StundenplanSim };
+
+export interface TeacherCardLink { href: string; label: string; key?: string; primary?: boolean }
+export interface TeacherCardData {
+  id: string;
+  icon: string;
+  title: string;
+  titleKey?: string;
+  text: string;
+  textKey?: string;
+  /** "With a free account" as a small tag, for tools behind a sign-in whose text doesn't say so. */
+  konto?: boolean;
+  links: TeacherCardLink[];
+  /** A tool film: which sim, and its caption. */
+  film?: { sim: keyof typeof SIMS; caption: string; captionKey?: string };
+}
+interface Props {
+  card: TeacherCardData;
+  /** Heading level: h3 inside a group of the overview, h2 on a hub sub-page. */
+  level?: 2 | 3;
+}
+const { card: c, level = 3 } = Astro.props;
+const H = level === 2 ? "h2" : "h3";
+const Sim = c.film ? SIMS[c.film.sim] : null;
+---
+<section class:list={["kc-card", Sim && "kc-card--film"]} aria-labelledby={`lk-${c.id}`} data-lk-tool={c.id}>
+  <div class="kc-body">
+    <span class="kc-ic" aria-hidden="true"><Icon name={c.icon} size={22} /></span>
+    <H id={`lk-${c.id}`} data-i18n={c.titleKey}>{c.title}</H>
+    <p data-i18n={c.textKey}>{c.text}</p>
+    {c.konto && <span class="kc-tag" data-i18n="lkh.account">With a free account</span>}
+    <div class="kc-links">
+      {c.links.map((l) => (
+        <a class:list={["kc-btn", l.primary && "kc-btn--primary"]} href={l.href} data-i18n={l.key}>{l.label}</a>
+      ))}
+    </div>
+  </div>
+  {Sim && c.film && (
+    <details class="kc-film" data-lk-film={c.id}>
+      <summary><span class="kc-play" aria-hidden="true">▶</span> <span data-i18n="lkh.howto">How it works</span> <span class="kc-dur">12 s</span></summary>
+      <HubFilm caption={c.film.caption} captionKey={c.film.captionKey}><Sim /></HubFilm>
+    </details>
+  )}
+</section>
+
+<script>
+  import { track } from "@icanspeak/core/track.js";
+  // Desktop shows every card film open, beside the text; the phone keeps them behind
+  // "▶ How it works". HubFilm plays a film once it is on screen, which for a closed <details>
+  // is the moment it opens. Astro bundles this once per page, however many cards there are.
+  const wide = matchMedia("(min-width: 960px)");
+  const films = [...document.querySelectorAll<HTMLDetailsElement>("[data-lk-film]")];
+  const sync = () => { for (const d of films) d.open = wide.matches; };
+  sync();
+  wide.addEventListener("change", sync);
+  for (const d of films) {
+    d.querySelector("summary")?.addEventListener("click", () => {
+      if (!d.open) track("hub_film_open", { film: d.dataset.lkFilm, page: location.pathname });
+    });
+    d.querySelector("[data-hf-replay]")?.addEventListener("click", () =>
+      track("hub_film_replay", { film: d.dataset.lkFilm, page: location.pathname, desktop: wide.matches }));
+  }
+</script>

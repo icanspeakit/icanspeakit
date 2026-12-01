@@ -1,0 +1,43 @@
+---
+// /professores/na-aula — hub sub-page of the teacher section: the tools used live with the group
+// (port of deutschacademy 8c007011, 0f7afc93). The page itself is shared by all courses:
+// packages/classroom/src/components/LkHubSeite.astro; this file keeps the course's slugs.
+import LkHubSeite from "@icanspeak/classroom/components/LkHubSeite.astro";
+import type { TeacherCardData } from "@icanspeak/classroom/components/TeacherCard.astro";
+
+const cards: TeacherCardData[] = [
+  {
+    id: "quiz", icon: "sparkle", title: "Live quiz", titleKey: "lk.quiz.title",
+    text: "A quiz for the whole group: you show the QR code, everyone plays on their phone.", textKey: "lk.quiz.text",
+    film: { sim: "quiz", caption: "How a live quiz runs", captionKey: "lkh.film.quiz" },
+    links: [
+      { href: "/professores/quiz", label: "Start quiz", key: "lk.quiz.start", primary: true },
+      { href: "/professores/quiz/criar", label: "Create your own quiz", key: "lk.quiz.build" },
+    ],
+  },
+  {
+    id: "unterricht", icon: "pencil", title: "Teach a lesson on the projector", titleKey: "lkh.lesson.title",
+    text: "Show a lesson from the lesson plan step by step: stages, material, clock and progress per group. You start it in the lesson plan generator.", textKey: "lkh.lesson.text",
+    film: { sim: "plan", caption: "How a lesson takes shape", captionKey: "lkh.film.plan" },
+    links: [{ href: "/professores/horario", label: "Go to the lesson plan", key: "lkh.lesson.open", primary: true }],
+  },
+  {
+    id: "tests", icon: "target", title: "Placement test for your class", titleKey: "lk.kt.title",
+    text: "The class takes the test on their phones via QR code.", textKey: "lk.kt.text",
+    links: [{ href: "/professores/testes", label: "Create a test", key: "lk.kt.open", primary: true }],
+  },
+  {
+    id: "spiele", icon: "grid", title: "Printable games", titleKey: "lk.sp.title",
+    text: "Bingo, dominoes and explain-the-word cards, from the vocabulary of a word set.", textKey: "lk.sp.text",
+    film: { sim: "sheet", caption: "How worksheets and games get printed", captionKey: "lkh.film.sheet" },
+    links: [{ href: "/professores/jogos", label: "Open games", key: "lk.sp.open", primary: true }],
+  },
+];
+---
+<LkHubSeite
+  title="In class – For teachers – icanspeak Portuguese"
+  description="A live quiz with a QR code, a planned lesson step by step on the projector, placement tests and printable games: the tools for the group in the Portuguese class."
+  heading="In class" headingKey="lkh.inclass.title"
+  lead="Everything you do live with the group: a quiz on the projector, a planned lesson step by step, tests and games." leadKey="lkh.inclass.lead"
+  cards={cards}
+/>
