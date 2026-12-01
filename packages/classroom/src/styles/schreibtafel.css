@@ -1,0 +1,430 @@
+/* Writing board (../schreibtafel/): the teacher's board and the phone's writing page. Port of
+   deutschacademy src/styles/schreibtafel.css (9375227d … ffac0427); colours are the site's
+   tokens (--brand-blue …) plus the four correction groups of the writing page.
+   Phone judged at 390px; the board is read from the back of a room. */
+
+:root, .st, .stp {
+  --st-grammatik: #dc2626; --st-ausdruck: #7c3aed; --st-satzzeichen: #d97706; --st-rechtschreibung: #2563eb;
+  --st-kb: 0px;
+}
+/* The board fills as texts arrive: room under it before the footer, and on a nearly empty
+   board the footer does not ride up under the first card. */
+main.st { padding-bottom: clamp(72px, 14vh, 160px); min-height: 80vh; box-sizing: border-box; }
+.st [hidden], .stp [hidden], .st-overlay[hidden], .st-slide[hidden] { display: none !important; }
+.st-in {
+  width: 100%; min-height: 44px; padding: 8px 12px; box-sizing: border-box; font: inherit; font-size: 1rem; color: var(--ink);
+  background: var(--surface-card); border: 1.5px solid var(--border-strong, var(--border)); border-radius: 12px;
+}
+textarea.st-in { resize: vertical; line-height: 1.45; }
+.st-in:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 1px; }
+.st-num { width: 5.5rem; }
+.st-lab { display: grid; gap: 6px; font-weight: var(--fw-semibold, 600); font-size: .9rem; }
+.st-grow { flex: 1 1 260px; }
+.st-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-top: 12px; }
+.st-row--tight { gap: 8px; margin-top: 0; }
+.st-card { padding: 16px; margin-bottom: 16px; background: var(--surface-card); border: 1px solid var(--border); border-radius: 16px; }
+.st-h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 1.15rem; }
+.st-step { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--brand-blue); color: #fff; font-size: .9rem; }
+.st-small { margin: 4px 0; color: var(--muted); font-size: .875rem; line-height: 1.4; }
+.st-eyebrow { margin: 0 0 4px; font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--brand-blue); font-weight: 600; }
+
+.st-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-card); color: var(--brand-blue-dark);
+  font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.st-btn:hover { border-color: var(--brand-blue); }
+.st-btn:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+.st-btn--main { background: var(--brand-blue); border-color: transparent; color: #fff; }
+.st-btn--ok { background: #166534; border-color: transparent; color: #fff; }
+.st-btn--quiet { color: #b91c1c; }
+.st-btn--toggle[aria-pressed="true"] { background: var(--brand-blue-dark); border-color: transparent; color: #fff; }
+.st-btn[aria-disabled="true"] { opacity: .55; }
+.st-link { border: 0; background: none; padding: 0; font: inherit; color: var(--brand-blue-dark); text-decoration: underline; cursor: pointer; }
+.st-grp { display: inline-flex; gap: 4px; }
+
+/* ---- Teacher: task ---- */
+.st-levels { display: flex; gap: 6px; margin-bottom: 10px; }
+.st-tab { min-height: 40px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-card); font: inherit; font-weight: 600; cursor: pointer; color: var(--ink); }
+.st-tab[aria-selected="true"] { background: var(--brand-blue-dark); border-color: transparent; color: #fff; }
+.st-ready { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.st-ready-btn { display: flex; justify-content: space-between; gap: 8px; width: 100%; min-height: 48px; padding: 8px 12px; text-align: start; font: inherit; color: var(--ink); background: var(--surface-card); border: 1px solid var(--border); border-radius: 12px; cursor: pointer; }
+.st-ready-btn:hover { border-color: var(--brand-blue); }
+.st-ready-btn small { color: var(--muted); white-space: nowrap; }
+
+/* ---- Teacher: top and bar ---- */
+.st-top { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; margin-bottom: 12px; padding: 16px; background: var(--surface-card); border: 1px solid var(--border); border-radius: 16px; }
+.st-join { display: flex; gap: 14px; align-items: center; }
+.st-qr { width: 140px; height: 140px; flex: none; }
+.st-qr svg { width: 100%; height: 100%; display: block; }
+.st-pin { margin: 0 0 4px; display: flex; align-items: baseline; gap: 8px; }
+.st-pin span { color: var(--muted); font-size: .8rem; font-weight: 600; }
+.st-pin b { font-size: 2rem; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.st-task-t { margin: 0 0 8px; font-size: 1.4rem; line-height: 1.3; font-weight: 600; }
+.st-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
+.st-chip { padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--brand-blue) 12%, transparent); font-size: .9rem; }
+.st-count { margin: 0; color: var(--muted); }
+/* The control bar: view settings left, round actions right, each cluster wraps on its own. */
+.st-top { margin-bottom: 16px; }
+.st-bar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 28px;
+  margin-bottom: 24px; padding: 12px 14px; background: var(--surface-card); border: 1px solid var(--border); border-radius: 16px;
+}
+.st-bar-view, .st-bar-act { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.st-bar-act { margin-inline-start: auto; justify-content: flex-end; }
+/* Segmented groups (Schrift, Spalten): one soft track, the chosen option lifts out of it. */
+.st-seg { align-items: center; gap: 2px; padding: 3px; background: var(--surface-muted, #f1f5f9); border-radius: 999px; }
+.st-seg-l { padding: 0 6px 0 10px; color: var(--muted); font-size: .78rem; font-weight: 600; }
+.st-seg .st-btn { min-height: 38px; min-width: 40px; padding: 0 12px; border: 0; background: none; color: var(--ink); }
+.st-seg .st-btn:hover { background: color-mix(in srgb, var(--brand-blue) 10%, transparent); }
+.st-seg .st-btn--toggle[aria-pressed="true"] { background: var(--surface-card); color: var(--brand-blue-dark); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+/* On/off toggles in the bar: tinted when on, not a heavy filled button that reads as "press me". */
+.st-bar-view > .st-btn--toggle[aria-pressed="true"] { background: color-mix(in srgb, var(--brand-blue) 14%, var(--surface-card)); border-color: var(--brand-blue); color: var(--brand-blue-dark); }
+.st-bar-view > .st-btn--toggle[aria-pressed="true"]::before { content: "✓"; font-size: .85em; }
+.st-bar .st-btn--quiet { border-color: transparent; }
+.st-bar .st-btn--quiet:hover { border-color: #fca5a5; background: #fef2f2; }
+.st-bar .st-earlier { min-height: 44px; }
+.st-earlier { width: auto; max-width: 280px; }
+
+/* ---- Teacher: board ---- */
+.st-board { display: grid; grid-template-columns: repeat(var(--st-cols, 3), minmax(0, 1fr)); gap: 16px; }
+.st-empty { grid-column: 1 / -1; padding: 24px; text-align: center; color: var(--muted); }
+.st-card2 {
+  display: flex; flex-direction: column; gap: 8px; min-height: 120px; padding: 12px 14px; text-align: start; font: inherit; color: var(--ink);
+  background: var(--surface-card); border: 1.5px solid var(--border); border-inline-start: 6px solid #cbd5e1; border-radius: 14px; cursor: pointer;
+}
+.st-card2:hover { border-color: var(--brand-blue); }
+.st-card2--abgegeben { border-inline-start-color: #2563eb; }
+.st-card2--korrigiert { border-inline-start-color: #16a34a; }
+.st-card2--ueberarbeitet { border-inline-start-color: #d97706; }
+.st-card2--off { opacity: .6; }
+.st-card2-h { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.st-badge { padding: 2px 10px; border-radius: 999px; background: var(--surface-muted, #f1f5f9); color: var(--muted); font-size: .75em; font-weight: 600; white-space: nowrap; }
+.st-card2-t, .st-ed-text, .st-slide-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.st-ph { color: var(--muted); }
+
+/* marks: category colours as on /schreiben */
+.st-m { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; border-radius: 3px; }
+.st-m--grammatik { text-decoration-color: var(--st-grammatik); background: color-mix(in srgb, var(--st-grammatik) 12%, transparent); }
+.st-m--ausdruck { text-decoration-color: var(--st-ausdruck); background: color-mix(in srgb, var(--st-ausdruck) 12%, transparent); }
+.st-m--satzzeichen { text-decoration-color: var(--st-satzzeichen); background: color-mix(in srgb, var(--st-satzzeichen) 16%, transparent); }
+.st-m--rechtschreibung { text-decoration-color: var(--st-rechtschreibung); background: color-mix(in srgb, var(--st-rechtschreibung) 12%, transparent); }
+.st-m--vorschlag { text-decoration-style: dashed; background: none; }
+.st-sel { background: #fde68a !important; }
+
+/* ---- Teacher: editor ---- */
+.st-overlay { position: fixed; inset: 0; z-index: 1000; background: var(--surface-page, #f8fafc); overflow: auto; }
+body.st-editing, body.st-sliding { overflow: hidden; }
+.st-ed { max-width: 1280px; margin: 0 auto; padding: 12px 16px 32px; }
+.st-ed-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.st-ed-name { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; }
+.st-ed-name small { color: var(--muted); }
+.st-ed-body { position: relative; display: grid; grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr); gap: 16px; align-items: start; }
+.st-ed-text { padding: 18px; min-height: 240px; background: var(--surface-card); border: 1px solid var(--border); border-radius: 16px; user-select: none; -webkit-user-select: none; cursor: text; }
+.st-ed-text .st-t { cursor: pointer; border-radius: 3px; }
+.st-ed-text .st-t:hover { background: color-mix(in srgb, var(--brand-blue) 14%, transparent); }
+.st-ed-side { display: grid; gap: 12px; padding: 14px; background: var(--surface-card); border: 1px solid var(--border); border-radius: 16px; }
+.st-banner { margin: 0 0 10px; padding: 8px 12px; border-radius: 10px; background: #fef3c7; color: #78350f; }
+.st-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-lg { padding: 2px 10px; border-radius: 999px; font-size: .85rem; border: 1.5px solid currentColor; }
+.st-lg--grammatik { color: var(--st-grammatik); } .st-lg--ausdruck { color: var(--st-ausdruck); }
+.st-lg--satzzeichen { color: #b45309; } .st-lg--rechtschreibung { color: var(--st-rechtschreibung); }
+.st-lg.is-zero { opacity: .45; }
+.st-marks, .st-vlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.st-mk { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; padding: 6px 10px; border-inline-start: 5px solid; border-radius: 8px; background: var(--surface-muted, #f1f5f9); }
+.st-mk--grammatik { border-color: var(--st-grammatik); } .st-mk--ausdruck { border-color: var(--st-ausdruck); }
+.st-mk--satzzeichen { border-color: var(--st-satzzeichen); } .st-mk--rechtschreibung { border-color: var(--st-rechtschreibung); }
+.st-mk--vorschlag { border-style: dashed; border-inline-start-width: 5px; }
+.st-mk small { grid-column: 1; color: var(--muted); }
+.st-vbtns { grid-column: 1 / -1; display: flex; gap: 6px; }
+.st-x { grid-row: 1; grid-column: 2; width: 32px; height: 32px; border: 0; border-radius: 50%; background: none; font-size: 1.2rem; cursor: pointer; color: var(--muted); }
+.st-lob { display: flex; flex-wrap: wrap; gap: 6px; }
+.st-vor { display: grid; gap: 8px; justify-items: start; }
+.st-menu { position: absolute; z-index: 5; width: 290px; display: grid; gap: 8px; padding: 12px; background: var(--surface-card); border: 1.5px solid var(--border-strong); border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .18); }
+.st-menu--sheet { position: fixed; inset: auto 0 var(--st-kb) 0; width: auto; border-radius: 16px 16px 0 0; }
+.st-menu-w { margin: 0; font-weight: 700; font-size: 1.05rem; }
+.st-menu-k { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.st-cat { color: #fff; border-color: transparent; }
+.st-cat--grammatik { background: var(--st-grammatik); } .st-cat--ausdruck { background: var(--st-ausdruck); }
+.st-cat--satzzeichen { background: #b45309; } .st-cat--rechtschreibung { background: var(--st-rechtschreibung); }
+
+/* ---- Teacher: projector slides ---- */
+.st-slide { position: fixed; inset: 0; z-index: 1100; display: grid; align-content: center; gap: 20px; padding: 40px 6vw; overflow: auto; background: var(--surface-page, #f8fafc); }
+.st-slide-x { position: fixed; top: 12px; inset-inline-end: 12px; }
+.st-slide-text { font-size: clamp(1.6rem, 3.2vw, 3rem); max-width: 28em; line-height: 1.6; }
+.st-fehler-kat { display: grid; gap: 8px; max-width: 760px; }
+.st-fk { display: grid; grid-template-columns: 11rem 1fr 3rem; align-items: center; gap: 12px; font-size: 1.3rem; }
+.st-fk i { height: 22px; border-radius: 6px; display: block; }
+.st-fk--grammatik i { background: var(--st-grammatik); } .st-fk--ausdruck i { background: var(--st-ausdruck); }
+.st-fk--satzzeichen i { background: var(--st-satzzeichen); } .st-fk--rechtschreibung i { background: var(--st-rechtschreibung); }
+.st-fehler { margin: 0; padding-inline-start: 1.4em; display: grid; gap: 8px; font-size: clamp(1.3rem, 2.4vw, 2rem); }
+.st-fehler s { text-decoration-thickness: 3px; text-decoration-color: #dc2626; }
+
+/* ---- Print: the round for the teacher's own records ---- */
+.st-druck { display: none; }
+@media print {
+  body > :not(.st-druck) { display: none !important; }
+  .st-druck { display: block !important; color: #000; font-size: 11pt; }
+  .st-druck h1 { font-size: 16pt; margin: 0 0 4pt; }
+  .st-druck h2 { font-size: 12pt; margin: 10pt 0 2pt; }
+  .st-druck small { font-weight: 400; color: #444; }
+  .st-druck-t { break-inside: avoid; }
+  .st-pm { text-decoration: underline; text-decoration-thickness: 1.5pt; }
+  .st-pm sup { font-size: 7pt; color: #444; }
+}
+
+/* ---- Phone (/schreibtafel) ---- */
+.stp { max-width: 640px; margin: 0 auto; padding: 12px 16px calc(96px + var(--st-kb)); color: var(--ink); }
+.stp-name { display: grid; gap: 10px; }
+.stp-name label { display: flex; align-items: center; min-height: 40px; }
+.stp-task { padding: 12px 14px; background: color-mix(in srgb, var(--brand-blue) 9%, var(--surface-card)); border-radius: 14px; }
+.stp-task p { margin: 0; font-size: 1.1rem; font-weight: 600; line-height: 1.35; }
+.stp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.stp-chip { min-height: 40px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-card); font: inherit; color: var(--ink); cursor: pointer; }
+.stp-area { display: block; width: 100%; min-height: 220px; margin: 12px 0 6px; padding: 12px; box-sizing: border-box; font: inherit; font-size: 1.1rem; line-height: 1.5; color: var(--ink); background: var(--surface-card); border: 1.5px solid var(--border-strong); border-radius: 14px; resize: vertical; }
+.stp-area:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 1px; }
+.stp-keys { display: flex; gap: 8px; margin: 6px 0; }
+.stp-key { flex: 1; min-height: 48px; font: inherit; font-size: 1.25rem; font-weight: 600; border: 1px solid var(--border-strong); border-radius: 12px; background: var(--surface-card); color: var(--ink); cursor: pointer; }
+.stp-meta { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: .9rem; }
+.stp-meta .is-off { color: #b45309; }
+.stp-bar { position: fixed; inset: auto 0 var(--st-kb) 0; z-index: 20; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: var(--surface-card); border-top: 1px solid var(--border); display: flex; gap: 10px; align-items: center; }
+.stp-bar .st-btn { flex: 1; }
+.stp-state { padding: 8px 12px; margin: 10px 0; border-radius: 10px; background: var(--surface-muted, #f1f5f9); color: var(--ink); }
+.stp-state--ok { background: #dcfce7; color: #14532d; }
+.stp-state--lock { background: #fef3c7; color: #78350f; }
+.stp-text { padding: 14px; margin: 10px 0; background: var(--surface-card); border: 1px solid var(--border); border-radius: 14px; font-size: 1.1rem; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; }
+.stp-text .st-m { cursor: pointer; }
+.stp-note { padding: 10px 14px; margin: 10px 0; border-radius: 12px; background: #eef6ff; border-inline-start: 5px solid #2563eb; }
+.stp-lob { font-weight: 700; color: #166534; }
+.stp-detail { padding: 10px 14px; margin: 8px 0; border-radius: 12px; background: var(--surface-muted, #f1f5f9); border-inline-start: 5px solid; }
+.stp-detail--grammatik { border-color: var(--st-grammatik); } .stp-detail--ausdruck { border-color: var(--st-ausdruck); }
+.stp-detail--satzzeichen { border-color: var(--st-satzzeichen); } .stp-detail--rechtschreibung { border-color: var(--st-rechtschreibung); }
+.stp-old { margin: 10px 0; }
+.stp-old summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+
+@media (max-width: 860px) {
+  .st-top { grid-template-columns: 1fr; }
+  .st-ed-body { grid-template-columns: 1fr; }
+  .st-board { grid-template-columns: repeat(min(var(--st-cols, 3), 2), minmax(0, 1fr)); }
+  .st-fk { grid-template-columns: 7rem 1fr 2rem; font-size: 1rem; }
+}
+@media (max-width: 560px) {
+  .st-board { grid-template-columns: 1fr; }
+  .st-join { flex-direction: column; align-items: flex-start; }
+}
+.st .qb-back { display: inline-block; margin-bottom: 8px; color: var(--brand-blue-dark); }
+
+/* ---- Korrigieren: all texts underneath each other, the panel beside them (2026-11-16) ---- */
+.st-korr { margin-top: 4px; }
+.st-kl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); gap: 16px; align-items: start; }
+.st-kl-list { display: grid; gap: 12px; }
+.st-ki { position: relative; padding: 10px 16px 16px; background: var(--surface-card); border: 1px solid var(--border); border-radius: 16px; transition: border-color .2s, box-shadow .2s; scroll-margin-top: 90px; }
+.st-ki.is-sel { border-color: var(--brand-blue); box-shadow: 0 0 0 2px var(--brand-blue) inset, 0 6px 18px color-mix(in srgb, var(--brand-blue) 14%, transparent); }
+.st-ki:not(.is-sel) .st-ed-text { opacity: .82; }
+.st-ki:not(.is-sel):hover { border-color: color-mix(in srgb, var(--brand-blue) 45%, var(--border)); }
+.st-ki-h { display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 4px; padding: 4px 0; border: 0; background: none; font: inherit; color: var(--ink); text-align: start; cursor: pointer; }
+.st-ki.is-sel .st-ki-h { cursor: default; }
+.st-ki .st-ed-text { min-height: 0; padding: 4px 0 0; border: 0; border-radius: 0; background: none; }
+.st-ki .st-banner { margin: 0 0 8px; }
+.st-kl .st-ed-side { position: sticky; top: 84px; max-height: calc(100vh - 100px); overflow: auto; overscroll-behavior: contain; }
+.st-side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+.st-side-name { margin: 0; display: grid; line-height: 1.2; }
+.st-side-name small { color: var(--muted); font-size: var(--text-xs); }
+.st-side-pos { color: var(--muted); margin-inline-end: 4px; }
+.st-btn--icon { min-width: 36px; padding-inline: 0; }
+@media (max-width: 900px) {
+  .st-kl { grid-template-columns: 1fr; }
+  .st-kl .st-ed-side { top: auto; bottom: 0; max-height: 48vh; box-shadow: 0 -8px 24px rgba(0, 0, 0, .12); }
+}
+/* the word menu: four groups that fit, the input too */
+.st-menu { width: min(320px, calc(100vw - 32px)); box-sizing: border-box; }
+.st-menu-k .st-btn { min-width: 0; padding-inline: 8px; white-space: normal; line-height: 1.15; }
+.st-menu .st-in { width: 100%; min-width: 0; box-sizing: border-box; }
+
+/* ---- Room and motion (Edgar 2026-11-16: buttons too close to borders; transitions) ---- */
+.st-card { padding: 24px 28px 28px; margin-bottom: 20px; border-radius: 20px; }
+.st-h2 { margin-bottom: 20px; }
+.st-card > .st-levels { margin-bottom: 20px; gap: 8px; }
+.st-card .st-lab { gap: 8px; margin-top: 4px; }
+.st-card .st-row { gap: 16px 20px; margin-top: 20px; }
+.st-card .st-row--tight { gap: 10px; margin-top: 0; }
+.st-go > .st-btn--main { margin-top: 24px; min-height: 48px; padding: 0 24px; }
+.st-btn { padding: 0 18px; }
+.st-levels .st-btn, .st-tab { padding: 0 20px; }
+.st-ready { gap: 10px; margin-top: 4px; }
+.st-ready-btn { padding: 12px 16px; min-height: 52px; align-items: center; }
+.st-top { padding: 22px 24px; gap: 24px; margin-bottom: 20px; border-radius: 20px; }
+.st-bar { padding: 16px 20px; gap: 16px 32px; border-radius: 20px; }
+.st-board { gap: 18px; }
+.st-card2 { padding: 16px 18px; gap: 10px; }
+.st-ed-side { padding: 20px; gap: 16px; border-radius: 20px; }
+.st-ki { padding: 14px 20px 20px; }
+@media (max-width: 600px) {
+  .st-card { padding: 18px 16px 22px; }
+  .st-top, .st-bar { padding: 16px; }
+}
+
+@keyframes st-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes st-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes st-pop { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: none; } }
+/* a new screen: its sections rise one after another */
+.st-view.st-enter > * { animation: st-rise .42s cubic-bezier(.2, .7, .2, 1) both; }
+.st-view.st-enter > :nth-child(2) { animation-delay: .07s; }
+.st-view.st-enter > :nth-child(3) { animation-delay: .14s; }
+.st-view.st-enter > :nth-child(n+4) { animation-delay: .2s; }
+/* the ready tasks of a level, staggered */
+.st-ready--neu > li { animation: st-rise .32s ease-out both; animation-delay: calc(var(--i, 0) * 30ms); }
+/* a learner who just joined */
+.st-card2--neu { animation: st-pop .38s cubic-bezier(.3, 1.4, .5, 1) both; }
+/* correcting: another text selected */
+.st-side--neu > * { animation: st-fade .28s ease-out both; }
+.st-ki { transition: border-color .25s, box-shadow .25s, background-color .25s; }
+.st-ki .st-ed-text { transition: opacity .25s; }
+.st-menu { animation: st-pop .18s ease-out both; transform-origin: top left; }
+.st-card2, .st-ready-btn, .st-btn { transition: border-color .15s, background-color .2s, color .2s, box-shadow .2s, transform .15s; }
+.st-btn:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) {
+  .st-view.st-enter > *, .st-ready--neu > li, .st-card2--neu, .st-side--neu > *, .st-menu { animation: none !important; }
+  .st-btn:active { transform: none; }
+}
+
+/* ---- Aufgabe stellen | Freies Schreiben: a switch, and the task box opens with it ---- */
+.st-mode { position: relative; display: inline-grid; grid-template-columns: 1fr 1fr; padding: 4px; margin-bottom: 20px; background: var(--surface-muted, #f1f5f9); border-radius: 999px; isolation: isolate; }
+.st-mode-b { position: relative; z-index: 1; min-height: 44px; padding: 0 22px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: .92rem; font-weight: 600; color: var(--muted); cursor: pointer; white-space: nowrap; transition: color .25s ease; }
+.st-mode-b[aria-pressed="true"] { color: #fff; }
+.st-mode-b:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+.st-mode-pill { position: absolute; z-index: 0; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: var(--brand-blue-dark); box-shadow: 0 2px 6px rgba(0, 0, 0, .15); transition: transform .32s cubic-bezier(.3, .9, .3, 1); }
+.st-mode[data-frei="true"] .st-mode-pill { transform: translateX(100%); }
+.st-task-in { height: 108px; transition: height .32s cubic-bezier(.2, .7, .2, 1); }
+.st-task-in--kurz { height: 48px; resize: none; overflow: hidden; }
+.st-more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows .36s cubic-bezier(.2, .7, .2, 1), opacity .25s ease; }
+.st-more.is-open { grid-template-rows: 1fr; opacity: 1; }
+.st-more-in { min-height: 0; overflow: hidden; }
+.st-more .st-row { padding-bottom: 2px; }
+.st-go { margin-top: 24px; }
+.st-go .st-btn--main { min-height: 48px; padding: 0 24px; }
+@media (prefers-reduced-motion: reduce) { .st-mode-pill, .st-task-in, .st-more { transition: none; } }
+
+/* ---- Names hidden: a coloured animal instead of "Text 3" (tiernamen.js) ---- */
+.st-tier { display: inline-flex; align-items: center; gap: 6px; color: var(--tier); }
+.st-tier-e { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: color-mix(in srgb, var(--tier) 14%, transparent); font-size: .9em; line-height: 1; }
+.st-more .st-row--tight { flex-wrap: nowrap; }
+.st-more .st-row--tight select { width: auto; min-width: 9rem; }
+
+/* ---- Start button, separator, control bar (Edgar 2026-11-16) ---- */
+/* "Aufgabe starten": a quiet brutalist touch – hard outline and offset shadow, no glow. */
+.st-go > .st-btn--main {
+  border: 2px solid color-mix(in srgb, var(--ink) 88%, transparent); border-radius: 14px;
+  background: var(--brand-blue); color: #fff;
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--ink) 88%, transparent);
+  transition: transform .12s ease, box-shadow .12s ease, opacity .2s;
+}
+.st-go > .st-btn--main:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 color-mix(in srgb, var(--ink) 88%, transparent); }
+.st-go > .st-btn--main:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 color-mix(in srgb, var(--ink) 88%, transparent); }
+.st-go > .st-btn--main[aria-disabled="true"] { opacity: .5; transform: none; box-shadow: 2px 2px 0 color-mix(in srgb, var(--ink) 50%, transparent); }
+@media (prefers-reduced-motion: reduce) { .st-go > .st-btn--main:hover, .st-go > .st-btn--main:active { transform: none; } }
+
+/* "oder" between the own task and the ready ones */
+.st-oder { display: flex; align-items: center; gap: 16px; margin: 4px 8px 24px; color: var(--muted); font-size: .8rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.st-oder::before, .st-oder::after { content: ""; flex: 1; height: 1px; background: var(--border-strong, var(--border)); }
+.st-oder span { padding: 4px 14px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-card); }
+
+/* The control bar: two clean rows, both starting at the left edge; the destructive and dev
+   buttons sit together at the right end of the second row, apart from the round's actions. */
+.st-bar { display: grid; gap: 14px; justify-content: stretch; }
+.st-bar-view, .st-bar-act { margin: 0; justify-content: flex-start; gap: 10px; }
+.st-bar-act { padding-top: 14px; border-top: 1px solid var(--border); }
+.st-bar-act > .st-btn--quiet { margin-inline-start: auto; }
+.st-bar-act > .st-btn--quiet ~ .st-btn--quiet { margin-inline-start: 0; }
+
+/* ---- Selbst korrigieren ---- */
+/* phone: the checklist above the field */
+.stp-selbst { margin: 4px 0 14px; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--brand-blue) 9%, var(--surface-card)); border: 1px solid color-mix(in srgb, var(--brand-blue) 35%, transparent); animation: st-rise .35s cubic-bezier(.2, .7, .2, 1) both; }
+.stp-selbst > b { display: block; font-size: 1.02rem; color: var(--brand-blue-dark); }
+.stp-selbst > p { margin: 4px 0 8px; color: var(--muted); font-size: .9rem; }
+.stp-selbst ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.stp-selbst li { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.stp-selbst input { width: 22px; height: 22px; flex: none; accent-color: var(--brand-blue); }
+.stp-selbst label { line-height: 1.35; }
+.stp-selbst input:checked + label { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--muted) 60%, transparent); }
+/* board: what a learner changed */
+.st-d--neu { text-decoration: underline; text-decoration-color: #16a34a; text-decoration-thickness: 3px; text-underline-offset: 3px; background: color-mix(in srgb, #16a34a 12%, transparent); border-radius: 3px; }
+.st-d--weg { color: var(--muted); text-decoration: line-through; text-decoration-color: #dc2626; text-decoration-thickness: 2px; font-size: .85em; margin-inline: 0 .3em; opacity: .8; }
+@media (prefers-reduced-motion: reduce) { .stp-selbst { animation: none; } }
+
+/* ---- An die Tafel: marking on the projected text (2026-11-16) ---- */
+.st-slide-box { position: relative; }
+.st-slide-text { user-select: none; -webkit-user-select: none; }
+.st-slide-text .st-t { cursor: pointer; border-radius: 4px; }
+.st-slide-text .st-t:hover { background: color-mix(in srgb, var(--brand-blue) 12%, transparent); }
+.st-slide .st-menu { font-size: 1rem; line-height: 1.4; }
+.st-slide-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+
+/* ---- Praise: four equal tiles, a 2 × 2 grid (Edgar 2026-11-16: geometric) ---- */
+.st-lob { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.st-lob-btn {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 8px;
+  min-height: 52px; padding: 8px 12px; text-align: start; font: inherit; font-size: .9rem; font-weight: 600; color: var(--ink);
+  background: var(--surface-card); border: 1.5px solid var(--border); border-radius: 12px; cursor: pointer;
+  transition: border-color .15s, background-color .2s, transform .12s;
+}
+.st-lob-btn:hover { border-color: #10b981; }
+.st-lob-btn:active { transform: scale(.97); }
+.st-lob-btn[aria-pressed="true"] { background: color-mix(in srgb, #10b981 14%, var(--surface-card)); border-color: #10b981; color: #065f46; }
+.st-lob-i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--surface-muted, #f1f5f9); font-size: 1rem; line-height: 1; }
+.st-lob-btn[aria-pressed="true"] .st-lob-i { background: var(--surface-card); }
+/* the word menu: send or project from there */
+.st-menu-go { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+.st-menu-go .st-btn { flex: 1 1 auto; }
+
+/* ---- Phone: the praise pop-up with a short confetti burst ---- */
+.stp-feier { position: fixed; inset: 0; z-index: 2000; display: grid; place-items: center; pointer-events: none; }
+.stp-feier-t {
+  margin: 0; padding: 18px 28px; border-radius: 20px; background: var(--surface-card); color: #065f46;
+  font-size: 1.6rem; font-weight: 800; box-shadow: 0 12px 40px rgba(0, 0, 0, .18); border: 2px solid #10b981;
+  animation: stp-feier-in .35s cubic-bezier(.3, 1.5, .5, 1) both;
+}
+.stp-konf { position: absolute; left: 50%; top: 50%; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: stp-konf .9s cubic-bezier(.2, .7, .3, 1) both; }
+.stp-feier.is-weg { opacity: 0; transition: opacity .35s ease; }
+@keyframes stp-feier-in { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+@keyframes stp-konf {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(0); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--x)), calc(-50% + var(--y) + 60px)) rotate(var(--r)); }
+}
+@media (prefers-reduced-motion: reduce) { .stp-feier-t { animation: none; } }
+
+/* ---- Error-type buttons in the word menu: more air, softer and finer (Edgar 2026-11-16) ---- */
+.st-menu { gap: 12px; padding: 16px; }
+.st-menu-k { gap: 10px; }
+.st-menu-k .st-cat {
+  --c: var(--st-grammatik);
+  min-height: 42px; padding-inline: 10px; border: 1px solid color-mix(in srgb, var(--c) 40%, transparent); border-radius: 10px;
+  background: color-mix(in srgb, var(--c) 9%, var(--surface-card)); color: color-mix(in srgb, var(--c) 82%, var(--ink));
+  font-weight: 600; font-size: .86rem; letter-spacing: .01em;
+}
+.st-menu-k .st-cat--ausdruck { --c: var(--st-ausdruck); }
+.st-menu-k .st-cat--satzzeichen { --c: var(--st-satzzeichen); }
+.st-menu-k .st-cat--rechtschreibung { --c: var(--st-rechtschreibung); }
+.st-menu-k .st-cat:hover, .st-menu-k .st-cat:focus-visible { background: color-mix(in srgb, var(--c) 16%, var(--surface-card)); border-color: color-mix(in srgb, var(--c) 65%, transparent); }
+
+/* Phone: who the teacher sees, with the way to the real name. */
+.stp-who { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 10px; font-size: .95rem; }
+.stp-who-btn { min-height: 40px; padding: 0 12px; border: 1px solid var(--line, #d0d5dd); border-radius: 999px; background: var(--surface-card, #fff); color: var(--brand-blue, #1d4ed8); font: inherit; font-weight: 600; cursor: pointer; }
+
+/* Präsentieren: one text after the other, as large as the screen allows. */
+.st-praes-kopf { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; font-size: clamp(1rem, 1.6vw, 1.5rem); }
+.st-praes-text { font-size: clamp(1.8rem, 4vw, 4.2rem); max-width: 30em; }
+.st-slide:fullscreen { background: var(--surface-page, #f8fafc); }
+
+/* Foto vom Buch: the teacher's photo of the book page (teacher: .st-foto, phone: .stp-foto) and
+   the inline editing of the task line. */
+.st-task-extra { display: grid; gap: 10px; margin: 6px 0 8px; }
+.st-task-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.st-foto { display: block; max-width: min(100%, 320px); max-height: 140px; object-fit: contain; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+.st-task-form { display: grid; gap: 8px; margin: 0 0 8px; }
+.st-task-edit { height: auto; min-height: 64px; font-size: 1.15rem; }
+.stp-foto { display: block; width: 100%; margin: 10px 0 0; padding: 0; border: 1px solid var(--border); border-radius: 12px; background: #fff; overflow: hidden; cursor: zoom-in; }
+.stp-foto img { display: block; width: 100%; max-height: 240px; object-fit: contain; }
+.stp-zoom { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; padding: 12px; background: rgb(0 0 0 / .86); cursor: zoom-out; }
+.stp-zoom img { max-width: 100%; max-height: 100%; object-fit: contain; background: #fff; border-radius: 6px; touch-action: pinch-zoom; }
+.stp-zoom-x { position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: #111; font-size: 1.6rem; line-height: 1; }

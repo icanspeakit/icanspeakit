@@ -1,0 +1,35 @@
+---
+// The writing board, the teacher's page (port of deutschacademy src/pages/lehrkraefte/schreibtafel.astro,
+// 9375227d … ffac0427): the teacher gives a writing task, every phone writes, all texts show
+// live on one board and get corrected there. A Realtime channel and nothing else: no table, no
+// server storage, no account needed (like live practice). Engine: ../schreibtafel/lehrkraft.js;
+// the course's tasks, praise, animals and paths: the app's src/course/schreibtafel.js.
+// The app's page (at its paths.teacher) only renders this component.
+import Layout from "virtual:icanspeak/app/layouts/Layout.astro";
+import SiteNav from "virtual:icanspeak/app/components/SiteNav.astro";
+import classroom from "virtual:icanspeak/app/course/classroom.js";
+import LkPfad from "./LkPfad.astro";
+import "virtual:icanspeak/app/styles/live-quiz.css";
+import "../styles/schreibtafel.css";
+---
+<Layout
+  title={`Writing board – For teachers – ${classroom.siteTitle}`}
+  description="The class writes on their phones, you see every text live on one board and correct them together."
+  noindex
+>
+  <SiteNav active="lehrkraefte" />
+  <main class="lq st" id="st-root">
+    <LkPfad gruppe="unterricht" titel="Writing board" titelKey="lkh.st.title" />
+    <header class="lq-head">
+      <p class="lq-eyebrow"><span data-i18n="lk.eyebrow">For teachers</span> · <span data-i18n="lkh.st.title">Writing board</span></p>
+      <h1 class="lq-title" data-i18n="lkh.st.title">Writing board</h1>
+      <p class="lq-lead" data-i18n="lkh.st.lead">You set a writing task and everyone writes on their phone. You see each text live on one board, mark mistakes and give the correction back. No account, nothing is stored on a server.</p>
+    </header>
+    <div id="st-mount" lang="en"></div>
+  </main>
+</Layout>
+
+<script>
+  import { mountTafel } from "../schreibtafel/lehrkraft.js";
+  mountTafel(document.getElementById("st-mount")!);
+</script>

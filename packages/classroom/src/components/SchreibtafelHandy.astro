@@ -1,0 +1,27 @@
+---
+// The writing board, the phone's page (port of deutschacademy src/pages/schreibtafel.astro):
+// the teacher's QR code leads here (paths.phone?pin=…); the live PIN page forwards a PIN here
+// too. The task, one big field, "Hand in", then the correction as marks on the own text. No
+// account, no server storage. Engine: ../schreibtafel/schueler.js (UI strings st.* in the app's
+// public/i18n/*.json). The app's page (at its paths.phone) only renders this component.
+import Layout from "virtual:icanspeak/app/layouts/Layout.astro";
+import SiteNav from "virtual:icanspeak/app/components/SiteNav.astro";
+import classroom from "virtual:icanspeak/app/course/classroom.js";
+import "virtual:icanspeak/app/styles/live-quiz.css";
+import "../styles/schreibtafel.css";
+---
+<Layout
+  title={`Writing board – ${classroom.siteTitle}`}
+  description="Write your text on your phone. Your teacher sees it and gives it back corrected."
+  noindex
+>
+  <SiteNav />
+  <main class="lq stp" id="stp-root">
+    <noscript>JavaScript is needed.</noscript>
+  </main>
+</Layout>
+
+<script>
+  import { mountSchreiben } from "../schreibtafel/schueler.js";
+  mountSchreiben(document.getElementById("stp-root")!);
+</script>

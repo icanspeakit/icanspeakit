@@ -1282,6 +1282,8 @@ export const navLehrkraefte = {
   items: [
     // Live practice (port of deutschacademy 294d9c40): the level and topic picker on the "In class" page.
     { group: "unterricht", href: "/profesores/en-clase#lk-live-ueben", icon: "target", title: "Live practice", titleKey: "nav.lk.lu", hint: "The class practises a topic on their phones, you see everyone", hintKey: "nav.lk.luHint" },
+    // The writing board (port of deutschacademy 9375227d … ffac0427).
+    { group: "unterricht", href: "/profesores/pizarra-de-escritura", icon: "pencil", title: "Writing board", titleKey: "nav.lk.st", hint: "Everyone writes on their phone, you correct on one board", hintKey: "nav.lk.stHint" },
     { group: "unterricht", href: "/profesores/cuestionario", icon: "sparkle", title: "Live quiz", titleKey: "lk.quiz.title", hint: "Whole group, via QR code", hintKey: "nav.lk.quizHint" },
     { group: "unterricht", href: "/profesores/encuestas", icon: "bars", title: "Poll", titleKey: "nav.lk.uf", hint: "Ask anonymously what the class wants to learn", hintKey: "nav.lk.ufHint" },
     { group: "material", href: "/profesores/fichas", icon: "document", title: "Worksheets", titleKey: "lk.ab.title", hint: "Print or fill in online", hintKey: "nav.lk.abHint" },

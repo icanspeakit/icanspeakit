@@ -12,6 +12,13 @@ const cards: TeacherCardData[] = [
     text: "You choose a grammar topic and the class does its exercises on their phones. You see live who has which task right, and afterwards you go through the most common mistakes on the board.", textKey: "lkh.lu.text",
     live: true, links: [],
   },
+  // The writing board (port of deutschacademy 9375227d … ffac0427): everyone writes on their phone,
+  // the texts show live on one board and get corrected there.
+  {
+    id: "schreibtafel", icon: "pencil", title: "Writing board", titleKey: "lkh.st.title",
+    text: "You set a writing task and everyone writes on their phone. You see each text live on one board, mark mistakes and give the correction back, or put a text on the projector and correct it together.", textKey: "lkh.st.text",
+    links: [{ href: "/insegnanti/lavagna-di-scrittura", label: "Open the writing board", key: "lkh.st.open", primary: true }],
+  },
   {
     id: "quiz", icon: "sparkle", title: "Live quiz", titleKey: "lk.quiz.title",
     text: "A quiz for the whole group: you show the QR code, everyone plays on their phone.", textKey: "lk.quiz.text",

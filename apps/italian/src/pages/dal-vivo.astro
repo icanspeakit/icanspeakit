@@ -53,6 +53,8 @@ import "../styles/live-quiz.css";
   import { withBase } from "../lib/paths.js";
   import { channelName, pinFromInput, topicOfRoom } from "../lib/liveUebung/protocol.js";
   import { onUiText, t } from "../lib/uiText.js";
+  import { watchTafel } from "@icanspeak/classroom/schreibtafel/join.js";
+  import schreibtafel from "../course/schreibtafel.js";
 
   const WAIT_MS = 6000;
   const form = document.querySelector<HTMLFormElement>(".lj-form")!;
@@ -75,11 +77,21 @@ import "../styles/live-quiz.css";
     // Listens only (no track): it does not show up on the teacher's board.
     const ch = supabase.channel(channelName(pin), { config: { presence: { key: "" } } });
     let done = false;
+    // The writing board has its own channel (st:<pin>): a board's PIN leads to its phone page
+    // (port of deutschacademy 9375227d … ffac0427; upstream /live asks both channels too).
+    const stopTafel = watchTafel(supabase, pin, () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      supabase.removeChannel(ch);
+      location.assign(`${withBase(schreibtafel.paths.phone)}?pin=${pin}`);
+    });
     const stop = (text: string) => {
       if (done) return;
       done = true;
       clearTimeout(timer);
       supabase.removeChannel(ch);
+      stopTafel();
       button.disabled = false;
       say(text, "fehler");
     };
@@ -90,6 +102,7 @@ import "../styles/live-quiz.css";
       done = true;
       clearTimeout(timer);
       supabase.removeChannel(ch);
+      stopTafel();
       location.assign(`${withBase(topicPath(topic))}?live=${pin}`);
     });
     ch.subscribe((state: string) => {
