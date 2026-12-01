@@ -1,0 +1,50 @@
+---
+// Guess my job, the page body (port of deutschacademy /spiele/berufe-raten, "Berufe-Raten"),
+// shared by the five courses. The note on the forehead, on the phone: everybody sees every job
+// but their own and asks yes/no questions in the video call. Built for breakout rooms: one class
+// PIN, one game per room number; the teacher view (?teacher) is the main session first (link in
+// the chat, demo round on the shared screen), then the breakout rooms, then an overview of all
+// rooms. Logic: game.js (rules), room.js (transport), main.js (screens).
+//
+// Each course page wraps this in its Layout and passes its words (src/data/berufe-raten.json:
+// jobs m/f with a workplace and an emoji, questions, answers, filler words for checking a
+// guess, placeholders; checked here, so a broken file stops the build) and, in slots, its
+// SectionMascot ("mascot") and two MascotGuides ("guide-learner", "guide-teacher";
+// @icanspeak/ui is not a dependency of this package). UI text: br.* keys, English in the markup.
+import { checkData } from "./game.js";
+import "./berufe-raten.css";
+
+interface Props {
+  data: any;
+}
+const { data } = Astro.props;
+const problems = checkData(data);
+if (problems.length) throw new Error(`berufe-raten.json: ${problems.join("; ")}`);
+const payload = { berufe: data.berufe, fragen: data.fragen, antworten: data.antworten, stop: data.stop, ph: data.ph ?? {} };
+---
+<main class="br" id="br-root" data-screen="start">
+  <header class="br-hero">
+    <div>
+      <p class="br-eyebrow" data-i18n="br.eyebrow">Speaking game · A1–B1 · online</p>
+      <h1 class="br-title" data-i18n="br.title">Guess my job</h1>
+      <p class="br-lead" data-i18n="br.lead">Everyone can see your job – except you. Ask the others in the video call: “Do I work indoors?”</p>
+    </div>
+    <slot name="mascot" />
+  </header>
+  <div data-view aria-live="polite"></div>
+  <!-- The two explainers; CSS shows each only where it belongs: learners on the start screen
+       and while they wait in the main session, the teacher on the main-session screen. -->
+  <div class="br-film br-film--schueler">
+    <slot name="guide-learner" />
+  </div>
+  <div class="br-film br-film--lehrkraft" id="br-film-lehrkraft">
+    <slot name="guide-teacher" />
+  </div>
+  <noscript><p class="br-card" data-i18n="br.noscript">This game needs JavaScript.</p></noscript>
+</main>
+<script type="application/json" id="br-data" set:html={JSON.stringify(payload)}></script>
+<script>
+  import { mountBerufeRaten } from "./main.js";
+  const root = document.getElementById("br-root");
+  if (root) mountBerufeRaten(root);
+</script>
