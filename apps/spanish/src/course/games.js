@@ -37,4 +37,10 @@ export default defineGames({
       { id: 'nebensatz', level: 'B1', name: 'Indirect questions', sub: 'no sé dónde …' },
     ],
   },
+  // Bruno sucht den Hochstapler (hochstapler/host.js, party.js).
+  impostor: {
+    words: '/juegos/impostor',
+    join: '/juego/hochstapler',
+    bareLemma: (de) => de.replace(/^(el\/la|el|la|los|las) /, ''),
+  },
 });

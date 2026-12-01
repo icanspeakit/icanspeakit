@@ -44,4 +44,11 @@ export default defineGames({
       { id: 'nebensatz', level: 'B1', name: 'Indirect questions', sub: 'je ne sais pas où …' },
     ],
   },
+  // Bruno sucht den Hochstapler (hochstapler/host.js, party.js). bareLemma is the Spanish rule the
+  // French copy had (a clone leftover: only la is cut off, le/les/l' are not); fixing it is a one-line content change.
+  impostor: {
+    words: '/jeux/imposteur',
+    join: '/jeu/hochstapler',
+    bareLemma: (de) => de.replace(/^(el\/la|el|la|los|las) /, ''),
+  },
 });

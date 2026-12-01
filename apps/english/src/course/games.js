@@ -14,6 +14,8 @@ export default defineGames({
     safariImgNoBase: true,
     safariLoginLegacy: true,
     printCurrentPath: true,
+    impostorNoBase: true,
+    impostorLangDe: true,
   },
   print: {
     collation: 'en',
@@ -48,5 +50,12 @@ export default defineGames({
       { id: 'klammer', level: 'A2', name: 'Verb groups', sub: 'modal verbs, perfect, going to' },
       { id: 'nebensatz', level: 'B1', name: 'Clauses', sub: 'indirect questions, who, which, that' },
     ],
+  },
+  // Bruno sucht den Hochstapler (hochstapler/host.js, party.js).
+  impostor: {
+    words: '/games/impostor',
+    join: '/game/hochstapler',
+    bareLemma: (de) => de.replace(/^(a|an) /, ''),
+    fold: (s) => s.toLowerCase(),
   },
 });

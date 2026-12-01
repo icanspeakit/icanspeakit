@@ -15,6 +15,18 @@
  * @property {PrintGamesConfig} print  the printable group games (spiele/common.js, bingo, domino, erklaeren)
  * @property {SafariConfig} safari     Listening Safari (hoerSafari/*)
  * @property {SatzregenConfig} satzregen  Sentence Rain (satzregen/game.js)
+ * @property {ImpostorConfig} impostor  Bruno sucht den Hochstapler (hochstapler/host.js, party.js; extract-games-articles)
+ */
+
+/**
+ * @typedef {object} ImpostorConfig
+ * @property {string} words            the folder of the word endpoints woerter-<level>.json ("/juegos/impostor")
+ * @property {string} join             the phone page of the class mode ("/juego/hochstapler")
+ * @property {(de: string) => string} bareLemma  the game word without its article, for the "clue names the word"
+ *                                     test (each course writes it with its articles)
+ * @property {(s: string) => string} [fold]  how clue and word are compared (default: accent-blind, lower case)
+ * @property {string[]} [meaningLangs] interface languages that read the word's meaning in their own language
+ *                                     (default en, ar, uk, ru, tr; the others read English)
  */
 
 /**
@@ -40,6 +52,11 @@
  *                                     base path (latent bugs). English. Off = withBase(sections.account).
  * @property {boolean} [printCurrentPath] printable games: the URL written back and the tool name read with
  *                                     currentPath() (without the base) instead of location.pathname. English.
+ * @property {boolean} [impostorNoBase] Impostor: the class-mode join link, the pictures and avatars of view.js and
+ *                                     the rescue pictures without the base path, "close" goes to currentPath()
+ *                                     (latent base-path bugs). English.
+ * @property {boolean} [impostorLangDe] Impostor: a German interface keeps "de" and gets no meaning line (the other
+ *                                     courses show German users the English meaning). English.
  */
 
 /**
@@ -107,6 +124,8 @@ export function defineGames(config) {
     if (!["A1", "A2", "B1"].includes(m?.level)) problems.push(`satzregen.modes[${i}].level: A1, A2 or B1`);
     if (!str(m?.name) || !str(m?.sub)) problems.push(`satzregen.modes[${i}]: name and sub needed`);
   }
+  for (const k of ["words", "join"]) if (!str(config?.impostor?.[k])) problems.push(`impostor.${k}: missing`);
+  if (typeof config?.impostor?.bareLemma !== "function") problems.push("impostor.bareLemma: missing");
   if (problems.length) throw new Error(`games config invalid:\n  ${problems.join("\n  ")}`);
   return Object.freeze({
     ...config,
@@ -114,5 +133,10 @@ export function defineGames(config) {
     print: Object.freeze({ ...config.print }),
     safari: Object.freeze({ b1Levels: ["B1", "B2"], inline: ["en"], voiceLang: "locale", ...config.safari }),
     satzregen: Object.freeze(withModes({ v2Sub: "Statements and questions", ...config.satzregen })),
+    impostor: Object.freeze({
+      fold: (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(),
+      meaningLangs: ["en", "ar", "uk", "ru", "tr"],
+      ...config.impostor,
+    }),
   });
 }
