@@ -58,4 +58,14 @@ export default defineGames({
     bareLemma: (de) => de.replace(/^(a|an) /, ''),
     fold: (s) => s.toLowerCase(),
   },
+  // Hamstis Nussnacht (nussnacht/main.js, render.js, input.js; the radar is in src/lib/nussnacht/sim.js).
+  nussnacht: {
+    arts: ['a', 'an', 'some'],
+    artsBase: 3, // all three from the start: no Plural popper buttons
+    // --info a, --danger an, --success some, as in Bruno Kart
+    colours: [['--info', '#2563eb', 0.38], ['--danger', '#c1462f', 0.38], ['--success', '#047857', 0.38]],
+    accuracy: 'Right word (a / an / some)',
+    // a two-word noun cracks at the space; the article sits with the first word
+    crack: (w, art) => ({ art, first: w.w.slice(0, w.h - 1), rest: w.w.slice(w.h) }),
+  },
 });

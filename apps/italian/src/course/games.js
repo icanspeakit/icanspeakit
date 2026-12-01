@@ -54,4 +54,18 @@ export default defineGames({
     example: 'la casa',
     plain: (s) => s.toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/\p{M}/gu, '').replace(/\u0001/g, 'ñ'),
   },
+  // Hamstis Nussnacht (nussnacht/main.js, render.js, input.js; the radar is in src/lib/nussnacht/sim.js).
+  nussnacht: {
+    arts: ['il', 'lo', 'la', "l'", 'i', 'gli', 'le'],
+    artsBase: 4, // i, gli and le come with the Plural popper
+    // --info il, --success lo, --danger la, --warning l'; i, gli, le paler shades of il, lo, la
+    colours: [
+      ['--info', '#2563eb', 0.38], ['--success', '#2e9a62', 0.38], ['--danger', '#c1462f', 0.38], ['--warning', '#d98a0b', 0.38],
+      ['--info', '#2563eb', 0.72], ['--success', '#2e9a62', 0.72], ['--danger', '#c1462f', 0.72],
+    ],
+    // "l'" sits against the noun: l'amico, not "l' amico".
+    withArt: (art, w) => `${art}${art.endsWith("'") ? '' : ' '}${w}`,
+    split: '{art}{first} | {rest}',
+    crack: (w, art) => ({ art: art + (art.endsWith("'") ? '' : ' '), first: w.w.slice(0, w.h), rest: w.w.slice(w.h) }),
+  },
 });

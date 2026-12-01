@@ -17,6 +17,21 @@
  * @property {SatzregenConfig} satzregen  Sentence Rain (satzregen/game.js)
  * @property {ImpostorConfig} impostor  Bruno sucht den Hochstapler (hochstapler/host.js, party.js; extract-games-articles)
  * @property {DiktatConfig} [diktat]   the articles dictation (artikelDiktat.js; English keeps its own older copy)
+ * @property {NussnachtConfig} nussnacht  Hamstis Nussnacht (nussnacht/main.js, render.js, input.js). The simulation's
+ *                                     language rules (radar, article buckets) are in each app's src/lib/nussnacht/sim.js,
+ *                                     which plain Node loads (createNussnachtSim in nussnacht/sim.js)
+ */
+
+/**
+ * @typedef {object} NussnachtConfig
+ * @property {string[]} arts           the article buttons, in order (the same list as src/lib/nussnacht/woerter.js ARTS)
+ * @property {number} artsBase         how many show before the Plural popper (the rest come with it; all = none hidden)
+ * @property {Array<[string, string, number]>} colours  one per button: [CSS token, fallback, how far toward white]
+ * @property {string} [accuracy]       the end card's accuracy label (default "Right article")
+ * @property {string} [split]          the cracked compound's popup ("{art} {first} | {rest}")
+ * @property {(w: any, art: string) => { art: string, first: string, rest: string }} [crack]  the popup's parts
+ *                                     (default: the article, the word up to its seam `h`, the rest)
+ * @property {(art: string, w: string) => string} [withArt]  a boss word with its article (default "art w")
  */
 
 /**
@@ -140,6 +155,12 @@ export function defineGames(config) {
   }
   for (const k of ["words", "join"]) if (!str(config?.impostor?.[k])) problems.push(`impostor.${k}: missing`);
   if (typeof config?.impostor?.bareLemma !== "function") problems.push("impostor.bareLemma: missing");
+  const nn = config?.nussnacht;
+  if (!Array.isArray(nn?.arts) || !nn.arts.length) problems.push("nussnacht.arts: missing");
+  else {
+    if (!Number.isInteger(nn.artsBase) || nn.artsBase < 1 || nn.artsBase > nn.arts.length) problems.push("nussnacht.artsBase: 1 to arts.length");
+    if (!Array.isArray(nn.colours) || nn.colours.length !== nn.arts.length) problems.push("nussnacht.colours: one per article");
+  }
   if (config?.diktat) {
     const d = config.diktat;
     if (!str(d.lang) || !str(d.example)) problems.push("diktat.lang/example: missing");

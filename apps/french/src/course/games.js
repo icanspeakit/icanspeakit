@@ -64,4 +64,13 @@ export default defineGames({
     // What counts as the same text: lower case, curly apostrophe as straight, oe typed for œ.
     same: (s) => s.toLowerCase().replace(/[’`´]/g, "'").replace(/œ/g, 'oe').replace(/æ/g, 'ae'),
   },
+  // Hamstis Nussnacht (nussnacht/main.js, render.js, input.js; the radar is in src/lib/nussnacht/sim.js).
+  nussnacht: {
+    arts: ['le', 'la', 'un', 'une'],
+    artsBase: 2, // un and une come with the L' popper (upgrade id "plural")
+    // --info le, --danger la; un and une paler shades of the same two
+    colours: [['--info', '#2563eb', 0.38], ['--danger', '#c1462f', 0.38], ['--info', '#2563eb', 0.72], ['--danger', '#c1462f', 0.72]],
+    // a compound cracks at its hyphen: the verb and the noun it is made of
+    crack: (w, art) => ({ art, first: w.w.slice(0, w.h), rest: w.w.slice(w.h).replace(/^-/, '') }),
+  },
 });

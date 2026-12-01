@@ -54,4 +54,13 @@ export default defineGames({
     // Without accents and the cedilla (ç → c): only to tell an accent slip from a spelling mistake.
     plain: (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''),
   },
+  // Hamstis Nussnacht (nussnacht/main.js, render.js, input.js; the radar is in src/lib/nussnacht/sim.js).
+  nussnacht: {
+    arts: ['o', 'a', 'os', 'as'],
+    artsBase: 2, // os and as come with the Plural popper
+    colours: [['--info', '#2563eb', 0.38], ['--danger', '#c1462f', 0.38], ['--info', '#2563eb', 0.72], ['--danger', '#c1462f', 0.72]],
+    // o guarda + chuva: the hyphen is the seam, dropped in the popup
+    split: '{art} {first} + {rest}',
+    crack: (w, art) => ({ art, first: w.w.slice(0, w.h).replace(/-$/, ''), rest: w.w.slice(w.h) }),
+  },
 });

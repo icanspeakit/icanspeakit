@@ -52,4 +52,11 @@ export default defineGames({
     // Without accents and ü, but ñ stays a letter of its own.
     plain: (s) => s.toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/\p{M}/gu, '').replace(/\u0001/g, 'ñ'),
   },
+  // Hamstis Nussnacht (nussnacht/main.js, render.js, input.js; the radar is in src/lib/nussnacht/sim.js).
+  nussnacht: {
+    arts: ['el', 'la', 'los', 'las'],
+    artsBase: 2, // los and las come with the Plural popper
+    // --info el, --danger la; los and las paler shades of the same two
+    colours: [['--info', '#2563eb', 0.38], ['--danger', '#c1462f', 0.38], ['--info', '#2563eb', 0.72], ['--danger', '#c1462f', 0.72]],
+  },
 });
