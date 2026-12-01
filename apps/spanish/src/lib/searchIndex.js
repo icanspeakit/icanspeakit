@@ -25,6 +25,8 @@ import { verbs as verbTables, verbHref } from "./verbtabellen.js";
 import { fehlerPairs } from "./typischeFehler.js";
 import { nachschlagenEntries } from "./nachschlagenIndex.js";
 import { GAMES_HUB, GAME_TAGS, soloGames } from "./gamesCatalog.js";
+import { publicSheets } from "./partneruebungen/index.js";
+import { FORMAT_NAMES } from "./partneruebungen/schema.js";
 import starkSchwach from "../data/nachschlagen/starke-schwache-verben.json";
 import trennbar from "../data/nachschlagen/trennbare-verben.json";
 import verbPraep from "../data/nachschlagen/verben-mit-praepositionen.json";
@@ -38,7 +40,7 @@ export const { WORD_COLUMNS, buildSearchIndex } = createSearchIndex({
   grammarCatalog, subtitles, refPath, itemPath, tools, exams, all, LEVELS, lernsets, lernsetCards,
   kultur, kulturInsider, KULTUR_KEYWORDS, lernsetKeywords, redemittel, seitenSuche, zitate,
   RW_LIVE, rwEintraege, rwHref, praepTrainer, conjugationTrainer, verbTables, verbHref, fehlerPairs,
-  nachschlagenEntries, GAMES_HUB, GAME_TAGS, soloGames,
+  nachschlagenEntries, GAMES_HUB, GAME_TAGS, soloGames, publicSheets, FORMAT_NAMES,
   refLists: { "starke-schwache-verben": starkSchwach, "trennbare-verben": trennbar, "verben-mit-praepositionen": verbPraep },
   ...searchData,
 });

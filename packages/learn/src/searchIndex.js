@@ -37,6 +37,11 @@
 //   vocabularyPath    the vocabulary section ("/vocabulario"): words and sets link below it
 //   verbPreview(v), verbForms(v)  a verb table's preview line and its "|"-joined forms
 //   quotesHub         the Zitat-des-Tages hub's path, found by its authors
+//   partnerSheets     { path, k }: where the partner and group worksheets live (<path>/<id>),
+//                     and the course's own words for them ("parejas", "binômes")
+//
+// One entry per URL: a second topic (or page) for the same address is dropped and its search
+// words go to the first one; a page that already is a topic stays out of the pages list.
 
 /** Word rows: [lemma, gender, plural, en, level, href, pos]. */
 export const WORD_COLUMNS = ["lemma", "gender", "plural", "en", "level", "href", "pos"];
@@ -50,9 +55,9 @@ export function createSearchIndex(src) {
     grammarCatalog, subtitles, refPath, itemPath, tools, exams, all, LEVELS, lernsets, lernsetCards,
     kultur, kulturInsider, KULTUR_KEYWORDS, lernsetKeywords, redemittel, seitenSuche, zitate,
     RW_LIVE, rwEintraege, rwHref, praepTrainer, conjugationTrainer, verbTables, verbHref, fehlerPairs,
-    nachschlagenEntries, GAMES_HUB, GAME_TAGS, soloGames, refLists,
+    nachschlagenEntries, GAMES_HUB, GAME_TAGS, soloGames, refLists, publicSheets, FORMAT_NAMES,
     keywords: KEYWORDS, extraTopics, conjugationPath, praep, kulturConfig, kulturInsiderConfig,
-    pages: pageRows, vocabularyPath, verbPreview, verbForms, quotesHub,
+    pages: pageRows, vocabularyPath, verbPreview, verbForms, quotesHub, partnerSheets,
   } = src;
 
   // A Landeskunde topic's search words: its keywords (kulturKeywords.js), its eyebrow
@@ -80,6 +85,25 @@ export function createSearchIndex(src) {
     h: itemPath(c.path, k.id),
     c: "kultur",
   }));
+
+  // One entry per URL: a second entry for the same page is dropped, its search words go to the
+  // first, so nothing stops being found. Entries whose page is in `taken` (the topics, when the
+  // pages are filtered) are dropped the same way. Rows are copied before their words grow.
+  function uniqueByHref(list, taken = []) {
+    const byHref = new Map(taken.map((e) => [e.h, e]));
+    const out = [];
+    for (const entry of list) {
+      const keep = byHref.get(entry.h);
+      if (keep) {
+        keep.k = [keep.k, entry.t, entry.k].filter(Boolean).join(" ");
+        continue;
+      }
+      const copy = { ...entry };
+      byHref.set(copy.h, copy);
+      out.push(copy);
+    }
+    return out;
+  }
 
   // A row of the course's page list, or the block it marks.
   function pushPageRow(pages, row) {
@@ -141,7 +165,7 @@ export function createSearchIndex(src) {
         s: praep.s,
         k: praep.k,
         l: p.id.slice(0, 2).toUpperCase(),
-        h: praep.h,
+        h: `${praep.h}?pack=${p.id}`, // opens this pack, not the page's A1 mix
         c: "praep",
       })),
       ...kulturRows(kultur, kulturConfig),
@@ -226,6 +250,22 @@ export function createSearchIndex(src) {
       });
     }
 
+    // Partner and group worksheets: every checked sheet (drafts stay out, their pages are
+    // noindex), found by title, theme, grammar and "partner"/"group".
+    for (const s of publicSheets()) {
+      const group = s.modus === "gruppe";
+      pages.push({
+        t: `${s.titel} – ${group ? "group exercise" : "partner exercise"} ${s.niveau}`,
+        s: String(s.untertitel ?? "").replace(/[*_]/g, ""),
+        h: `${partnerSheets.path}/${s.id}`,
+        k: [
+          group ? "group groups group work group exercise" : "partner partners pair pairs pair work partner exercise",
+          partnerSheets.k ?? "", "worksheet worksheets teachers classroom print",
+          FORMAT_NAMES[s.format] ?? "", s.thema ?? "", ...(s.grammatik ?? []), s.niveau,
+        ].join(" ").toLowerCase(),
+      });
+    }
+
     // Pages without a data source of their own (sucheSeiten.mjs reads them from the built
     // site): Berufe, Fertigkeiten, Prüfungen, Wortgeschichten, Spiele … Only those not indexed above.
     const have = new Set(pages.map((p) => p.h));
@@ -233,7 +273,8 @@ export function createSearchIndex(src) {
     // Zitat des Tages: found by every author, not by its 366 single quotes.
     const zitatHub = pages.find((p) => p.h === quotesHub);
     if (zitatHub) zitatHub.k = `${zitatHub.k ?? ""} zitat zitate ${Object.values(zitate.authors).map((a) => a.name).join(" ")}`.toLowerCase();
-    return { topics, pages, words, verbs, sets, refs };
+    const uniqueTopics = uniqueByHref(topics);
+    return { topics: uniqueTopics, pages: uniqueByHref(pages, uniqueTopics), words, verbs, sets, refs };
   }
 
   return { WORD_COLUMNS, buildSearchIndex };

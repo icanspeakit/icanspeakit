@@ -5,6 +5,13 @@
 // The little words of a longer verb form a search is not matched by: none here.
 export const verbFormStopwords = null;
 
+// The teacher section's pages: the search lists them apart, as teacher tools.
+export const searchToolPaths = /^\/teachers\//;
+
+// Joining words of the course language the search skips between two others, besides the
+// engine's English and German ones.
+export const searchFillers = [];
+
 // The sitemap pages build-suche-seiten leaves out besides the entry pages: print versions,
 // worksheets, single quotes, the word-stories review pages and the legal pages.
 export const sucheSeitenSkip = [

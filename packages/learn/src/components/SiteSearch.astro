@@ -8,10 +8,14 @@
 // Opens on the lens, on "/" and on Ctrl/⌘+K. Arrow keys move through the results, Enter
 // follows the highlighted one.
 //
+// Sections: grammar (topics and preposition packs) first when it is what was asked for
+// (grammarLeads), teacher tools apart from the exercises, and never the same link twice.
+//
 // Shared engine (@icanspeak/learn). The course's part: its stylesheet (imported by the stub
 // at src/components/SiteSearch.astro, so it keeps its place in the cascade), the little words
-// a verb form is not found by (`verbFormStopwords` in src/course/search.js), `brand.pillLang`
-// on the verb preview. English's switches: `features.searchNoBase` (result links without the
+// a verb form is not found by (`verbFormStopwords` in src/course/search.js), the paths of the
+// teacher tools and the course's joining words (`searchToolPaths`, `searchFillers` there),
+// `brand.pillLang` on the verb preview. English's switches: `features.searchNoBase` (result links without the
 // base path) and `features.searchFork` (lang="de" on the verb preview and the reference rows).
 ---
 <dialog class="ss" id="site-search" aria-label="Suchen" data-i18n-attr="aria-label:nav.search">
@@ -46,8 +50,10 @@
     {/* Strings the script needs at render time. Hidden spans rather than a JS table so the
         i18n pass translates them with everything else. */}
     <div hidden>
+      <span data-ss-str="grammar" data-i18n="nav.subject.grammatik">Grammatik</span>
       <span data-ss-str="topics" data-i18n="search.topics">Themen</span>
       <span data-ss-str="pages" data-i18n="search.pages">Übungen & Prüfungen</span>
+      <span data-ss-str="tools" data-i18n="search.tools">Lehrerwerkzeuge</span>
       <span data-ss-str="words" data-i18n="search.words">Wörter</span>
       <span data-ss-str="sets" data-i18n="search.sets">Vokabelsets</span>
       <span data-ss-str="verbs" data-i18n="search.verbs">Verbtabelle</span>
@@ -62,7 +68,7 @@
 <script>
   import course from "virtual:icanspeak/course";
   import { withBase } from "virtual:icanspeak/app/lib/paths.js";
-  import { verbFormStopwords } from "virtual:icanspeak/app/course/search.js";
+  import { verbFormStopwords, searchToolPaths, searchFillers } from "virtual:icanspeak/app/course/search.js";
 
   const NO_BASE = !!course.features?.searchNoBase;
   const FORK = !!course.features?.searchFork;
@@ -97,11 +103,18 @@
       .replace(/\s+/g, " ")
       .trim();
 
+  // A joining word between two others carries nothing: "als und wenn" means the same as "als
+  // wenn", "ser o estar" the same as "ser estar". At either end it stays (French "où").
+  const FILLERS = new Set(["und", "oder", "and", "or", "vs", "versus", ...searchFillers]);
+  const core = (s) => s.split(" ").filter((w, i, all) => i === 0 || i === all.length - 1 || !FILLERS.has(w)).join(" ");
+
   function prepare({ topics, pages, words, verbs = [], sets = [], refs = [] }) {
     // The name and keywords are what a topic is about; the subtitle only mentions things.
     const withHay = (e) => ({ ...e, n: norm(e.t), hay: norm(`${e.t} ${e.k}`), sub: norm(e.s) });
     return {
-      topics: topics.map(withHay),
+      // Grammar (topics and preposition packs) is its own section; "Topics" is the rest.
+      grammar: topics.filter((e) => e.c !== "kultur").map(withHay),
+      topics: topics.filter((e) => e.c === "kultur").map(withHay),
       pages: pages.map(withHay),
       words: words.map(([lemma, gender, plural, en, level, href, pos]) => ({
         lemma, gender, plural, en, level, href, pos,
@@ -135,14 +148,14 @@
     }
     if (e.n === q) return 100;
     if (e.n.startsWith(q)) return 90;
-    if (e.n.includes(q)) return 75;
     // Several words typed as they stand in the name or keywords („Frau oder Mann“,
     // „Frau Mann“ for „Frau-Mann-Wörterbuch“) beat entries that only hold them apart.
     if (tokens.length > 1) {
-      const phrase = q.replace(/-/g, " ");
-      if (e.n.replace(/-/g, " ").includes(phrase)) return 85;
-      if (e.hay.replace(/-/g, " ").includes(phrase)) return 80;
+      const phrase = tokens.join(" ").replace(/-/g, " ");
+      if (core(e.n.replace(/-/g, " ")).includes(phrase)) return 85;
+      if (core(e.hay.replace(/-/g, " ")).includes(phrase)) return 80;
     }
+    if (e.n.includes(q)) return 75;
     if (e.hay.split(" ").some((w) => w.startsWith(tokens[0]))) return 50;
     return 30;
   }
@@ -172,17 +185,23 @@
     return s ? s - LEVEL_ORDER.indexOf(w.level) * 0.5 : 0;
   }
 
+  // Teacher tools (live quiz, surveys, worksheets …) are not exercises: own section.
+  const isTool = (e) => searchToolPaths.test(e.h);
+
   function search(raw) {
     const q = norm(raw);
     if (q.length < 2) return null;
-    const tokens = q.split(" ");
+    const tokens = core(q).split(" ");
     // "der Tisch" is how a German noun is said; the article narrows nothing for a word match.
     const wq = q.replace(/^(der|die|das|ein|eine) (?=\S)/, "");
     const rank = (list, fn, max) =>
       list.map((e) => [fn(e), e]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).slice(0, max);
     return {
+      q,
+      grammar: rank(index.grammar, (e) => scoreEntry(e, q, tokens), 6),
       topics: rank(index.topics, (e) => scoreEntry(e, q, tokens), 6),
-      pages: rank(index.pages, (e) => scoreEntry(e, q, tokens), 3),
+      pages: rank(index.pages.filter((e) => !isTool(e)), (e) => scoreEntry(e, q, tokens), 3),
+      tools: rank(index.pages.filter(isTool), (e) => scoreEntry(e, q, tokens), 3),
       sets: rank(index.sets, (e) => scoreSet(e, q, tokens), 6),
       words: rank(index.words, (w) => scoreWord(w, wq), 12),
       // Only an exact verb or form: a table is an answer, not a suggestion list.
@@ -198,6 +217,21 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const lvl = (l) => (l ? `<span class="ss-level">${esc(l)}</span>` : "");
 
+  // Grammar has first priority: its section leads on any real hit, with two exceptions for a
+  // typed word that is itself the answer. A noun, verb or theme ("table", "sport") stays on
+  // top unless the topic is called that: a topic's keywords may just use it as an example. Any
+  // other exact word leads with grammar only if a topic names it, not if it merely sits among
+  // the keywords.
+  function grammarLeads(r) {
+    const top = r.grammar[0]?.[0] ?? 0;
+    if (top < 50) return false;
+    if (top >= 80) return true;
+    const word = r.words[0];
+    const exact = (word?.[0] ?? 0) >= 85;
+    if (r.verbs.length || (r.sets[0]?.[0] ?? 0) >= 101 || (exact && ["noun", "verb"].includes(word[1].pos))) return false;
+    return !exact || r.grammar.some(([, e]) => e.n.split(/[\s-]/).includes(r.q));
+  }
+
   function render() {
     const raw = input.value;
     if (norm(raw).length < 2) {
@@ -210,15 +244,18 @@
       return;
     }
     const r = search(raw);
-    // Sections come in the order of their best hit, so "Tisch" leads with the word and
-    // "Perfekt" with the topic. Pages always go last: they are the fallback.
+    // Sections come in the order of their best hit, so "table" leads with the word. Grammar
+    // goes first when it leads (grammarLeads). Tools and pages go last: they are the fallback.
     const best = (list) => list[0]?.[0] ?? 0;
     const groups = [];
     const topics = r.topics.map(([, e]) => e);
     const words = r.words.map(([, w]) => w);
+    if (r.grammar.length)
+      groups.push([grammarLeads(r) ? 1000 : best(r.grammar), section("grammar", r.grammar.map(([, e]) =>
+        row(e.h, `<span class="ss-title">${esc(e.t)}</span>${e.s && e.c !== "grammatik" ? `<span class="ss-sub">${esc(e.s)}</span>` : ""}`, lvl(e.l))))]);
     if (topics.length)
       groups.push([best(r.topics), section("topics", topics.map((e) =>
-        row(e.h, `<span class="ss-title">${esc(e.t)}</span>${e.s && e.c !== "grammatik" ? `<span class="ss-sub">${esc(e.s)}</span>` : ""}`, lvl(e.l))))]);
+        row(e.h, `<span class="ss-title">${esc(e.t)}</span>${e.s ? `<span class="ss-sub">${esc(e.s)}</span>` : ""}`, lvl(e.l))))]);
     if (r.sets.length)
       groups.push([best(r.sets), section("sets", r.sets.map(([, e]) =>
         row(e.h, `<span class="ss-title">${esc(e.t)}</span>`, lvl(e.l))))]);
@@ -235,10 +272,20 @@
       row(e.href, `<span class="ss-title"${REF_LANG}>${esc(e.label)}</span>${e.sub ? `<span class="ss-sub"${REF_LANG}>${esc(e.sub)}</span>` : ""}`, ""));
     if (refRows.length)
       groups.push([best(r.refs), section("refs", refRows)]);
+    if (r.tools.length)
+      groups.push([-1, section("tools", r.tools.map(([, e]) =>
+        row(e.h, `<span class="ss-title">${esc(e.t)}</span>${e.s ? `<span class="ss-sub">${esc(e.s)}</span>` : ""}`, "")))]);
     if (r.pages.length)
       groups.push([-1, section("pages", r.pages.map(([, e]) => row(e.h, `<span class="ss-title">${esc(e.t)}</span>`, "")))]);
     groups.sort((a, b) => b[0] - a[0]);
     results.innerHTML = groups.length ? groups.map(([, html]) => html).join("") : `<p class="ss-hint">${esc(str("none"))}</p>`;
+    // Never the same link twice, whichever sections it came from: the first (best) one stays.
+    const seen = new Set();
+    for (const a of results.querySelectorAll(".ss-row")) {
+      const h = a.getAttribute("href");
+      if (seen.has(h)) a.remove(); else seen.add(h);
+    }
+    for (const group of results.querySelectorAll(".ss-group")) if (!group.querySelector(".ss-row")) group.remove();
     active = -1;
   }
 

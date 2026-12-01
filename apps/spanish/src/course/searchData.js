@@ -116,6 +116,9 @@ export const praep = { s: "Prepositions", k: "präpositionen prepositions", h: "
 export const kulturConfig = { s: "Kultur", base: "culture cultura spain españa", path: "/cultura" };
 export const kulturInsiderConfig = { s: "Spain from the inside", base: "culture spain from the inside insider cultura españa", path: "/cultura/por-dentro" };
 
+// The partner and group worksheets: their path and the course's own words for them.
+export const partnerSheets = { path: "/profesores/fichas/parejas", k: "parejas grupos fichas" };
+
 // The page rows, in order (generated blocks marked with `$`, see the engine).
 export const pages = [
   // Typische Fehler (/gramatica/errores-comunes) is a Nachschlagewerk page, not a catalog

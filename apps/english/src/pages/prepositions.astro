@@ -273,6 +273,9 @@ const overview = {
     const wanted = (new URLSearchParams(location.search).get("niveau") || "").toUpperCase();
     let level = LEVELS.includes(wanted) ? wanted : "A1";
     let current: { kind: "weiter" | "pack"; id: string | null } = { kind: "weiter", id: null };
+    // ?pack=<id> (the nav search) opens that pack instead of the level's mix.
+    const asked = byPack.get(new URLSearchParams(location.search).get("pack") ?? "");
+    if (asked) { level = asked.level; current = { kind: "pack", id: asked.id }; }
     let mode = "fokus";
     let practice: any = null;
 
