@@ -57,7 +57,7 @@ ALREADY = icanspeakit has it. status: open | done | blocked | needs-edgar | -
 | port-dice-tools | dice tool + dice speaking game | df63ba22, 490c14c6, 000f50ed, e2f30ecb, 561c5ab8, a9e9b5bf, 3f95cfb8 | ADAPT | open | | dice = PORT; speaking board topics need English prompts; breakout rooms after |
 | port-lernzaehler | anonymous practice counter + own time + badge | 76b341aa, 8e5137d2, fc5a8650, 22c2a892, 853a7715 | PORT | open | | needs migrations lern_zaehler + lern_tage → write files, needs-edgar to apply; thresholds before numbers show |
 | port-group-games | class games: Pictionary, job guessing, explain/domino online | ecaea4ee, fb1d8ae1, a53a2e02, 4441d1dc, 48d737e1, f3d93ff1, e79ef042, e7957721, dcde4a8a | ADAPT | open | | engines PORT, word pools English; one game per run |
-| port-gruppenplakat-bilderkiste | group poster + picture box (live) | 03ee0271, 721faeea, da422281 | PORT | open | | Realtime only |
+| port-gruppenplakat-bilderkiste | group poster + picture box (live) | 03ee0271, 721faeea, da422281 | PORT | done | e3da879a | Realtime only; built once in packages/classroom (plakat/, bilderkiste/); strokes without perfect-freehand; live PIN page finds both |
 | port-search-ux | search: dedupe, sections, partner exercises | cd743c80, 7ff12711, 442fc59a, 38da6d96 | PORT | open | | |
 | port-brief-zeilen | "In short" subtitles as lines | 2807a6a2 | PORT | open | | |
 | port-hub-photos | hub photos whole, faces on top | c559cb4d, f05b909a, 5ddc1090 | PORT | open | | |
