@@ -16,6 +16,8 @@ export default defineGames({
     printCurrentPath: true,
     impostorNoBase: true,
     impostorLangDe: true,
+    sprintCurrentPath: true,
+    sprintLoginLegacy: true,
   },
   print: {
     collation: 'en',
@@ -67,5 +69,17 @@ export default defineGames({
     accuracy: 'Right word (a / an / some)',
     // a two-word noun cracks at the space; the article sits with the first word
     crack: (w, art) => ({ art, first: w.w.slice(0, w.h - 1), rest: w.w.slice(w.h) }),
+  },
+  // Article Sprint / Bruno Kart (artikelSprint/main.js, board, challenge, renderer, speak; the questions,
+  // the word lists and the glosses stay in src/lib/artikelSprint/). lang 'de' on the missed words is
+  // what the English copy had (a fork leftover); 'en' would be a one-line content fix.
+  sprint: {
+    page: '/games/countable-sprint',
+    board: 'leaderboard',
+    lang: 'de',
+    // A / AN / SOME take the three article hues.
+    boxColours: { A: 'der', AN: 'die', SOME: 'das' },
+    presentTense: /present simple/i,
+    needName: "What's your name? It goes on the leaderboard.",
   },
 });

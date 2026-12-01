@@ -73,4 +73,13 @@ export default defineGames({
     // a compound cracks at its hyphen: the verb and the noun it is made of
     crack: (w, art) => ({ art, first: w.w.slice(0, w.h), rest: w.w.slice(w.h).replace(/^-/, '') }),
   },
+  // Article Sprint / Bruno Kart (artikelSprint/main.js, board, challenge, renderer, speak; the questions,
+  // the word lists and the glosses stay in src/lib/artikelSprint/).
+  sprint: {
+    page: '/jeux/sprint-des-genres',
+    board: 'classement',
+    lang: 'fr',
+    // LE and UN blue, LA and UNE red; the trap boxes (L', LES, DES) say nothing about the gender.
+    boxColours: { LE: 'der', UN: 'der', LA: 'die', UNE: 'die' },
+  },
 });

@@ -17,9 +17,22 @@
  * @property {SatzregenConfig} satzregen  Sentence Rain (satzregen/game.js)
  * @property {ImpostorConfig} impostor  Bruno sucht den Hochstapler (hochstapler/host.js, party.js; extract-games-articles)
  * @property {DiktatConfig} [diktat]   the articles dictation (artikelDiktat.js; English keeps its own older copy)
+ * @property {SprintConfig} sprint    Article Sprint / Bruno Kart (artikelSprint/main.js, board, challenge, renderer,
+ *                                     speak). Its questions, word lists and glosses stay in each app's src/lib/artikelSprint/
  * @property {NussnachtConfig} nussnacht  Hamstis Nussnacht (nussnacht/main.js, render.js, input.js). The simulation's
  *                                     language rules (radar, article buckets) are in each app's src/lib/nussnacht/sim.js,
  *                                     which plain Node loads (createNussnachtSim in nussnacht/sim.js)
+ */
+
+/**
+ * @typedef {object} SprintConfig
+ * @property {string} page             the game's path under the base (also the folder of woerter-<level>.json)
+ * @property {string} board            the leaderboard fragment ("clasificacion")
+ * @property {string} lang             the lang attribute of the missed words on the end card
+ * @property {Record<string, string>} boxColours  box label (upper case) → theme key der/die/das (blue/red/green);
+ *                                     anything else is the neutral trap colour
+ * @property {RegExp} [presentTense]   tense names that count as "praesens" for the progress page (English)
+ * @property {string} [needName]       the fallback text of sprint.room.needName (default the German one)
  */
 
 /**
@@ -84,6 +97,10 @@
  * @property {boolean} [impostorNoBase] Impostor: the class-mode join link, the pictures and avatars of view.js and
  *                                     the rescue pictures without the base path, "close" goes to currentPath()
  *                                     (latent base-path bugs). English.
+ * @property {boolean} [sprintCurrentPath] Article Sprint: the room and duel links with currentPath() (without the base)
+ *                                     instead of location.pathname (latent bugs). English.
+ * @property {boolean} [sprintLoginLegacy] Article Sprint leaderboard: the sign-in link is "/anmelden", without the
+ *                                     base path (latent bugs). English. Off = withBase(sections.account).
  * @property {boolean} [impostorLangDe] Impostor: a German interface keeps "de" and gets no meaning line (the other
  *                                     courses show German users the English meaning). English.
  */
@@ -155,6 +172,8 @@ export function defineGames(config) {
   }
   for (const k of ["words", "join"]) if (!str(config?.impostor?.[k])) problems.push(`impostor.${k}: missing`);
   if (typeof config?.impostor?.bareLemma !== "function") problems.push("impostor.bareLemma: missing");
+  for (const k of ["page", "board", "lang"]) if (!str(config?.sprint?.[k])) problems.push(`sprint.${k}: missing`);
+  if (!config?.sprint?.boxColours) problems.push("sprint.boxColours: missing");
   const nn = config?.nussnacht;
   if (!Array.isArray(nn?.arts) || !nn.arts.length) problems.push("nussnacht.arts: missing");
   else {

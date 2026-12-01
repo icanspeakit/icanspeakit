@@ -59,4 +59,13 @@ export default defineGames({
     // --info el, --danger la; los and las paler shades of the same two
     colours: [['--info', '#2563eb', 0.38], ['--danger', '#c1462f', 0.38], ['--info', '#2563eb', 0.72], ['--danger', '#c1462f', 0.72]],
   },
+  // Article Sprint / Bruno Kart (artikelSprint/main.js, board, challenge, renderer, speak; the questions,
+  // the word lists and the glosses stay in src/lib/artikelSprint/).
+  sprint: {
+    page: '/juegos/sprint-de-genero',
+    board: 'clasificacion',
+    lang: 'es',
+    // "el agua" shows EL in blue: the box is the article.
+    boxColours: { EL: 'der', LOS: 'der', LA: 'die', LAS: 'die' },
+  },
 });

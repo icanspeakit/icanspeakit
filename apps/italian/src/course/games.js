@@ -68,4 +68,13 @@ export default defineGames({
     split: '{art}{first} | {rest}',
     crack: (w, art) => ({ art: art + (art.endsWith("'") ? '' : ' '), first: w.w.slice(0, w.h), rest: w.w.slice(w.h) }),
   },
+  // Article Sprint / Bruno Kart (artikelSprint/main.js, board, challenge, renderer, speak; the questions,
+  // the word lists and the glosses stay in src/lib/artikelSprint/).
+  sprint: {
+    page: '/giochi/sprint-degli-articoli',
+    board: 'classifica',
+    lang: 'it',
+    // "l'amico" shows L' in green: the box is the article, the gender hides.
+    boxColours: { IL: 'der', I: 'der', LO: 'der', GLI: 'der', LA: 'die', LE: 'die', "L'": 'das' },
+  },
 });

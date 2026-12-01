@@ -63,4 +63,13 @@ export default defineGames({
     split: '{art} {first} + {rest}',
     crack: (w, art) => ({ art, first: w.w.slice(0, w.h).replace(/-$/, ''), rest: w.w.slice(w.h) }),
   },
+  // Article Sprint / Bruno Kart (artikelSprint/main.js, board, challenge, renderer, speak; the questions,
+  // the word lists and the glosses stay in src/lib/artikelSprint/).
+  sprint: {
+    page: '/jogos/sprint-dos-generos',
+    board: 'classificacao',
+    lang: 'pt-PT',
+    // UM (the five-lane decoy) stays neutral.
+    boxColours: { O: 'der', OS: 'der', A: 'die', AS: 'die' },
+  },
 });
