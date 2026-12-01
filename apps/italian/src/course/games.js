@@ -77,4 +77,15 @@ export default defineGames({
     // "l'amico" shows L' in green: the box is the article, the gender hides.
     boxColours: { IL: 'der', I: 'der', LO: 'der', GLI: 'der', LA: 'die', LE: 'die', "L'": 'das' },
   },
+  // The story games (lindenau, knigge, buergeramt; extract-games-story). The texts stay in
+  // src/lib/lindenau/{quests,story}.js, src/lib/knigge/scenes.js and src/lib/buergeramt/.
+  story: {
+    town: 'Casalbruno',
+    lang: 'it',
+    metroSign: 'M',
+    punct: /[.,!?;:“”"«»()–]/g,
+    capital: /^[A-ZÀÈÉÌÒÙ][a-zàèéìòù]+$/,
+  },
+  // Bruno at the desk (/giochi/questura). "sportello…" cases send the customer to another desk too.
+  frontDesk: { today: 'Oggi', faxHead: 'FAX · 07:52 · Pagina 1/1', blue: 'blu', rejectKey: 'd', neutral: ['derivar', 'sportello'] },
 });

@@ -18,6 +18,7 @@ export default defineGames({
     impostorLangDe: true,
     sprintCurrentPath: true,
     sprintLoginLegacy: true,
+    kniggeLegacy: true,
   },
   print: {
     collation: 'en',
@@ -81,5 +82,17 @@ export default defineGames({
     boxColours: { A: 'der', AN: 'die', SOME: 'das' },
     presentTense: /present simple/i,
     needName: "What's your name? It goes on the leaderboard.",
+  },
+  // The story games (lindenau, knigge; extract-games-story). The texts stay in
+  // src/lib/lindenau/{quests,story}.js and src/lib/knigge/scenes.js. English keeps its own older
+  // Front Desk (src/lib/buergeramt/), so it has no frontDesk key.
+  story: {
+    town: 'Brambleford',
+    lang: 'en',
+    roleLang: null,
+    metroSign: 'U',
+    punct: /[.,!?;:“”"()–]/g,
+    capital: /^[A-Z][a-z]+$/,
+    notWords: ['Please'],
   },
 });

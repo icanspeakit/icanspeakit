@@ -7,7 +7,7 @@ import { defineGames } from '@icanspeak/games/config.js';
 import { isDefiniteDrillNoun, isDrillNoun, pluralArticle, withArticle } from './articles.js';
 
 export default defineGames({
-  features: { strictVoice: true, quakiLangEn: true },
+  features: { strictVoice: true, quakiLangEn: true, storyFrSpace: true },
   print: {
     collation: 'fr',
     dominoArticleLabel: 'le / la',
@@ -82,4 +82,16 @@ export default defineGames({
     // LE and UN blue, LA and UNE red; the trap boxes (L', LES, DES) say nothing about the gender.
     boxColours: { LE: 'der', UN: 'der', LA: 'die', UNE: 'die' },
   },
+  // The story games (lindenau, knigge, buergeramt; extract-games-story). The texts stay in
+  // src/lib/lindenau/{quests,story}.js, src/lib/knigge/scenes.js and src/lib/buergeramt/;
+  // features.storyFrSpace sets their lines with no-break spaces on screen.
+  story: {
+    town: 'Montbruno',
+    lang: 'fr',
+    metroSign: 'M',
+    punct: /[.,!?;:«»“”"()–]/g,
+    capital: /^[A-ZÀÂÇÉÈÊËÎÏÔÛÙÜŒ][a-zàâçéèêëîïôûùüÿœ]+$/,
+  },
+  // Bruno at the desk (/jeux/prefecture): stamps COMPLET (C) and INCOMPLET (I).
+  frontDesk: { today: 'Aujourd’hui', faxHead: 'PHOTOCOPIE · page 1/1', blue: 'bleu', rejectKey: 'i', neutral: ['derivar'] },
 });

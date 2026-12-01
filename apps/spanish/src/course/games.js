@@ -68,4 +68,15 @@ export default defineGames({
     // "el agua" shows EL in blue: the box is the article.
     boxColours: { EL: 'der', LOS: 'der', LA: 'die', LAS: 'die' },
   },
+  // The story games (lindenau, knigge, buergeramt; extract-games-story). The texts stay in
+  // src/lib/lindenau/{quests,story}.js, src/lib/knigge/scenes.js and src/lib/buergeramt/.
+  story: {
+    town: 'Villabruno',
+    lang: 'es',
+    metroSign: 'M',
+    punct: /[.,!?¿¡;:“”"()–]/g,
+    capital: /^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+$/,
+  },
+  // Bruno at the desk (/juegos/extranjeria).
+  frontDesk: { today: 'Hoy', faxHead: 'FAX · 07:52 · Página 1/1', blue: 'azul', rejectKey: 'd', neutral: ['derivar'] },
 });

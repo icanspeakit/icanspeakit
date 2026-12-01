@@ -22,6 +22,35 @@
  * @property {NussnachtConfig} nussnacht  Hamstis Nussnacht (nussnacht/main.js, render.js, input.js). The simulation's
  *                                     language rules (radar, article buckets) are in each app's src/lib/nussnacht/sim.js,
  *                                     which plain Node loads (createNussnachtSim in nussnacht/sim.js)
+ * @property {StoryConfig} story     the story games: the town game (lindenau/game.js, action.js; its quests and
+ *                                     story text stay in each app's src/lib/lindenau/quests.js, story.js), the
+ *                                     manners sim (knigge/game.js; scenes in src/lib/knigge/scenes.js) and the
+ *                                     office game (buergeramt/*) read its lang (extract-games-story)
+ * @property {FrontDeskConfig} [frontDesk]  Bruno at the desk (buergeramt/spiel.js, tisch.js; cases, rules, dates
+ *                                     and the UI strings stay in each app's src/lib/buergeramt/). English keeps
+ *                                     its own older Front Desk and has none
+ */
+
+/**
+ * @typedef {object} StoryConfig
+ * @property {string} town             the invented town's name (sign, "Welcome to …!" fallbacks)
+ * @property {string} lang             the lang attribute of the course-language lines ("es", "pt-PT")
+ * @property {string | null} [roleLang] the lang of a person's role and the missed line's place (default `lang`;
+ *                                     null = none, English)
+ * @property {string} [metroSign]      the letter on the town game's metro sign (default "M")
+ * @property {RegExp} punct            the punctuation stripped before a word counts as a name (a /g regex)
+ * @property {RegExp} capital          a capitalised word inside a sentence (a name the word list adds)
+ * @property {string[]} [notWords]     capitalised words that are not names (default none; English "Please")
+ */
+
+/**
+ * @typedef {object} FrontDeskConfig
+ * @property {string} today            the calendar's label on Regi's memo ("Hoy")
+ * @property {string} faxHead          the header line of a faxed paper
+ * @property {string} blue             the photo background value (`fondo`) drawn blue
+ * @property {string} rejectKey        the key of the sent-back stamp (C is always the complete one)
+ * @property {string[]} neutral        case-code prefixes whose "can't be fixed today" answer leaves the customer
+ *                                     neutral (sent on to another desk), not annoyed
  */
 
 /**
@@ -103,6 +132,12 @@
  *                                     base path (latent bugs). English. Off = withBase(sections.account).
  * @property {boolean} [impostorLangDe] Impostor: a German interface keeps "de" and gets no meaning line (the other
  *                                     courses show German users the English meaning). English.
+ * @property {boolean} [storyFrSpace] the story games set a course-language line for the screen with frSpace
+ *                                     (no-break space before ? ! : ; and inside « »). French.
+ * @property {boolean} [kniggeLegacy] the manners sim as the German fork had it: no lone 💡 Help row without an NPC
+ *                                     line, voice clips and "Find out more" without the base path (latent bugs), a
+ *                                     reaction spoken unless it is all one (stage direction), no lang on the end
+ *                                     card's tag. English.
  */
 
 /**
@@ -187,6 +222,15 @@ export function defineGames(config) {
     if (typeof d.plain !== "function") problems.push("diktat.plain: missing");
     if (d.elided && !Array.isArray(d.elidable)) problems.push("diktat.elidable: needed with elided");
   }
+  const st = config?.story;
+  for (const k of ["town", "lang"]) if (!str(st?.[k])) problems.push(`story.${k}: missing`);
+  if (!(st?.punct instanceof RegExp) || !st.punct.global) problems.push("story.punct: a /g regex");
+  if (!(st?.capital instanceof RegExp)) problems.push("story.capital: missing");
+  if (config?.frontDesk) {
+    const fd = config.frontDesk;
+    for (const k of ["today", "faxHead", "blue", "rejectKey"]) if (!str(fd[k])) problems.push(`frontDesk.${k}: missing`);
+    if (!Array.isArray(fd.neutral)) problems.push("frontDesk.neutral: missing");
+  }
   if (problems.length) throw new Error(`games config invalid:\n  ${problems.join("\n  ")}`);
   return Object.freeze({
     ...config,
@@ -194,6 +238,7 @@ export function defineGames(config) {
     print: Object.freeze({ ...config.print }),
     safari: Object.freeze({ b1Levels: ["B1", "B2"], inline: ["en"], voiceLang: "locale", ...config.safari }),
     satzregen: Object.freeze(withModes({ v2Sub: "Statements and questions", ...config.satzregen })),
+    story: Object.freeze({ metroSign: "M", notWords: [], ...st, roleLang: st.roleLang === undefined ? st.lang : st.roleLang }),
     impostor: Object.freeze({
       fold: (s) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase(),
       meaningLangs: ["en", "ar", "uk", "ru", "tr"],

@@ -72,4 +72,18 @@ export default defineGames({
     // UM (the five-lane decoy) stays neutral.
     boxColours: { O: 'der', OS: 'der', A: 'die', AS: 'die' },
   },
+  // The story games (lindenau, knigge, buergeramt; extract-games-story). The texts stay in
+  // src/lib/lindenau/{quests,story}.js, src/lib/knigge/scenes.js and src/lib/buergeramt/.
+  // punct and capital are the Spanish ones the Portuguese copy had (no ç, ã, õ, â, ê, ô): a clone
+  // leftover, kept as it was.
+  story: {
+    town: 'Vila Bruno',
+    lang: 'pt-PT',
+    metroSign: 'M',
+    punct: /[.,!?¿¡;:“”"()–]/g,
+    capital: /^[A-ZÁÉÍÓÚÑ][a-záéíóúñü]+$/,
+  },
+  // Bruno at the desk (/jogos/aima). today and faxHead are still the Spanish ones the copy had
+  // ("Hoy", "Página"): clone leftovers, kept as they were (Portuguese: "Hoje", "Página").
+  frontDesk: { today: 'Hoy', faxHead: 'FAX · 07:52 · Página 1/1', blue: 'azul', rejectKey: 'd', neutral: ['derivar'] },
 });
