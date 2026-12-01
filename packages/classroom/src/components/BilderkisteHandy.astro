@@ -1,0 +1,26 @@
+---
+// The picture box, the phone's page (port of deutschacademy src/pages/bilderkiste.astro): the
+// teacher's QR code leads here (paths.phone?pin=…), the live PIN page too. Shows the picture the
+// teacher shows now. No account, no server storage. Engine: ../bilderkiste/schueler.js (UI strings
+// bk.* in the app's public/i18n/*.json). The app's page (at its paths.phone) only renders this.
+import Layout from "virtual:icanspeak/app/layouts/Layout.astro";
+import SiteNav from "virtual:icanspeak/app/components/SiteNav.astro";
+import classroom from "virtual:icanspeak/app/course/classroom.js";
+import "virtual:icanspeak/app/styles/live-quiz.css";
+import "../styles/bilderkiste.css";
+---
+<Layout
+  title={`Your teacher's picture – ${classroom.siteTitle}`}
+  description="The picture your teacher is showing right now."
+  noindex
+>
+  <SiteNav />
+  <main class="lq" id="bkp-root">
+    <noscript>JavaScript is needed.</noscript>
+  </main>
+</Layout>
+
+<script>
+  import { mountBilderkistePhone } from "../bilderkiste/schueler.js";
+  mountBilderkistePhone(document.getElementById("bkp-root")!);
+</script>
