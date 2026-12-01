@@ -1,0 +1,23 @@
+---
+// Draw and guess, the phone's page body (port of deutschacademy /zeichnen-raten?pin=…), shared by
+// the five courses: the teacher's QR code leads here. Draw a word, or guess one. No account, no
+// server storage. Logic: schueler.js. Each course page wraps this in its Layout and passes its
+// word file (only the article list and the special letters reach the page).
+import "./zeichnen-raten.css";
+
+interface Props {
+  data: any;
+}
+const { data } = Astro.props;
+const payload = { sprache: data?.sprache ?? {} };
+---
+<main class="zrp" id="zrp-root">
+  <noscript><p data-i18n="zr.noscript">This game needs JavaScript.</p></noscript>
+</main>
+<script type="application/json" id="zrp-data" set:html={JSON.stringify(payload)}></script>
+<script>
+  import { mountHandy } from "./schueler.js";
+  const root = document.getElementById("zrp-root");
+  const data = JSON.parse(document.getElementById("zrp-data")?.textContent || "{}");
+  if (root) mountHandy(root, { data });
+</script>

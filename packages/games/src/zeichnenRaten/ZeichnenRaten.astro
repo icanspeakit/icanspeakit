@@ -1,0 +1,74 @@
+---
+// Draw and guess, the teacher's page body (port of deutschacademy /lehrkraefte/zeichnen-raten,
+// "Zeichnen und Raten"), shared by the five courses. Default: the free mode, an endless canvas
+// on the projector, the class shouts. With ?game the full game: one learner draws a secret word
+// on their phone, the drawing shows live here and on every phone, the others guess (typed or
+// shouted). A Realtime channel and nothing else: no table, no server storage. Logic: lehrkraft.js.
+//
+// Each course page wraps this in its Layout, passes its word file (src/data/zeichnen-raten.json,
+// see woerter.js; checked here, so a broken file stops the build) and `handy`, the phones' page
+// with the base. The page script there hands in the qrcode library. UI text: zr.* keys, English
+// in the markup.
+import { checkData } from "./woerter.js";
+import "./zeichnen-raten.css";
+
+interface Props {
+  data: any;
+  handy: string;
+}
+const { data, handy } = Astro.props;
+const problems = checkData(data);
+if (problems.length) throw new Error(`zeichnen-raten.json: ${problems.join("; ")}`);
+const mitArtikel = Object.keys(data?.sprache?.artikel ?? {}).length > 0;
+const payload = { sprache: data.sprache ?? {}, beispiel: data.beispiel ?? "", gruppen: data.gruppen };
+---
+<main class="zr" id="zr-root" data-handy={handy}>
+  <div class="zr-kopf">
+    <h1 class="zr-title" data-i18n="zr.title">Draw and guess</h1>
+    <button type="button" class="zr-info-knopf" aria-expanded="false" aria-controls="zr-info" data-zr-info>
+      <span aria-hidden="true">ⓘ</span> <span data-i18n="zr.info">How it works</span> <span class="zr-info-pfeil" aria-hidden="true">▾</span>
+    </button>
+  </div>
+  <div class="zr-intro" id="zr-info" hidden>
+    <div>
+      <p class="zr-intro-lead" data-i18n="zr.intro.lead">You draw a word on the screen, the class watches and shouts it out. Just start drawing: no sign-up, nothing is stored.</p>
+      <p class="zr-intro-tipp" data-i18n="zr.intro.tip">The canvas is endless: move it with ✋ Hand, the space bar or two fingers; zoom with Ctrl + mouse wheel or the buttons at the top right. ⛶ Zen shows only the canvas, full screen.</p>
+    </div>
+    <ol class="zr-intro-steps">
+      <li data-i18n="zr.step1">Think of a word and draw it.</li>
+      <li data-i18n="zr.step2">The class shouts: What is it?</li>
+      {mitArtikel
+        ? <li data-i18n="zr.step3">Solve it together: say the word with its article.</li>
+        : <li data-i18n="zr.step3plain">Solve it together: say the word out loud.</li>}
+    </ol>
+  </div>
+  <a class="zr-modus zr-modus--spiel" href="?game">
+    <span class="zr-modus-bild" aria-hidden="true">✏️📱</span>
+    <span><b data-i18n="zr.modeGame.title">With phones and points</b><small data-i18n="zr.modeGame.text">One learner draws a secret word on their phone, the drawing shows here and on every phone, the others guess. You choose the words, the time and the rounds.</small></span>
+  </a>
+  <a class="zr-modus zr-modus--frei" href="?">
+    <span class="zr-modus-bild" aria-hidden="true">🖍️</span>
+    <span><b data-i18n="zr.modeFree.title">Just draw on the screen</b><small data-i18n="zr.modeFree.text">An endless canvas for you, the class shouts. No phones.</small></span>
+  </a>
+  <noscript><p class="zr-card" data-i18n="zr.noscript">This game needs JavaScript.</p></noscript>
+</main>
+<script type="application/json" id="zr-data" set:html={JSON.stringify(payload)}></script>
+<script>
+  // "How it works": folds the explanation in and out; remembered on this device.
+  const knopf = document.querySelector<HTMLButtonElement>("[data-zr-info]");
+  const info = document.getElementById("zr-info");
+  const KEY = "isk-zr-info-open";
+  const setze = (offen: boolean) => {
+    if (!knopf || !info) return;
+    info.hidden = !offen;
+    knopf.setAttribute("aria-expanded", String(offen));
+  };
+  try { setze(localStorage.getItem(KEY) === "1"); } catch { /* private mode */ }
+  knopf?.addEventListener("click", () => {
+    const offen = knopf.getAttribute("aria-expanded") !== "true";
+    setze(offen);
+    try { localStorage.setItem(KEY, offen ? "1" : "0"); } catch { /* private mode */ }
+  });
+  // In the game the explanation of the free canvas is not needed.
+  if (new URLSearchParams(location.search).has("game")) { knopf?.remove(); info?.remove(); }
+</script>
