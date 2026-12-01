@@ -1,0 +1,24 @@
+---
+// A breakout-room game, the teacher's page body (port of deutschacademy
+// /lehrkraefte/spiele/erklaeren?klasse and /lehrkraefte/spiele/domino?klasse), shared by the five
+// courses. Each course page wraps this in its Layout and mounts it from its own script (it hands
+// in its qrcode library, as Draw and guess does):
+//   mountBreakout(root, { qr }) from ./mount.js, which reads the data attributes below.
+// Props: spiel, handy (the phones' page with the base), zurueck (href of the printable sheets),
+// beispiel (example own words for Explain the word, course language).
+import "../zeichnenRaten/zeichnen-raten.css";
+import "./breakout.css";
+
+interface Props {
+  spiel: "erklaeren" | "domino";
+  handy: string;
+  zurueck: string;
+  beispiel?: string[];
+}
+const { spiel, handy, zurueck, beispiel = [] } = Astro.props;
+const payload = { spiel, handy, zurueck, beispiel };
+---
+<main class="zr bo-seite" id="bo-root">
+  <noscript><p data-i18n="zr.noscript">This game needs JavaScript.</p></noscript>
+</main>
+<script type="application/json" id="bo-data" set:html={JSON.stringify(payload)}></script>

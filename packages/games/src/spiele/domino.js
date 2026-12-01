@@ -20,8 +20,9 @@ export const DOMINO_TYPES = {
   bedeutung: { label: "Word ↔ meaning" },
 };
 
-/** The items a ring can be built from, per type, with duplicates on either side removed. */
-function itemsFor(words, type, lang) {
+/** The items a ring can be built from, per type, with duplicates on either side removed.
+ *  Also used by the online domino in breakout rooms (../breakout/dominoSpiel.js). */
+export function itemsFor(words, type, lang) {
   const seenA = new Set();
   const seenB = new Set();
   const out = [];

@@ -1,0 +1,32 @@
+---
+// /profesores/juegos/explicar-en-linea — Explain the word with the class in breakout rooms, the teacher's view (port of
+// deutschacademy /lehrkraefte/spiele/erklaeren?klasse). Built once in @icanspeak/games (breakout/);
+// the words and the article rules are the printable game's (/profesores/juegos/explicar). Phones open
+// /juegos/explicar. Needs Supabase Realtime; with the offline stand-in the page says so.
+// A prototype since 2026-12-01: noindex, not linked from the menu or the teachers' hub yet.
+import Layout from "../../../layouts/Layout.astro";
+import SiteNav from "../../../components/SiteNav.astro";
+import Breakout from "@icanspeak/games/breakout/Breakout.astro";
+import data from "../../../data/breakout.json";
+import { withBase } from "../../../lib/paths.js";
+import { SECTION_PATHS } from "../../../lib/routes.js";
+
+const handy = withBase(`${SECTION_PATHS.games}/explicar`);
+const zurueck = withBase(`${SECTION_PATHS.teachers}${SECTION_PATHS.games}/explicar`);
+---
+<Layout
+  title="Explain the word in breakout rooms – for teachers – icanspeak Spanish"
+  description="Explain the word in breakout rooms: one learner sees a Spanish word on their phone and explains it in the video call, the others guess."
+  noindex
+>
+  <SiteNav active="lehrkraefte" />
+  <Breakout spiel="erklaeren" handy={handy} zurueck={zurueck} beispiel={data.ownWords} />
+</Layout>
+
+<script>
+  import QRCode from "qrcode";
+  import { mountBreakout } from "@icanspeak/games/breakout/mount.js";
+  const root = document.getElementById("bo-root");
+  const qr = (text: string) => QRCode.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
+  if (root) mountBreakout(root, { qr });
+</script>
