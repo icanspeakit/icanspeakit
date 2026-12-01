@@ -1,0 +1,78 @@
+---
+// The header badge "Today 14 min 🔥 5": only after practising today, links to the progress page.
+// Port of deutschacademy SiteNav.astro / site-nav.css (22c2a892, 853a7715). Read from this
+// browser's progress store (../progress.js, `tage`) before the first paint, like the theme, so the
+// row does not jump. Short form ("14 min") on phones and beside the full desktop menu, no flame
+// under 361 px, hidden where the desktop menubar needs the room. The flame from 2 days in a row.
+// Included by SiteNav.astro (@icanspeak/ui) through the app stub src/components/LernHeute.astro.
+import { SECTION_PATHS } from "virtual:icanspeak/app/lib/routes.js";
+---
+<a class="lz-heute" data-lz-heute href={SECTION_PATHS.progress} hidden>
+  <span class="lz-heute-lang" data-i18n="lern.heute" data-i18n-vars='{"min":"0"}'>Today 0 min</span>
+  <span class="lz-heute-kurz" data-i18n="lern.heuteKurz" data-i18n-vars='{"min":"0"}'>0 min</span>
+  <span class="lz-heute-streak" data-lz-streak hidden></span>
+</a>
+<script is:inline>
+  (function () {
+    var a = document.querySelector("[data-lz-heute]");
+    if (!a) return;
+    function male() {
+      try {
+        var d = JSON.parse(localStorage.getItem("da_progress_v1") || "null");
+        var n = new Date();
+        var key = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
+        var t = d && d.tage && d.tage[key];
+        if (!t || !t.antworten) return;
+        var min = String(Math.max(1, Math.round(t.sek / 60)));
+        var neu = false;
+        [a.querySelector(".lz-heute-lang"), a.querySelector(".lz-heute-kurz")].forEach(function (el) {
+          var vars = JSON.stringify({ min: min });
+          if (el.dataset.i18nVars === vars) return;
+          neu = true;
+          el.dataset.i18nVars = vars;
+          el.textContent = (el.classList.contains("lz-heute-lang") ? "Today " : "") + min + " min";
+        });
+        // The script below puts the number into the visitor's language.
+        if (neu) dispatchEvent(new Event("da:lz-heute"));
+        var s = a.querySelector("[data-lz-streak]");
+        if (d.streak > 1) { s.textContent = "🔥 " + d.streak; s.hidden = false; }
+        a.hidden = false;
+      } catch (e) {}
+    }
+    male();
+    addEventListener("da:attempt", male);
+  })();
+</script>
+<script>
+  import { getLang, loadDict, translate } from "virtual:icanspeak/app/lib/i18n.js";
+  const sage = async () => {
+    const dict = await loadDict(getLang());
+    document.querySelectorAll<HTMLElement>("[data-lz-heute] [data-i18n]").forEach((el) => {
+      if (dict[el.dataset.i18n!] == null) return;
+      el.textContent = translate(dict, el.dataset.i18n!, JSON.parse(el.dataset.i18nVars ?? "{}"));
+    });
+  };
+  addEventListener("da:lz-heute", sage);
+  if (!document.querySelector<HTMLElement>("[data-lz-heute]")?.hidden) sage();
+</script>
+
+<style is:global>
+  .lz-heute { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: color-mix(in srgb, var(--brand-blue) 9%, var(--surface-card)); color: var(--ink); font-size: 13px; line-height: 1.2; white-space: nowrap; text-decoration: none; font-variant-numeric: tabular-nums; }
+  .lz-heute[hidden], .lz-heute-streak[hidden] { display: none; }
+  .lz-heute:hover { background: color-mix(in srgb, var(--brand-blue) 16%, var(--surface-card)); }
+  :root[data-theme="dark"] .lz-heute { background: color-mix(in srgb, #8fa6ff 16%, var(--surface-card)); }
+  .lz-heute-kurz { display: none; }
+  @media (max-width: 760px) {
+    .lz-heute { padding: 4px 8px; font-size: 12px; gap: 4px; }
+    .lz-heute-lang { display: none; }
+    .lz-heute-kurz { display: inline; }
+  }
+  @media (min-width: 1080px) and (max-width: 1699px) {
+    .lz-heute-lang { display: none; }
+    .lz-heute-kurz { display: inline; }
+  }
+  @media (max-width: 360px) { .lz-heute-streak { display: none; } }
+  /* Just above the drawer breakpoint the menus need the room; the grid icon leads to the same day. */
+  @media (min-width: 1081px) and (max-width: 1359px) { .lz-heute { display: none !important; } }
+  @media print { .lz-heute { display: none !important; } }
+</style>

@@ -9,6 +9,7 @@ import Layout from "../layouts/Layout.astro";
 import SiteNav from "../components/SiteNav.astro";
 import Mascot from "../components/mascots/Mascot.astro";
 import HeroEgg from "../components/HeroEgg.astro";
+import LernZaehlerBlock from "@icanspeak/learn/components/LernZaehlerBlock.astro";
 import { landingTools } from "../lib/catalog.js";
 import "../styles/home4.css";
 
@@ -104,6 +105,8 @@ const COURSES = [
     </section>
     </div>
     <HeroEgg />
+    {/* How much is practised in this course: hidden until features.lernZaehler and the thresholds (@icanspeak/learn). */}
+    <LernZaehlerBlock />
 
     <!-- Exercise cards: the catalogue, right under the hero -->
     <section class="h4-exband">

@@ -13,7 +13,12 @@ import { SECTION_PATHS } from "virtual:icanspeak/app/lib/routes.js";
 //   „Live-Quiz“      sections.quizHost?grammar=<chapter>: the list as four-button
 //                    questions („Nur Grammatik“, liveQuiz/chapters.js). Not in the
 //                    Android app, whose build drops sections.teachers.
+// Since port-grammar-actions-menu (deutschacademy 418c5ca4 … 297d7078): Live-Quiz, Partnerblatt
+// and the worksheet sit under the „Teaching ▾“ pill (LiveMenu.astro), as on a grammar topic;
+// the worksheet stays a pill when the page has no class tools; „Drucken / PDF“ is a quiet
+// printer icon at the row's end.
 import ShareButton from "virtual:icanspeak/app/components/ShareButton.astro";
+import LiveMenu from "./LiveMenu.astro";
 import { hasChapter } from "virtual:icanspeak/app/lib/liveQuiz/chapters.js";
 import { sheetTopics, topicSlug } from "virtual:icanspeak/app/lib/arbeitsblatt/grammatik.js";
 import { tandemFor } from "virtual:icanspeak/app/lib/partneruebungen/tandem.js";
@@ -34,29 +39,23 @@ const worksheet = !!sheet && web && sheetTopics.some((t) => topicSlug(t) === she
 const tandem = !!sheet && web && !!tandemFor(sheet);
 ---
 <div class="ra-actions">
-  <button type="button" class="ra-btn" data-ref-print>
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-    <span data-i18n="pr.open">Drucken / PDF</span>
-  </button>
-  {worksheet && (
+  {(quiz || tandem) && (
+    <LiveMenu
+      quiz={quiz ? `${SECTION_PATHS.quizHost}?grammar=${encodeURIComponent(chapter!)}` : undefined}
+      tandem={tandem ? tandemPath(sheet!) : undefined}
+      print={worksheet ? sheetPath(sheet!) : undefined}
+    />
+  )}
+  {worksheet && !(quiz || tandem) && (
     <a class="ra-btn" href={sheetPath(sheet)}>
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
       <span data-i18n="ab.switch.singleSub">Arbeitsblatt</span>
     </a>
   )}
   <ShareButton label size="sm" title={title} />
-  {quiz && (
-    <a class="ra-btn" href={`${SECTION_PATHS.quizHost}?grammar=${encodeURIComponent(chapter!)}`} target="_blank" rel="noopener">
-      <span aria-hidden="true">🎯</span>
-      <span data-i18n="pr.quizGrammar">Live-Quiz</span>
-    </a>
-  )}
-  {tandem && (
-    <a class="ra-btn" href={tandemPath(sheet)} target="_blank" rel="noopener">
-      <span aria-hidden="true">👥</span>
-      <span data-i18n="ga.partnerSheet">Partnerblatt</span>
-    </a>
-  )}
+  <button type="button" class="ra-print" data-ref-print title="Print / PDF" aria-label="Print / PDF" data-i18n-attr="title:pr.open;aria-label:pr.open">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+  </button>
 </div>
 
 <script>
@@ -78,6 +77,13 @@ const tandem = !!sheet && web && !!tandemFor(sheet);
     border: 1px solid var(--border-strong, #ccc); border-radius: 999px; background: var(--surface-card, #fff);
     color: var(--ink); font: inherit; font-size: .8125rem; font-weight: 600; text-decoration: none; cursor: pointer;
   }
+  /* „Print / PDF“: a quiet icon, as in GrammarActions. */
+  .ra-print {
+    display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px;
+    border: 0; border-radius: 999px; background: none; color: var(--muted); cursor: pointer;
+  }
+  .ra-print:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); }
+  .ra-print:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
   .ra-btn:hover { border-color: var(--brand-blue); color: var(--brand-blue-dark); }
   .ra-btn:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
   /* ShareButton is a bare round icon elsewhere; in this row it wears the same pill. */

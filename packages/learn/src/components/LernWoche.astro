@@ -1,0 +1,68 @@
+---
+// The progress page: the last seven days, active minutes and right answers. Port of deutschacademy
+// components/LernWoche.astro (fc5a8650, 22c2a892). Hidden until this browser or the account has
+// practice to show. Signed in (and with features.lernZaehler on), it merges with the account first
+// (../lernTageSync.js). Seven small dots (darker with more minutes, today ringed) and the week's
+// minutes; everything else sits in the titles. No heading text on a phone.
+---
+<section class="lw" data-lw hidden aria-labelledby="lw-h">
+  <h2 id="lw-h" class="lw-h" data-i18n="lern.woche.titel">Your week</h2>
+  <ol class="lw-tage" data-lw-tage></ol>
+  <p class="lw-summe" data-lw-summe></p>
+</section>
+
+<style is:global>
+  .lw { display: flex; align-items: center; gap: 10px; max-width: 1100px; margin: 14px auto 0; padding: 0 24px; color: var(--muted); font-size: .8125rem; line-height: 1.5; }
+  .lw[hidden] { display: none; }
+  .lw-h { margin: 0; font: inherit; white-space: nowrap; }
+  .lw-tage { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: 5px; }
+  .lw-tag { display: block; line-height: 0; }
+  .lw-punkt { display: block; width: 10px; height: 10px; border-radius: 50%; background: color-mix(in srgb, var(--brand-blue) var(--lw-anteil, 14%), var(--surface-card)); }
+  :root[data-theme="dark"] .lw-punkt { background: color-mix(in srgb, #8fa6ff var(--lw-anteil, 14%), var(--surface-card)); }
+  .lw-tag--heute .lw-punkt { outline: 1.5px solid var(--brand-blue); outline-offset: 1.5px; }
+  :root[data-theme="dark"] .lw-tag--heute .lw-punkt { outline-color: #8fa6ff; }
+  .lw-summe { margin: 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  @media (max-width: 760px) { .lw { padding: 0 16px; } .lw-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } }
+</style>
+
+<script>
+  import { getWoche } from "../progress.js";
+  import { getLang, loadDict, onLangChange, translate, uiLocale } from "virtual:icanspeak/app/lib/i18n.js";
+
+  const root = document.querySelector<HTMLElement>("[data-lw]");
+  if (root) {
+    const ang = document.documentElement.dataset.auth === "in";
+    const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+    async function male() {
+      const woche = getWoche();
+      const hatWas = woche.some((t) => t.antworten > 0);
+      root!.hidden = !hatWas;
+      if (!hatWas) return;
+      const dict = await loadDict(getLang());
+      let locale = "en-GB";
+      try { locale = uiLocale(); } catch {}
+      const wt = new Intl.DateTimeFormat(locale, { weekday: "short" });
+      const minuten = (sek: number) => Math.round(sek / 60);
+      const max = Math.max(...woche.map((t) => t.sek), 60);
+      const heute = woche.length - 1;
+      root!.querySelector("[data-lw-tage]")!.innerHTML = woche.map((t, i) => {
+        // A practised day is never paler than 30 %, so it stays apart from an empty one.
+        const anteil = t.antworten ? 30 + Math.round((t.sek / max) * 70) : 14;
+        const tag = wt.format(new Date(t.day + "T12:00:00"));
+        const text = t.antworten
+          ? `${tag}: ${translate(dict, "lern.woche.min", { n: minuten(t.sek) })} · ${translate(dict, "lern.woche.richtig", { n: t.richtig })}`
+          : tag;
+        return `<li class="lw-tag${i === heute ? " lw-tag--heute" : ""}" title="${esc(text)}" aria-label="${esc(text)}"><span class="lw-punkt" style="--lw-anteil:${anteil}%" aria-hidden="true"></span></li>`;
+      }).join("");
+      const summe = woche.reduce((a, t) => ({ sek: a.sek + t.sek, richtig: a.richtig + t.richtig }), { sek: 0, richtig: 0 });
+      const sum = root!.querySelector<HTMLElement>("[data-lw-summe]")!;
+      sum.textContent = `${translate(dict, "lern.woche.min", { n: minuten(summe.sek) })} · ${translate(dict, "lern.woche.richtig", { n: summe.richtig })}`;
+      if (!ang) sum.title = translate(dict, "fortschritt.localOnlyTitle");
+    }
+
+    male();
+    onLangChange(male);
+    if (ang) import("../lernTageSync.js").then(({ syncLernTage }) => syncLernTage()).then((neu) => { if (neu) male(); });
+  }
+</script>

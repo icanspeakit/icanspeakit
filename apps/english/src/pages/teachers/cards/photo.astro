@@ -82,6 +82,23 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
             <button type="button" class="qb-link" data-merge hidden>Merge duplicates</button>
           </div>
         </div>
+        {/* Save right here, not below the list: the bar stays in view while the list scrolls.
+            Nothing has to be confirmed first; an empty name saves the proposal (page.js proposeName). */}
+        <div class="vf-savebar" data-save-card hidden>
+          <label class="lq-field vf-savebar-name">
+            <span>Name of the set</span>
+            <input type="text" maxlength="80" data-name placeholder="e.g. Mon/Wed class · week 3" />
+          </label>
+          <label class="lq-field vf-savebar-level">
+            <span>Level (optional)</span>
+            <select data-level>
+              <option value="">–</option>
+              {LEVELS.map((l) => <option value={l}>{l}</option>)}
+            </select>
+          </label>
+          <button type="button" class="lq-btn lq-btn--primary" data-save>Save the set</button>
+          <p class="qb-status vf-savebar-status" data-status role="status" aria-live="polite"></p>
+        </div>
         <p class="vf-legend">
           <span class="vf-badge vf-badge--lex">from our vocabulary</span> The card, pronunciation and translations come from us.
           <span class="vf-badge vf-badge--ok">your own word</span> Have a quick look and correct anything wrong right in the field.
@@ -94,28 +111,6 @@ const LEVELS = ["A1", "A2", "B1", "B2", "C1"];
         </div>
         <ol class="vf-list" data-list></ol>
         <button type="button" class="lq-btn lq-btn--ghost vf-add" data-add>+ Add a word</button>
-      </section>
-
-      {/* 3 · Save */}
-      <section class="lq-card vf-step" data-save-card hidden aria-labelledby="vf-save-title">
-        <h2 id="vf-save-title" class="qb-h2">3 · Save</h2>
-        <div class="vf-save-fields">
-          <label class="lq-field">
-            <span>Name of the set</span>
-            <input type="text" maxlength="80" data-name placeholder="e.g. Mon/Wed class · week 3" />
-          </label>
-          <label class="lq-field">
-            <span>Level (optional)</span>
-            <select data-level>
-              <option value="">–</option>
-              {LEVELS.map((l) => <option value={l}>{l}</option>)}
-            </select>
-          </label>
-        </div>
-        <div class="qb-save">
-          <p class="qb-status" data-status role="status" aria-live="polite"></p>
-          <button type="button" class="lq-btn lq-btn--primary" data-save>Save the set</button>
-        </div>
       </section>
     </div>
   </main>

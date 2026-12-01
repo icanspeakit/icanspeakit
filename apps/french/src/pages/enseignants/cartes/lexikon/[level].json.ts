@@ -3,15 +3,18 @@
 // here, so it plays exactly like the public decks (audio, picture, every language, SRS by id).
 //   /enseignants/cartes/lexikon/index.json   { <lexicon id>: "a1" | … }
 //   /enseignants/cartes/lexikon/a1.json      { <lexicon id>: card }
+//   …/lexikon/themen.json  { names: { <topic>: "Home" }, ids: { <lexicon id>: [topic …] } }
+//     for the proposed name of a new set (@icanspeak/learn vokabelFoto/topics.js).
 // Public data only (the same cards /vocabulaire/<level> ships); no set is read at build time.
 import type { APIRoute } from "astro";
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { LEVELS, asVokabelCards } from "../../../../lib/lexicon.js";
+import { LEVELS, all, asVokabelCards } from "../../../../lib/lexicon.js";
+import { topicIndex } from "@icanspeak/learn/vokabelFoto/topics.js";
 import { satzSlug, solvedHint } from "../../../../lib/audioSlug.js";
 
 export function getStaticPaths() {
-  return [{ params: { level: "index" } }, ...LEVELS.map((l) => ({ params: { level: l.toLowerCase() } }))];
+  return [{ params: { level: "index" } }, { params: { level: "themen" } }, ...LEVELS.map((l) => ({ params: { level: l.toLowerCase() } }))];
 }
 
 // Same audio checks as VokabelTrainer.astro (example, solved gap sentence, „Auf Deutsch“
@@ -35,6 +38,9 @@ function withAudio(c: any) {
 }
 
 export const GET: APIRoute = ({ params }) => {
+  if (params.level === "themen") {
+    return new Response(JSON.stringify(topicIndex(all() as any[])), { headers: { "content-type": "application/json" } });
+  }
   const body =
     params.level === "index"
       ? Object.fromEntries(LEVELS.flatMap((l) => asVokabelCards({ level: l }).map((c: any) => [c.id, l.toLowerCase()])))

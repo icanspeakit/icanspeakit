@@ -37,6 +37,9 @@
 @keyframes vf-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .vf-spinner { animation-duration: 2.4s; } }
 .vf-note { margin: 0; font-size: 12px; color: var(--muted); }
+/* Words left out at the edge of a screenshot of the whole screen (page.js showRand). */
+.vf-rand { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; padding: 8px 12px; border-radius: 10px; background: color-mix(in srgb, var(--ink) 5%, transparent); font-size: 13px; color: var(--muted); }
+.vf-rand[hidden] { display: none; }
 
 /* ---- Review ---------------------------------------------------------------------- */
 .vf-legend { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.9; }
@@ -91,8 +94,27 @@
 .vf-art--das.is-on { background: var(--vf-das); border-color: var(--vf-das); }
 .vf-add { justify-self: start; }
 
-.vf-save-fields { display: grid; gap: 12px; }
-@media (min-width: 600px) { .vf-save-fields { grid-template-columns: minmax(0, 1fr) 160px; } }
+/* The save bar on top of "2 · Check": sticks under the site header while the list scrolls,
+   so "Save the set" is always one tap away (port of deutschacademy 7d514573). */
+.vf-savebar {
+  position: sticky; top: 70px; z-index: 4;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px 10px;
+  margin: 0 -6px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px;
+  background: var(--surface-card); box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .35);
+}
+.vf-savebar[hidden] { display: none; }
+.vf-savebar-name { grid-column: 1 / -1; }
+.vf-savebar-status { grid-column: 1 / -1; margin: 0; }
+.vf-savebar-status:empty { display: none; }
+/* Phone: two short rows (name, then level + button); the field names stay for screen readers. */
+@media (max-width: 599px) {
+  .vf-savebar .lq-field > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .vf-savebar { padding: 8px 10px; }
+}
+@media (min-width: 600px) {
+  .vf-savebar { grid-template-columns: minmax(0, 1fr) 150px auto; }
+  .vf-savebar-name { grid-column: auto; }
+}
 
 /* ---- List of sets ---------------------------------------------------------------- */
 .vf-new { justify-self: start; }
@@ -153,3 +175,23 @@
 .vf-tr-status { color: var(--muted); font-size: 13px; }
 .vf-tr-status:empty { display: none; }
 .vf-row-tr { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); padding-top: 4px; border-top: 1px dashed var(--border); }
+
+/* "Crop" (vokabelFoto/zuschnitt.js, port of deutschacademy e0e7cac5): a button on each picture, a frame in a dialog. */
+.vf-thumbs .vf-thumb-crop {
+  position: static; display: block; width: 88px; height: auto; margin-top: 4px; padding: 5px 2px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--surface-card); color: var(--ink); font: inherit; font-size: 12px; line-height: 1.2; cursor: pointer;
+}
+.vf-thumbs .vf-thumb-crop:hover, .vf-thumbs .vf-thumb-crop.is-on { border-color: var(--brand-blue); color: var(--brand-blue); }
+.vf-crop { width: min(940px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); padding: 16px; border: 0; border-radius: 16px; background: var(--surface-card); color: var(--ink); overflow: auto; }
+.vf-crop::backdrop { background: rgba(0, 0, 0, .55); }
+.vf-crop-title { margin: 0 0 4px; font-size: 1.15rem; }
+.vf-crop-hint { margin: 0 0 12px; font-size: 14px; color: var(--muted); }
+/* direction: ltr — the frame is placed in physical left/top shares of the picture. */
+.vf-crop-stage { position: relative; display: block; width: fit-content; max-width: 100%; margin: 0 auto; overflow: hidden; border-radius: 8px; line-height: 0; direction: ltr; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.vf-crop-stage img { display: block; max-width: 100%; max-height: min(62dvh, 720px); pointer-events: none; }
+.vf-crop-frame { position: absolute; box-sizing: border-box; border: 2px solid #fff; outline: 1px solid rgba(0, 0, 0, .6); box-shadow: 0 0 0 9999px rgba(0, 0, 0, .5); }
+.vf-crop-frame[hidden] { display: none; }
+.vf-crop-grip { position: absolute; width: 28px; height: 28px; padding: 0; border: 2px solid #fff; border-radius: 50%; background: var(--brand-blue); box-shadow: 0 0 0 1px rgba(0, 0, 0, .5); touch-action: none; }
+.vf-crop-grip--nw, .vf-crop-grip--se { cursor: nwse-resize; }
+.vf-crop-grip--ne, .vf-crop-grip--sw { cursor: nesw-resize; }
+.vf-crop-tools { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }

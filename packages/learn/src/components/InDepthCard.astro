@@ -1,0 +1,98 @@
+---
+// "Practise in depth" (practiseInDepth.js, port of deutschacademy e4f73b5f): the card under a
+// grammar topic's exercises that switches the extra (`"zusatz": true`) exercises on and off
+// for the account, and says how many there are. Render it as the last child of .vp-ex-grid,
+// together with InDepthPrepaint.astro before the grid. Nothing for a topic without extras.
+//
+// The button is never `disabled` (house rule): signed out, it says what it needs and goes to
+// the account page; the switch is finished there after the sign-in.
+import { SECTION_PATHS } from "virtual:icanspeak/app/lib/routes.js";
+import Mascot from "virtual:icanspeak/app/components/mascots/Mascot.astro";
+import { extraOf } from "../practiseInDepth.js";
+import { slotsOf } from "../grammarTasks.js";
+
+interface Props { exercises?: any[] | null }
+const { exercises } = Astro.props;
+const extra = extraOf(exercises);
+const tasks = extra.reduce((n: number, ex: any) => n + slotsOf(ex), 0);
+---
+{extra.length > 0 && (
+  <div class="vp-card vp-more" data-more data-account-href={SECTION_PATHS.account}>
+    <span class="vp-more-who" data-mascot-part aria-hidden="true"><Mascot name="hamsti" expr="happy" size={56} /></span>
+    <div class="vp-more-text">
+      <h3 data-i18n="ind.h">More practice?</h3>
+      <p class="vp-more-off"><span data-i18n="ind.core">You see the most important exercises. This topic has more:</span> <b>{extra.length} {extra.length === 1 ? <span data-i18n="ind.ex1">exercise</span> : <span data-i18n="ind.exN">exercises</span>} · {tasks} <span data-i18n="ind.tasks">tasks</span></b></p>
+      <p class="vp-more-on" data-i18n="ind.all">You are practising in depth: you see every exercise for this topic.</p>
+      <p class="vp-more-status" role="status" aria-live="polite">
+        <span data-more-msg="account" hidden data-i18n="ind.account">You need a free account for this.</span>
+        <span data-more-msg="err" hidden data-i18n="ind.err">Not saved. Please try again.</span>
+      </p>
+    </div>
+    <button type="button" class="vp-btn-check vp-more-btn" data-more-btn aria-pressed="false">
+      <span class="vp-more-off" data-i18n="ind.title">Practise in depth</span>
+      <span class="vp-more-on" data-i18n="ind.off">Only the most important exercises</span>
+    </button>
+  </div>
+)}
+
+{extra.length > 0 && (
+  <script>
+    import { paintInDepth, setInDepth, syncInDepth, wantAfterSignIn } from "../practiseInDepth.js";
+
+    const more = document.querySelector<HTMLElement>("[data-more]");
+    if (more && /[?&]live=/.test(location.search)) more.hidden = true; // a student's phone in a live round
+    else if (more) {
+      const btn = more.querySelector<HTMLButtonElement>("[data-more-btn]")!;
+      const shown = () => document.documentElement.hasAttribute("data-in-depth");
+      const say = (key: string | null) =>
+        more.querySelectorAll<HTMLElement>("[data-more-msg]").forEach((m) => { m.hidden = m.dataset.moreMsg !== key; });
+      const paintBtn = () => btn.setAttribute("aria-pressed", String(shown()));
+      addEventListener("ics:in-depth", paintBtn);
+      paintBtn();
+      // A link to a folded exercise (#uebung-7) opens them for this visit; nothing is saved.
+      const openForLink = () => {
+        let id = "";
+        try { id = decodeURIComponent(location.hash.slice(1)); } catch {}
+        const target = id && document.getElementById(id)?.closest("[data-zusatz]");
+        if (target && !shown()) { paintInDepth(true); target.scrollIntoView(); }
+      };
+      openForLink();
+      btn.addEventListener("click", async () => {
+        const next = !shown();
+        btn.setAttribute("aria-busy", "true");
+        try {
+          if ((await setInDepth(next)) === "account") {
+            say("account");
+            wantAfterSignIn();
+            setTimeout(() => { location.href = more.dataset.accountHref || "/"; }, 1200);
+          } else {
+            say(null);
+            if (next) document.querySelector(".vp-ex-grid > [data-zusatz]")?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        } catch {
+          say("err");
+        } finally {
+          btn.removeAttribute("aria-busy");
+        }
+      });
+      // The account has the last word; a live class (?ut= …) keeps every exercise.
+      if (!/[?&](live|ut|live-start)=/.test(location.search)) syncInDepth().then(openForLink);
+    }
+  </script>
+)}
+
+<style is:global>
+  .vp-more { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .vp-more-who { flex: none; line-height: 0; }
+  .vp-more-text { flex: 1 1 16rem; min-width: 0; }
+  .vp-more-text h3 { margin: 0 0 4px; font-size: 1.0625rem; text-align: start; }
+  .vp-more-text p { margin: 0; color: var(--muted); font-size: .9375rem; line-height: 1.5; }
+  .vp-more-text p b { color: var(--ink); white-space: nowrap; }
+  .vp-more-status { margin-top: 6px !important; color: var(--ink) !important; font-weight: var(--fw-semibold, 600); }
+  .vp-more-status:not(:has(> :not([hidden]))) { display: none; }
+  .vp-more-btn { flex: none; }
+  .vp-more-btn[aria-busy="true"] { opacity: .6; }
+  @media (max-width: 560px) {
+    .vp-more-btn { width: 100%; }
+  }
+</style>

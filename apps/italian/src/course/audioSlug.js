@@ -13,4 +13,11 @@ export const LETTER_MAP = {
   ä: "ae", ö: "oe", Ä: "Ae", Ö: "Oe", ß: "ss",
 };
 
-export default definePlugin("audioSlug", { letterMap: LETTER_MAP });
+// The pronunciation drills' file names (createDrillAudio, @icanspeak/learn/drillAudio.js), moved
+// from src/lib/drillAudio.js unchanged. An accent changes an Italian word (papa, papà; e, è;
+// da, dà), so it stays in the name: a recording of one must never be played for the other.
+// è/é and ò/ó get their own codes. A capitalised word gets its own name.
+export const DRILL_LETTERS = { à: "a1", è: "e1", é: "e2", ì: "i1", í: "i2", ò: "o1", ó: "o2", ù: "u1", ú: "u2" };
+export const DRILL_CAPITAL = /^[A-ZÀÈÉÌÒÙ]/;
+
+export default definePlugin("audioSlug", { letterMap: LETTER_MAP, drillLetters: DRILL_LETTERS, drillCapital: DRILL_CAPITAL });

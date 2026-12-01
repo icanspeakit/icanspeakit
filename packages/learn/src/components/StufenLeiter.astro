@@ -1,0 +1,179 @@
+---
+// The same idea one level easier or harder, on a grammar topic page. Two places:
+//   place="row"  the pill "Level A2 ▾" in the topic's action row (GrammarActions), which opens a
+//                list: Easier · You are here · Harder
+//   place="end"  the card "One level easier or harder" after the exercises
+//
+// Port of deutschacademy StufenLeiter.astro (port-stufenleiter: b2bb0573, 85fcc768, 9d7577b1,
+// cb907501). The rungs come from the course's ladders (src/data/grammatik-stufen.json, see
+// ../stufenLeiter.js); the row's list is filled up to three with related topics
+// (../stufenNachbarn.js). A topic on no ladder renders no card; a course without ladders renders
+// nothing at all.
+//
+// Tried upstream and dropped there (do not bring back): the full A1|A2|B1|B2 segment in the
+// row, ‹ A2 › arrows in the top bar, idea names as tabs and "because → since" labels.
+import { stufenFor } from "../stufenLeiterCourse.js";
+import { LIMIT, cleanName, headName, descName } from "../stufenLeiter.js";
+
+interface Props { slug: string; place: "row" | "end"; }
+const { slug, place } = Astro.props;
+const v = stufenFor(slug, place);
+const { level, here, easier, harder } = v;
+const uid = `sl-h-${slug}`;
+
+const chev = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
+const stairs = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4v-4h4v-4h4V8h4"/></svg>`;
+const moreVars = (list: any[]) => JSON.stringify({ n: list.length - LIMIT });
+---
+{v.show && place === "row" && (
+  <details class="sl-dd" data-sl-dd>
+    <summary class="sl-pill" aria-label="Other levels of this topic" data-i18n-attr="aria-label:sl.aria">
+      <Fragment set:html={stairs} />
+      <span data-i18n="sl.level" data-i18n-vars={JSON.stringify({ level })}>Level {level}</span>
+      <Fragment set:html={chev} />
+    </summary>
+    {/* Divs, not <p>: the phone hero hides every p inside it (.vp-page--split .vp-hero p). */}
+    <div class="sl-panel" data-sl-panel>
+      {easier.length > 0 && (
+        <div class="sl-grp">
+          <div class="sl-panel-h" data-i18n="sl.easier">Easier</div>
+          {easier.map((x: any, i: number) => (
+            <a class="sl-hop" href={x.href} title={cleanName(x.name)} hidden={i >= LIMIT} data-sl-extra={i >= LIMIT ? "" : undefined}>
+              <span class="sl-lv">{x.level}</span>
+              <span class="sl-hop-t"><b>{headName(x.name)}</b>{descName(x) && <small>{descName(x)}</small>}</span>
+            </a>
+          ))}
+          {easier.length > LIMIT && <button type="button" class="sl-more" data-sl-more data-i18n="sl.more" data-i18n-vars={moreVars(easier)}>+{easier.length - LIMIT} more</button>}
+        </div>
+      )}
+      <div class="sl-hop sl-hier">
+        <span class="sl-lv is-on">{level}</span>
+        <span class="sl-hop-t"><b>{headName(here?.name)}</b><small><span class="sl-here-tag" data-i18n="sl.here">You are here</span>{descName(here) && <span>: {descName(here)}</span>}</small></span>
+      </div>
+      {harder.length > 0 && (
+        <div class="sl-grp">
+          <div class="sl-panel-h" data-i18n="sl.harder">Harder</div>
+          {harder.map((x: any, i: number) => (
+            <a class="sl-hop" href={x.href} title={cleanName(x.name)} hidden={i >= LIMIT} data-sl-extra={i >= LIMIT ? "" : undefined}>
+              <span class="sl-lv">{x.level}</span>
+              <span class="sl-hop-t"><b>{headName(x.name)}</b>{descName(x) && <small>{descName(x)}</small>}</span>
+            </a>
+          ))}
+          {harder.length > LIMIT && <button type="button" class="sl-more" data-sl-more data-i18n="sl.more" data-i18n-vars={moreVars(harder)}>+{harder.length - LIMIT} more</button>}
+        </div>
+      )}
+    </div>
+  </details>
+)}
+
+{v.show && place === "end" && (
+  <section class="sl-end" aria-labelledby={uid}>
+    <h2 id={uid} data-i18n="sl.h">One level easier or harder</h2>
+    <div class:list={["sl-cols", (easier.length === 0 || harder.length === 0) && "sl-cols--one"]}>
+      {easier.length > 0 && (
+        <div class="sl-col">
+          <p class="sl-col-h"><span class="sl-arr" aria-hidden="true">←</span> <span data-i18n="sl.easier">Easier</span></p>
+          {easier.map((x: any, i: number) => (
+            <a class="sl-hop" href={x.href} title={cleanName(x.name)} hidden={i >= LIMIT} data-sl-extra={i >= LIMIT ? "" : undefined}>
+              <span class="sl-lv">{x.level}</span>
+              <span class="sl-hop-t"><b>{headName(x.name)}</b>{descName(x) && <small>{descName(x)}</small>}</span>
+            </a>
+          ))}
+          {easier.length > LIMIT && <button type="button" class="sl-more" data-sl-more data-i18n="sl.more" data-i18n-vars={moreVars(easier)}>+{easier.length - LIMIT} more</button>}
+        </div>
+      )}
+      {harder.length > 0 && (
+        <div class="sl-col sl-col--next">
+          <p class="sl-col-h"><span data-i18n="sl.harder">Harder</span> <span class="sl-arr" aria-hidden="true">→</span> <em data-i18n="sl.next">Up next</em></p>
+          {harder.map((x: any, i: number) => (
+            <a class="sl-hop" href={x.href} title={cleanName(x.name)} hidden={i >= LIMIT} data-sl-extra={i >= LIMIT ? "" : undefined}>
+              <span class="sl-lv">{x.level}</span>
+              <span class="sl-hop-t"><b>{headName(x.name)}</b>{descName(x) && <small>{descName(x)}</small>}</span>
+            </a>
+          ))}
+          {harder.length > LIMIT && <button type="button" class="sl-more" data-sl-more data-i18n="sl.more" data-i18n-vars={moreVars(harder)}>+{harder.length - LIMIT} more</button>}
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<script>
+  // The dropdowns: placed with position:fixed under their trigger (parents clip overflow),
+  // closed by a tap outside or Esc.
+  const dds = [...document.querySelectorAll<HTMLDetailsElement>("[data-sl-dd]")];
+  function place(dd: HTMLDetailsElement) {
+    const panel = dd.querySelector<HTMLElement>("[data-sl-panel]")!;
+    const r = dd.querySelector("summary")!.getBoundingClientRect();
+    const w = Math.min(360, window.innerWidth - 24);
+    panel.style.width = `${w}px`;
+    panel.style.top = `${r.bottom + 8}px`;
+    panel.style.left = `${Math.max(12, Math.min(r.left, window.innerWidth - w - 12))}px`;
+  }
+  for (const dd of dds) dd.addEventListener("toggle", () => {
+    if (!dd.open) return;
+    for (const o of dds) if (o !== dd) o.open = false;
+    place(dd);
+  });
+  document.addEventListener("click", (e) => { for (const dd of dds) if (dd.open && !dd.contains(e.target as Node)) dd.open = false; });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") for (const dd of dds) dd.open = false; });
+  window.addEventListener("scroll", () => { for (const dd of dds) if (dd.open) place(dd); }, { passive: true });
+  window.addEventListener("resize", () => { for (const dd of dds) if (dd.open) place(dd); });
+  // "+N more": shows the ways beyond the first three in its group. stopPropagation: the button
+  // is gone by the time the click reaches document, which would read as a tap outside.
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-sl-more]")) b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    for (const x of b.parentElement!.querySelectorAll<HTMLElement>("[data-sl-extra]")) x.hidden = false;
+    b.remove();
+  });
+</script>
+
+<style>
+  /* The pill: same height as the .ga-btn pills beside it. */
+  .sl-dd { position: relative; display: inline-block; }
+  .sl-dd > summary { list-style: none; cursor: pointer; }
+  .sl-dd > summary::-webkit-details-marker { display: none; }
+  .sl-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 0 10px 0 12px; border: 1px solid var(--border-strong, #ccc); border-radius: 999px; background: var(--surface-card, #fff); color: var(--ink); font-size: .8125rem; font-weight: 600; }
+  .sl-pill:hover, .sl-dd[open] > .sl-pill { border-color: var(--brand-blue, #2563eb); color: var(--brand-blue-dark, #1e3a8a); }
+  .sl-dd > summary:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+  .sl-dd svg { transition: transform .15s ease; }
+  .sl-dd[open] > summary :global(svg:last-child) { transform: rotate(180deg); }
+
+  .sl-panel { position: fixed; z-index: 60; max-height: min(70vh, 520px); overflow: auto; padding: 8px; background: var(--surface-card, #fff); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-lg, 0 12px 32px rgba(0,0,0,.14)); text-align: start; }
+  .sl-panel-h { margin: 6px 8px 2px; font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .sl-grp { display: flex; flex-direction: column; }
+  .sl-grp + .sl-hier, .sl-hier + .sl-grp { margin-top: 4px; }
+
+  /* One row, in the list and on the card: badge | title + small line. */
+  .sl-hop { display: grid; grid-template-columns: 30px 1fr; column-gap: 10px; align-items: start; margin: 0; padding: 7px 8px; border-radius: 10px; color: var(--ink); text-decoration: none; }
+  .sl-hop[hidden] { display: none; }
+  .sl-lv { justify-self: start; margin-top: 1px; min-width: 26px; text-align: center; padding: 1px 0; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: var(--blue-50, #eef4ff); color: var(--brand-blue-dark); }
+  .sl-lv.is-on { background: var(--brand-blue, #2563eb); color: #fff; }
+  .sl-hop-t { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .sl-hop-t b { font-size: .84rem; font-weight: 600; line-height: 1.3; color: var(--ink); }
+  .sl-hop-t small { font-size: .74rem; line-height: 1.3; color: var(--muted); }
+  a.sl-hop:hover { background: var(--page-bg, #f5f7fb); }
+  a.sl-hop:hover b { text-decoration: underline; text-underline-offset: 2px; }
+  a.sl-hop:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: -2px; }
+  .sl-hier { background: var(--blue-50, #eef4ff); }
+  .sl-hier small { color: var(--brand-blue-dark); font-weight: 600; }
+  .sl-more { align-self: flex-start; margin-block: 2px 4px; margin-inline-start: 48px; padding: 2px 10px; min-height: 28px; border: 1px solid var(--border); border-radius: 999px; background: none; font: inherit; font-size: .74rem; font-weight: 600; color: var(--brand-blue-dark); cursor: pointer; }
+  .sl-more:hover { border-color: var(--brand-blue); }
+
+  /* The card after the exercises. */
+  .sl-end { max-width: 1240px; margin: 32px auto 8px; padding: 18px; border: 1px solid var(--border); border-radius: var(--radius, 16px); background: var(--surface-card, #fff); }
+  .sl-end h2 { margin: 0 0 12px; font-size: 1.1rem; text-align: start; }
+  .sl-cols { display: grid; gap: 12px; grid-template-columns: 1fr 1.4fr; }
+  .sl-cols--one { grid-template-columns: 1fr; }
+  .sl-col { display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: 12px; background: var(--page-bg, #f5f7fb); }
+  .sl-col a.sl-hop:hover { background: var(--surface-card, #fff); }
+  .sl-col--next { background: var(--blue-50, #eef4ff); border: 1px dashed var(--brand-blue); }
+  .sl-col-h { margin: 0 0 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .sl-col-h em { margin-inline-start: 6px; font-style: normal; text-transform: none; letter-spacing: 0; color: var(--brand-blue-dark); }
+  .sl-arr { display: inline-block; }
+  :global([dir="rtl"]) .sl-arr { transform: scaleX(-1); }
+  @media (max-width: 1288px) { .sl-end { margin-inline: 24px; } }
+  @media (max-width: 720px) { .sl-end { margin-inline: 16px; } }
+  @media (max-width: 600px) { .sl-cols { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { .sl-dd svg { transition: none; } }
+</style>

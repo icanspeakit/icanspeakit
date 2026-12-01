@@ -193,7 +193,7 @@ const schema = {
       {!extra?.regel && (sheet.rule.subtitle || sheet.rule.points.length > 0) && (
         <aside class="ab-rule">
           <p class="ab-rule-title">The rule</p>
-          {sheet.rule.subtitle && <p>{sheet.rule.subtitle}</p>}
+          {sheet.rule.subtitle && <p style="white-space: pre-line">{sheet.rule.subtitle}</p>}
           {sheet.rule.example && <p class="ab-rule-ex" set:html={sheet.rule.example} />}
           {sheet.rule.points.length > 0 && <ul>{sheet.rule.points.map((p) => <li set:html={p} />)}</ul>}
         </aside>

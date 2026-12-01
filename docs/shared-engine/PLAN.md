@@ -97,6 +97,62 @@ logic of the quiz chapters as hooks (`verbItems`, `refRow`, `prepRegex`); slugs 
 `SECTION_PATHS`. `legacy.noBaseLinks` (English) and `legacy.navQuizPaths` (French) keep latent link
 bugs as they were (fix = drop the switch). `chapters.js` gives byte-identical output old vs new in all
 five courses; see `reports/extract-live-quiz.md`.
+`extract-audio` (lane se-learn, 2026-11-29, done; check-parity and check-engine ok, the five course
+builds are left to the lane's next full build): `audioPlayer`, `audioSource`, `redewendungenAudio` and
+`drillAudio` in `@icanspeak/learn` (`uiSound` and `audioSlug` were already done), stubs at the old
+paths. `drillAudio` is the factory `createDrillAudio(audioSlug)` over two new `audioSlug` plugin
+members, `drillLetters` and `drillCapital` (each course's map moved unchanged; drill file names checked
+old against new in Node). The idioms voice is `course.locale`, the app fallback URL `siteOrigin +
+basePath`; the player's play-button fallback label is "Play" everywhere (was German in four courses).
+`extract-progress` (lane se-learn, 2026-11-29, done; check-parity and check-engine ok, old vs new checked
+in Node per course, the course builds are left to the lane's next full build): `progress`, `versuche`,
+`versucheSenden`, `nextStep`, `examDashboard`, `fehlerSeite` and the components `NextStepCta`,
+`FehlerSprache` in `@icanspeak/learn` (`topicStatus`, `aufgabenStatus`, `fehler` were already there),
+stubs at the old paths. The course's part is `src/course/progress.js`: `pageRef` (URL → exercise ref,
+moved unchanged), `recentPath` (English: `englishPath` for old recents, else null) and `examLabelKeys`.
+nextStep reads `sections.placementTest/exercises/grammar` and `levelAnchor`. English-only switches
+`progressNoBase` (latent base-path bugs kept) and `mistakesNoLang`.
+`extract-cards-srs` (lane se-learn, 2026-11-29, done; check-parity and check-engine ok, lexicon checked old
+against new in Node per course, the course builds are left to the lane's next full build):
+`wortschatz-app`, `VokabelTrainer`, `LernsetPicker`, `deckSwap`, `cardLangPicker`, `vokabelFoto/*`
+and the `bildkarten/*` drawings in `@icanspeak/learn` (`srs`, `srsSync`, `glossen`, `lernsets`,
+`cardLangGloss` were already there), stubs at the old paths. `lexicon.js` is the Node-safe factory
+`createLexicon(options)`: each course's `src/lib/lexicon.js` imports its level files and sidecars and
+passes its noun rules (`cardGender`, `cardNounExtra`) and keeps its own extras (`SPANISH_LEVELS` …,
+re-exported article helpers). The course's part of the trainer is `src/course/cards.js` (slugs,
+deckSwap's `trainerRoute`, the side list's driving/business decks, French article helpers, English's
+phrasal-verb chip); course-language text gets `brand.pillLang`. English-only switches `cardsFork`
+(the German fork's trainer: "Erklärung auf Deutsch", lang="de" labels) and `cardsNoBase` (latent
+base-path bugs). `vokabeltrainer.css` (course palette/article colours) and `lernsetKeywords.js`
+(search data) stay in the apps.
+`extract-grammar-workspace` (lane se-learn, 2026-11-30, done; check-parity and check-engine ok, the course
+builds are left to the lane's next full build): `grammarWorkspace`, `practiceWorkspace`, `grammarRun`,
+`ruleIntro`, `ruleColumn`, `exerciseRule`, `practicePicker` and the components `PracticePicker`,
+`GrammarActions`, `TopicRail` in `@icanspeak/learn` (`grammarTasks`, `grammarUi` were already there;
+`answerMatch`/`exampleGap` are the `answer`/`gap` plugin factories since extract-language-plugins), stubs
+at the old paths. The course's part is `src/course/workspace.js` (defaults in `workspaceCourse.js`):
+lang attributes, the done table's plural article, the "Also correct" quoting (French « »), the sign-in
+path, the worksheet button's label (IT/PT still `pr.open`) and TopicRail's exam links; slugs come from
+`sections.*`, the print footer from `course.name`, the speech voice from `course.locale`. English-only
+switch `grammarNoBase` (latent base-path bugs).
+`extract-search` (lane se-learn, 2026-12-01, done; check-parity and check-engine ok, the index checked old
+against new in Node per course (byte-identical), the course builds are left to the lane's next full build):
+`searchIndex.js` is the factory `createSearchIndex(src)` in `@icanspeak/learn`; each course's
+`src/lib/searchIndex.js` keeps its imports and passes them in with `src/course/searchData.js` (keywords,
+topic and page rows with `$`-marked generated blocks, slugs, verb preview/forms; generated from the old
+copies, literals and comments verbatim). `SiteSearch.astro` is in the package (stubs import the app's
+`site-search.css`); the course's part is `src/course/search.js` (`verbFormStopwords`, `sucheSeitenSkip`),
+the verb preview gets `brand.pillLang`. `build-suche-seiten` is `sucheSeiten.mjs` (reads dist/, strips
+`course.basePath`, entry languages derived from `entryLanguages()` as in French). English-only switches
+`searchNoBase` (latent base-path bug) and `searchFork` (lang="de").
+`extract-einfach` (lane se-learn, 2026-12-01, done; check-parity and check-engine ok, every course's path
+resolved old against new in Node, the course builds are left to the lane's next full build): `einfach-app`,
+`einfach-view`, `einfach-content` (the factory `createEinfachContent(articles)`) and `styles/einfach.css`
+in `@icanspeak/learn`, stubs at the old paths. The course's part is `src/course/einfach.js` (defaults in
+`einfachCourse.js`): the article rules (`articles`: placeholders, hints, card front/plural, lexicon
+article task, row "why"), lang attributes, voice, Bruno's lines, gap spacing (French no-break spaces),
+the help tag, the account path and the placement jumps. The path data (`einfach-pfad.json`) and the
+fixtures stay per course. English-only switch `einfachNoBase` (latent base-path bugs).
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their

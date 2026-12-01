@@ -34,6 +34,25 @@
   .tr-wrap { display: none !important; }
 }
 
+/* ---- Topic progress ring (TopicRail) ----------------------------------------------
+   Chosen over "16/28" and over a bar (upstream, 2026-11-17): the book icon becomes the
+   progress, so the count column goes and the names get its width. */
+.snav .nvb-item[data-rail-topic] { grid-template-columns: 26px minmax(0, 1fr); }
+.tr-ring { display: block; }
+.tr-ring circle { fill: none; stroke-width: 2.6; }
+.tr-ring-track { stroke: var(--border, #d9dee5); }
+.tr-ring-fill {
+  stroke: var(--brand-blue); stroke-linecap: round;
+  transform: rotate(-90deg); transform-origin: 50% 50%;
+  transition: stroke-dasharray .5s ease;
+}
+.tr-ring-check { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; display: none; }
+[data-prog="new"] .tr-ring-fill { display: none; }
+[data-prog="done"] .tr-ring-track { fill: var(--success); stroke: var(--success); }
+[data-prog="done"] .tr-ring-fill { display: none; }
+[data-prog="done"] .tr-ring-check { display: block; }
+@media (prefers-reduced-motion: reduce) { .tr-ring-fill { transition: none; } }
+
 /* ---- "Dein Weg" — the progress pane -------------------------------------------------
  * The one rail button that is about the learner rather than the material used to hold
  * four links to pages the nav already offers. It reports instead: what you did this week,
