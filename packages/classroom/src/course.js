@@ -23,6 +23,8 @@
  *     speaking       the speaking exercises
  *     pronunciationCheck  the pronunciation check
  *     cardSet        the card-set game a "vs:" class task opens (<cardSet>?t=…)
+ *     cardsLearn     a teacher's own card set as flashcards (<cardsLearn>?set=<id>); the timetable's word list
+ *     cardsPhoto     own vocab from a photo, PDF or Word file (the timetable's "Own list" link)
  *   articleHint     how the plan names the articles to write down ("el or la", "a/an/some")
  *   einstieg        the Einstieg screens of the lesson mode, in the course language:
  *                   { bild: { fragen, redemittel }, wortigel: [...], wiederholung: [...] }
@@ -53,7 +55,7 @@
  * @typedef {{
  *   lang: string,
  *   siteTitle: string,
- *   paths: Record<"classes"|"klass"|"tests"|"testResult"|"surveyResult"|"teacherGames"|"partnerSheets"|"speaking"|"pronunciationCheck"|"cardSet", string>,
+ *   paths: Record<"classes"|"klass"|"tests"|"testResult"|"surveyResult"|"teacherGames"|"partnerSheets"|"speaking"|"pronunciationCheck"|"cardSet"|"cardsLearn"|"cardsPhoto", string>,
  *   articleHint: string,
  *   einstieg: { bild: { fragen: string[], redemittel: string[] }, wortigel: string[], wiederholung: string[] },
  *   wortfeldWort: (t: string, lexikon: Map<string, any>) => { text: string, artikel: string | null, plural?: string | null, beispiel?: string | null },
@@ -71,7 +73,7 @@
  * }} ClassroomCourse
  */
 
-const PATH_KEYS = ["classes", "klass", "tests", "testResult", "surveyResult", "teacherGames", "partnerSheets", "speaking", "pronunciationCheck", "cardSet"];
+const PATH_KEYS = ["classes", "klass", "tests", "testResult", "surveyResult", "teacherGames", "partnerSheets", "speaking", "pronunciationCheck", "cardSet", "cardsLearn", "cardsPhoto"];
 const isPath = (/** @type {unknown} */ v) => typeof v === "string" && v.startsWith("/") && !v.endsWith("/");
 const isFn = (/** @type {unknown} */ f) => typeof f === "function";
 

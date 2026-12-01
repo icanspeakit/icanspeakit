@@ -15,7 +15,15 @@
 // thinner tables (phase as a pill, material as a list, a thin timeline), time counted in units of
 // 45 minutes, and a compact progress box (chips per session, three groups + "show all", × to
 // archive a group with undo, the group's name continues its newest open session).
+// Word list from deutschacademy (port-stundenplan-words): one pill with the plan's word list, a
+// picker under it (tabs per level up to the plan's, themes as chips, their sets; "My lists" with
+// the teacher's own card sets, each with × to delete; "Own list" to make one from a photo, PDF or
+// Word file), and a drawer from the right with the chosen set's words and a translation picker,
+// so the teacher can check the words in the languages of their class. ?wl=a2, ?ws=a1-04 and
+// ?set=<card set id> in the link.
 import { planLevels } from "../stundenplanLinks.js";
+import { planWordSets, drawerLanguages, SET_WORDS } from "../setWords.js";
+import classroom from "virtual:icanspeak/app/course/classroom.js";
 import { SECTION_PATHS } from "virtual:icanspeak/app/lib/routes.js";
 import { BASE_PATH } from "virtual:icanspeak/app/lib/paths.js";
 import MascotGuide from "virtual:icanspeak/app/components/mascots/MascotGuide.astro";
@@ -33,7 +41,12 @@ const startTimes = Array.from({ length: 57 }, (_, i) => `${String(7 + Math.floor
 // On paper each site link carries its address. Under legacy.noBaseLinks (English) the links have
 // no base path, so the base goes into the printed host.
 const printHost = `"icanspeak.it${NO_BASE ? BASE_PATH : ""}"`;
-const config = { syllabus, lesson: SECTION_PATHS.teacherLesson };
+const config = {
+  syllabus, lesson: SECTION_PATHS.teacherLesson, quiz: SECTION_PATHS.quizHost, vocabulary: SECTION_PATHS.vocabulary,
+  cardsLearn: classroom.paths.cardsLearn, cardsPhoto: classroom.paths.cardsPhoto, setWords: SET_WORDS, lang: classroom.lang,
+};
+const wordSets = planWordSets();
+const langNames = drawerLanguages();
 ---
 <main class="practice-main sp" lang="en" style={`--sp-host: ${printHost}`}>
   <header class="sp-hero" data-sp-hide-print>
@@ -74,10 +87,51 @@ const config = { syllabus, lesson: SECTION_PATHS.teacherLesson };
         </label>
       </div>
     </form>
-    <div class="sp-setup-foot">
+    {/* The plan's word list, compact: one line with the current choice; a tap opens the picker.
+        Tabs: the levels up to the chosen one (a B1 class may revise A2) and "My lists" (signed
+        in: the teacher's own card sets, each with ×). A level tab shows its themes as chips (as
+        in the vocabulary side nav); a theme opens its sets. "Own list" sits beside the tabs. */}
+    <div class="sp-words">
+      <span class="sp-words-label" id="sp-words-label">Word list</span>
+      <button type="button" class="sp-wl-btn" data-sp-wl-btn aria-expanded="false" aria-controls="sp-wl-panel" aria-describedby="sp-words-label"></button>
+      {/* The words of the chosen set in a drawer from the side. Hidden for "All words": a whole
+          level is hundreds of words, not an overview. */}
+      <button type="button" class="sp-wl-peek" data-sp-wl-peek hidden aria-haspopup="dialog" aria-controls="sp-drawer">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span data-sp-wl-peek-label>See the words</span>
+      </button>
       <a class="sp-textlink" href={syllabus} data-sp-block-link>This block in the syllabus</a>
+      <div class="sp-wl-panel" id="sp-wl-panel" data-sp-wl-panel hidden>
+        <div class="sp-wl-top">
+          <div class="sp-pivot" role="radiogroup" aria-label="Word list: level or own lists" data-sp-pivot></div>
+          <a class="sp-wl-add" href={config.cardsPhoto} data-sp-wl-add title="Own vocab: photo, PDF or Word file"><span aria-hidden="true">＋</span> Own list (photo, PDF, Word)</a>
+        </div>
+        <div class="sp-cards" data-sp-cards></div>
+      </div>
     </div>
   </section>
+
+  <dialog class="sp-drawer" id="sp-drawer" data-sp-drawer aria-labelledby="sp-drawer-title">
+    <div class="sp-dr-head">
+      <span class="sp-dr-icon" data-sp-dr-icon aria-hidden="true"></span>
+      <div class="sp-dr-titles">
+        <h2 id="sp-drawer-title" data-sp-dr-title></h2>
+        <p data-sp-dr-sub></p>
+      </div>
+      <button type="button" class="sp-dr-x" data-sp-dr-close aria-label="Close">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    {/* The translation column in a language the teacher picks, to check the words in the
+        languages of their class: the main ones as chips, the machine drafts in a grid under
+        "All languages". */}
+    <div class="sp-dr-lang" data-sp-dr-langrow hidden>
+      <span class="sp-dr-lang-l" id="sp-dr-lang-l">Translation</span>
+      <div class="sp-dr-lang-box" role="radiogroup" aria-labelledby="sp-dr-lang-l" data-sp-dr-lang></div>
+    </div>
+    <div class="sp-dr-body" data-sp-dr-body></div>
+    <div class="sp-dr-foot" data-sp-dr-foot></div>
+  </dialog>
 
   <div class="sp-plan" data-sp-plan aria-live="polite"></div>
   <p class="sp-legend" data-sp-legend hidden>
@@ -91,6 +145,8 @@ const config = { syllabus, lesson: SECTION_PATHS.teacherLesson };
 </main>
 <script type="application/json" id="sp-data" set:html={JSON.stringify(levels)}></script>
 <script type="application/json" id="sp-config" set:html={JSON.stringify(config)}></script>
+<script type="application/json" id="sp-sets" set:html={JSON.stringify(wordSets)}></script>
+<script type="application/json" id="sp-langs" set:html={JSON.stringify(langNames)}></script>
 
 <style>
   /* Wide enough for the five-column plan table. */
@@ -122,8 +178,182 @@ const config = { syllabus, lesson: SECTION_PATHS.teacherLesson };
   .sp-small { display: contents; }
   .sp-small label { grid-column: span 2; }
   .sp-small select, .sp-small input { font-size: var(--text-sm); }
-  .sp-setup-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .sp-words { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-top: 14px; border-top: 1px solid var(--border); }
+  .sp-words-label { font-size: var(--text-xs); font-weight: var(--fw-semibold); color: var(--muted); }
   .sp-textlink { margin-left: auto; font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--brand-blue-dark); }
+  /* The current choice as one pill; ▾ turns when the picker is open. */
+  .sp-wl-btn {
+    display: inline-flex; align-items: center; gap: 8px; min-height: 40px; max-width: 100%; padding: 4px 12px 4px 10px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--page-bg); color: var(--ink);
+    font: inherit; font-size: var(--text-sm); font-weight: var(--fw-semibold); cursor: pointer;
+    transition: border-color .2s, background-color .2s, box-shadow .2s;
+  }
+  .sp-wl-btn:hover { border-color: var(--brand-blue); }
+  .sp-wl-btn :global(.sp-wl-name) { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sp-wl-btn :global(small) { color: var(--muted); font-weight: var(--fw-regular); }
+  .sp-wl-btn :global(.sp-caret) { color: var(--muted); transition: transform .15s; }
+  .sp-wl-btn[aria-expanded="true"] :global(.sp-caret) { transform: rotate(180deg); color: var(--brand-blue-dark); }
+  /* Open, pill and panel read as one piece: the same blue edge, a notch from the panel up to
+     the pill, and the panel unfolds from it. */
+  .sp-wl-btn[aria-expanded="true"] { border-color: var(--brand-blue); background: var(--blue-50); color: var(--brand-blue-dark); box-shadow: 0 0 0 1px var(--brand-blue); }
+  .sp-wl-panel {
+    --notch: 40px;
+    position: relative; flex: 1 1 100%; display: grid; gap: 10px; margin-top: 4px; padding: 12px;
+    border: 1px solid var(--brand-blue); border-radius: var(--radius); background: var(--surface);
+    box-shadow: 0 6px 18px -10px color-mix(in srgb, var(--brand-blue) 45%, transparent);
+    /* Open and close animate the height in the script; the clip margin keeps the notch visible
+       while the panel clips its content. */
+    overflow-clip-margin: 10px;
+  }
+  .sp-wl-panel::before {
+    content: ""; position: absolute; top: -7px; left: calc(var(--notch) - 6px); width: 12px; height: 12px;
+    background: var(--surface); border-left: 1px solid var(--brand-blue); border-top: 1px solid var(--brand-blue);
+    transform: rotate(45deg); border-top-left-radius: 2px;
+  }
+  .sp-wl-panel[hidden] { display: none; }
+  .sp-wl-panel[data-opening] > :global(*) { animation: sp-wl-item .32s ease-out both; }
+  .sp-wl-panel[data-opening] > :global(* + *) { animation-delay: .07s; }
+  /* Chips of a freshly opened theme come in one after another. */
+  .sp-cards :global(.sp-sets[data-new] .sp-c) { animation: sp-wl-item .3s ease-out both; animation-delay: calc(var(--i, 0) * 35ms + 60ms); }
+  @keyframes sp-wl-item { from { opacity: 0; transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) {
+    .sp-wl-panel > :global(*), .sp-cards :global(.sp-sets .sp-c) { animation: none !important; }
+  }
+  /* "See the words" next to the pill: quieter than the pill, it only looks. */
+  .sp-wl-peek {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 12px;
+    border: 1px solid transparent; border-radius: var(--radius-pill); background: none; color: var(--brand-blue-dark);
+    font: inherit; font-size: var(--text-sm); font-weight: var(--fw-semibold); cursor: pointer;
+  }
+  .sp-wl-peek:hover { background: var(--blue-50); }
+  .sp-wl-peek[hidden] { display: none; }
+  .sp-wl-peek :global(small) { color: var(--muted); font-weight: var(--fw-regular); }
+
+  /* Tabs left, "Own list" right, on one line. */
+  .sp-wl-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .sp-wl-add {
+    display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 4px 14px;
+    border: 1px dashed var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-card);
+    font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--brand-blue-dark); text-decoration: none; white-space: nowrap;
+  }
+  .sp-wl-add:hover { border-color: var(--brand-blue); border-style: solid; }
+  .sp-pivot { justify-self: start; display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px; border-radius: var(--radius-pill); background: var(--surface-card); position: relative; }
+  .sp-pivot :global(button) {
+    min-height: 34px; padding: 4px 14px; border: 0; border-radius: var(--radius-pill); background: none;
+    font: inherit; font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--muted); cursor: pointer; white-space: nowrap;
+  }
+  .sp-pivot :global(button[aria-checked="true"]) { background: var(--brand-blue-dark); color: var(--surface-card); }
+  .sp-pivot :global(button small) { font-weight: var(--fw-regular); opacity: .8; }
+  /* Themes and sets on one grid: equal columns, so the chips line up in rows and columns. */
+  .sp-cards { display: grid; gap: 8px; }
+  .sp-cards :global(.sp-row) { display: grid; grid-template-columns: repeat(auto-fill, minmax(196px, 1fr)); gap: 6px; }
+  .sp-cards :global(.sp-row > *) { min-width: 0; }
+  .sp-cards :global(.sp-row .sp-c) { width: 100%; justify-content: flex-start; }
+  .sp-cards :global(.sp-row .sp-c small) { margin-left: auto; }
+  /* The sets box sticks out by its padding, so its chips sit on the same columns as the themes. */
+  .sp-cards :global(.sp-sets) { padding: 8px; margin-inline: -8px; border-radius: var(--radius); background: var(--surface-card); overflow-clip-margin: 2px; }
+  .sp-cards :global(.sp-c) {
+    position: relative; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; max-width: 100%; padding: 4px 12px;
+    border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface-card); color: var(--ink);
+    font: inherit; font-size: var(--text-sm); font-weight: var(--fw-medium); text-decoration: none; cursor: pointer; white-space: nowrap;
+  }
+  .sp-cards :global(.sp-c:hover) { border-color: var(--border-strong); }
+  .sp-cards :global(.sp-c small) { color: var(--muted); font-weight: var(--fw-regular); }
+  .sp-cards :global(.sp-c[aria-expanded="true"]) { border-color: var(--brand-blue); color: var(--brand-blue-dark); }
+  .sp-cards :global(.sp-c[aria-checked="true"]) { border-color: var(--brand-blue); background: var(--blue-50); box-shadow: 0 0 0 1px var(--brand-blue); font-weight: var(--fw-semibold); }
+  .sp-cards :global(.sp-c[data-has])::after { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--brand-blue); }
+  .sp-cards :global(.sp-sets .sp-c) { background: var(--page-bg); }
+  .sp-cards :global(.sp-c-name) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .sp-cards :global(.sp-own) { display: flex; align-items: center; max-width: 100%; }
+  .sp-cards :global(.sp-own .sp-c) { width: auto; flex: 1; min-width: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .sp-cards :global(.sp-x) {
+    min-width: 36px; min-height: 36px; padding: 0 10px; margin-left: -1px;
+    border: 1px solid var(--border); border-radius: 0 var(--radius-pill) var(--radius-pill) 0; background: var(--surface-card);
+    color: var(--muted); font: inherit; font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  .sp-cards :global(.sp-x:hover) { color: var(--ink); background: var(--surface); }
+  .sp-cards :global(.sp-x[data-armed]) { border-color: #c0392b; background: #c0392b; color: #fff; font-size: var(--text-xs); font-weight: var(--fw-semibold); }
+  .sp-cards :global(.sp-hint) { margin: 0; font-size: var(--text-xs); color: var(--muted); }
+
+  /* The drawer: a full-height panel from the right; on a phone it takes the whole width. */
+  .sp-drawer {
+    position: fixed; inset: 0 0 0 auto; margin: 0; width: min(440px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh;
+    padding: 0; border: 0; border-left: 1px solid var(--border); background: var(--surface-card); color: var(--ink);
+    box-shadow: -12px 0 32px -16px rgb(0 0 0 / .35);
+    flex-direction: column;
+  }
+  .sp-drawer[open] { display: flex; animation: sp-dr-in .28s cubic-bezier(.2, .8, .2, 1); }
+  .sp-drawer[data-closing] { animation: sp-dr-out .22s cubic-bezier(.4, 0, .2, 1) forwards; }
+  .sp-drawer::backdrop { background: rgb(0 0 0 / .35); animation: sp-dr-fade .28s ease-out; }
+  .sp-drawer[data-closing]::backdrop { animation: sp-dr-fade .22s ease-in reverse forwards; }
+  @keyframes sp-dr-in { from { transform: translateX(100%); } }
+  @keyframes sp-dr-out { to { transform: translateX(100%); } }
+  @keyframes sp-dr-fade { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .sp-drawer, .sp-drawer::backdrop { animation: none !important; } }
+  .sp-dr-head { display: flex; align-items: center; gap: 12px; padding: 16px 16px 14px 20px; border-bottom: 1px solid var(--border); }
+  .sp-dr-icon { font-size: 28px; line-height: 1; }
+  .sp-dr-titles { flex: 1; min-width: 0; }
+  .sp-dr-titles h2 { margin: 0; font-size: var(--text-lg); line-height: 1.25; }
+  .sp-dr-titles p { margin: 2px 0 0; font-size: var(--text-sm); color: var(--muted); }
+  .sp-dr-x {
+    display: grid; place-items: center; width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%;
+    background: none; color: var(--muted); cursor: pointer;
+  }
+  .sp-dr-x:hover { background: var(--page-bg); color: var(--ink); }
+  .sp-dr-lang { padding: 12px 20px; border-bottom: 1px solid var(--border); }
+  .sp-dr-lang[hidden] { display: none; }
+  .sp-dr-lang-l { display: block; margin-bottom: 6px; font-size: var(--text-xs); font-weight: var(--fw-semibold); color: var(--muted); }
+  .sp-dr-lang-box { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sp-dr-lang-box :global(button) {
+    display: inline-flex; align-items: center; gap: 4px; min-height: 34px; padding: 4px 12px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-card);
+    font: inherit; font-size: var(--text-sm); color: var(--ink); cursor: pointer;
+  }
+  .sp-dr-lang-box :global(button:hover) { border-color: var(--brand-blue-dark); }
+  .sp-dr-lang-box :global(button[aria-checked="true"]) { background: var(--brand-blue-dark); border-color: var(--brand-blue-dark); color: var(--surface-card); }
+  .sp-dr-lang-box :global(.sp-dr-more) { color: var(--brand-blue-dark); font-weight: var(--fw-semibold); }
+  .sp-dr-lang-box :global(.sp-dr-more[data-has]) { border-color: var(--brand-blue-dark); }
+  .sp-dr-lang-box :global(.sp-dr-more svg) { transition: transform .2s; }
+  .sp-dr-lang-box :global(.sp-dr-more[aria-expanded="true"] svg) { transform: rotate(180deg); }
+  .sp-dr-lang-box :global(small) { font-size: var(--text-xs); opacity: .75; }
+  /* The drafts: a grid, the native name with the English one under it. */
+  .sp-dr-lang-box :global(.sp-dr-grid) {
+    flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 6px;
+    margin-top: 4px; padding: 8px; border-radius: 12px; background: var(--page-bg);
+  }
+  .sp-dr-lang-box :global(.sp-dr-grid[hidden]) { display: none; }
+  /* Opening: the grid unfolds (fold() in the script), its tiles drop in one after another. */
+  .sp-dr-lang-box :global(.sp-dr-grid[data-new] > *) { animation: sp-wl-item .3s ease-out both; animation-delay: calc(var(--i, 0) * 22ms + 60ms); }
+  .sp-dr-lang-box :global(.sp-dr-grid button) {
+    flex-direction: column; align-items: flex-start; gap: 0; border-radius: 10px; padding: 6px 10px; text-align: start; line-height: 1.25;
+  }
+  .sp-dr-lang-box :global(.sp-dr-grid p) { margin: 4px 2px 0; grid-column: 1 / -1; font-size: var(--text-xs); color: var(--muted); }
+  .sp-dr-body { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 6px 0 12px; }
+  .sp-dr-body :global(ol) { list-style: none; margin: 0; padding: 0; }
+  .sp-dr-body :global(li) {
+    display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(0, .9fr); align-items: center; gap: 4px 12px;
+    padding: 9px 20px; border-bottom: 1px solid var(--border);
+  }
+  .sp-dr-body :global(li:last-child) { border-bottom: 0; }
+  .sp-dr-body :global(.sp-dr-img) { width: 28px; height: 28px; object-fit: contain; }
+  .sp-dr-body :global(.sp-dr-noimg li) { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); }
+  .sp-dr-body :global(.sp-dr-noimg li > :first-child) { display: none; }
+  .sp-dr-body :global(.sp-dr-w) { font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+  .sp-dr-body :global(.sp-dr-art) { font-weight: var(--fw-regular); color: var(--muted); }
+  .sp-dr-body :global(.sp-dr-pl) { display: block; font-size: var(--text-xs); font-weight: var(--fw-regular); color: var(--muted); }
+  .sp-dr-body :global(.sp-dr-tr) { font-size: var(--text-sm); color: var(--muted); overflow-wrap: anywhere; }
+  /* Right-to-left meanings stay next to the word instead of drifting to the far edge. */
+  .sp-dr-body :global(.sp-dr-tr[dir="rtl"]) { text-align: left; }
+  .sp-dr-body :global(.sp-dr-miss) { font-style: italic; opacity: .7; }
+  .sp-dr-body :global(.sp-hint) { margin: 16px 20px; }
+  .sp-dr-foot { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--border); }
+  .sp-dr-foot:empty { display: none; }
+  .sp-dr-foot :global(a) {
+    flex: 1 1 auto; display: inline-flex; justify-content: center; align-items: center; min-height: 44px; padding: 6px 16px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--page-bg);
+    font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--brand-blue-dark); text-decoration: none; white-space: nowrap;
+  }
+  .sp-dr-foot :global(a:first-child) { background: var(--brand-blue-dark); border-color: var(--brand-blue-dark); color: var(--surface-card); }
 
   .sp-plan { display: grid; gap: 20px; }
   .sp-plan :global(.sp-head) { display: grid; gap: 4px; }
@@ -225,6 +455,7 @@ const config = { syllabus, lesson: SECTION_PATHS.teacherLesson };
     .sp-main, .sp-main.sp-wide { grid-column: 1 / -1; }
     .sp-small label { grid-column: span 3; }
     .sp-small label:last-child { grid-column: 1 / -1; }
+    .sp-cards :global(.sp-row) { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
     /* The table stacks: time, phase and interaction on one line, then the activity and material. */
     .sp-plan :global(.sp-table thead) { display: none; }
     .sp-plan :global(.sp-table), .sp-plan :global(.sp-table tbody) { display: block; }
@@ -244,6 +475,7 @@ const config = { syllabus, lesson: SECTION_PATHS.teacherLesson };
     .sp { padding-left: 16px; padding-right: 16px; padding-top: 24px; }
     .sp-setup { padding: 14px; }
     .sp-textlink { margin-left: 0; flex-basis: 100%; }
+    .sp-wl-panel { padding: 10px; }
     .sp-plan :global(.sp-lesson-head) { padding: 14px 14px 0; }
     .sp-plan :global(.sp-goals) { margin-inline: 14px; }
     .sp-plan :global(.sp-bar) { margin-inline: 14px; }
@@ -255,6 +487,7 @@ const config = { syllabus, lesson: SECTION_PATHS.teacherLesson };
     /* Global: the progress line and the start links are drawn by the script, so they
        carry no scoped class and a scoped rule would miss them. */
     :global([data-sp-hide-print]), :global(.sp-guide) { display: none !important; }
+    .sp-drawer { display: none !important; }
     .sp { padding: 0; max-width: none; font-size: 9pt; }
     .sp-plan :global(.sp-head h2) { font-size: 14pt; }
     /* A session may run over a page; a row never splits, and the head, goals and bar stay
@@ -289,6 +522,7 @@ const config = { syllabus, lesson: SECTION_PATHS.teacherLesson };
   import { phaseColor } from "../unterricht/phasen.js";
   import { withBase } from "virtual:icanspeak/app/lib/paths.js";
   import { link } from "../classroomLinks.js";
+  import { enhanceSwitch } from "@icanspeak/ui/segSwitch.js";
 
   const levels = JSON.parse(document.getElementById("sp-data").textContent);
   const config = JSON.parse(document.getElementById("sp-config").textContent);
@@ -325,6 +559,44 @@ const config = { syllabus, lesson: SECTION_PATHS.teacherLesson };
   }
   fillBlocks(levels.find((l) => l.id === sel("niveau").value), q.get("block") ?? undefined);
 
+  // The plan's word list (see .sp-words): a level list (?wl=a2, default the plan's own level),
+  // one theme set of a level (?ws=a1-04), or, signed in, one of the teacher's own card sets
+  // (?set=<id>).
+  const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
+  const cefrOf = (label) => String(label).slice(0, 2).toUpperCase();
+  const wordLists = [];
+  for (const l of levels) if (l.words && !wordLists.some((w) => w.href === l.words.href)) wordLists.push({ cefr: cefrOf(l.label), ...l.words });
+  wordLists.sort((a, b) => CEFR.indexOf(a.cefr) - CEFR.indexOf(b.cefr));
+  /** The level lists that fit the chosen level: its own and the ones below it. */
+  const listsFor = (level) => wordLists.filter((w) => CEFR.indexOf(w.cefr) <= CEFR.indexOf(cefrOf(level.label)));
+  let wordCefr = /^[abc][12]$/i.test(q.get("wl") ?? "") ? q.get("wl").toUpperCase() : null;
+  const setsByCefr = JSON.parse(document.getElementById("sp-sets").textContent);
+  const findSet = (id) => {
+    for (const c of CEFR) for (const g of setsByCefr[c] ?? []) { const x = g.sets.find((y) => y.id === id); if (x) return { ...x, cefr: c, group: g.id }; }
+    return null;
+  };
+  let wordSet = findSet(q.get("ws"));
+  if (wordSet) wordCefr = wordSet.cefr;
+  let ownSets = [];
+  let ownSet = /^[\w-]{1,64}$/.test(q.get("set") ?? "") ? { id: q.get("set"), name: "" } : null;
+  let ownHref = config.cardsPhoto;
+  let wlLists = [];
+  const ownName = () => ownSet?.name || "Own word list";
+  const cardsHref = (id) => `${config.cardsLearn}?set=${encodeURIComponent(id)}`;
+  /** The plan's material with the chosen list. A theme set: every live quiz of the plan on that
+   *  set. An own list: flashcards and a live quiz on it in the Vocabulary stage, and every live
+   *  quiz of the plan on it. */
+  const withOwn = (p) => {
+    const swap = (href) => { for (const s of p.lessons) for (const ph of s.phases) ph.links = ph.links.map((l) => (l.href === config.quiz ? { ...l, href } : l)); };
+    if (!ownSet && wordSet) swap(`${config.quiz}?set=unit:${encodeURIComponent(wordSet.id)}`);
+    if (!ownSet) return p;
+    const quizHref = `${config.quiz}?set=kartenset:${encodeURIComponent(ownSet.id)}`;
+    swap(quizHref);
+    const extra = [{ name: `Flashcards: ${ownName()}`, href: cardsHref(ownSet.id) }, { name: `Live quiz: ${ownName()}`, href: quizHref }];
+    for (const s of p.lessons) for (const ph of s.phases) if (ph.id === "wortschatz") ph.links = [...extra, ...ph.links];
+    return p;
+  };
+
   // The plan's codes (EA, PA, GA, PL, from stundenplan.js) shown as English abbreviations.
   const SOC = { EA: "individual work", PA: "pair work", GA: "group work", PL: "whole class" };
   const SHORT = { EA: "Ind", PA: "PW", GA: "GW", PL: "WC" };
@@ -340,11 +612,26 @@ const config = { syllabus, lesson: SECTION_PATHS.teacherLesson };
     const block = level.blocks[bi];
     const n = Number(sel("stunden").value);
     const minutes = Number(sel("min").value);
-    const p = build({ level, block, n, minutes, links: { grammar: block.grammar, words: level.words, game: level.game, videos: level.videos } });
+    const lists = listsFor(level);
+    const defaultCefr = lists.at(-1)?.cefr ?? null;
+    if (!wordCefr || !lists.some((w) => w.cefr === wordCefr)) wordCefr = defaultCefr;
+    if (wordSet && wordSet.cefr !== wordCefr) wordSet = null;
+    const chosen = lists.find((w) => w.cefr === wordCefr);
+    const words = ownSet ? null
+      : wordSet ? { name: `Word list: ${wordSet.title}`, href: `${config.vocabulary}/${wordSet.id}` }
+      : chosen ? { name: chosen.name, href: chosen.href } : level.words;
+    wlLists = lists;
+    const p = withOwn(build({ level, block, n, minutes, links: { grammar: block.grammar, words, game: level.game, videos: level.videos } }));
 
     const url = new URL(location.href);
     const params = new URLSearchParams({ niveau: level.id, block: String(bi + 1), stunden: String(n), min: String(minutes) });
     if (ab.value) params.set("ab", ab.value);
+    // "Own list" sends the plan along, so the upload page can come back to it.
+    ownHref = `${config.cardsPhoto}?${new URLSearchParams({ zurueck: "stundenplan", plan: params.toString() })}`;
+    if (ownSet) params.set("set", ownSet.id);
+    else if (wordSet) params.set("ws", wordSet.id);
+    else if (wordCefr && wordCefr !== defaultCefr) params.set("wl", wordCefr.toLowerCase());
+    renderCards();
     url.search = params.toString();
     history.replaceState(null, "", url);
     blockLink.href = withBase(`${config.syllabus}/${level.id}`);
@@ -508,6 +795,350 @@ const config = { syllabus, lesson: SECTION_PATHS.teacherLesson };
     const { openStundeAufgabe } = await import("virtual:icanspeak/app/lib/unterricht/stundeAufgabe.js");
     openStundeAufgabe({ key, name: btn.dataset.spTaskName ?? "" });
   });
+
+  // The picker: closed it is one pill with the current choice; open it has tabs (levels, "My
+  // lists"), a level's themes as chips ("All words" first) and the open theme's sets under them.
+  const pivot = document.querySelector("[data-sp-pivot]");
+  const cardsBox = document.querySelector("[data-sp-cards]");
+  const wlBtn = document.querySelector("[data-sp-wl-btn]");
+  const wlPanel = document.querySelector("[data-sp-wl-panel]");
+  const wlAdd = document.querySelector("[data-sp-wl-add]");
+  const peekBtn = document.querySelector("[data-sp-wl-peek]");
+  const peekLabel = peekBtn.querySelector("[data-sp-wl-peek-label]");
+  let tab = null;      // a CEFR level or "own"
+  let theme = null;    // the theme whose sets are shown
+  let armed = null;    // the own list whose × asks "Delete?"
+  let ownMsg = "";
+  const OWN = "My lists";
+  const CARET = `<svg class="sp-caret" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const wordsN = (n) => `${n} ${n === 1 ? "word" : "words"}`;
+  // The panel's notch points at the pill, so the two read as one piece.
+  const placeNotch = () => {
+    const b = wlBtn.getBoundingClientRect(), r = wlPanel.getBoundingClientRect();
+    wlPanel.style.setProperty("--notch", `${Math.round(b.left - r.left + Math.min(b.width / 2, 40))}px`);
+  };
+  const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /** Grow or shrink an element's box (height, vertical padding, opacity) between two heights. */
+  const fold = (el, from, to, ms, easing) => {
+    el.getAnimations().forEach((a) => a.cancel());
+    const cs = getComputedStyle(el);
+    const box = (h, full) => ({ height: `${h}px`, paddingTop: full ? cs.paddingTop : "0px", paddingBottom: full ? cs.paddingBottom : "0px", opacity: full ? 1 : 0, overflow: "clip" });
+    return el.animate([box(from, from > 0), box(to, to > 0)], { duration: ms, easing });
+  };
+  let closing = null;
+  const setOpen = (on) => {
+    wlBtn.setAttribute("aria-expanded", String(on));
+    if (on) {
+      closing?.cancel(); closing = null;
+      wlPanel.hidden = false;
+      tab = ownSet ? "own" : wordCefr;
+      theme = wordSet?.group ?? null;
+      renderCards();
+      placeNotch();
+      if (still()) return;
+      wlPanel.dataset.opening = "";
+      fold(wlPanel, 0, wlPanel.offsetHeight, 300, "cubic-bezier(.2, .8, .2, 1)").finished.then(() => { delete wlPanel.dataset.opening; }, () => {});
+    } else if (!wlPanel.hidden) {
+      if (still()) { wlPanel.hidden = true; return; }
+      // A slow fold after a choice: the teacher sees the pill take the new list.
+      closing = fold(wlPanel, wlPanel.offsetHeight, 0, 520, "cubic-bezier(.4, 0, .2, 1)");
+      closing.finished.then(() => { wlPanel.hidden = true; closing = null; }, () => {});
+    }
+  };
+  addEventListener("resize", () => { if (!wlPanel.hidden) placeNotch(); });
+  wlBtn.addEventListener("click", () => setOpen(wlBtn.getAttribute("aria-expanded") !== "true"));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !wlPanel.hidden && !drawer.open) { setOpen(false); wlBtn.focus(); } });
+
+  function renderCards() {
+    // The pill: what the plan uses now.
+    const cur = ownSet ? { icon: "📷", name: ownName(), sub: OWN }
+      : wordSet ? { icon: wordSet.icon, name: wordSet.title, sub: wordSet.cefr }
+      : { icon: "📚", name: `All words ${wordCefr ?? ""}`.trim(), sub: "" };
+    wlBtn.innerHTML = `<span aria-hidden="true">${cur.icon}</span><span class="sp-wl-name">${esc(cur.name)}</span>${cur.sub ? `<small>${esc(cur.sub)}</small>` : ""}${CARET}`;
+    peekBtn.hidden = !ownSet && !wordSet;
+    peekLabel.innerHTML = wordSet ? `See the words <small>${wordSet.words}</small>` : "See the words";
+    if (wlPanel.hidden) return;
+    wlAdd.href = link(ownHref);
+
+    const tabs = [...wlLists.map((w) => ({ id: w.cefr, label: w.cefr, n: "" })), { id: "own", label: OWN, n: String(ownSets.length) }];
+    if (!tab || !tabs.some((x) => x.id === tab)) tab = wordCefr;
+    pivot.innerHTML = tabs.map((x) => `<button type="button" role="radio" aria-checked="${x.id === tab}" data-tab="${esc(x.id)}">${esc(x.label)}${x.n ? ` <small>${x.n}</small>` : ""}</button>`).join("");
+    enhanceSwitch(pivot);
+
+    const active = document.activeElement;
+    const focusKey = active?.closest?.("[data-sp-cards]") ? active.dataset.key : null;
+    const chip = (key, attrs, inner, title = "") =>
+      `<button type="button" class="sp-c" data-key="${esc(key)}" ${attrs}${title ? ` title="${esc(title)}"` : ""}>${inner}</button>`;
+    if (tab === "own") {
+      const own = ownSets.map((x) => {
+        const name = x.name || "Own word list";
+        const del = "Delete this own word list";
+        return `<span class="sp-own">${chip(`set:${x.id}`, `role="radio" aria-checked="${ownSet?.id === x.id}" data-set="${esc(x.id)}"`, `<span aria-hidden="true">📷</span><span class="sp-c-name">${esc(name)}</span>`, name)}<button type="button" class="sp-x" data-key="del:${esc(x.id)}" data-del="${esc(x.id)}"${armed === x.id ? " data-armed" : ""} title="${del}" aria-label="${del}: ${esc(name)}">${armed === x.id ? "Delete?" : "×"}</button></span>`;
+      }).join("");
+      cardsBox.innerHTML = (own ? `<div class="sp-row" role="radiogroup" aria-label="${OWN}">${own}</div>` : "")
+        + (!ownSets.length ? `<p class="sp-hint">${signedIn() ? "No own lists yet. Take a photo or upload a PDF or Word file." : "Signed in, you see your own lists here."}</p>` : "")
+        + (ownMsg ? `<p class="sp-hint">${esc(ownMsg)}</p>` : "");
+    } else {
+      const groups = setsByCefr[tab] ?? [];
+      const g = groups.find((x) => x.id === theme);
+      cardsBox.innerHTML = `<div class="sp-row" role="radiogroup" aria-label="${esc(tab)}">`
+        + chip(`all:${tab}`, `role="radio" aria-checked="${!ownSet && !wordSet && wordCefr === tab}" data-all="${esc(tab)}"`, `<span aria-hidden="true">📚</span>All words ${esc(tab)}`)
+        + groups.map((x) => chip(`th:${x.id}`, `aria-expanded="${x.id === theme}" data-th="${esc(x.id)}"${!ownSet && wordSet?.group === x.id ? " data-has" : ""}`, `<span class="sp-c-name">${esc(x.title)}</span> <small>${x.sets.length}</small>`, x.title)).join("")
+        + `</div>`
+        + (g ? `<div class="sp-row sp-sets" role="radiogroup" aria-label="${esc(g.title)}">${g.sets.map((x, i) =>
+          chip(`ws:${x.id}`, `role="radio" aria-checked="${!ownSet && wordSet?.id === x.id}" data-ws="${esc(x.id)}" style="--i:${i}"`, `<span aria-hidden="true">${x.icon}</span><span class="sp-c-name">${esc(x.title)}</span> <small>${x.words}</small>`, `${x.title} · ${wordsN(x.words)}`)).join("")}</div>` : "");
+    }
+    if (focusKey) cardsBox.querySelector(`[data-key="${CSS.escape(focusKey)}"]`)?.focus();
+  }
+  /** A theme chip opens its sets under the row. Without a further choice the plan takes one of
+   *  them at random, unless it already uses a set of that theme. Tapping the open theme again
+   *  folds its sets away and keeps the choice. */
+  function openTheme(id) {
+    const before = cardsBox.querySelector(".sp-sets");
+    const fromH = before?.offsetHeight ?? 0;
+    if (theme === id) {
+      theme = null;
+      if (!before || still()) { renderCards(); return; }
+      fold(before, fromH, 0, 280, "cubic-bezier(.4, 0, .2, 1)").finished.then(() => { if (theme === null) renderCards(); }, () => {});
+      return;
+    }
+    theme = id;
+    const g = (setsByCefr[tab] ?? []).find((x) => x.id === id);
+    if (g?.sets.length && (ownSet || wordSet?.group !== id)) {
+      const pick = g.sets[Math.floor(Math.random() * g.sets.length)];
+      ownSet = null; wordSet = findSet(pick.id); wordCefr = tab;
+      render();
+    } else renderCards();
+    const after = cardsBox.querySelector(".sp-sets");
+    if (!after || still()) return;
+    after.dataset.new = "";
+    fold(after, fromH, after.offsetHeight, 300, "cubic-bezier(.2, .8, .2, 1)");
+  }
+  pivot.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-tab]");
+    if (!b || b.dataset.tab === tab) return;
+    tab = b.dataset.tab;
+    theme = null;
+    renderCards();
+  });
+  cardsBox.addEventListener("click", async (e) => {
+    const target = e.target;
+    // × on an own list: the first tap asks ("Delete?" for 4 s), the second deletes.
+    const del = target.closest("[data-del]");
+    if (del) {
+      const id = del.dataset.del;
+      ownMsg = "";
+      if (armed !== id) {
+        armed = id;
+        renderCards();
+        setTimeout(() => { if (armed === id) { armed = null; renderCards(); } }, 4000);
+        return;
+      }
+      armed = null;
+      del.disabled = true;
+      try {
+        const { deleteSet } = await import("virtual:icanspeak/app/lib/vokabelFoto/sets.js");
+        await deleteSet(id);
+        ownSets = ownSets.filter((x) => x.id !== id);
+        if (ownSet?.id === id) ownSet = null;
+        render();
+      } catch {
+        ownMsg = "That list could not be deleted.";
+        renderCards();
+      }
+      return;
+    }
+    const th = target.closest("[data-th]");
+    if (th) { openTheme(th.dataset.th); return; }
+    const b = target.closest("[data-set], [data-ws], [data-all]");
+    if (!b) return;
+    if (b.dataset.set) { const x = ownSets.find((y) => y.id === b.dataset.set); ownSet = x ? { ...x } : null; wordSet = null; }
+    else if (b.dataset.ws) { ownSet = null; wordSet = findSet(b.dataset.ws); if (wordSet) wordCefr = wordSet.cefr; }
+    else { ownSet = null; wordSet = null; wordCefr = b.dataset.all; }
+    setOpen(false);
+    render();
+    wlBtn.focus();
+    // A set (not a whole level) opens its words at once: that is what the teacher wants to see.
+    if (b.dataset.set || b.dataset.ws) openDrawer();
+  });
+
+  // The drawer with the words of the chosen set: a Lernset from <setWords>/<id>.json (prerendered,
+  // fetched on first open), an own list from the teacher's saved card sets. Cached per set.
+  const drawer = document.querySelector("[data-sp-drawer]");
+  const drBody = drawer.querySelector("[data-sp-dr-body]");
+  const drFoot = drawer.querySelector("[data-sp-dr-foot]");
+  const wordCache = new Map();
+  const loadWords = (key) => {
+    if (!wordCache.has(key)) {
+      const pr = key.startsWith("own:")
+        ? import("virtual:icanspeak/app/lib/vokabelFoto/sets.js").then(({ getSet }) => getSet(key.slice(4))).then((x) => x?.words ?? [])
+        : fetch(withBase(`${config.setWords}/${encodeURIComponent(key)}.json`)).then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+      pr.catch(() => wordCache.delete(key));
+      wordCache.set(key, pr);
+    }
+    return wordCache.get(key);
+  };
+  const langNames = JSON.parse(document.getElementById("sp-langs").textContent);
+  const langRow = drawer.querySelector("[data-sp-dr-langrow]");
+  const langBox = drawer.querySelector("[data-sp-dr-lang]");
+  /** The language the translation column shows now ("" = no picker: automatic). */
+  let curLang = "";
+  let moreOpen = false;
+  let langCounts = new Map();
+  // The teacher's pick, kept per browser ("" = automatic: English, else what the word has).
+  const LANG_KEY = "icanspeak.sp.drawerLang";
+  let trPick = "";
+  try { trPick = localStorage.getItem(LANG_KEY) ?? ""; } catch {}
+  let shownWords = [];
+  /** The picker lists only the languages this set has, with how many words carry each. */
+  const fillLangs = (words) => {
+    const n = new Map();
+    for (const w of words) for (const [k, v] of Object.entries(w.translations ?? {})) if (v) n.set(k, (n.get(k) ?? 0) + 1);
+    langCounts = n;
+    const have = langNames.filter((l) => n.has(l.code));
+    langRow.hidden = have.length < 2;
+    curLang = [trPick, "en"].find((c) => c && n.has(c)) ?? have[0]?.code ?? "";
+    // A draft language picked last time opens the grid, so the teacher sees where it is.
+    moreOpen = !!langNames.find((l) => l.code === curLang)?.more;
+    drawLangs(words.length);
+  };
+  function drawLangs(total = shownWords.length) {
+    const n = langCounts;
+    const have = langNames.filter((l) => n.has(l.code));
+    const gap = (l) => (n.get(l.code) < total ? ` <small>${n.get(l.code)}/${total}</small>` : "");
+    const chip = (l, inner, dir = true, i = -1) =>
+      `<button type="button" role="radio" aria-checked="${l.code === curLang}" data-lang="${esc(l.code)}" lang="${esc(l.code)}"${dir && l.rtl ? ` dir="rtl"` : ""}${i >= 0 ? ` style="--i:${i}"` : ""} title="${esc(l.name)}">${inner}</button>`;
+    // The long-standing languages as chips; the machine drafts in a grid under "All languages".
+    const main = have.filter((l) => !l.more), more = have.filter((l) => l.more);
+    const picked = more.find((l) => l.code === curLang);
+    const caret = `<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    langBox.innerHTML = main.map((l) => chip(l, `${esc(l.native)}${gap(l)}`)).join("")
+      + (more.length
+        ? `<button type="button" class="sp-dr-more" aria-expanded="${moreOpen}" aria-controls="sp-dr-grid" data-more${picked ? " data-has" : ""}>`
+          + `${picked ? `<span dir="auto">${esc(picked.native)}</span>` : "All languages"} <small>${more.length}</small>${caret}</button>`
+          + `<div class="sp-dr-grid" id="sp-dr-grid"${moreOpen ? "" : " hidden"}>`
+          + more.map((l, i) => chip(l, `<span${l.rtl ? ` dir="rtl"` : ""}>${esc(l.native)}${gap(l)}</span>${l.native === l.name ? "" : `<small lang="en">${esc(l.name)}</small>`}`, false, i)).join("")
+          + `<p style="--i:${more.length}">Machine-translated, not checked yet.</p></div>`
+        : "");
+  }
+  /** "All languages" unfolds its grid and folds it away again, like the theme sets above. */
+  let moreFold = null;
+  function toggleMore() {
+    const grid = langBox.querySelector(".sp-dr-grid");
+    const btn = langBox.querySelector("[data-more]");
+    if (!grid || !btn) return;
+    moreFold?.cancel(); moreFold = null;
+    moreOpen = !moreOpen;
+    btn.setAttribute("aria-expanded", String(moreOpen));
+    if (moreOpen) {
+      grid.hidden = false;
+      if (still()) return;
+      grid.dataset.new = "";
+      moreFold = fold(grid, 0, grid.offsetHeight, 300, "cubic-bezier(.2, .8, .2, 1)");
+      moreFold.finished.then(() => { delete grid.dataset.new; moreFold = null; }, () => {});
+    } else {
+      delete grid.dataset.new;
+      if (still()) { grid.hidden = true; return; }
+      moreFold = fold(grid, grid.offsetHeight, 0, 240, "cubic-bezier(.4, 0, .2, 1)");
+      moreFold.finished.then(() => { grid.hidden = true; moreFold = null; }, () => {});
+    }
+  }
+  langBox.addEventListener("click", (e) => {
+    if (e.target.closest("[data-more]")) { toggleMore(); return; }
+    const b = e.target.closest("[data-lang]");
+    if (!b) return;
+    curLang = trPick = b.dataset.lang;
+    try { localStorage.setItem(LANG_KEY, trPick); } catch {}
+    drawLangs();
+    langBox.querySelector(`[data-lang="${CSS.escape(curLang)}"]`)?.focus();
+    renderWords();
+  });
+  /** The meaning in the picked language; without a picker English, else whatever the word has:
+   *  [text, lang]. A picked language that lacks this word says so instead of falling back, so a
+   *  teacher checking it sees the gap. */
+  const meaning = (w) => {
+    const tr = w.translations ?? {};
+    if (!langRow.hidden && curLang) return [tr[curLang] ?? "", curLang];
+    if (tr.en) return [tr.en, "en"];
+    if (w.translation) return [w.translation, ""];
+    const first = Object.entries(tr)[0];
+    return first ? [first[1], first[0]] : ["", ""];
+  };
+  const wordRow = (w) => {
+    const [tr, trLang] = meaning(w);
+    // Pictures where the lexicon has one; an empty cell keeps the columns aligned.
+    const pic = w.img ? `<img class="sp-dr-img" src="${esc(w.img)}" alt="" loading="lazy">` : `<span></span>`;
+    const word = `${w.article ? `<span class="sp-dr-art">${esc(w.article)}</span> ` : ""}${esc(w.lemma)}`
+      + (w.plural ? `<span class="sp-dr-pl">pl. ${esc(w.plural)}</span>` : "");
+    const rtl = langNames.find((l) => l.code === trLang)?.rtl;
+    const trCell = tr
+      ? `<span class="sp-dr-tr"${trLang ? ` lang="${esc(trLang)}"` : ""}${rtl ? ` dir="rtl"` : ""}>${esc(tr)}</span>`
+      : `<span class="sp-dr-tr sp-dr-miss">missing</span>`;
+    return `<li>${pic}<span class="sp-dr-w" lang="${esc(config.lang)}">${word}</span>${trCell}</li>`;
+  };
+  function renderWords() {
+    const words = shownWords;
+    drBody.innerHTML = words.length
+      ? `<ol${words.some((w) => w.img) ? "" : ` class="sp-dr-noimg"`}>${words.map(wordRow).join("")}</ol>`
+      : `<p class="sp-hint">This list has no words yet.</p>`;
+  }
+  let drawerKey = "";
+  async function openDrawer() {
+    if (!ownSet && !wordSet) return;
+    const key = ownSet ? `own:${ownSet.id}` : wordSet.id;
+    drawerKey = key;
+    drawer.querySelector("[data-sp-dr-icon]").textContent = ownSet ? "📷" : wordSet.icon;
+    drawer.querySelector("[data-sp-dr-title]").textContent = ownSet ? ownName() : wordSet.title;
+    const sub = drawer.querySelector("[data-sp-dr-sub]");
+    sub.textContent = ownSet ? OWN : `${wordSet.cefr} · ${wordsN(wordSet.words)}`;
+    const cards = ownSet ? cardsHref(ownSet.id) : `${config.vocabulary}/${wordSet.id}`;
+    const quiz = `${config.quiz}?set=${ownSet ? `kartenset:${encodeURIComponent(ownSet.id)}` : `unit:${encodeURIComponent(wordSet.id)}`}`;
+    drFoot.innerHTML = `<a href="${esc(link(cards))}">Open the flashcards</a><a href="${esc(link(quiz))}">As a live quiz</a>`;
+    langRow.hidden = true;
+    drBody.innerHTML = `<p class="sp-hint">Loading the words …</p>`;
+    drBody.scrollTop = 0;
+    delete drawer.dataset.closing;
+    if (!drawer.open) drawer.showModal();
+    try {
+      const words = await loadWords(key);
+      if (drawerKey !== key) return;
+      if (ownSet) sub.textContent = `${OWN} · ${wordsN(words.length)}`;
+      shownWords = words;
+      fillLangs(words);
+      renderWords();
+    } catch {
+      if (drawerKey === key) drBody.innerHTML = `<p class="sp-hint">The words could not be loaded. Please try again.</p>`;
+    }
+  }
+  const closeDrawer = () => {
+    if (!drawer.open || drawer.dataset.closing != null) return;
+    if (still()) { drawer.close(); return; }
+    drawer.dataset.closing = "";
+    // A timer, not animationend: the backdrop's animation ends too, and a hidden tab skips them.
+    setTimeout(() => { if (drawer.dataset.closing == null) return; delete drawer.dataset.closing; drawer.close(); }, 230);
+  };
+  peekBtn.addEventListener("click", () => openDrawer());
+  drawer.querySelector("[data-sp-dr-close]").addEventListener("click", closeDrawer);
+  // Esc and a tap on the dimmed page close it too (that tap lands on the dialog, outside its box).
+  drawer.addEventListener("cancel", (e) => { e.preventDefault(); closeDrawer(); });
+  drawer.addEventListener("click", (e) => {
+    if (e.target !== drawer) return;
+    const r = drawer.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDrawer();
+  });
+
+  // Signed in: the teacher's saved card sets join the picker (sets are per account, RLS).
+  (async () => {
+    if (!signedIn()) return;
+    try {
+      const { listSets } = await import("virtual:icanspeak/app/lib/vokabelFoto/sets.js");
+      ownSets = (await listSets()).map((x) => ({ id: x.id, name: x.name ?? "" }));
+      if (ownSet) { const found = ownSets.find((x) => x.id === ownSet.id); if (found) ownSet.name = found.name; }
+      render();
+    } catch {
+      // No own lists is fine: the upload link still works, and ?set= still shows the list.
+    }
+  })();
 
   form.addEventListener("change", (e) => {
     if (e.target.getAttribute("name") === "niveau") fillBlocks(levels.find((l) => l.id === sel("niveau").value));

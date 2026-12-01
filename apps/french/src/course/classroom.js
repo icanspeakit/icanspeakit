@@ -40,6 +40,8 @@ export default defineClassroom({
     speaking: "/expression-orale",
     pronunciationCheck: "/verification-prononciation",
     cardSet: "/jeu-de-cartes",
+    cardsLearn: "/enseignants/cartes/apprendre",
+    cardsPhoto: "/enseignants/cartes/photo",
   },
   articleHint: "le or la (un or une before a vowel)",
 

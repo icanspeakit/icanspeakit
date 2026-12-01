@@ -46,6 +46,8 @@ export default defineClassroom({
     speaking: "/speaking",
     pronunciationCheck: "/pronunciation-check",
     cardSet: "/card-set",
+    cardsLearn: "/teachers/cards/learn",
+    cardsPhoto: "/teachers/cards/photo",
   },
   articleHint: "a/an/some",
 
@@ -180,7 +182,7 @@ export default defineClassroom({
     },
     objectPronouns: AKKUSATIV,
     videos: VIDEOS,
-    wordsName: (cefr) => `Wortliste ${cefr}`,
+    wordsName: (cefr) => `Word list ${cefr}`,
     gameName: (cefr) => `Wortschatz-Bingo ${cefr}`,
   },
 

@@ -40,6 +40,8 @@ export default defineClassroom({
     speaking: "/expresion-oral",
     pronunciationCheck: "/comprobar-pronunciacion",
     cardSet: "/juego-de-tarjetas",
+    cardsLearn: "/profesores/tarjetas/aprender",
+    cardsPhoto: "/profesores/tarjetas/foto",
   },
   articleHint: "el or la",
 

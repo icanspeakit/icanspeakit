@@ -45,6 +45,8 @@ export default defineClassroom({
     speaking: "/expressao-oral",
     pronunciationCheck: "/verificar-pronuncia",
     cardSet: "/conjunto-de-cartoes",
+    cardsLearn: "/professores/cartoes/aprender",
+    cardsPhoto: "/professores/cartoes/foto",
   },
   articleHint: "o or a",
 

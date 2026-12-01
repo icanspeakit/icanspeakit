@@ -42,6 +42,8 @@ export default defineClassroom({
     speaking: "/parlato",
     pronunciationCheck: "/verifica-pronuncia",
     cardSet: "/set-di-carte",
+    cardsLearn: "/insegnanti/carte/impara",
+    cardsPhoto: "/insegnanti/carte/foto",
   },
   articleHint: "el or la",
 
