@@ -95,6 +95,10 @@
  *                                     the base path (a latent bug: they leave the course). English. Off = withBase().
  * @property {boolean} [searchFork]    search overlay: lang="de" on the verb preview and the reference rows (the
  *                                     German fork's markup). English. Off = `brand.pillLang` on the verb preview.
+ * @property {boolean} [einfachNoBase] step-by-step path (@icanspeak/learn einfach-view): the ⌂ home button and the
+ *                                     "More about this in the course" link (`/<unit.grammar>`) without the base
+ *                                     path (latent bugs: they leave the course). English. Off = withBase(), and
+ *                                     the link only from the page's `grammarPath`, as in the other four.
  */
 
 /**

@@ -134,6 +134,14 @@ copies, literals and comments verbatim). `SiteSearch.astro` is in the package (s
 the verb preview gets `brand.pillLang`. `build-suche-seiten` is `sucheSeiten.mjs` (reads dist/, strips
 `course.basePath`, entry languages derived from `entryLanguages()` as in French). English-only switches
 `searchNoBase` (latent base-path bug) and `searchFork` (lang="de").
+`extract-einfach` (lane se-learn, 2026-12-01, done; check-parity and check-engine ok, every course's path
+resolved old against new in Node, the course builds are left to the lane's next full build): `einfach-app`,
+`einfach-view`, `einfach-content` (the factory `createEinfachContent(articles)`) and `styles/einfach.css`
+in `@icanspeak/learn`, stubs at the old paths. The course's part is `src/course/einfach.js` (defaults in
+`einfachCourse.js`): the article rules (`articles`: placeholders, hints, card front/plural, lexicon
+article task, row "why"), lang attributes, voice, Bruno's lines, gap spacing (French no-break spaces),
+the help tag, the account path and the placement jumps. The path data (`einfach-pfad.json`) and the
+fixtures stay per course. English-only switch `einfachNoBase` (latent base-path bugs).
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their

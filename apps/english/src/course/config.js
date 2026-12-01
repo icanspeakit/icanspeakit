@@ -34,6 +34,8 @@ export default defineCourse({
     grammarNoBase: true,
     // searchNoBase, searchFork: English's search overlay as it was (extract-search report).
     searchNoBase: true, searchFork: true,
+    // einfachNoBase: English's step-by-step path as it was (extract-einfach report).
+    einfachNoBase: true,
   },
   // Entry pages per language (packages/core/src/integrations/entry-pages.mjs).
   entryPages: {
