@@ -47,6 +47,12 @@ export default defineClassroom({
     cardSet: "/conjunto-de-cartoes",
     cardsLearn: "/professores/cartoes/aprender",
     cardsPhoto: "/professores/cartoes/foto",
+    // The teacher signpost (LkWegweiser.astro).
+    syllabus: "/programa",
+    worksheets: "/professores/fichas",
+    worksheetFolder: "/professores/fichas/pasta",
+    surveys: "/professores/inqueritos",
+    explainGame: "/professores/jogos/explicar",
   },
   articleHint: "o or a",
 

@@ -42,6 +42,12 @@ export default defineClassroom({
     cardSet: "/jeu-de-cartes",
     cardsLearn: "/enseignants/cartes/apprendre",
     cardsPhoto: "/enseignants/cartes/photo",
+    // The teacher signpost (LkWegweiser.astro).
+    syllabus: "/programme",
+    worksheets: "/enseignants/fiches",
+    worksheetFolder: "/enseignants/fiches/classeur",
+    surveys: "/enseignants/sondages",
+    explainGame: "/enseignants/jeux/expliquer",
   },
   articleHint: "le or la (un or une before a vowel)",
 

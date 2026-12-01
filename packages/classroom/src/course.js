@@ -25,6 +25,12 @@
  *     cardSet        the card-set game a "vs:" class task opens (<cardSet>?t=…)
  *     cardsLearn     a teacher's own card set as flashcards (<cardsLearn>?set=<id>); the timetable's word list
  *     cardsPhoto     own vocab from a photo, PDF or Word file (the timetable's "Own list" link)
+ *     syllabus       the course plan (<syllabus>/<level id>)                  /programa
+ *     worksheets     the worksheet overview                                   /profesores/fichas
+ *     worksheetFolder  several grammar sheets in one PDF (<worksheetFolder>?g=a,b)
+ *     surveys        the teacher's surveys                                    /profesores/encuestas
+ *     explainGame    the printable "explain the word" game (<explainGame>?level=A1)
+ *                    (the last five: the teacher signpost, components/LkWegweiser.astro)
  *   articleHint     how the plan names the articles to write down ("el or la", "a/an/some")
  *   einstieg        the Einstieg screens of the lesson mode, in the course language:
  *                   { bild: { fragen, redemittel }, wortigel: [...], wiederholung: [...] }
@@ -55,7 +61,7 @@
  * @typedef {{
  *   lang: string,
  *   siteTitle: string,
- *   paths: Record<"classes"|"klass"|"tests"|"testResult"|"surveyResult"|"teacherGames"|"partnerSheets"|"speaking"|"pronunciationCheck"|"cardSet"|"cardsLearn"|"cardsPhoto", string>,
+ *   paths: Record<"classes"|"klass"|"tests"|"testResult"|"surveyResult"|"teacherGames"|"partnerSheets"|"speaking"|"pronunciationCheck"|"cardSet"|"cardsLearn"|"cardsPhoto"|"syllabus"|"worksheets"|"worksheetFolder"|"surveys"|"explainGame", string>,
  *   articleHint: string,
  *   einstieg: { bild: { fragen: string[], redemittel: string[] }, wortigel: string[], wiederholung: string[] },
  *   wortfeldWort: (t: string, lexikon: Map<string, any>) => { text: string, artikel: string | null, plural?: string | null, beispiel?: string | null },
@@ -73,7 +79,8 @@
  * }} ClassroomCourse
  */
 
-const PATH_KEYS = ["classes", "klass", "tests", "testResult", "surveyResult", "teacherGames", "partnerSheets", "speaking", "pronunciationCheck", "cardSet", "cardsLearn", "cardsPhoto"];
+const PATH_KEYS = ["classes", "klass", "tests", "testResult", "surveyResult", "teacherGames", "partnerSheets", "speaking", "pronunciationCheck", "cardSet", "cardsLearn", "cardsPhoto",
+  "syllabus", "worksheets", "worksheetFolder", "surveys", "explainGame"];
 const isPath = (/** @type {unknown} */ v) => typeof v === "string" && v.startsWith("/") && !v.endsWith("/");
 const isFn = (/** @type {unknown} */ f) => typeof f === "function";
 
