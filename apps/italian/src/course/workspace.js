@@ -17,7 +17,7 @@ export default {
   // Where "Sign in and save" leads.
   signIn: "/account",
   // GrammarActions: the worksheet button's label (this course has no ga.worksheet keys yet).
-  print: { key: "pr.open", text: "Drucken / PDF" },
+  print: { key: "pr.open", text: "Print / PDF", titleKey: "pr.open" },
   // TopicRail: the exams pane.
   exams: [
     { label: "Italian A1 practice test", icon: "document", href: "/cils/a1", meta: "A1" },

@@ -17,7 +17,7 @@ export default {
   // Where "Sign in and save" leads.
   signIn: "/conta",
   // GrammarActions: the worksheet button's label (this course has no ga.worksheet keys yet).
-  print: { key: "pr.open", text: "Drucken / PDF" },
+  print: { key: "pr.open", text: "Print / PDF", titleKey: "pr.open" },
   // TopicRail: the exams pane. Names per docs/content-plan.md §2, slugs per §8.
   exams: [
     { label: "ACESSO A1 practice test", icon: "document", href: "/caple/acesso-a1", meta: "A1" },
