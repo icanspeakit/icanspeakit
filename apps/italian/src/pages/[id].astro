@@ -31,6 +31,8 @@ import { uiTr } from "../lib/grammarUi.js";
 import deDict from "../../public/i18n/en.json";
 import { rulePairsHtml, examplePairsHtml } from "../lib/examplePairs.js";
 import "../styles/ex-pairs.css";
+import { briefZeilenHtml } from "@icanspeak/learn/briefZeilen.js";
+import "@icanspeak/ui/styles/brief-lines.css";
 import "../styles/zimmer.css";
 import PositionTable from "../components/PositionTable.astro";
 import { isDraft } from "../lib/topicStatus.js";
@@ -141,6 +143,11 @@ const introKey = workspace?.subtitleKey ?? ((deDict as Record<string, string>)[`
 // sit under grammatik.<id>.brief and in the help entry's `brief`.
 const briefHtml = workspace?.briefHtml as string | undefined;
 const briefKey = briefHtml && (deDict as Record<string, string>)[`grammatik.${data.id}.brief`] ? `grammatik.${data.id}.brief` : undefined;
+// A subtitle with line breaks and no own briefHtml/marking: the box shows one row per line
+// (@icanspeak/learn briefZeilen.js), repainted from `introKey` on a language switch.
+const briefZeilen = !briefHtml && !introHtml
+  ? briefZeilenHtml((introKey && (deDict as Record<string, string>)[introKey]) || intro)
+  : null;
 
 // This page used to wear PracticeHeader — a bar with four text links and no sign that it
 // belonged to the same site as everything else. Reached from the homepage it was a dead end:
@@ -398,7 +405,7 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
         <span class="badge badge-info">{level}</span>
       </div>
       {workspace?.nameHtml ? <h1 set:html={workspace.nameHtml} /> : <h1>{name}</h1>}
-      {introHtml ? <p data-i18n={introKey} set:html={introHtml} /> : <p data-i18n={introKey}>{intro}</p>}
+      {introHtml ? <p data-i18n={introKey} set:html={introHtml} /> : <p data-i18n={introKey} style="white-space: pre-line">{intro}</p>}
       <GrammarHelpText text={gx?.intro} class={introKey ? "gx-tr--i18n" : undefined} />
       {/* The switch sits with the rule it translates — in the rule card when there is one.
           A quiz-only topic has no card, so its switch goes under the intro here. */}
@@ -732,7 +739,8 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
           </>
         ) : (
           <>
-            {introHtml ? <p class="vp-brief-text" data-i18n={introKey} set:html={introHtml} /> : <p class="vp-brief-text" data-i18n={introKey}>{intro}</p>}
+            {briefZeilen && <div class="vp-brief-text" data-brief-lines={introKey} set:html={briefZeilen} />}
+            {!briefZeilen && (introHtml ? <p class="vp-brief-text" data-i18n={introKey} set:html={introHtml} /> : <p class="vp-brief-text" data-i18n={introKey} style="white-space: pre-line">{intro}</p>)}
             <GrammarHelpText text={gx?.intro} class={introKey ? "gx-tr--i18n" : undefined} />
           </>
         )}
@@ -877,6 +885,10 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
     import { mountExerciseRules } from "../lib/exerciseRule.js";
     import { mountQuiz, withChoices } from "../lib/quiz.js";
     import { recordAttempt } from "../lib/progress.js";
+    import { bindBriefLines } from "@icanspeak/learn/briefZeilen.js";
+    import { getLang, loadDict, onLangChange } from "../lib/i18n.js";
+
+    bindBriefLines({ getLang, loadDict, onLangChange });
     import { withBase, currentPath } from "../lib/paths.js";
 
     const data = JSON.parse(document.getElementById("topic-data").textContent);
