@@ -1,0 +1,98 @@
+---
+// The directions game's page body (port of deutschacademy /wegbeschreibung, 7956755a +
+// 92d13cbb), shared by the five courses. Each course page wraps it in its Layout and passes its
+// words (src/data/wege.json, checked here against the plans so a broken file stops the build)
+// and `pic`, the course's emoji → picture URL (with the base path), and its SectionMascot in the
+// "mascot" slot (saying texts.mascot; @icanspeak/ui is not a dependency of this package). Three levels (A1 town, A2
+// town centre with traffic lights, river and bridge, B1 hotel with a basement) and three tasks:
+//   Find the way      read or hear the description, tap the way point by point, then the goal
+//   Describe the way  the way walks on the plan, pick the sentence that fits each piece
+//   Where am I?       someone describes the way wrongly: where do you end up?
+// The course language on the plan and in the descriptions is learning content (lang = course
+// code); the instructions are UI text (wege.* keys, English in the markup, data-i18n).
+// ?level=A2&task=wo opens a level and task. The class (breakout) version is not ported yet.
+import course from "virtual:icanspeak/course";
+import { assertTexts, buildLevels } from "./texts.js";
+import { EMOJIS, LEVELS } from "./maps.js";
+import "./wege.css";
+
+interface Props {
+  texts: any;
+  pic: (emoji: string) => string;
+}
+const { texts, pic } = Astro.props;
+assertTexts(texts);
+const levels = buildLevels(texts);
+const bilder = Object.fromEntries(EMOJIS.map((e) => [e, pic(e)]));
+const lang = course.code;
+const modes = [
+  { id: "finden", icon: "👆", name: "Find the way" },
+  { id: "beschreiben", icon: "💬", name: "Describe the way" },
+  { id: "wo", icon: "❓", name: "Where am I?" },
+];
+---
+<main class="practice-main wg" id="wg" data-wege={JSON.stringify(levels)} data-prompts={JSON.stringify(texts.prompt)} data-bilder={JSON.stringify(bilder)}>
+  <header class="wg-hero">
+    <div>
+      <p class="eyebrow" data-i18n="wege.eyebrow">Everyday situations · A1–B1</p>
+      <h1 data-i18n="wege.title">Asking the way: from A to B</h1>
+      <p class="wg-lead" data-i18n="wege.lead">Find the way on the plan, describe it yourself, and work out where a wrong description takes you.</p>
+    </div>
+    <slot name="mascot" />
+  </header>
+
+  <div class="wg-tools">
+    <div class="wg-seg" role="group" aria-label="Level" data-i18n-attr="aria-label:wege.level" data-levels>
+      {LEVELS.map((lv, i) => (
+        <button type="button" data-level={lv} aria-pressed={i === 0 ? "true" : "false"}>
+          <b>{lv}</b> <span lang={lang}>{levels[lv].title}</span>
+        </button>
+      ))}
+    </div>
+    <div class="wg-seg wg-seg--modes" role="group" aria-label="Task" data-i18n-attr="aria-label:wege.mode" data-modes>
+      {modes.map((m, i) => (
+        <button type="button" data-mode={m.id} aria-pressed={i === 0 ? "true" : "false"}>
+          <span aria-hidden="true">{m.icon}</span> <span data-i18n={`wege.mode.${m.id}`}>{m.name}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+
+  <div class="wg-stage">
+    <section class="wg-box wg-taskbox">
+      <p class="wg-count" data-count></p>
+      <div class="wg-task" data-task>
+        <noscript><p data-i18n="wege.noJs">This exercise needs JavaScript.</p></noscript>
+      </div>
+    </section>
+
+    <div class="wg-map-wrap">
+      <svg class="wg-map" data-map role="group" aria-label="Asking the way: from A to B" data-i18n-attr="aria-label:wege.title"></svg>
+    </div>
+
+    <section class="wg-box wg-act" aria-live="polite">
+      <p class="wg-hint" data-hint></p>
+      <div class="wg-options" data-options></div>
+      <div class="wg-yours" data-yours hidden>
+        <p class="wg-yours-title" data-i18n="wege.yourText">Your description</p>
+        <ol lang={lang} data-yours-list></ol>
+      </div>
+      <p class="wg-feedback" data-feedback></p>
+      <div class="wg-actions">
+        <button type="button" class="wg-btn wg-btn--ghost" data-solution data-i18n="wege.solution">Show the way</button>
+        <button type="button" class="wg-btn" data-next data-i18n="wege.next">Next way</button>
+      </div>
+    </section>
+  </div>
+
+  <details class="wg-redemittel" data-redemittel>
+    <summary data-i18n="wege.redemittel">Useful phrases</summary>
+    <ul lang={lang} data-redemittel-list></ul>
+  </details>
+</main>
+
+<script>
+  import { startWege } from "./game.js";
+  const root = document.getElementById("wg");
+  if (root) startWege(root);
+</script>

@@ -1,0 +1,182 @@
+/* The directions game (port of deutschacademy wegbeschreibung.css): the plan (SVG drawn by
+   karte.js) and the task panel. icanspeak colours: the way in coral, walker and stops in the
+   page navy (BRAND.md); the plan's own colours (houses, water, grass) are drawing, not brand.
+   The breakout (class) part of upstream is not ported yet. */
+.wg {
+  --wg-ground: #eef3ea;
+  --wg-street: #ffffff;
+  --wg-street-edge: #d3dbe3;
+  --wg-floor: #fbf7ef;
+  --wg-floor-line: #e3d9c6;
+  --wg-corridor: #f1e6d2;
+  --wg-water: #a9d3ee;
+  --wg-ink: #1a2230;
+  --wg-muted: #5b6676;
+  --wg-line: #ff6f5e;
+  --wg-walker: #172a6e;
+  --wg-pt: #172a6e;
+  --wg-ok: #16a34a;
+  --wg-no: #dc2626;
+  --wg-accent: var(--brand-blue, #172a6e);
+  max-width: 1120px;
+}
+:root[data-theme="dark"] .wg {
+  --wg-ground: #1d2a24; --wg-street: #3a4452; --wg-street-edge: #2a323d; --wg-floor: #2a2620;
+  --wg-floor-line: #4a4134; --wg-corridor: #3d3528; --wg-water: #2c5875;
+  --wg-ink: #eef2f7; --wg-muted: #a6b0bf; --wg-walker: #6fd6ff; --wg-pt: #6fd6ff; --wg-accent: #6fd6ff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .wg {
+    --wg-ground: #1d2a24; --wg-street: #3a4452; --wg-street-edge: #2a323d; --wg-floor: #2a2620;
+    --wg-floor-line: #4a4134; --wg-corridor: #3d3528; --wg-water: #2c5875;
+    --wg-ink: #eef2f7; --wg-muted: #a6b0bf; --wg-walker: #6fd6ff; --wg-pt: #6fd6ff; --wg-accent: #6fd6ff;
+  }
+}
+
+.wg-hero { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 8px 0 18px; }
+.wg-hero h1 { margin: 2px 0 6px; }
+.wg-hero .eyebrow { text-align: start; margin: 0; }
+.wg-lead { margin: 0; color: var(--muted); max-width: 60ch; }
+.wg-mascot { flex: none; }
+
+.wg-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 16px; }
+.wg-seg {
+  display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px;
+  background: var(--surface-card, #fff); border: 1px solid var(--border, #e2e8f0);
+}
+.wg-seg button {
+  border: 0; background: none; color: var(--ink); font: inherit; font-size: .93rem;
+  padding: 7px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+}
+.wg-seg button[aria-pressed="true"] { background: var(--wg-accent); color: #fff; }
+:root[data-theme="dark"] .wg-seg button[aria-pressed="true"] { color: #111015; }
+.wg-seg button b { font-weight: 700; }
+.wg-seg button span[lang] { opacity: .85; }
+
+.wg-stage {
+  display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); grid-template-areas: "map task" "map act";
+  grid-template-rows: auto 1fr; gap: 14px 20px; align-items: start;
+}
+.wg-taskbox { grid-area: task; }
+.wg-act { grid-area: act; }
+.wg-map-wrap {
+  grid-area: map; position: sticky; top: 76px; border-radius: 16px; overflow: hidden;
+  border: 1px solid var(--border, #e2e8f0); background: var(--wg-ground);
+}
+.wg-map { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; }
+
+/* plan */
+.wg-ground { fill: var(--wg-ground); }
+.wg-water { fill: var(--wg-water); }
+.wg-way { stroke: var(--wg-street); stroke-width: 26; stroke-linecap: round; }
+.wg-map[data-art="stadt"] .wg-way { stroke: #8f99a6; }
+.wg-map[data-art="stadt"] .wg-ground { fill: #cfe8c0; }
+.wg-map[data-art="stadt"] .wg-water { fill: #6fb8e3; }
+.wg-map[data-art="hotel"] .wg-way { stroke: var(--wg-corridor); stroke-width: 28; stroke-linecap: square; }
+.wg-rail { stroke: var(--wg-street-edge); stroke-width: 3; }
+.wg-glass { fill: #bfe3f5; stroke: #5aa9d6; stroke-width: 1.5; }
+.wg-floor { fill: var(--wg-floor); stroke: var(--wg-floor-line); stroke-width: 2; }
+.wg-floor-label, .wg-stairs-label, .wg-label {
+  font-family: var(--font-body, system-ui); font-size: 10.5px; fill: var(--wg-muted); pointer-events: none;
+}
+.wg-floor-label { font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: 9.5px; }
+.wg-label { font-style: italic; }
+.wg-stairs line { stroke: var(--wg-floor-line); stroke-width: 2; }
+.wg-deco, .wg-deko { pointer-events: none; }
+
+.wg-place { cursor: pointer; outline: none; }
+.wg-place-box { stroke-width: 1.5; transition: stroke .15s, filter .15s; filter: drop-shadow(0 1.5px 1.5px rgba(30, 40, 50, .18)); }
+.wg-sign rect { fill: #fff; stroke: rgba(30, 40, 50, .18); stroke-width: 1; }
+.wg-sign { pointer-events: none; }
+.wg-place-name { font-family: var(--font-body, system-ui); font-size: 10.5px; font-weight: 700; fill: #1a2230; pointer-events: none; }
+.wg-place image { pointer-events: none; }
+.wg-place:hover .wg-place-box, .wg-place:focus-visible .wg-place-box { stroke: var(--wg-walker); stroke-width: 3; filter: brightness(1.05) drop-shadow(0 2px 3px rgba(30, 40, 50, .25)); }
+.wg-place.is-start .wg-place-box { stroke: var(--wg-walker); stroke-width: 2.5; stroke-dasharray: 5 3; }
+.wg-place.is-goal .wg-place-box { stroke: var(--wg-line); stroke-width: 3; }
+.wg-place.is-right .wg-place-box { stroke: var(--wg-ok); stroke-width: 4; }
+.wg-place.is-right .wg-sign rect { fill: #dcfce7; stroke: var(--wg-ok); }
+.wg-place.is-wrong { animation: wg-shake .45s ease; }
+.wg-place.is-wrong .wg-place-box { stroke: var(--wg-no); stroke-width: 3; }
+
+.wg-line { fill: none; stroke: var(--wg-line); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 9; pointer-events: none; }
+.wg-walker { fill: var(--wg-walker); stroke: #fff; stroke-width: 3; pointer-events: none; transition: opacity .2s; }
+.wg-here-ring { fill: none; stroke: var(--wg-walker); stroke-width: 2; opacity: .45; pointer-events: none; animation: wg-pulse 1.8s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+
+.wg-pt { display: none; cursor: pointer; outline: none; }
+.wg-pt.is-active { display: inline; }
+.wg-pt-hit { fill: transparent; }
+.wg-pt-dot { fill: #fff; stroke: var(--wg-pt); stroke-width: 2.5; transition: r .15s; }
+.wg-pt:hover .wg-pt-dot, .wg-pt:focus-visible .wg-pt-dot { r: 9; }
+.wg-pt.is-done .wg-pt-dot { fill: var(--wg-pt); }
+.wg-pt.is-wrong { animation: wg-shake .45s ease; }
+.wg-pt.is-wrong .wg-pt-dot { stroke: var(--wg-no); fill: color-mix(in srgb, var(--wg-no) 25%, #fff); }
+
+@keyframes wg-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes wg-pulse { 0% { transform: scale(.7); opacity: .6; } 100% { transform: scale(1.5); opacity: 0; } }
+
+/* panel */
+.wg-box {
+  background: var(--surface-card, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 16px; padding: 18px 18px 16px;
+}
+.wg-count { margin: 0 0 6px; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.wg-prompt { margin: 0 0 10px; font-size: 1.06rem; color: var(--ink); }
+.wg-listen-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 10px; }
+.wg-listen {
+  border: 1px solid var(--border, #e2e8f0); background: var(--surface, #f7f8fa); color: var(--ink);
+  border-radius: 999px; padding: 6px 14px; font: inherit; font-size: .9rem; cursor: pointer;
+}
+.wg-listen:hover { border-color: var(--wg-accent); }
+.wg-listen[aria-pressed="true"] { border-color: var(--wg-line); background: color-mix(in srgb, var(--wg-line) 12%, transparent); }
+.wg-hide { display: inline-flex; align-items: center; gap: 6px; font-size: .88rem; color: var(--muted); cursor: pointer; }
+.wg-steps { margin: 0 0 6px; padding-inline-start: 1.3em; display: grid; gap: 6px; }
+.wg-steps li { padding: 3px 6px; border-radius: 8px; transition: background .2s; }
+.wg-steps li.is-now { background: color-mix(in srgb, var(--wg-line) 16%, transparent); }
+.wg-text.is-hidden .wg-steps { filter: blur(6px); user-select: none; }
+.wg-hint { margin: 0 0 8px; color: var(--muted); font-size: .92rem; }
+.wg-options { display: grid; gap: 8px; margin: 6px 0; }
+.wg-opt {
+  text-align: start; border: 1.5px solid var(--border, #e2e8f0); background: var(--surface-card, #fff); color: var(--ink);
+  border-radius: 12px; padding: 11px 14px; font: inherit; font-size: .98rem; cursor: pointer;
+}
+.wg-opt:hover { border-color: var(--wg-accent); }
+.wg-opt.is-right { border-color: var(--wg-ok); background: color-mix(in srgb, var(--wg-ok) 12%, transparent); }
+.wg-opt.is-wrong { border-color: var(--wg-no); background: color-mix(in srgb, var(--wg-no) 10%, transparent); animation: wg-shake .4s ease; cursor: default; }
+.wg-yours { margin-top: 10px; }
+.wg-yours-title { margin: 0 0 4px; font-size: .8rem; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.wg-yours ol { margin: 0; padding-inline-start: 1.3em; display: grid; gap: 4px; }
+.wg-yours ol:empty::before { content: "…"; color: var(--muted); }
+.wg-feedback { min-height: 1.4em; margin: 10px 0 4px; font-weight: 600; }
+.wg-feedback.is-ok { color: var(--wg-ok); }
+.wg-feedback.is-no { color: var(--wg-no); }
+.wg-feedback.is-shown { color: var(--ink); }
+.wg-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 8px; }
+.wg-btn {
+  border: 0; border-radius: 999px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer;
+  background: var(--brand-blue, #172a6e); color: #fff;
+}
+.wg-btn[aria-disabled="true"] { opacity: .55; }
+.wg-btn--ghost { background: none; color: var(--ink); border: 1px solid var(--border, #e2e8f0); }
+
+.wg-redemittel { margin: 20px 0 8px; background: var(--surface-card, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 14px; padding: 12px 16px; }
+.wg-redemittel summary { cursor: pointer; font-weight: 600; }
+.wg-redemittel ul { margin: 10px 0 2px; padding-inline-start: 1.2em; display: grid; gap: 4px; }
+
+@media (max-width: 860px) {
+  .wg-stage { grid-template-columns: 1fr; grid-template-areas: "task" "map" "act"; grid-template-rows: auto; gap: 12px; }
+  .wg-map-wrap { position: static; }
+}
+@media (max-width: 640px) {
+  .wg-hero { align-items: flex-start; }
+  .wg-mascot { display: none; }
+  .wg-tools { gap: 8px; }
+  .wg-seg { width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 16px; }
+  .wg-seg button { padding: 7px 6px; font-size: .86rem; white-space: normal; line-height: 1.2; border-radius: 12px; }
+  .wg-seg button span[lang] { display: none; }
+  .wg-box { padding: 14px; }
+  .wg-pt-hit { r: 20; }
+  .wg-pt-dot { r: 8; }
+  .wg-place-name { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wg-here-ring, .wg-place.is-wrong, .wg-pt.is-wrong, .wg-opt.is-wrong { animation: none; }
+}

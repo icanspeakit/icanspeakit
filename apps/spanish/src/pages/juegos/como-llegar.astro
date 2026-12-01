@@ -1,0 +1,26 @@
+---
+// /juegos/como-llegar — Asking the way, from A to B (port of deutschacademy /wegbeschreibung,
+// 7956755a + 92d13cbb). The game is built once in @icanspeak/games (wege/: plans, drawing,
+// engine, page body); this course adds its words in src/data/wege.json.
+// A prototype since 2026-11-30: noindex, not in the menu or the games hub yet.
+import Layout from "../../layouts/Layout.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import SectionMascot from "../../components/mascots/SectionMascot.astro";
+import Wege from "@icanspeak/games/wege/Wege.astro";
+import texts from "../../data/wege.json";
+import { emojiSrc } from "../../lib/wortBild.js";
+import { withBase } from "../../lib/paths.js";
+import "../../styles/practice.css";
+
+const pic = (e: string) => withBase(emojiSrc(e)!);
+---
+<Layout
+  title="Asking the way in Spanish: from A to B – A1, A2, B1 – icanspeak Spanish"
+  description="Ask for and give directions in Spanish: siga todo recto, gire a la izquierda, tome la segunda calle a la derecha, baje la escalera. Find the way on the plan, describe it and work out where you end up."
+  noindex
+>
+  <SiteNav active="ueben" />
+  <Wege texts={texts} pic={pic}>
+    <SectionMascot slot="mascot" name="quaki" say={texts.mascot} class="wg-mascot" />
+  </Wege>
+</Layout>

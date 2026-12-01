@@ -1,0 +1,264 @@
+{
+  "_comment": "Directions game (/games/directions): the Portuguese (pt-PT) words on the shared plans (packages/games/src/wege/maps.js). Format: packages/games/src/wege/texts.js. One sentence per step of each route; f = two wrong sentences for 'Describe the way'; goal = the sentence that names the place; without = the same without the name, for 'Where am I?'. Walking direction at the start is up (north). The build checks this file against the plans.",
+  "prompt": {
+    "finden": "Está {at}. Quer ir {to}.",
+    "beschreiben": "Descreva o caminho {from} {to}.",
+    "wo": "Está {at} e quer ir {to}. Um amigo explica o caminho, mas engana-se:"
+  },
+  "mascot": "Como se vai para a estação?",
+  "levels": {
+    "A1": {
+      "title": "Na cidade",
+      "places": {
+        "bahnhof": { "label": "Estação", "the": "a estação", "to": "à estação", "at": "na estação", "from": "da estação" },
+        "cafe": { "label": "Café", "the": "o café", "to": "ao café" },
+        "schule": { "label": "Escola", "the": "a escola", "to": "à escola" },
+        "supermarkt": { "label": "Supermercado", "the": "o supermercado", "to": "ao supermercado" },
+        "kino": { "label": "Cinema", "the": "o cinema", "to": "ao cinema" },
+        "baeckerei": { "label": "Padaria", "the": "a padaria", "to": "à padaria" },
+        "post": { "label": "Correios", "the": "os correios", "to": "aos correios" },
+        "bank": { "label": "Banco", "the": "o banco", "to": "ao banco" },
+        "apotheke": { "label": "Farmácia", "the": "a farmácia", "to": "à farmácia" },
+        "park": { "label": "Parque", "the": "o parque", "to": "ao parque" },
+        "krankenhaus": { "label": "Hospital", "the": "o hospital", "to": "ao hospital" }
+      },
+      "routes": {
+        "bank": {
+          "steps": [{ "t": "Siga em frente.", "f": ["Vire à direita.", "Volte para trás."] }],
+          "goal": { "t": "O banco fica à esquerda.", "f": ["O banco fica à direita.", "O banco fica logo em frente."] },
+          "without": "Fica à esquerda."
+        },
+        "schule": {
+          "steps": [{ "t": "Siga em frente, atravessando o cruzamento.", "f": ["Vire à esquerda no cruzamento.", "Vire à direita no cruzamento."] }],
+          "goal": { "t": "A escola fica à direita.", "f": ["A escola fica à esquerda.", "A escola fica logo em frente."] },
+          "without": "Fica à direita."
+        },
+        "supermarkt": {
+          "steps": [
+            { "t": "Siga em frente até ao cruzamento.", "f": ["Vire à esquerda.", "Volte para a estação."] },
+            { "t": "Depois vire à esquerda.", "f": ["Depois vire à direita.", "Depois siga em frente."] }
+          ],
+          "goal": { "t": "O supermercado fica à direita.", "f": ["O supermercado fica à esquerda.", "O supermercado fica logo em frente."] },
+          "without": "Fica à direita."
+        },
+        "post": {
+          "steps": [
+            { "t": "Siga em frente até ao cruzamento.", "f": ["Vire à direita.", "Volte para a estação."] },
+            { "t": "Depois vire à direita.", "f": ["Depois vire à esquerda.", "Depois siga em frente."] }
+          ],
+          "goal": { "t": "Os correios ficam à direita.", "f": ["Os correios ficam à esquerda.", "Os correios ficam logo em frente."] },
+          "without": "Ficam à direita."
+        },
+        "kino": {
+          "steps": [
+            { "t": "Siga em frente até ao cruzamento.", "f": ["Vire à esquerda.", "Volte para a estação."] },
+            { "t": "Depois vire à direita.", "f": ["Depois vire à esquerda.", "Depois siga em frente."] }
+          ],
+          "goal": { "t": "O cinema fica à esquerda.", "f": ["O cinema fica à direita.", "O cinema fica logo em frente."] },
+          "without": "Fica à esquerda."
+        },
+        "krankenhaus": {
+          "steps": [
+            { "t": "Siga em frente até ao cruzamento.", "f": ["Vire à esquerda.", "Volte para a estação."] },
+            { "t": "Vire à direita e siga até ao cruzamento seguinte.", "f": ["Vire à esquerda e siga até ao cruzamento seguinte.", "Siga em frente até à escola."] },
+            { "t": "Depois vire à direita.", "f": ["Depois vire à esquerda.", "Depois siga em frente."] }
+          ],
+          "goal": { "t": "O hospital fica à esquerda.", "f": ["O hospital fica à direita.", "O hospital fica logo em frente."] },
+          "without": "Fica à esquerda."
+        },
+        "park": {
+          "steps": [
+            { "t": "Siga em frente até ao cruzamento.", "f": ["Vire à esquerda.", "Volte para a estação."] },
+            { "t": "Vire à direita e siga até ao cruzamento seguinte.", "f": ["Vire à esquerda e siga até ao cruzamento seguinte.", "Siga em frente até à escola."] },
+            { "t": "Depois vire à esquerda.", "f": ["Depois vire à direita.", "Depois volte para trás."] }
+          ],
+          "goal": { "t": "O parque fica à direita.", "f": ["O parque fica à esquerda.", "O parque fica logo em frente."] },
+          "without": "Fica à direita."
+        },
+        "baeckerei": {
+          "steps": [
+            { "t": "Siga em frente até ao cruzamento.", "f": ["Vire à direita.", "Volte para a estação."] },
+            { "t": "Depois vire à esquerda.", "f": ["Depois vire à direita.", "Depois siga em frente."] }
+          ],
+          "goal": { "t": "A padaria fica à esquerda.", "f": ["A padaria fica à direita.", "A padaria fica logo em frente."] },
+          "without": "Fica à esquerda."
+        }
+      },
+      "redemittel": [
+        "Desculpe, onde ficam os correios?",
+        "Como se vai para a estação / para o banco?",
+        "Siga em frente.",
+        "Vire à esquerda / vire à direita.",
+        "no cruzamento · até ao cruzamento",
+        "O banco fica à esquerda / à direita."
+      ]
+    },
+    "A2": {
+      "title": "No centro da cidade",
+      "places": {
+        "bus": { "label": "Paragem", "the": "a paragem do autocarro", "to": "à paragem do autocarro", "at": "na paragem do autocarro", "from": "da paragem do autocarro" },
+        "apotheke": { "label": "Farmácia", "the": "a farmácia", "to": "à farmácia" },
+        "baeckerei": { "label": "Padaria", "the": "a padaria", "to": "à padaria" },
+        "schule": { "label": "Escola", "the": "a escola", "to": "à escola" },
+        "post": { "label": "Correios", "the": "os correios", "to": "aos correios" },
+        "cafe": { "label": "Café", "the": "o café", "to": "ao café" },
+        "bank": { "label": "Banco", "the": "o banco", "to": "ao banco" },
+        "park": { "label": "Parque", "the": "o parque", "to": "ao parque" },
+        "kirche": { "label": "Igreja", "the": "a igreja", "to": "à igreja" },
+        "restaurant": { "label": "Restaurante", "the": "o restaurante", "to": "ao restaurante" },
+        "museum": { "label": "Museu", "the": "o museu", "to": "ao museu" },
+        "rathaus": { "label": "Câmara Municipal", "the": "a câmara municipal", "to": "à câmara municipal" },
+        "hotel": { "label": "Hotel", "the": "o hotel", "to": "ao hotel" }
+      },
+      "routes": {
+        "post": {
+          "steps": [
+            { "t": "Siga em frente até aos semáforos.", "f": ["Siga em frente, atravessando a ponte.", "Vire à esquerda e siga até à escola."] },
+            { "t": "Nos semáforos, vire à direita.", "f": ["Nos semáforos, vire à esquerda.", "Nos semáforos, siga em frente."] }
+          ],
+          "goal": { "t": "Os correios ficam à direita, em frente ao banco.", "f": ["Os correios ficam à esquerda, ao lado do banco.", "Os correios ficam à direita, ao lado do café."] },
+          "without": "Ficam à direita, em frente ao banco."
+        },
+        "cafe": {
+          "steps": [
+            { "t": "Siga em frente até aos semáforos.", "f": ["Siga em frente, atravessando a ponte.", "Vire à direita e siga até aos correios."] },
+            { "t": "Nos semáforos, vire à esquerda.", "f": ["Nos semáforos, vire à direita.", "Nos semáforos, siga em frente."] }
+          ],
+          "goal": { "t": "O café fica à direita, em frente à escola.", "f": ["O café fica à esquerda, ao lado da farmácia.", "O café fica à direita, ao lado da igreja."] },
+          "without": "Fica à direita, em frente à escola."
+        },
+        "kirche": {
+          "steps": [{ "t": "Apanhe a segunda rua à direita.", "f": ["Apanhe a primeira rua à direita.", "Apanhe a segunda rua à esquerda."] }],
+          "goal": { "t": "A igreja fica à direita, mesmo junto ao rio.", "f": ["A igreja fica à esquerda, ao lado do hotel.", "A igreja fica à direita, ao lado da câmara municipal."] },
+          "without": "Fica à direita, mesmo junto ao rio."
+        },
+        "rathaus": {
+          "steps": [
+            { "t": "Continue sempre em frente, passe os semáforos e atravesse a ponte.", "f": ["Nos semáforos, vire à esquerda.", "Siga até aos semáforos e depois vire à direita."] },
+            { "t": "No cruzamento, siga em frente mais um pouco.", "f": ["No cruzamento, vire à direita.", "No cruzamento, vire à esquerda."] }
+          ],
+          "goal": { "t": "A câmara municipal fica à direita, em frente ao museu.", "f": ["A câmara municipal fica à esquerda, ao lado do restaurante.", "A câmara municipal fica à direita, ao lado da igreja."] },
+          "without": "Fica à direita, em frente ao museu."
+        },
+        "restaurant": {
+          "steps": [
+            { "t": "Apanhe a segunda rua à esquerda.", "f": ["Apanhe a primeira rua à esquerda.", "Apanhe a segunda rua à direita."] },
+            { "t": "Passe o parque e siga até ao fim da rua.", "f": ["Volte até à ponte.", "Vire à direita no parque."] }
+          ],
+          "goal": { "t": "O restaurante fica à direita, na esquina.", "f": ["O restaurante fica à esquerda, junto ao rio.", "O restaurante fica à direita, ao lado da câmara municipal."] },
+          "without": "Fica à direita, na esquina."
+        },
+        "hotel": {
+          "steps": [
+            { "t": "Apanhe a segunda rua à direita.", "f": ["Apanhe a primeira rua à direita.", "Apanhe a segunda rua à esquerda."] },
+            { "t": "Passe a igreja e siga até ao fim da rua.", "f": ["Volte para trás, pela ponte.", "Vire à esquerda na igreja."] }
+          ],
+          "goal": { "t": "O hotel fica à esquerda, na esquina.", "f": ["O hotel fica à direita, junto ao rio.", "O hotel fica à esquerda, ao lado do museu."] },
+          "without": "Fica à esquerda, na esquina."
+        },
+        "baeckerei": {
+          "steps": [{ "t": "Siga em frente mais alguns metros.", "f": ["Siga até aos semáforos e depois vire à esquerda.", "Atravesse a ponte."] }],
+          "goal": { "t": "A padaria fica à direita, em frente à farmácia.", "f": ["A padaria fica à esquerda, ao lado da escola.", "A padaria fica à direita, ao lado dos correios."] },
+          "without": "Fica à direita, em frente à farmácia."
+        }
+      },
+      "redemittel": [
+        "Desculpe, como se vai para a câmara municipal?",
+        "Apanhe a primeira / a segunda rua à direita.",
+        "Nos semáforos, vire à esquerda.",
+        "Atravesse a ponte.",
+        "Siga até ao fim da rua.",
+        "ao lado do banco · em frente ao museu · na esquina"
+      ]
+    },
+    "B1": {
+      "title": "No hotel",
+      "floors": ["Rés do chão", "Cave"],
+      "stairs": ["↓ Cave", "↑ Rés do chão"],
+      "labels": ["Átrio", "Corredor", "Corredor", "Porta de vidro"],
+      "places": {
+        "rezeption": { "label": "Receção", "the": "a receção", "to": "à receção", "at": "na receção", "from": "da receção" },
+        "treppenhaus": { "label": "Escadas", "the": "as escadas", "to": "às escadas" },
+        "konferenz2": { "label": "Sala de reuniões 2", "the": "a sala de reuniões 2", "to": "à sala de reuniões 2" },
+        "fruehstueck": { "label": "Sala de pequenos-almoços", "the": "a sala de pequenos-almoços", "to": "à sala de pequenos-almoços" },
+        "konferenz1": { "label": "Sala de reuniões 1", "the": "a sala de reuniões 1", "to": "à sala de reuniões 1" },
+        "hotelbar": { "label": "Bar do hotel", "the": "o bar do hotel", "to": "ao bar do hotel" },
+        "restaurant": { "label": "Restaurante", "the": "o restaurante", "to": "ao restaurante" },
+        "fitness": { "label": "Ginásio", "the": "o ginásio", "to": "ao ginásio" },
+        "spiele": { "label": "Sala de jogos", "the": "a sala de jogos", "to": "à sala de jogos" },
+        "sauna": { "label": "Sauna", "the": "a sauna", "to": "à sauna" },
+        "umkleide": { "label": "Balneário", "the": "o balneário", "to": "ao balneário" },
+        "schwimmbad": { "label": "Piscina", "the": "a piscina", "to": "à piscina" }
+      },
+      "routes": {
+        "konferenz1": {
+          "steps": [
+            { "t": "Siga em frente pelo átrio.", "f": ["Desça as escadas até à cave.", "Vire à esquerda para o bar do hotel."] },
+            { "t": "Passe o restaurante e siga mais um pouco pelo corredor.", "f": ["Passe o restaurante e siga até ao fim do corredor.", "Entre no restaurante."] }
+          ],
+          "goal": { "t": "A sala de reuniões 1 fica à direita, em frente à sala de pequenos-almoços.", "f": ["A sala de reuniões 1 fica à esquerda, ao lado do bar do hotel.", "A sala de reuniões 1 fica à direita, ao lado das escadas."] },
+          "without": "Fica à direita, em frente à sala de pequenos-almoços."
+        },
+        "sauna": {
+          "steps": [
+            { "t": "Atravesse o átrio e siga por todo o corredor.", "f": ["Atravesse o átrio e depois entre à direita, no restaurante.", "Vá só até à sala de pequenos-almoços."] },
+            { "t": "No fim do corredor, vire à esquerda, para as escadas.", "f": ["No fim do corredor, vire à direita.", "No fim do corredor, entre na sala de reuniões 2."] },
+            { "t": "Desça as escadas até à cave.", "f": ["Suba as escadas até ao primeiro andar.", "Fique no rés do chão."] },
+            { "t": "Lá em baixo, siga alguns passos pelo corredor.", "f": ["Lá em baixo, siga por todo o corredor até à porta de vidro.", "Lá em baixo, passe logo pela porta de vidro."] }
+          ],
+          "goal": { "t": "A sauna fica então à direita, em frente ao ginásio.", "f": ["A sauna fica então à esquerda, ao lado da sala de jogos.", "A sauna fica então à direita, atrás da piscina."] },
+          "without": "Fica então à direita, em frente ao ginásio."
+        },
+        "schwimmbad": {
+          "steps": [
+            { "t": "Atravesse o átrio e siga por todo o corredor.", "f": ["Atravesse o átrio e depois entre à direita, no restaurante.", "Vá só até à sala de pequenos-almoços."] },
+            { "t": "No fim do corredor, vire à esquerda, para as escadas.", "f": ["No fim do corredor, vire à direita.", "No fim do corredor, entre na sala de reuniões 2."] },
+            { "t": "Desça as escadas até à cave.", "f": ["Suba as escadas até ao primeiro andar.", "Fique no rés do chão."] },
+            { "t": "Lá em baixo, siga por todo o corredor, passando a sauna e o balneário.", "f": ["Lá em baixo, entre logo pela primeira porta à direita.", "Lá em baixo, vá só até ao ginásio."] },
+            { "t": "No fim do corredor, passe pela porta de vidro.", "f": ["No fim do corredor, suba as escadas.", "No fim do corredor, vire à esquerda, para a sala de jogos."] }
+          ],
+          "goal": { "t": "Depois está mesmo à entrada da piscina.", "f": ["Depois está mesmo à entrada da receção.", "Depois está mesmo dentro da sauna."] },
+          "without": "Depois já chegou."
+        },
+        "hotelbar": {
+          "steps": [{ "t": "Siga em frente para o átrio.", "f": ["Siga em frente até ao fim do corredor.", "Desça as escadas."] }],
+          "goal": { "t": "O bar do hotel fica à esquerda, em frente ao restaurante.", "f": ["O bar do hotel fica à direita, ao lado da receção.", "O bar do hotel fica à esquerda, ao lado das escadas."] },
+          "without": "Fica à esquerda, em frente ao restaurante."
+        },
+        "spiele": {
+          "steps": [
+            { "t": "Atravesse o átrio e siga por todo o corredor.", "f": ["Atravesse o átrio e depois entre à direita, no restaurante.", "Vá só até à sala de pequenos-almoços."] },
+            { "t": "No fim do corredor, vire à esquerda, para as escadas.", "f": ["No fim do corredor, vire à direita.", "No fim do corredor, entre na sala de reuniões 2."] },
+            { "t": "Desça as escadas até à cave.", "f": ["Suba as escadas até ao primeiro andar.", "Fique no rés do chão."] },
+            { "t": "Lá em baixo, siga pelo corredor, passando o ginásio.", "f": ["Lá em baixo, passe logo pela porta de vidro.", "Lá em baixo, pare junto às escadas."] }
+          ],
+          "goal": { "t": "A sala de jogos fica à esquerda, logo a seguir ao ginásio.", "f": ["A sala de jogos fica à direita, ao lado da sauna.", "A sala de jogos fica à esquerda, em frente à piscina."] },
+          "without": "Fica à esquerda, logo a seguir ao ginásio."
+        },
+        "konferenz2": {
+          "steps": [{ "t": "Atravesse o átrio e siga por todo o corredor.", "f": ["Atravesse o átrio e depois entre à direita, no restaurante.", "Desça as escadas até à cave."] }],
+          "goal": { "t": "No fim do corredor, a sala de reuniões 2 fica à direita.", "f": ["No fim do corredor, a sala de pequenos-almoços fica à esquerda.", "No fim do corredor, a sauna fica à direita."] },
+          "without": "No fim do corredor, fica à direita."
+        },
+        "umkleide": {
+          "steps": [
+            { "t": "Atravesse o átrio e siga por todo o corredor.", "f": ["Atravesse o átrio e depois entre à direita, no restaurante.", "Vá só até à sala de pequenos-almoços."] },
+            { "t": "No fim do corredor, vire à esquerda, para as escadas.", "f": ["No fim do corredor, vire à direita.", "No fim do corredor, entre na sala de reuniões 2."] },
+            { "t": "Desça as escadas até à cave.", "f": ["Suba as escadas até ao primeiro andar.", "Fique no rés do chão."] },
+            { "t": "Lá em baixo, siga pelo corredor, passando a sauna.", "f": ["Lá em baixo, entre logo pela primeira porta à direita.", "Lá em baixo, siga até à piscina."] }
+          ],
+          "goal": { "t": "O balneário fica à direita, em frente à sala de jogos.", "f": ["O balneário fica à esquerda, ao lado do ginásio.", "O balneário fica à direita, atrás da receção."] },
+          "without": "Fica à direita, em frente à sala de jogos."
+        }
+      },
+      "redemittel": [
+        "Desculpe, pode dizer-me como se vai para a sauna?",
+        "Atravesse o átrio / passe pela porta de vidro.",
+        "Passe o restaurante.",
+        "Siga pelo corredor até ao fim.",
+        "Desça as escadas até à cave.",
+        "A sauna fica em frente ao ginásio / logo a seguir a …"
+      ]
+    }
+  }
+}
