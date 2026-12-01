@@ -44,4 +44,14 @@ export default defineGames({
     join: '/gioco/hochstapler',
     bareLemma: (de) => de.replace(/^(?:(?:il|lo|la|i|gli|le) |l')/, ''),
   },
+  // The dictation of the articles topic (artikelDiktat.js). The article lists and the accent
+  // folding are the Spanish ones the Italian copy had (a clone leftover: il/lo/l'/gli count as
+  // "not an article"); fixing them is a content change here, with `elided: "l'"` as in French.
+  diktat: {
+    lang: 'it',
+    definite: ['el', 'la', 'los', 'las'],
+    indefinite: ['un', 'una', 'unos', 'unas'],
+    example: 'la casa',
+    plain: (s) => s.toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/\p{M}/gu, '').replace(/\u0001/g, 'ñ'),
+  },
 });

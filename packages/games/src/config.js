@@ -16,6 +16,20 @@
  * @property {SafariConfig} safari     Listening Safari (hoerSafari/*)
  * @property {SatzregenConfig} satzregen  Sentence Rain (satzregen/game.js)
  * @property {ImpostorConfig} impostor  Bruno sucht den Hochstapler (hochstapler/host.js, party.js; extract-games-articles)
+ * @property {DiktatConfig} [diktat]   the articles dictation (artikelDiktat.js; English keeps its own older copy)
+ */
+
+/**
+ * @typedef {object} DiktatConfig
+ * @property {string} lang             the lang attribute of the right answer ("es", "pt-PT")
+ * @property {string[]} definite       the definite articles (anything else typed is "not an article")
+ * @property {string[]} indefinite     the indefinite ones ("you hear the definite article")
+ * @property {string} example          the example of the "write the article and the noun" note
+ * @property {(s: string) => string} plain  a word without accents, to tell an accent slip from a spelling mistake
+ * @property {(s: string) => string} [same] what counts as the same noun (default: lower case)
+ * @property {string | null} [elided]  the elided article, written against the noun ("l'"); default none. With it,
+ *                                     typed apostrophes are made straight and "l' école" gets the "no space" note
+ * @property {string[]} [elidable]     the articles that become the elided one before a vowel (["le", "la"])
  */
 
 /**
@@ -126,6 +140,13 @@ export function defineGames(config) {
   }
   for (const k of ["words", "join"]) if (!str(config?.impostor?.[k])) problems.push(`impostor.${k}: missing`);
   if (typeof config?.impostor?.bareLemma !== "function") problems.push("impostor.bareLemma: missing");
+  if (config?.diktat) {
+    const d = config.diktat;
+    if (!str(d.lang) || !str(d.example)) problems.push("diktat.lang/example: missing");
+    if (!Array.isArray(d.definite) || !Array.isArray(d.indefinite)) problems.push("diktat.definite/indefinite: missing");
+    if (typeof d.plain !== "function") problems.push("diktat.plain: missing");
+    if (d.elided && !Array.isArray(d.elidable)) problems.push("diktat.elidable: needed with elided");
+  }
   if (problems.length) throw new Error(`games config invalid:\n  ${problems.join("\n  ")}`);
   return Object.freeze({
     ...config,

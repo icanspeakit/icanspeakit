@@ -45,4 +45,13 @@ export default defineGames({
     join: '/jogo/hochstapler',
     bareLemma: (de) => de.replace(/^(el\/la|el|la|los|las) /, ''),
   },
+  // The dictation of the articles topic (artikelDiktat.js).
+  diktat: {
+    lang: 'pt-PT',
+    definite: ['o', 'a', 'os', 'as'],
+    indefinite: ['um', 'uma', 'uns', 'umas'],
+    example: 'a casa',
+    // Without accents and the cedilla (ç → c): only to tell an accent slip from a spelling mistake.
+    plain: (s) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''),
+  },
 });

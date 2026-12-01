@@ -51,4 +51,17 @@ export default defineGames({
     join: '/jeu/hochstapler',
     bareLemma: (de) => de.replace(/^(el\/la|el|la|los|las) /, ''),
   },
+  // The dictation of the articles topic (artikelDiktat.js): l' is written against the noun.
+  diktat: {
+    lang: 'fr',
+    definite: ['le', 'la', "l'", 'les'],
+    indefinite: ['un', 'une', 'des'],
+    example: 'la maison',
+    elided: "l'",
+    elidable: ['le', 'la'],
+    // Without accents (ç counts as one, content-plan §1.2); œ and æ as oe and ae.
+    plain: (s) => s.toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae').normalize('NFD').replace(/\p{M}/gu, ''),
+    // What counts as the same text: lower case, curly apostrophe as straight, oe typed for œ.
+    same: (s) => s.toLowerCase().replace(/[’`´]/g, "'").replace(/œ/g, 'oe').replace(/æ/g, 'ae'),
+  },
 });
