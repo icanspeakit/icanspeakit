@@ -11,6 +11,7 @@ import { footerFor } from "virtual:icanspeak/app/lib/navFooter.js";
 // HTML is what it was before the paywall existed.
 const PAYWALL = import.meta.env.PUBLIC_PAYWALL === "on";
 import "virtual:icanspeak/app/styles/components.css";
+import "../styles/print.css";
 import { i18nGlobals } from "virtual:icanspeak/app/lib/inventory.js";
 import hubBilder from "virtual:icanspeak/app/data/hub-bilder.manifest.json";
 import { LANGUAGES } from "virtual:icanspeak/app/lib/i18n.js";
@@ -193,6 +194,8 @@ const graph = SITE_URL && !noindex
     ]
   : [];
 const structuredData = graph.length ? { "@context": "https://schema.org", "@graph": graph } : null;
+// The address on top of every printout (packages/ui/src/styles/print.css): icanspeak.it/<base>/<page>.
+const printAddress = absoluteUrl(sitePath === "/" ? "/" : sitePath).replace(/^https?:\/\//, "").replace(/\/$/, "");
 import CourseStorage from "virtual:icanspeak/app/components/CourseStorage.astro";
 import OldBrowserNote from "virtual:icanspeak/app/components/OldBrowserNote.astro";
 import NavProgress from "virtual:icanspeak/app/components/NavProgress.astro";
@@ -428,6 +431,11 @@ ${AUTO_BLOCK}        document.documentElement.lang = (${LANG_TAGS})[lang] || lan
     <title>{title}</title>
   </head>
   <body>
+    {/* Only on paper (packages/ui/src/styles/print.css): wordmark and address on top of every printout. */}
+    <div class="print-brand" aria-hidden="true">
+      <img src={withBase("/logos/icanspeak-wordmark-mono.svg")} alt="" width="240" height="47" />
+      <span>{printAddress}</span>
+    </div>
     <OldBrowserNote />
     <NavProgress />
     <LanguageOffer />
@@ -462,6 +470,8 @@ ${AUTO_BLOCK}        document.documentElement.lang = (${LANG_TAGS})[lang] || lan
     <script>import "virtual:icanspeak/app/lib/notReady.js";</script>
     {/* Every <audio controls> gets our player: the position dot always visible (src/lib/audioPlayer.js). */}
     <script>import "virtual:icanspeak/app/lib/audioPlayer.js";</script>
+    {/* Card grids never leave one card alone in the last row (packages/ui/src/lib/gridBalance.js). */}
+    <script>import "../lib/gridBalance.js";</script>
     {/* The live quiz goes on the projector: every link to it (nav, Lehrkräfte hub, a page's
         „Live-Quiz“ button) opens a new tab, so the page the teacher came from stays open.
         Inside the quiz pages themselves (builder, sections.quizPlay) links keep the same tab. */}

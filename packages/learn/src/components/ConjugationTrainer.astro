@@ -1,0 +1,230 @@
+---
+// The typed conjugation trainer: a verb and a person, the learner types the form (port of
+// deutschacademy's /konjugationstrainer: f7aa37df, 73ac5c1a, 767b62a0, 543c8b23, 93faef0b).
+// Built on the /prepositions frame (rail, panel of packs, work area, Rule drawer). The course gives:
+//   engine    the `trainer` member of its conjugation plugin (src/course/conjugation.js)
+//   data      src/data/conjugation-trainer.json (levels, tenses, packs, rules)
+//   path      the page's path without the base ("/grammar/conjugation-trainer")
+//   verbsUrl  its verbs endpoint, base included (fetched once: too many verbs to inline)
+//   ruleVerb  [lemma, he-form, past, participle] of the example table in each rule
+// Script: ../conjugation/page.js. Styles: ../conjugation/conjugation.css.
+import Icon from "@icanspeak/ui/components/Icon.astro";
+import SideNavFold from "virtual:icanspeak/app/components/SideNavFold.astro";
+import { withBase } from "virtual:icanspeak/app/lib/paths.js";
+import { formHtml } from "../conjugation/html.js";
+import "virtual:icanspeak/app/styles/practice.css";
+import "virtual:icanspeak/app/styles/akkusativ.css";
+import "virtual:icanspeak/app/styles/verben-praepositionen.css";
+import "virtual:icanspeak/app/styles/rule-intro.css";
+import "virtual:icanspeak/app/styles/artikel-fit.css";
+import "virtual:icanspeak/app/styles/artikel-t2.css";
+import "virtual:icanspeak/app/styles/nav.css";
+import "virtual:icanspeak/app/styles/lernset-picker.css";
+import "virtual:icanspeak/app/styles/artikel-panel.css";
+import "virtual:icanspeak/app/styles/sidenav.css";
+import "virtual:icanspeak/app/styles/conj-table.css";
+import "../conjugation/conjugation.css";
+
+interface Props { engine: any; data: any; path: string; verbsUrl: string; ruleVerb: string[]; progressHref: string }
+const { engine, data, path, verbsUrl, ruleVerb, progressHref } = Astro.props;
+const LEVELS: string[] = data.levels;
+const TENSE_IDS = Object.keys(data.tenses);
+const FIRST = TENSE_IDS[0];
+const L = engine.lang;
+const [example] = engine.buildVerbs([[...ruleVerb, LEVELS[0], 0, {}]]);
+const tableOf = (tense: string) => {
+  const forms = engine.formsOf(example, tense);
+  return forms ? engine.gridRows.map((i: number) => ({ pron: engine.persons[i], html: formHtml(forms[i]) })) : null;
+};
+// What the script needs; the rules are rendered here and stay out of it.
+const { levels, sessionSize, sprintSeconds, tenses, packs } = data;
+const config = { data: { levels, sessionSize, sprintSeconds, tenses, packs }, path, verbsUrl };
+---
+<main class="vp-page vp-page--split vp-page--sheet akk vp-page--rule-left vp-page--fit kj" id="vp-page" data-rule="hidden" data-anim="off" data-topic-key="conjugation-trainer">
+  <div class="vp-workspace">
+    <aside class="vp-col vp-col--rule" id="vp-rule">
+      <div class="vp-card vp-rule-card" id="vp-rule-card">
+        <div class="vp-sheet-head">
+          <div class="vp-card-label" data-i18n="conj.packs">Packs</div>
+          <button type="button" class="vp-sheet-fold" data-sheet-close aria-label="Collapse levels" data-i18n-attr="aria-label:praep.levels.collapse" aria-controls="vp-rule-card">
+            <span data-i18n="vp.rule.collapseShort">Collapse</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <button type="button" class="vp-sheet-x" data-sheet-close aria-label="Close levels" data-i18n-attr="aria-label:praep.levels.close" aria-controls="vp-rule-card">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+          </button>
+        </div>
+        <div class="vp-sheet-body vp-sheet-body--flush">
+          <div class="nvb ls-nvb ap-nvb snav" data-nvb>
+            <button type="button" class="ls-foldtab" data-nvb-collapse aria-label="Collapse the list" data-i18n-attr="aria-label:ap.list.collapse" aria-controls="ap-pane">
+              <span class="ls-foldtab-txt" data-i18n="conj.packs">Packs</span>
+              <svg class="ls-foldtab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+            </button>
+
+            <div class="nvb-rail" role="tablist" aria-label="Packs" data-i18n-attr="aria-label:conj.packs">
+              <button type="button" role="tab" class="nvb-railbtn" data-rail="fortschritt" aria-selected="false" aria-controls="ap-pane-fortschritt" aria-label="Your progress" data-i18n-attr="aria-label:sets.prog.title">
+                <Icon name="target" size={20} />
+                <span class="nvb-tip" data-i18n="sets.prog.title">Your progress</span>
+              </button>
+              <button type="button" role="tab" class="nvb-railbtn active" data-rail="pakete" aria-selected="true" aria-controls="ap-pane-pakete" aria-label="Packs" data-i18n-attr="aria-label:conj.packs">
+                <Icon name="layers" size={20} />
+                <span class="nvb-tip" data-i18n="conj.packs">Packs</span>
+              </button>
+              <span class="ls-raildiv" aria-hidden="true"></span>
+              <button type="button" role="tab" class="nvb-railbtn" data-rail="sprint" aria-selected="false" aria-controls="ap-pane-sprint" aria-label="Sprint" data-i18n-attr="aria-label:conj.mode.sprint">
+                <Icon name="sparkle" size={20} />
+                <span class="nvb-tip" data-i18n="conj.sprint.tip">Sprint · 60 seconds</span>
+              </button>
+              <button type="button" role="tab" class="nvb-railbtn" data-rail="regel" aria-selected="false" aria-controls="ap-regel" aria-label="Rule" data-i18n-attr="aria-label:ak.rule">
+                <Icon name="book" size={20} />
+                <span class="nvb-tip" data-i18n="conj.rule.tip">Rule · in short</span>
+              </button>
+            </div>
+
+            <div class="nvb-panel" id="ap-pane">
+              <div class="nvb-section ap-sets" id="ap-pane-fortschritt" data-pane="fortschritt" hidden>
+                <div class="nvb-panelhead"><h3 data-i18n="sets.prog.title">Your progress</h3></div>
+                <div data-snav-overview></div>
+                <a class="snav-more" href={withBase(progressHref)} data-i18n="sets.prog.more">See everything in Progress</a>
+              </div>
+              <div class="nvb-section ap-sets" id="ap-pane-pakete" data-pane="pakete">
+                <div class="nvb-panelhead">
+                  <h3><span data-kj-head data-i18n="ap.levelName" data-i18n-vars={JSON.stringify({ level: LEVELS[0] })}>Level {LEVELS[0]}</span><span class="snav-head-name"> · <span data-kj-head-name data-i18n={`level.name.${LEVELS[0]}`}>{LEVELS[0]}</span></span></h3>
+                </div>
+                <div class="snav-prog" data-snav-prog hidden>
+                  <span class="snav-prog-txt" data-snav-prog-txt></span>
+                  <span class="snav-prog-bar"><span data-snav-prog-bar></span></span>
+                </div>
+                <div class="kj-upto">
+                  <span class="kj-upto-label" id="kj-upto-label" data-i18n="conj.levelFilter">Verbs of level</span>
+                  <div class="kj-levels" role="group" aria-labelledby="kj-upto-label">
+                    {LEVELS.map((lv, i) => (
+                      <button type="button" class:list={["kj-level", i === 0 && "is-on"]} data-level={lv} aria-pressed={i === 0 ? "true" : "false"}>{lv}</button>
+                    ))}
+                  </div>
+                </div>
+                <section class="ap-packs">
+                  <h4 class="ap-phase-head"><span data-i18n="conj.packs">Packs</span></h4>
+                  <p class="kj-packs-note" data-i18n="conj.packs.note">3/10 means: you already know 3 of the 10 verbs securely.</p>
+                  <div data-kj-sets></div>
+                </section>
+              </div>
+
+              <div class="nvb-section ap-sets" id="ap-pane-sprint" data-pane="sprint" hidden>
+                <div class="nvb-panelhead"><h3 data-i18n="conj.sprint.paneTitle">Sprint: 60 seconds</h3></div>
+                <p class="ls-lead" data-i18n="conj.sprint.paneLead">As many forms as you can in 60 seconds, from the level and pack you are practising.</p>
+                <div class="akp ap-weiter">
+                  <button type="button" class="akk-btn akk-btn-primary akp-go" data-sprint-go data-i18n="conj.sprint.go">Start the sprint</button>
+                </div>
+                <p class="kj-pane-best" data-sprint-best></p>
+              </div>
+            </div>
+          </div>
+          <SideNavFold />
+        </div>
+      </div>
+
+      <button type="button" class="vp-rule-peek" id="vp-rule-peek" data-show="Choose a level" data-hide="Hide levels" data-i18n-attr="data-show:ap.chooseLevel;data-hide:ap.levels.hide" data-i18n="ap.chooseLevel" aria-controls="vp-rule-card">Choose a level</button>
+    </aside>
+
+    <div class="vp-sheet-scrim" data-sheet-close aria-hidden="true"></div>
+
+    <section class="vp-col vp-col--ex">
+      <div class="vp-card kj-work">
+        <div class="akk-mode-row kj-mode-row">
+          <div class="akk-mode" role="group" aria-label="Practice mode" data-i18n-attr="aria-label:akk.mode.ariaLabel">
+            <button class="akk-mode-btn active" data-mode="practise" type="button" aria-pressed="true" data-i18n="conj.mode.practise">Practise</button>
+            <span class="akk-mode-sep">·</span>
+            <button class="akk-mode-btn" data-mode="sprint" type="button" aria-pressed="false" data-i18n="conj.mode.sprint">Sprint</button>
+          </div>
+          <div class="kj-mix-wrap">
+            <button type="button" class="kj-mix" role="switch" data-mixed aria-checked="true" aria-describedby="kj-mixed-tip">
+              <span class="kj-mix-track" aria-hidden="true"><span class="kj-mix-knob"></span></span>
+              <span class="kj-mix-label" data-i18n="conj.mixed">All mixed</span>
+            </button>
+            <span class="nvb-tip kj-mix-tip" id="kj-mixed-tip" role="tooltip">
+              <span class="kj-mix-tip-row" data-when="true"><b data-i18n="conj.mixed.on">On</b> <span id="kj-mixed-tip-on" data-i18n="conj.mixed.tipOn" data-i18n-vars={JSON.stringify({ level: LEVELS[0] })}>Every verb of level {LEVELS[0]}, shuffled, in the chosen tense.</span></span>
+              <span class="kj-mix-tip-row" data-when="false"><b data-i18n="conj.mixed.off">Off</b> <span data-i18n="conj.mixed.tipOff">Only the chosen pack.</span></span>
+            </span>
+          </div>
+          <button type="button" class="akk-regel-btn" data-regel-open data-i18n="ak.rule">Rule</button>
+          <button type="button" class="kj-sound" data-kj-sound aria-pressed="true" aria-label="Sound off" title="Sound off">
+            <svg class="kj-sound-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+            <svg class="kj-sound-off" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="m16 9 5 6"/><path d="m21 9-5 6"/></svg>
+          </button>
+        </div>
+        <div class="kj-tenses" role="group" aria-label="Tense" data-i18n-attr="aria-label:conj.tense.label">
+          {TENSE_IDS.map((id) => (
+            <button type="button" class:list={["kj-tense", id === FIRST && "is-on"]} aria-pressed={id === FIRST ? "true" : "false"} data-tense={id} lang={L}>{data.tenses[id].label}</button>
+          ))}
+        </div>
+        <p class="ak-now" data-now aria-live="polite"></p>
+        <div id="kj-root" class="kj-root">
+          <p class="kj-loading" data-i18n="conj.loading">Loading the verbs …</p>
+          <noscript>
+            <div class="kj-nojs">
+              <p><b data-i18n="conj.nojs">Practising needs JavaScript.</b></p>
+              {TENSE_IDS.map((id) => (
+                <section lang={L}><h3>{data.tenses[id].label}</h3><p>{data.rules[id].intro}</p>
+                <ul>{data.rules[id].points.map((pt: any) => <li><b>{pt.head}:</b> {pt.text}</li>)}</ul></section>
+              ))}
+            </div>
+          </noscript>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="ap-drawer-scrim" data-regel-close aria-hidden="true"></div>
+  <aside class="ap-drawer" id="ap-regel" aria-labelledby="ap-regel-h" aria-hidden="true" inert>
+    <div class="ap-drawer-head">
+      <h2 id="ap-regel-h" data-i18n="ak.rule">Rule</h2>
+      <button type="button" class="ap-drawer-x" data-regel-close aria-label="Close the rule" data-i18n-attr="aria-label:vp.rule.close">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="ap-drawer-body ap-regel kj-regel">
+      {/* Read the rule of any tense; opens on the one being practised. The rules stay in the course
+          language, like the rule boxes on the verb tables. */}
+      <div class="kj-tenses kj-rule-tabs" role="group" aria-label="Tense" data-i18n-attr="aria-label:conj.tense.label">
+        {TENSE_IDS.map((id) => (
+          <button type="button" class:list={["kj-tense", id === FIRST && "is-on"]} aria-pressed={id === FIRST ? "true" : "false"} data-rule-tab={id} lang={L}>{data.tenses[id].label}</button>
+        ))}
+      </div>
+      {TENSE_IDS.map((id) => {
+        const rows = tableOf(id);
+        return (
+          <div class="kj-rule-tense" data-rule-tense={id} hidden={id !== FIRST} lang={L}>
+            <p class="kj-rule-title">{data.tenses[id].label}</p>
+            <p class="pr-rule-text">{data.rules[id].intro}</p>
+            {rows && (
+              <figure class="ct kj-grid kj-rule-grid"><div class="ct-scroll"><table class="ct-table"><tbody>
+                {rows.map((r: any) => <tr><th scope="row" class="ct-pron">{r.pron}</th><td class="ct-form" set:html={r.html} /></tr>)}
+              </tbody></table></div></figure>
+            )}
+            {data.rules[id].points.map((pt: any) => (
+              <section class="pr-rule">
+                <p class="pr-rule-kicker">{pt.head}</p>
+                <p class="pr-rule-text">{pt.text}</p>
+              </section>
+            ))}
+            <section class="pr-rule">
+              <p class="pr-rule-kicker" data-i18n="conj.rule.more">The rule in full</p>
+              <ul class="kj-rule-links">
+                {data.rules[id].links.map((l: any) => <li><a href={withBase(l.href)}>{l.label}</a></li>)}
+              </ul>
+            </section>
+          </div>
+        );
+      })}
+    </div>
+  </aside>
+</main>
+
+<script type="application/json" id="kj-config" set:html={JSON.stringify(config)}></script>
+<script>
+  import plugin from "virtual:icanspeak/app/course/conjugation.js";
+  import { mountConjugationPage } from "../conjugation/page.js";
+  const config = JSON.parse(document.getElementById("kj-config")?.textContent || "{}");
+  mountConjugationPage(plugin.trainer, config);
+</script>

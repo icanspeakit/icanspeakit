@@ -9,6 +9,7 @@
 // Static; the test is read in the browser (RLS: the owner only).
 import Layout from "../../../layouts/Layout.astro";
 import SiteNav from "../../../components/SiteNav.astro";
+import LkPfad from "@icanspeak/classroom/components/LkPfad.astro";
 import { grammarTopics } from "../../../lib/catalog.js";
 import { sheetTopics, topicSlug } from "../../../lib/arbeitsblatt/grammatik.js";
 import { sheetPath } from "../../../lib/routes.js";
@@ -38,7 +39,7 @@ const links = Object.fromEntries(
   <SiteNav active="lehrkraefte" />
 
   <main class="lq kl uf uf-res kt kt-res" id="kt-res" data-links={JSON.stringify(links)}>
-    <a class="qb-back" href="/teachers/tests" data-i18n="kt.t.backList">Alle Tests</a>
+    <LkPfad basis="/teachers/tests" titel="Results" titelKey="lkp.result" />
 
     <section class="lq-card" data-gate="loading">
       <p data-i18n="kl.loading">Einen Moment …</p>

@@ -1,0 +1,38 @@
+---
+// /grammar/conjugation-trainer: the typed conjugation trainer (port of deutschacademy's
+// Konjugationstrainer). A verb and a person, the learner types the form: present simple, past
+// simple, present perfect and present continuous, every verb of the lexicon from A1 to C2, in
+// packs by spelling pattern and irregular-verb type. Practise or a 60-second Sprint.
+//
+// Built once in @icanspeak/learn (components/ConjugationTrainer.astro, conjugation/*); the English
+// parts are the verb engine (src/course/conjugationTrainer.js, the conjugation plugin's `trainer`),
+// the packs and rules (src/data/conjugation-trainer.json) and the verbs endpoint
+// (./conjugation-trainer/verbs.json.js). Deep links: ?verb=go ?pack=pa-abc ?part=2 ?level=A2
+// ?tense=perfect ?mode=sprint. Verb flashcards link here with ?verb= ("Practise conjugating").
+import Layout from "../../layouts/Layout.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import TopicBar from "../../components/TopicBar.astro";
+import ConjugationTrainer from "@icanspeak/learn/components/ConjugationTrainer.astro";
+import plugin from "../../course/conjugation.js";
+import data from "../../data/conjugation-trainer.json";
+import { all } from "../../lib/lexicon.js";
+import { withBase } from "../../lib/paths.js";
+import { SECTION_PATHS } from "../../lib/routes.js";
+
+const verbCount = all().filter((w) => w.pos === "verb" && w.forms?.length >= 3).length;
+---
+<Layout
+  title="English verb conjugation trainer: irregular verbs and tenses – icanspeak English"
+  description={`Practise English verb forms: see a verb and a person, type the form, get feedback at once. ${verbCount} verbs from A1 to C2 in the present simple, past simple, present perfect and present continuous, irregular verbs included. Practise or a 60-second sprint.`}
+>
+  <SiteNav active="grammatik" />
+  <TopicBar topic="conjugation-trainer" kind="Grammar" title="Conjugation trainer" level="A1–C2" showKind={false} scoped heading />
+  <ConjugationTrainer
+    engine={plugin.trainer}
+    data={data}
+    path="/grammar/conjugation-trainer"
+    verbsUrl={withBase("/grammar/conjugation-trainer/verbs.json")}
+    ruleVerb={["work", "works", "worked", "worked"]}
+    progressHref={SECTION_PATHS.progress ?? "/progress"}
+  />
+</Layout>

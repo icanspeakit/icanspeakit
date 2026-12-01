@@ -59,6 +59,18 @@ import { sameMeaning } from "./sameMeaning.js";
 import { gapTokens } from "virtual:icanspeak/app/lib/exampleGap.js";
 import { meldenLinkHtml, onMeldenClick } from "virtual:icanspeak/app/lib/meldung.js";
 import { cleanRef, fingerprint } from "virtual:icanspeak/app/lib/meldungRef.js";
+// "Conjugation" under a verb card, with "Practise conjugating" into the trainer (port-konjugation).
+// Only a course whose conjugation plugin has a `trainer` (English so far) shows it; the tense
+// labels come from that course's src/data/conjugation-trainer.json.
+import { cardConjugationHtml } from "./conjugation/card.js";
+import conjugationPlugin from "virtual:icanspeak/app/course/conjugation.js";
+import { t as uiT } from "virtual:icanspeak/app/lib/uiText.js";
+const conjugationData = Object.values(import.meta.glob("/src/data/conjugation-trainer.json", { eager: true, import: "default" }))[0] ?? { tenses: {} };
+const conjugationHtml = (card) => cardConjugationHtml(card, conjugationPlugin.trainer, {
+  href: (id) => withBase(`${conjugationPlugin.trainer?.path ?? "/grammar/conjugation-trainer"}?verb=${encodeURIComponent(id)}`),
+  tenseLabel: (id) => conjugationData.tenses?.[id]?.label ?? id,
+  t: uiT,
+});
 
 export function mountWortschatzApp(els, cards, langList, { onAnswer, onSessionStart, canContinue } = {}) {
   const { tabsEl, langTabsEl, deckChip, counterEl, contentEl, eyebrowEl } = els;
@@ -1322,7 +1334,8 @@ export function mountWortschatzApp(els, cards, langList, { onAnswer, onSessionSt
         ${pos ? `<a class="vt-info-pos vt-info-pos--${escapeHtml(card.pos)}" href="${escapeHtml(posHref(card))}">${escapeHtml(pos)}</a>` : ""}
         ${ex}
       </div>
-      ${pos ? waHtml(card) : ""}`;
+      ${pos ? waHtml(card) : ""}
+      ${conjugationHtml(card)}`;
   }
 
   /* The "Auf Deutsch" front is often a gap sentence ("Es ist kalt. … dir bitte die Jacke

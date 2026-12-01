@@ -1,0 +1,52 @@
+---
+// Breadcrumb on the teacher sub-pages (port of deutschacademy 7d96b25e): For teachers › In class ›
+// Live quiz. Small above the page title, where the single back link was. On a phone only the
+// step up shows, as "‹ Courses & classes" (the full trail from 721 px). Data: lkPfad() in
+// ../lkPfad.js, from the course's teacher menu (navLehrkraefte). Teacher pages only.
+import { navLehrkraefte } from "virtual:icanspeak/app/lib/catalog.js";
+import { stripBase } from "virtual:icanspeak/app/lib/paths.js";
+import { lkPfad } from "../lkPfad.js";
+
+interface Props {
+  basis?: string;
+  gruppe?: "unterricht" | "material" | "kurs";
+  titel?: string;
+  titelKey?: string;
+  extra?: { href: string; name: string; key?: string }[];
+  class?: string;
+}
+const { basis, gruppe, titel, titelKey, extra, class: cls } = Astro.props;
+const teile = lkPfad(navLehrkraefte, stripBase(Astro.url.pathname), { basis, gruppe, titel, titelKey, extra });
+const n = teile.length;
+---
+<nav class:list={["lkp", cls]} aria-label="You are here" data-i18n-attr="aria-label:lkp.here">
+  <ol>
+    {teile.map((t, i) => (
+      <li class:list={[i === n - 2 && "lkp-hoch"]}>
+        {i < n - 1
+          ? <a href={t.href} data-i18n={t.key}>{t.name}</a>
+          : <span aria-current="page" data-i18n={t.key}>{t.name}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+
+<style>
+  .lkp { margin: 0 0 12px; font-size: var(--text-sm, .875rem); line-height: 1.4; }
+  .lkp ol { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 0; margin: 0; padding: 0; list-style: none; }
+  .lkp li { display: inline-flex; align-items: center; color: var(--muted); }
+  .lkp a { color: var(--brand-blue-dark, var(--brand-blue)); text-decoration: none; }
+  .lkp a:hover { text-decoration: underline; text-underline-offset: 2px; }
+  .lkp [aria-current] { color: var(--muted); }
+  /* wide: the whole trail */
+  @media (min-width: 721px) {
+    .lkp li + li::before { content: "›"; margin: 0 8px; color: var(--muted); opacity: .7; }
+    :global([dir="rtl"]) .lkp li + li::before { content: "‹"; }
+  }
+  /* phone: only the step up, as a back link */
+  @media (max-width: 720px) {
+    .lkp li:not(.lkp-hoch) { display: none; }
+    .lkp li.lkp-hoch::before { content: "‹"; margin: 0 6px 0 0; color: var(--brand-blue-dark, var(--brand-blue)); }
+    :global([dir="rtl"]) .lkp li.lkp-hoch::before { content: "›"; margin: 0 0 0 6px; }
+  }
+</style>

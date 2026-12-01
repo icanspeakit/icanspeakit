@@ -1,0 +1,87 @@
+/* Teacher cards (port of deutschacademy 4d601583, e6c02a58): icon, title, a sentence or two,
+   buttons. Shared by the teacher overview (TeacherHubGroups.astro) and the hub sub-pages
+   (LkHubSeite.astro), so the teacher section reads as one place. A plain global stylesheet,
+   because the class names are used across components. */
+.kc-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.kc-card {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 18px 16px;
+  background: var(--surface-card); border: 1px solid var(--border); border-radius: var(--radius-lg);
+}
+/* The signpost hides the overview cards (and groups) it already offers: `hidden` must win over
+   the display above. */
+.kc-card[hidden], .lk-group[hidden] { display: none; }
+.kc-body { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.kc-ic {
+  display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px;
+  background: var(--gradient-brand); color: #fff;
+}
+.kc-card h2, .kc-card h3 { margin: 4px 0 0; text-align: left; font-size: var(--text-lg); font-weight: var(--fw-bold); color: var(--ink); }
+.kc-card p { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.55; }
+.kc-tag {
+  align-self: flex-start; padding: 2px 10px; border-radius: var(--radius-pill);
+  background: var(--surface); border: 1px solid var(--border); font-size: 12px; color: var(--muted);
+}
+.kc-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
+.kc-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; padding: 0 16px; border-radius: var(--radius-pill); border: 1px solid var(--border-strong);
+  font: inherit; color: var(--ink); font-weight: var(--fw-semibold); font-size: var(--text-sm);
+  text-decoration: none; background: var(--surface-card); cursor: pointer;
+}
+.kc-btn:hover { background: var(--surface); }
+.kc-btn--primary { border-color: transparent; background: var(--gradient-brand); color: #fff; }
+.kc-btn--primary:hover { background: var(--gradient-brand); filter: brightness(1.05); }
+.kc-btn:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+/* The signpost (LkWegweiser.astro, port of deutschacademy 9fa0f45f, 4d601583): a number in the
+   icon square, and a card that is itself the choice (goal, level, block), the whole card a button. */
+.kc-ic { font-size: var(--text-base); font-weight: var(--fw-bold); }
+button.kc-card { width: 100%; font: inherit; text-align: left; color: var(--ink); cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+button.kc-card:hover { border-color: var(--brand-blue); box-shadow: 0 8px 22px -16px rgba(0, 0, 0, .35); }
+button.kc-card:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+button.kc-card.is-on { border-color: var(--brand-blue); background: color-mix(in srgb, var(--brand-blue) 6%, var(--surface-card)); }
+.kc-grid--compact .kc-card { padding: 14px 16px; gap: 4px; }
+.kc-grid--compact .kc-card h3 { margin: 0; font-size: var(--text-base); }
+
+/* A card with a tool film (HubFilm.astro) in a <details>: phone = "▶ How it works" opens it;
+   desktop (>= 960 px) = the card spans the row, film beside the text (LkHubSeite.astro). */
+.kc-film { margin-top: 4px; }
+.kc-film > summary {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 40px; padding: 0 14px;
+  border-radius: var(--radius-pill); border: 1px solid var(--border);
+  background: var(--surface); color: var(--ink);
+  font-size: var(--text-sm); font-weight: var(--fw-semibold);
+  cursor: pointer; list-style: none;
+}
+.kc-film > summary::-webkit-details-marker { display: none; }
+.kc-film > summary:hover { border-color: var(--border-strong); }
+.kc-film > summary:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+.kc-play { color: var(--brand-blue); font-size: 11px; }
+.kc-dur { color: var(--muted); font-weight: normal; }
+.kc-film[open] > summary { margin-bottom: 10px; }
+.kc-film .hf.hf { padding: 8px; box-shadow: none; }
+
+/* The groups of the overview: a rule across the column, then a big heading and one line. */
+.lk-group { margin: 0 0 var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--border); }
+.lk-group-head { margin: 0 0 16px; }
+.lk-group-head h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-xl); line-height: 1.2; color: var(--ink); }
+.lk-group-head p { margin: 4px 0 0; font-size: var(--text-sm); color: var(--muted); }
+.lk-group-more { margin: 14px 4px 0; font-size: var(--text-sm); }
+.lk-group-more a { color: var(--brand-blue-dark); font-weight: var(--fw-semibold); }
+
+@media (min-width: 720px) {
+  .kc-grid { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .kc-card { padding: 22px; }
+  .kc-grid--compact { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .kc-grid--compact .kc-card { padding: 16px 18px; }
+  .lk-group-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+  .lk-group-head h2 { font-size: var(--text-2xl); }
+}
+@media (min-width: 960px) {
+  .kc-card--film { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: var(--space-6); }
+  .kc-card--film .kc-body { align-self: stretch; }
+  .kc-card--film .kc-film { flex: 0 0 min(420px, 46%); margin: 0; }
+  .kc-card--film .kc-film > summary { display: none; }
+  .kc-card--film:nth-child(even of .kc-card--film) { flex-direction: row-reverse; }
+}

@@ -61,6 +61,7 @@ const qaExpr = (item: { tag?: string; expr?: string }, i: number) =>
 import LiveQuizLink from "../components/LiveQuizLink.astro";
 import GrammarActions from "../components/GrammarActions.astro";
 import GrammarRelated from "../components/GrammarRelated.astro";
+import PartnerEnd from "@icanspeak/classroom/components/partneruebungen/PartnerEnd.astro";
 import StufenLeiter from "@icanspeak/learn/components/StufenLeiter.astro";
 import RuleTonSwitch from "@icanspeak/learn/components/RuleTonSwitch.astro";
 import InDepthPrepaint from "@icanspeak/learn/components/InDepthPrepaint.astro";
@@ -870,6 +871,8 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
     </div>
     )}
 
+    {/* After the last exercise: the partner/group sheets that practise this topic (grammatikThemen). */}
+    {!isArtikel && <PartnerEnd topic={topicKey} />}
     {/* After the last exercise: the next topic as a card (the bar up top says the same, for finding your way). */}
     {!isArtikel && <TopicEnd topic={topicKey} />}
     {/* One level easier or harder (@icanspeak/learn StufenLeiter, port-stufenleiter): nothing on a course without ladders. */}

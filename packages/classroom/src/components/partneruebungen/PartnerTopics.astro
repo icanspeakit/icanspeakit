@@ -1,0 +1,45 @@
+---
+// On a partner/group sheet's page, above the paper: one card per grammar topic the sheet
+// practises (`grammatikThemen`, partneruebungen/schema.js), to do the topic's exercises first
+// (upstream 9aebf28c, „Vorher üben“). Not printed. A key with no topic file is left out.
+//
+//   <PartnerTopics spec={spec} />
+import { mascotSvg } from "@icanspeak/ui/mascots.js";
+import { topicPath } from "virtual:icanspeak/app/lib/routes.js";
+
+const topicFiles = import.meta.glob("/src/data/grammatik/*.json", { eager: true, import: "default" });
+
+interface Props { spec: { grammatikThemen?: string[] } }
+const { spec } = Astro.props;
+const topics = (spec.grammatikThemen ?? []).map((key) => {
+  const t: any = Object.values(topicFiles).find((d: any) => (d.slug ?? d.id) === key);
+  return t ? { key, name: t.name, level: t.level } : null;
+}).filter(Boolean) as { key: string; name: string; level: string }[];
+const regi = mascotSvg({ name: "regi", expr: "happy", view: "three", size: 56, label: "" });
+---
+{topics.map((t) => (
+  <a class="pu-topic" href={topicPath(t.key)}>
+    <span class="pu-topic-fig" aria-hidden="true" data-mascot-part set:html={regi} />
+    <span class="pu-topic-t">
+      <small><span data-i18n="pu.topic.before">Practise first – grammar</span> {t.level}</small>
+      <b>{t.name}</b>
+      <span data-i18n="pu.topic.sub">Rule, examples and exercises with instant feedback, on a phone or on the projector</span>
+    </span>
+  </a>
+))}
+
+<style>
+  .pu-topic {
+    display: flex; align-items: center; gap: 14px; max-width: 210mm; margin: 0 auto 16px; padding: 12px 16px;
+    background: var(--surface-card, #fff); border: 1px solid var(--border); border-radius: 16px;
+    color: var(--ink); text-decoration: none; transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+  }
+  .pu-topic:hover { border-color: var(--brand-blue); transform: translateY(-1px); box-shadow: var(--shadow-md, 0 6px 18px rgba(0,0,0,.08)); }
+  .pu-topic-fig { flex: none; display: inline-flex; }
+  .pu-topic-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .pu-topic-t small { font-family: var(--font-label); font-size: var(--text-xs, .75rem); letter-spacing: .06em; text-transform: uppercase; color: var(--brand-blue); }
+  .pu-topic-t b { font-size: 1rem; }
+  .pu-topic-t span { font-size: .8125rem; color: var(--muted); line-height: 1.4; }
+  @media (prefers-reduced-motion: reduce) { .pu-topic, .pu-topic:hover { transition: none; transform: none; } }
+  @media print { .pu-topic { display: none !important; } }
+</style>

@@ -13,6 +13,9 @@
 //   comments    copies may differ in comments only: equal without comments, as the `bare` view of
 //               scripts/lib/code-views.mjs (the Spanish copy is taken; check after the move that
 //               its comments are neutral, i.e. name no single course)
+//   diverged    copies differ for real: the Spanish copy is taken as it is and the stubs are
+//               written anyway. Only as the first step of a hand-made merge: the differences
+//               must become per-course config right after (diff the old copies first)
 //
 // Import rewriting in the moved file (each relative specifier, resolved in the Spanish app):
 //   - target moves in this manifest     → relative path in the same package, else @icanspeak/<pkg>/<dest>
@@ -191,7 +194,8 @@ for (const e of manifest) {
     const ext = '.' + e.key.split('.').pop();
     const bare = (t) => codeViews(t.toString('utf8'), ext).bare.join('\n');
     const ok = (e.normalised && texts.every((t) => norm(t.toString('utf8')) === norm(texts[0].toString('utf8'))))
-      || (e.comments && texts.every((t) => bare(t) === bare(texts[0])));
+      || (e.comments && texts.every((t) => bare(t) === bare(texts[0])))
+      || !!e.diverged;
     if (!ok) { problems.push(`${e.key}: copies differ`); continue; }
   }
   if (existsSync(pkgFile(e))) { problems.push(`${e.key}: ${toPosix(relative(ROOT, pkgFile(e)))} exists already`); continue; }
