@@ -25,12 +25,15 @@ export const DT = 1 / 60;
 export const TUNING = {
   SPAWN_R: 640,         // world units from Hamsti where creatures appear (just off screen)
   DESPAWN_R: 1000,      // farther than this: moved back in front of Hamsti
-  HAMSTI_SPEED: 150,
+  HAMSTI_SPEED: 165,
+  ACCEL: 16,            // per second: how fast Hamsti reaches the stick's speed (a short glide, not a jolt)
+  DECEL: 22,            // … and comes to a stop when the stick is let go
   HAMSTI_R: 16,
   HP: 100,
   IFRAMES: 0.6,
-  FIRE_EVERY: 0.6,      // seconds between volleys
-  SHOT_SPEED: 430,
+  FIRE_EVERY: 0.42,     // seconds between volleys
+  SHOT_SPEED: 640,
+  KNOCK: 9,             // a right hit shoves the word back this far (bosses a tenth)
   SHOT_R: 6,
   RANGE: 300,           // auto-aim radius
   SHOT_DMG: 10,
@@ -51,8 +54,15 @@ export const TUNING = {
   BOSS_HP: 120,
   BOSS_R: 46,
   BOSS_DMG: 20,
-  SKILL_CHARGE: 30,     // seconds
-  SKILL_R: 140,
+  GUN_DROPS: [1, 3, 6], // the 1st, 3rd and 6th boss drop a gun chest (slingshot → … → nut cannon)
+  GUN_PULL: 220,        // a chest flies to Hamsti from this far
+  SKILL_CHARGE: 25,     // seconds until the nut storm is ready again
+  SKILL_R: 260,         // it clears everything this close (bosses lose a third)
+  HORDE_N: 14,          // … and goes off by itself when this many creatures …
+  HORDE_R: 200,         // … are this close to Hamsti
+  JUMP: 0.55,           // seconds in the air: no contact damage, a little faster
+  JUMP_CD: 1.1,         // seconds from one jump to the next
+  JUMP_SPEED: 1.3,
   ORBIT_R: 70,
   LIGHT_R: 120,
   WIN_AT: 630,          // 10:30
@@ -64,12 +74,16 @@ const T = TUNING;
 export const EV = {
   SHOT: 0, HIT_OK: 1, HIT_WRONG: 2, KILL: 3, HURT: 4, NUT: 5, LEVELUP: 6, BOSS: 7,
   BOSS_DOWN: 8, SKILL: 9, HEAL: 10, MINUTE: 11, WIN: 12, DIE: 13, SPLIT: 14, BURST: 15, ORBIT: 16,
+  GUN: 17, JUMP: 18, UPGRADE: 19,
 };
 
 // Rotation of the orbiting acorns per tick (2.4 rad/s), as literal numbers: cos and sin of
 // 0.04 rad, so no trig runs during the game.
 const ROT_C = 0.9992001066609779;
 const ROT_S = 0.03998933418663416;
+// Fan of an aimed volley: half a step is 0.07 rad (cos/sin as literals, see above)
+const FAN_C = 0.9975510002532796;
+const FAN_S = 0.06994284733753277;
 
 const NB = 4096; // spatial hash buckets
 const CELL = 64;
@@ -149,7 +163,7 @@ export function createNussnachtSim(R) {
   const shots = [];
   for (let i = 0; i < 320; i++) shots.push({ alive: false, x: 0, y: 0, px: 0, py: 0, vx: 0, vy: 0, art: 0, life: 0, pierce: 0, dmg: 0, tgt: -1, tgen: 0, last: -1 });
   const nuts = [];
-  for (let i = 0; i < 500; i++) nuts.push({ alive: false, x: 0, y: 0, px: 0, py: 0, v: 1, acorn: false, pulled: false });
+  for (let i = 0; i < 500; i++) nuts.push({ alive: false, x: 0, y: 0, px: 0, py: 0, v: 1, acorn: false, gun: false, pulled: false });
   const ev = [];
   for (let i = 0; i < 512; i++) ev.push({ type: 0, x: 0, y: 0, a: 0, b: 0, c: -1 });
 
@@ -157,11 +171,12 @@ export function createNussnachtSim(R) {
     tick: 0, t: 0, state: "play", level, stress,
     words: W, bosse, bossOrder,
     cre, shots, nuts, ev, evN: 0,
-    hx: 0, hy: 0, hpx: 0, hpy: 0, hvx: 0, hvy: 0, art: 0, hp: T.HP, maxHp: T.HP, iframes: 0,
+    hx: 0, hy: 0, hpx: 0, hpy: 0, hvx: 0, hvy: 0, aimX: 1, aimY: 0, art: 0, hp: T.HP, maxHp: T.HP, iframes: 0,
     xp: 0, plv: 1, need: T.XP_BASE, pendingLv: 0, offers: [],
     up: Object.fromEntries(UPGRADES.map((u) => [u.id, 0])),
     stats: null,
     fireT: 0.5, skill: 0, spawnT: 1.0, minute: 0, bossAlive: 0, endgegner: false,
+    gun: 0, bossKills: 0, jumpT: 0, jumpCd: 0, faceX: 0, faceY: 0, // gun tier 0–3 (slingshot, double slingshot, nut blaster, nut cannon)
     orbX: 1, orbY: 0,
     kills: 0, right: 0, wrong: 0, streak: 0, bestStreak: 0, hurtN: 0,
     okMin: new Array(11).fill(0), wrongMin: new Array(11).fill(0),
@@ -368,6 +383,43 @@ export function createNussnachtSim(R) {
     s.tgt = i; s.tgen = c.gen; s.last = -1;
     S.shotN++;
   }
+  // Aimed volley (keyboard facing on a computer, right stick on a gamepad): straight along
+  // (ux, uy), the extra shots fanned out around it. Aimed shots meet any word – a word of
+  // another article in the way takes a wrong-article hit.
+  function shootDir(ux, uy) {
+    let k = -1;
+    for (let j = 0; j < shots.length; j++) if (!shots[j].alive) { k = j; break; }
+    if (k < 0) return;
+    const s = shots[k];
+    s.alive = true;
+    s.x = s.px = S.hx; s.y = s.py = S.hy;
+    s.vx = ux * T.SHOT_SPEED; s.vy = uy * T.SHOT_SPEED;
+    s.art = S.art;
+    s.life = (S.stats.range + 60) / T.SHOT_SPEED;
+    s.pierce = S.stats.pierce;
+    s.dmg = S.stats.dmg;
+    s.tgt = -2; s.tgen = 0; s.last = -1;
+    S.shotN++;
+  }
+  function fireAim(ax, ay) {
+    const l = Math.sqrt(ax * ax + ay * ay) || 1;
+    const ux = ax / l, uy = ay / l;
+    S.aimX = ux; S.aimY = uy;
+    const n = Math.min(S.stats.shots, 8);
+    for (let k = 0; k < n; k++) {
+      // half-steps from the middle: n = 1 → 0; n = 2 → -1, +1; n = 3 → -2, 0, +2 …
+      const h = 2 * k - (n - 1);
+      let x = ux, y = uy;
+      const sgn = h < 0 ? -1 : 1;
+      for (let r = 0; r < h * sgn; r++) {
+        const nx = x * FAN_C - y * FAN_S * sgn;
+        y = x * FAN_S * sgn + y * FAN_C;
+        x = nx;
+      }
+      shootDir(x, y);
+    }
+    emit(EV.SHOT, S.hx, S.hy, S.art, n, -1);
+  }
   function fire() {
     const range = S.stats.range;
     let first = nearest(S.art, range);
@@ -376,7 +428,7 @@ export function createNussnachtSim(R) {
       first = nearest(-1, range);
       if (first < 0) return false;
       fireAt(first);
-      emit(EV.SHOT, S.hx, S.hy, S.art, 0);
+      emit(EV.SHOT, S.hx, S.hy, S.art, 0, first);
       return true;
     }
     taken[0] = first;
@@ -388,7 +440,7 @@ export function createNussnachtSim(R) {
       taken[n++] = i;
       fireAt(i);
     }
-    emit(EV.SHOT, S.hx, S.hy, S.art, S.stats.shots);
+    emit(EV.SHOT, S.hx, S.hy, S.art, S.stats.shots, first);
     return true;
   }
   function stressFire() {
@@ -422,6 +474,8 @@ export function createNussnachtSim(R) {
     if (c.kind === 3) {
       S.bossAlive--;
       emit(EV.BOSS_DOWN, c.x, c.y, c.boss, 0, i);
+      S.bossKills++;
+      if (!stress && T.GUN_DROPS.includes(S.bossKills)) dropNut(c.x, c.y - 30, 0, false, true);
       dropNut(c.x, c.y, 10, false);
       for (let k = 0; k < 6; k++) dropNut(c.x + (rs() - 0.5) * 60, c.y + (rs() - 0.5) * 60, 2, false);
       return;
@@ -458,11 +512,11 @@ export function createNussnachtSim(R) {
     }
     burstN = 0;
   }
-  function dropNut(x, y, v, acorn) {
+  function dropNut(x, y, v, acorn, gun = false) {
     for (let k = 0; k < nuts.length; k++) {
       const n = nuts[k];
       if (n.alive) continue;
-      n.alive = true; n.x = n.px = x; n.y = n.py = y; n.v = v; n.acorn = acorn; n.pulled = false;
+      n.alive = true; n.x = n.px = x; n.y = n.py = y; n.v = v; n.acorn = acorn; n.gun = gun; n.pulled = false;
       return;
     }
   }
@@ -514,6 +568,8 @@ export function createNussnachtSim(R) {
     while (offers.length < 3) offers.push(SNACK.id);
     S.offers = offers;
     emit(EV.LEVELUP, S.hx, S.hy, S.plv, 0);
+    // no decision to make: the run takes the first of the (randomly drawn) offers at once
+    choose(0);
   }
   function choose(k) {
     const id = S.offers[k];
@@ -522,6 +578,7 @@ export function createNussnachtSim(R) {
       S.up[id] = Math.min(MAX_LV, S.up[id] + 1);
       if (id === "vorrat") heal(20);
     }
+    emit(EV.UPGRADE, S.hx, S.hy, UPGRADES.findIndex((u) => u.id === id), S.up[id] ?? 0);
     S.stats = stats(S);
     if (S.hp > S.stats.maxHp) S.hp = S.stats.maxHp;
     S.offers = [];
@@ -594,11 +651,35 @@ export function createNussnachtSim(R) {
     const ml = mx * mx + my * my;
     if (ml > 1) { const l = Math.sqrt(ml); mx /= l; my /= l; }
     S.hpx = S.hx; S.hpy = S.hy;
-    S.hvx = mx * st.speed; S.hvy = my * st.speed;
+    if (S.jumpCd > 0) S.jumpCd -= dt;
+    if (S.jumpT > 0) S.jumpT -= dt;
+    if (input.jump && S.jumpT <= 0 && S.jumpCd <= 0) {
+      S.jumpT = T.JUMP; S.jumpCd = T.JUMP_CD;
+      emit(EV.JUMP, S.hx, S.hy, 0, 0);
+    }
+    if (input.ax || input.ay) { S.faceX = input.ax; S.faceY = input.ay; }
+    // velocity eases toward the stick: quick to start, a short glide to a stop
+    const air = S.jumpT > 0 ? T.JUMP_SPEED : 1;
+    const tx = mx * st.speed * air, ty = my * st.speed * air;
+    const ease = Math.min(1, (mx || my ? T.ACCEL : T.DECEL) * dt);
+    S.hvx += (tx - S.hvx) * ease; S.hvy += (ty - S.hvy) * ease;
+    if (!mx && S.hvx * S.hvx < 1) S.hvx = 0;
+    if (!my && S.hvy * S.hvy < 1) S.hvy = 0;
     S.hx += S.hvx * dt; S.hy += S.hvy * dt;
     if (S.iframes > 0) S.iframes -= dt;
     if (S.skill < T.SKILL_CHARGE) S.skill = Math.min(T.SKILL_CHARGE, S.skill + dt);
-    if (input.skill && S.skill >= T.SKILL_CHARGE) skill();
+    if (S.skill >= T.SKILL_CHARGE && !stress) {
+      // nut storm: by itself when a horde closes in (or on a press)
+      let near = 0;
+      const rr = T.HORDE_R * T.HORDE_R;
+      for (let i = 0; i < cre.length && near < T.HORDE_N; i++) {
+        const c = cre[i];
+        if (!c.alive) continue;
+        const dx = c.x - S.hx, dy = c.y - S.hy;
+        if (dx * dx + dy * dy < rr) near++;
+      }
+      if (near >= T.HORDE_N || input.skill) skill();
+    }
 
     // spawning
     if (stress) {
@@ -666,8 +747,8 @@ export function createNussnachtSim(R) {
       }
     }
 
-    // touching Hamsti
-    if (S.iframes <= 0) {
+    // touching Hamsti (not while jumping over them)
+    if (S.iframes <= 0 && S.jumpT <= 0) {
       const n = query(S.hx, S.hy, T.HAMSTI_R);
       for (let q = 0; q < n; q++) {
         const i = qbuf[q];
@@ -699,13 +780,18 @@ export function createNussnachtSim(R) {
     }
 
     // firing
+    // input.fire === false: shooting switched off (held fire stays loaded, no burst on release
+    // beyond the one volley); input.ax/ay: aimed by hand, otherwise auto-aim
     if (stress) stressFire();
+    else if (input.fire === false) S.fireT = Math.max(0, S.fireT - dt);
     else {
       S.fireT -= dt;
       if (S.fireT <= 0) {
-        if (fire()) S.fireT += st.fireEvery;
+        if (input.ax || input.ay) { fireAim(input.ax, input.ay); S.fireT += st.fireEvery; }
+        else if (fire()) S.fireT += st.fireEvery;
         else S.fireT = 0;
       }
+      if (S.fireT < 0) S.fireT = 0;
     }
 
     // shots fly and hit
@@ -723,14 +809,20 @@ export function createNussnachtSim(R) {
         const c = cre[i];
         if (!c.alive) continue;
         const isTarget = i === s.tgt && c.gen === s.tgen;
-        // a shot only meets words of its article – and the one it was aimed at
-        if (c.art !== s.art && !isTarget) continue;
+        // an auto-aimed shot only meets words of its article – and the one it was aimed at;
+        // a hand-aimed one (tgt -2) meets whatever is in the way
+        if (c.art !== s.art && !isTarget && s.tgt !== -2) continue;
         const dx = c.x - s.x, dy = c.y - s.y;
         const rr = c.r + T.SHOT_R;
         if (dx * dx + dy * dy > rr * rr) continue;
         s.last = i;
-        if (c.art === s.art) rightHit(i, s);
-        else wrongHit(i, s);
+        if (c.art === s.art) {
+          rightHit(i, s);
+          if (c.alive) {
+            const kb = (c.kind === 3 ? 0.1 : 1) * T.KNOCK / T.SHOT_SPEED;
+            c.x += s.vx * kb; c.y += s.vy * kb;
+          }
+        } else wrongHit(i, s);
         if (s.pierce > 0 && c.art === s.art) { s.pierce--; continue; }
         s.alive = false; S.shotN--;
         break;
@@ -771,15 +863,19 @@ export function createNussnachtSim(R) {
       n.px = n.x; n.py = n.y;
       const dx = S.hx - n.x, dy = S.hy - n.y;
       const d2 = dx * dx + dy * dy;
-      if (d2 < mag * mag) n.pulled = true;
+      if (d2 < mag * mag || (n.gun && d2 < T.GUN_PULL * T.GUN_PULL)) n.pulled = true;
       if (!n.pulled) {
-        if (d2 > T.DESPAWN_R * T.DESPAWN_R) n.alive = false;
+        if (d2 > T.DESPAWN_R * T.DESPAWN_R && !n.gun) n.alive = false;
         continue;
       }
       const d = Math.sqrt(d2) || 1;
       if (d < T.PICK_R) {
         n.alive = false;
-        if (n.acorn) heal(T.ACORN_HEAL);
+        if (n.gun) {
+          S.gun = Math.min(3, S.gun + 1);
+          S.stats = stats(S);
+          emit(EV.GUN, S.hx, S.hy, S.gun, 0);
+        } else if (n.acorn) heal(T.ACORN_HEAL);
         else {
           S.xp += n.v;
           emit(EV.NUT, n.x, n.y, n.v, 0);
@@ -834,18 +930,21 @@ export function orbitPos(S, a, n, out = [0, 0]) {
 /** The run's stats from the upgrade levels: the one place the upgrade numbers live. */
 export function stats(S) {
   const u = S.up;
+  const gun = S.gun || 0;
+  // the gun tier on top of the upgrades: double slingshot +1 shot, nut blaster faster and
+  // harder, nut cannon pierces one more and hits harder still
   return {
-    shots: 1 + u.schleuder,
+    shots: 1 + u.schleuder + (gun >= 1 ? 1 : 0),
     magnet: TUNING.MAGNET * (1 + 0.45 * u.backentaschen),
     orbit: u.kreisel ? u.kreisel + 1 : 0,
     orbitDmg: 4 + 2 * u.kreisel,
-    pierce: u.salve,
+    pierce: u.salve + (gun >= 3 ? 1 : 0),
     lightR: TUNING.LIGHT_R + 22 * u.laterne,
     slow: 0.1 * u.laterne,
     speed: TUNING.HAMSTI_SPEED * (1 + 0.08 * u.pfoten),
     maxHp: TUNING.HP + 20 * u.vorrat,
-    fireEvery: TUNING.FIRE_EVERY * (1 - 0.1 * u.kauen),
-    dmg: TUNING.SHOT_DMG * (1 + 0.25 * u.schale),
+    fireEvery: TUNING.FIRE_EVERY * (1 - 0.1 * u.kauen) * (gun >= 2 ? 0.85 : 1),
+    dmg: TUNING.SHOT_DMG * (1 + 0.25 * u.schale) * (gun >= 2 ? 1.2 : 1) * (gun >= 3 ? 1.25 : 1),
     range: TUNING.RANGE * (1 + 0.12 * u.fernrohr),
   };
 }

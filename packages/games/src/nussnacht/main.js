@@ -8,9 +8,11 @@
 import { createSim, DT, EV } from "virtual:icanspeak/app/lib/nussnacht/sim.js";
 import { createRenderer } from "./render.js";
 import { createInput } from "./input.js";
-import { upgradeById, upgradeText } from "virtual:icanspeak/app/lib/nussnacht/upgrades.js";
+import { upgradeById, upgradeText, UPGRADES, SNACK } from "virtual:icanspeak/app/lib/nussnacht/upgrades.js";
 import { newSeed } from "../artikelSprint/rng.js";
-import { reducedMotion } from "../spieleEinstellungen.js";
+import { reducedMotion, gameMuted, setGameMuted, GAME_MUTE_EVENT } from "../spieleEinstellungen.js";
+import { makeMusic } from "./music.js";
+import { areaAt } from "./wellen.js";
 import games from "virtual:icanspeak/app/course/games.js";
 
 // The course's part (src/course/games.js `nussnacht`): the article buttons, how many show before the
@@ -39,9 +41,21 @@ export const TXT = {
   accuracy: NN.accuracy ?? "Right article",
   again: "Another night",
   back: "Change level",
-  skillReady: "Whirl ready! (Space bar)",
-  skillReadyTouch: "Whirl ready!",
-  skillTitle: "Cheek whirl: clears everything around Hamsti (recharges in 30 s)",
+  skillReady: "Nut storm ready!",
+  skillReadyTouch: "Nut storm ready!",
+  skillTitle: "Nut storm: charges up and sweeps everything around Hamsti away by itself when a horde comes",
+  superGo: "💥 Nut storm!",
+  levelAuto: "Level {n}: {icon} {name} – {text}",
+  fireOff: "Auto-fire off (F)",
+  fireOn: "Auto-fire on (F)",
+  fireOffToast: "Auto-fire off – hold the space bar, the mouse button or 🎯 Shoot",
+  fireOnToast: "Auto-fire on",
+  musicOff: "Music off",
+  musicOn: "Music on",
+  areas: ["🌙 The garden", "🌲 The dark wood", "🐸 The misty swamp", "👻 Moon Hill"],
+  areaNew: "New place: {name} – other creatures live here!",
+  guns: ["Slingshot", "Double slingshot", "Nut blaster", "Nut cannon"],
+  gunNew: "New weapon: {name}!",
   bossCame: "Boss: {art} {w}?",
   split: NN.split ?? "{art} {first} | {rest}",
   pop: "Pop",
@@ -77,6 +91,10 @@ export function mountNussnacht(root, data) {
     skill: $("[data-skill]"),
     skillFill: $("[data-skill-fill]"),
     pauseBtn: $("[data-pause]"),
+    fireBtn: $("[data-fire]"),
+    musicBtn: $("[data-music]"),
+    shootBtn: $("[data-shoot]"),
+    jumpBtn: $("[data-jump]"),
     touch: $("[data-touch]"),
     arts: $$("[data-art]"),
     stick: $("[data-stick]"),
@@ -115,11 +133,42 @@ export function mountNussnacht(root, data) {
     knob: ui.knob,
     artButtons: ui.arts,
     skillButton: ui.skill,
+    shootButton: ui.shootBtn,
+    jumpButton: ui.jumpBtn,
     onPause: () => (phase === "play" ? pause() : phase === "pause" ? resume() : null),
     onArt: (a) => syncArt(a),
     choosing: () => phase === "choice",
     artCount: () => (S?.up.plural > 0 ? NN.arts.length : NN.artsBase),
+    // auto-fire: off on a computer (you shoot with Space / the mouse), on with a touch screen
+    autoFire: store("nussnacht.autofire2") ? store("nussnacht.autofire2") === "1" : !matchMedia("(pointer: fine)").matches,
+    onAutoFire: (on) => {
+      store("nussnacht.autofire2", on ? "1" : "0");
+      syncFire();
+      if (phase === "play") toast(on ? TXT.fireOnToast : TXT.fireOffToast, 1800);
+    },
   });
+  function syncFire() {
+    if (!ui.fireBtn) return;
+    const on = input.autoFire;
+    ui.fireBtn.setAttribute("aria-pressed", String(!on));
+    ui.fireBtn.title = ui.fireBtn.ariaLabel = on ? TXT.fireOff : TXT.fireOn;
+    ui.stage.classList.toggle("is-manual-fire", !on);
+  }
+  ui.fireBtn?.addEventListener("click", () => input.setAutoFire(!input.autoFire));
+  syncFire();
+
+  // music: the night tune while playing; the 🎵 button is the games' shared sound switch
+  const music = makeMusic();
+  let muted = gameMuted();
+  function syncMusic() {
+    music.setMuted(muted);
+    if (!ui.musicBtn) return;
+    ui.musicBtn.setAttribute("aria-pressed", String(muted));
+    ui.musicBtn.title = ui.musicBtn.ariaLabel = muted ? TXT.musicOn : TXT.musicOff;
+  }
+  ui.musicBtn?.addEventListener("click", () => { muted = !muted; setGameMuted(muted); syncMusic(); });
+  addEventListener(GAME_MUTE_EVENT, (e) => { muted = !!e.detail?.muted; syncMusic(); });
+  syncMusic();
   // los and las appear with the Plural popper (the buttons after `artsBase`): A1 and A2 never need
   // them, and two buttons that can only miss would just be in the way.
   function syncPluralButtons() {
@@ -179,6 +228,9 @@ export function mountNussnacht(root, data) {
     cancelAnimationFrame(raf);
     raf = requestAnimationFrame(frame);
     fpsReset();
+    shownArea = 0;
+    music.minute(0, false);
+    if (!stress) music.play({ restart: true });
   }
 
   // ---- the loop ----------------------------------------------------------------------------
@@ -216,6 +268,12 @@ export function mountNussnacht(root, data) {
     for (let i = 0; i < S.evN; i++) {
       const e = S.ev[i];
       switch (e.type) {
+        case EV.SHOT: {
+          const c = e.c >= 0 ? S.cre[e.c] : null;
+          if (c) renderer.fire(c.x - e.x, c.y - e.y, e.a);
+          else renderer.fire(S.aimX, S.aimY, e.a);
+          break;
+        }
         case EV.HIT_OK:
           renderer.sparks(e.x, e.y, cols[e.a].light, 5);
           break;
@@ -224,8 +282,30 @@ export function mountNussnacht(root, data) {
           renderer.ring(e.x, e.y, cols[e.b].light, 30, 0.35);
           break;
         case EV.KILL:
-          renderer.sparks(e.x, e.y, cols[e.a].light, 9);
+          renderer.sparks(e.x, e.y, cols[e.a].light, 14);
+          renderer.ring(e.x, e.y, cols[e.a].light, 26, 0.3);
+          renderer.shake(e.b === 3 ? 0.9 : 0.12);
           renderer.popup(e.x, e.y - 8, TXT.pop, "#fff", 0.6);
+          break;
+        case EV.UPGRADE: {
+          // level up: the run took an extra by itself (no choice card any more)
+          const u = e.a >= 0 ? UPGRADES[e.a] : SNACK;
+          toast(fmt(TXT.levelAuto, { n: S.plv, icon: u.icon, name: u.name, text: upgradeText(u, Math.max(0, e.b - 1)) }), 3000);
+          renderer.ring(e.x, e.y, "#f2a900", 80, 0.6);
+          syncPluralButtons();
+          break;
+        }
+        case EV.JUMP:
+          renderer.ring(e.x, e.y + 20, "rgba(220,210,180,0.7)", 22, 0.3);
+          break;
+        case EV.GUN:
+          toast(fmt(TXT.gunNew, { name: TXT.guns[e.a] }), 2800);
+          renderer.ring(e.x, e.y, "#f2a900", 110, 0.8);
+          renderer.sparks(e.x, e.y, "#f2a900", 18);
+          renderer.shake(0.5);
+          break;
+        case EV.MINUTE:
+          music.minute(e.a, e.a >= 10);
           break;
         case EV.HURT:
           renderer.shake(0.6);
@@ -246,7 +326,10 @@ export function mountNussnacht(root, data) {
         }
         case EV.SKILL:
           renderer.ring(e.x, e.y, "#ffe08a", e.a, 0.6);
-          renderer.shake(0.8);
+          renderer.ring(e.x, e.y, "#ffffff", e.a * 0.6, 0.45);
+          renderer.sparks(e.x, e.y, "#ffe08a", 30);
+          renderer.shake(1);
+          toast(TXT.superGo, 1600);
           break;
         case EV.BURST:
           renderer.ring(e.x, e.y, cols[2].light, e.a, 0.45);
@@ -278,8 +361,14 @@ export function mountNussnacht(root, data) {
     if (prop === "width") el.style.width = val;
     else el[prop] = val;
   }
+  let shownArea = 0;
   function hud() {
     if (!S) return;
+    const ar = areaAt(S.t);
+    if (ar !== shownArea) {
+      shownArea = ar;
+      if (ar > 0 && phase === "play") toast(fmt(TXT.areaNew, { name: TXT.areas[ar] }), 3200);
+    }
     set("time", ui.time, mmss(S.t));
     set("lv", ui.lv, String(S.plv));
     set("xp", ui.xp, `${Math.round((S.xp / S.need) * 100)}%`, "width");
@@ -332,6 +421,7 @@ export function mountNussnacht(root, data) {
     if (phase !== "play") return;
     setPhase("pause");
     input.release();
+    music.stop();
     ui.pauseGo.focus({ preventScroll: true });
   }
   function resume() {
@@ -339,16 +429,18 @@ export function mountNussnacht(root, data) {
     setPhase(S.state === "choice" ? "choice" : "play");
     last = performance.now();
     acc = 0;
+    if (!stress) music.play();
   }
   ui.pauseBtn.addEventListener("click", () => (phase === "pause" ? resume() : pause()));
   ui.pauseGo.addEventListener("click", resume);
   ui.pauseRestart.addEventListener("click", () => start());
-  ui.pauseQuit.addEventListener("click", () => { cancelAnimationFrame(raf); setPhase("start"); });
+  ui.pauseQuit.addEventListener("click", () => { cancelAnimationFrame(raf); music.stop(); setPhase("start"); });
   document.addEventListener("visibilitychange", () => { if (document.hidden) pause(); });
 
   // ---- end ---------------------------------------------------------------------------------------
   function end() {
     cancelAnimationFrame(raf);
+    music.stop();
     renderer.draw(S, 1, 0);
     const won = S.state === "won";
     setPhase("end");
