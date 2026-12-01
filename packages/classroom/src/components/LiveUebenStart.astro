@@ -1,0 +1,88 @@
+---
+// "Live practice" from the teachers' "In class" page (port of deutschacademy 294d9c40): the
+// teacher picks a level and a grammar topic here and lands on that topic page with the QR code
+// already up, the same start the practice step of a lesson uses (<topic>?ut=1&live-start=1, the
+// app's [id].astro; unterricht/seite.js). The class scans it and does the page's exercises on
+// their phones; the teacher sees the board (../liveUebung/). Topics: the course's grammar
+// workspaces that have exercises (grammarWorkspaceLevels in the app's catalog.js). The last
+// choice is kept for this browser.
+import { grammarWorkspaceLevels } from "virtual:icanspeak/app/lib/catalog.js";
+import { withBase } from "virtual:icanspeak/app/lib/paths.js";
+
+const START = "?ut=1&live-start=1&von=hub";
+const levels = grammarWorkspaceLevels
+  .map((row: { level: string; topics: { href: string; name: string; exercises?: number }[] }) => ({
+    level: row.level,
+    topics: row.topics.filter((t) => (t.exercises ?? 0) > 0).map((t) => ({ href: t.href, name: t.name })),
+  }))
+  .filter((row: { topics: unknown[] }) => row.topics.length);
+const first = levels[0];
+// The script sets hrefs itself, after the build's base pass, so it gets them with the base.
+const data = levels.map((row: { level: string; topics: { href: string; name: string }[] }) => ({
+  level: row.level,
+  topics: row.topics.map((t) => ({ href: withBase(t.href), slug: t.href.replace(/^\/+/, ""), name: t.name })),
+}));
+---
+{first && (
+<div class="lus" data-lus data-levels={JSON.stringify(data)}>
+  <div class="lus-levels" role="radiogroup" aria-label="Level" data-i18n-attr="aria-label:lkh.lu.level">
+    {levels.map((row: { level: string }, i: number) => (
+      <button type="button" class="lus-level" role="radio" aria-checked={i === 0 ? "true" : "false"} data-level={row.level}>{row.level}</button>
+    ))}
+  </div>
+  <label class="lus-label" for="lus-topic" data-i18n="lkh.lu.topic">Grammar topic</label>
+  <select id="lus-topic" class="lus-topic" data-topic>
+    {first.topics.map((t: { name: string }, i: number) => <option value={String(i)}>{t.name}</option>)}
+  </select>
+  <a class="lus-go" href={`${first.topics[0].href}${START}`} data-go data-i18n="lkh.lu.go">Start live practice</a>
+  <p class="lus-note" data-i18n="lkh.lu.note">The class scans the QR code or enters the PIN on the live page. No account needed.</p>
+</div>
+)}
+
+<script>
+  import { track } from "@icanspeak/core/track.js";
+  const KEY = "da:live-ueben-wahl";
+  const START = "?ut=1&live-start=1&von=hub";
+  type Row = { level: string; topics: { href: string; slug: string; name: string }[] };
+  for (const root of document.querySelectorAll<HTMLElement>("[data-lus]")) {
+    const levels: Row[] = JSON.parse(root.dataset.levels ?? "[]");
+    const sel = root.querySelector<HTMLSelectElement>("[data-topic]")!;
+    const go = root.querySelector<HTMLAnchorElement>("[data-go]")!;
+    const btns = [...root.querySelectorAll<HTMLButtonElement>("[data-level]")];
+    let row = levels[0];
+    const topic = () => row?.topics[Number(sel.value)] ?? row?.topics[0];
+    const sync = () => { const t = topic(); if (t) go.href = `${t.href}${START}`; };
+    const pick = (level: string, slug?: string) => {
+      row = levels.find((r) => r.level === level) ?? levels[0];
+      btns.forEach((b) => b.setAttribute("aria-checked", String(b.dataset.level === row.level)));
+      sel.replaceChildren(...row.topics.map((t, i) => new Option(t.name, String(i))));
+      const i = slug ? row.topics.findIndex((t) => t.slug === slug) : -1;
+      if (i >= 0) sel.value = String(i);
+      sync();
+    };
+    btns.forEach((b) => b.addEventListener("click", () => pick(b.dataset.level!)));
+    sel.addEventListener("change", sync);
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
+      if (saved?.level) pick(saved.level, saved.slug);
+    } catch {}
+    go.addEventListener("click", () => {
+      const t = topic();
+      try { localStorage.setItem(KEY, JSON.stringify({ level: row?.level, slug: t?.slug })); } catch {}
+      track("live_ueben_hub_start", { topic: t?.slug, level: row?.level });
+    });
+  }
+</script>
+
+<style>
+  .lus { display: grid; gap: 10px; margin-top: 4px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+  .lus-levels { display: flex; flex-wrap: wrap; gap: 6px; }
+  .lus-level { min-width: 48px; min-height: 40px; padding: 0 12px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface-card); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+  .lus-level:hover { border-color: var(--brand-blue); }
+  .lus-level[aria-checked="true"] { background: var(--brand-blue); border-color: var(--brand-blue); color: #fff; }
+  .lus-label { font-size: var(--text-sm); font-weight: 600; color: var(--muted); }
+  .lus-topic { width: 100%; min-height: 44px; padding: 0 12px; border: 1.5px solid var(--border-strong); border-radius: 10px; background: var(--surface-card); color: var(--ink); font: inherit; }
+  .lus-go { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border-radius: var(--radius-pill); background: var(--brand-blue); color: #fff; font-weight: 700; text-decoration: none; justify-self: start; }
+  .lus-go:hover { background: var(--brand-blue-dark); }
+  .lus-note { margin: 0; font-size: var(--text-sm); color: var(--muted); }
+</style>

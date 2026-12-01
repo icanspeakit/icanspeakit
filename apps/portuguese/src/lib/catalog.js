@@ -1266,19 +1266,23 @@ export const navLehrkraefte = {
   nameKey: "nav.subject.lehrkraefte",
   // The section page itself, heading the panel the way "Alle Themen" and "Alle Bücher"
   // head the Wissen columns.
-  primary: { href: "/professores", titleKey: "nav.lk.all", title: "Alle Materialien",
-    hintKey: "nav.lk.allHint", hint: "Quiz, Arbeitsblätter, Spiele" },
+  primary: { href: "/professores", titleKey: "nav.lk.everything", title: "Everything for teachers",
+    hintKey: "nav.lk.everythingHint", hint: "In class, materials, classes" },
   // The desktop panel shows the items in these three columns, side by side (one list of
   // eleven was taller than the screen); the phone drawer lists them in the same order.
   groups: [
-    { id: "unterricht", name: "Im Unterricht", nameKey: "nav.lk.g.unterricht" },
-    { id: "material", name: "Material", nameKey: "nav.lk.g.material" },
-    { id: "kurs", name: "Kurs & Klassen", nameKey: "nav.lk.g.kurs" },
+    { id: "unterricht", name: "Im Unterricht", nameKey: "nav.lk.g.unterricht",
+      primary: { href: "/professores/na-aula", title: "Everything for the lesson", titleKey: "nav.lk.gp.unterricht", hint: "Live practice, quiz, tests", hintKey: "nav.lk.gp.unterrichtHint" } },
+    { id: "material", name: "Material", nameKey: "nav.lk.g.material",
+      primary: { href: "/professores/materiais", title: "All materials", titleKey: "nav.lk.gp.material", hint: "Worksheets, games, flashcards", hintKey: "nav.lk.gp.materialHint" } },
+    { id: "kurs", name: "Kurs & Klassen", nameKey: "nav.lk.g.kurs",
+      primary: { href: "/professores/curso-e-turmas", title: "Everything for course and classes", titleKey: "nav.lk.gp.kurs", hint: "Classes, poll, lesson plans", hintKey: "nav.lk.gp.kursHint" } },
   ],
   items: [
+    // Live practice (port of deutschacademy 294d9c40): the level and topic picker on the "In class" page.
+    { group: "unterricht", href: "/professores/na-aula#lk-live-ueben", icon: "target", title: "Live practice", titleKey: "nav.lk.lu", hint: "The class practises a topic on their phones, you see everyone", hintKey: "nav.lk.luHint" },
     { group: "unterricht", href: "/professores/quiz", icon: "sparkle", title: "Live-Quiz", titleKey: "lk.quiz.title", hint: "Ganze Gruppe, per QR-Code", hintKey: "nav.lk.quizHint" },
     { group: "unterricht", href: "/professores/inqueritos", icon: "bars", title: "Umfrage", titleKey: "nav.lk.uf", hint: "Anonym fragen, was die Klasse lernen will", hintKey: "nav.lk.ufHint" },
-    { group: "unterricht", href: "/jogo", icon: "user", title: "Mitspielen (für Lernende)", titleKey: "lk.quiz.join", hint: "Mit PIN einem Quiz beitreten", hintKey: "nav.lk.joinHint" },
     { group: "material", href: "/professores/fichas", icon: "document", title: "Arbeitsblätter", titleKey: "lk.ab.title", hint: "Drucken oder online ausfüllen", hintKey: "nav.lk.abHint" },
     { group: "material", href: "/professores/jogos", icon: "grid", title: "Spiele zum Ausdrucken", titleKey: "lk.sp.title", hint: "Bingo, Domino, Wörter erklären", hintKey: "nav.lk.spHint" },
     { group: "material", href: "/professores/cartoes/foto", icon: "camera", title: "Vokabeln vom Foto", titleKey: "nav.lk.foto", hint: "Wortliste fotografieren → Karteikarten", hintKey: "nav.lk.fotoHint" },

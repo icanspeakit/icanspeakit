@@ -10,10 +10,12 @@ import LiveQuizSim from "@icanspeak/ui/components/sims/LiveQuizSim.astro";
 import UmfrageSim from "@icanspeak/ui/components/sims/UmfrageSim.astro";
 import ArbeitsblattSim from "@icanspeak/ui/components/sims/ArbeitsblattSim.astro";
 import StundenplanSim from "./sims/StundenplanSim.astro";
+import KlassenSim from "./sims/KlassenSim.astro";
+import LiveUebenStart from "./LiveUebenStart.astro";
 import "../styles/lk-cards.css";
 
 /** The films a card can show. */
-const SIMS = { quiz: LiveQuizSim, survey: UmfrageSim, sheet: ArbeitsblattSim, plan: StundenplanSim };
+const SIMS = { quiz: LiveQuizSim, survey: UmfrageSim, sheet: ArbeitsblattSim, plan: StundenplanSim, classes: KlassenSim };
 
 export interface TeacherCardLink { href: string; label: string; key?: string; primary?: boolean }
 export interface TeacherCardData {
@@ -28,6 +30,8 @@ export interface TeacherCardData {
   links: TeacherCardLink[];
   /** A tool film: which sim, and its caption. */
   film?: { sim: keyof typeof SIMS; caption: string; captionKey?: string };
+  /** "Live practice": the level and topic picker under the text (LiveUebenStart.astro). */
+  live?: boolean;
 }
 interface Props {
   card: TeacherCardData;
@@ -49,6 +53,7 @@ const Sim = c.film ? SIMS[c.film.sim] : null;
         <a class:list={["kc-btn", l.primary && "kc-btn--primary"]} href={l.href} data-i18n={l.key}>{l.label}</a>
       ))}
     </div>
+    {c.live && <LiveUebenStart />}
   </div>
   {Sim && c.film && (
     <details class="kc-film" data-lk-film={c.id}>

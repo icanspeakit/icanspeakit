@@ -1,0 +1,48 @@
+---
+// /profesores/materiales: hub sub-page of the teacher section for the "Materials" column of the teacher
+// menu: what a teacher prints or hands out (port of deutschacademy 7e02b7a9, ab9456be). The box under
+// the menu column leads here (navLehrkraefte.groups in src/lib/catalog.js), like "In class" and
+// "Course and classes". The page itself is shared by all courses:
+// packages/classroom/src/components/LkHubSeite.astro; this file keeps the course's slugs.
+// Books and word lists first: the free PDFs are what teachers come for; the games lead with
+// "Explain the word".
+import LkHubSeite from "@icanspeak/classroom/components/LkHubSeite.astro";
+import type { TeacherCardData } from "@icanspeak/classroom/components/TeacherCard.astro";
+
+const cards: TeacherCardData[] = [
+  {
+    id: "wissen", icon: "book-open", title: "Books and word lists", titleKey: "lk.wi.title",
+    text: "Grammar and the word lists as PDFs.", textKey: "lk.wi.text",
+    links: [{ href: "/conocimientos", label: "Go to the knowledge base", key: "lk.wi.open", primary: true }],
+  },
+  {
+    id: "karten", icon: "layers", title: "Words from your coursebook", titleKey: "lk.vf.title",
+    text: "Take a photo of the word list in your coursebook or upload it as a PDF or Word file. You get the words back as flashcards: to practise, print, share with your class and use in a live quiz. Free account required.", textKey: "lk.vf.text",
+    links: [
+      { href: "/profesores/tarjetas/foto", label: "Upload a word list", key: "lk.vf.new", primary: true },
+      { href: "/profesores/tarjetas", label: "My card sets", key: "lk.vf.mine" },
+    ],
+  },
+  {
+    id: "arbeitsblaetter", icon: "document", title: "Worksheets", titleKey: "lk.ab.title",
+    text: "For every word set and every grammar topic: print them or let students fill them in online. With an answer key.", textKey: "lk.ab.text",
+    film: { sim: "sheet", caption: "How worksheets and games get printed", captionKey: "lkh.film.sheet" },
+    links: [{ href: "/profesores/fichas", label: "Open worksheets", key: "lk.ab.open", primary: true }],
+  },
+  {
+    id: "spiele", icon: "grid", title: "Games to print", titleKey: "lk.sp.title",
+    text: "Bingo, dominoes and explain-the-word cards, from the vocabulary of a word set, shuffled anew every time.", textKey: "lk.sp.text",
+    links: [
+      { href: "/profesores/juegos/explicar", label: "Explain the word", key: "sp.erklaeren.title", primary: true },
+      { href: "/profesores/juegos", label: "All games", key: "lkm.allGames" },
+    ],
+  },
+];
+---
+<LkHubSeite
+  title="Materials – For teachers – icanspeak Spanish"
+  description="Worksheets with answer keys, printable games, flashcards from your coursebook and word lists as PDFs: free material for the Spanish class."
+  heading="Materials" headingKey="lkm.title"
+  lead="Everything to print and hand out: worksheets with answer keys, games, flashcards from your coursebook and word lists." leadKey="lkm.lead"
+  cards={cards}
+/>

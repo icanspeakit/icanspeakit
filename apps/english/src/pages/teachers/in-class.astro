@@ -6,6 +6,12 @@ import LkHubSeite from "@icanspeak/classroom/components/LkHubSeite.astro";
 import type { TeacherCardData } from "@icanspeak/classroom/components/TeacherCard.astro";
 
 const cards: TeacherCardData[] = [
+  // Live practice leads (port of deutschacademy 294d9c40): level and topic picked right here.
+  {
+    id: "live-ueben", icon: "target", title: "Live practice", titleKey: "lkh.lu.title",
+    text: "You choose a grammar topic and the class does its exercises on their phones. You see live who has which task right, and afterwards you go through the most common mistakes on the board.", textKey: "lkh.lu.text",
+    live: true, links: [],
+  },
   {
     id: "quiz", icon: "sparkle", title: "Live quiz", titleKey: "lk.quiz.title",
     text: "A quiz for the whole group: you show the QR code, everyone plays on their phone.", textKey: "lk.quiz.text",
