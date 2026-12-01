@@ -13,7 +13,7 @@
 // Everything is derived from the same localStorage the trainers write (progress.js). The
 // server renders an empty skeleton, so nothing here can leak one browser's numbers into
 // another's HTML, and a learner with JavaScript off sees no wrong figures — just none.
-import { getProgress, getDrillProgress } from "virtual:icanspeak/app/lib/progress.js";
+import { getProgress, getDrillProgress } from "./progress.js";
 
 const SKILL_LABEL = {
   grammatik: "Grammatik",

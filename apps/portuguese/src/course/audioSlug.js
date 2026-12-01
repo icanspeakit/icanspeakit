@@ -16,4 +16,10 @@ export const LETTER_MAP = {
   ä: "ae", ö: "oe", Ä: "Ae", Ö: "Oe", ß: "ss",
 };
 
-export default definePlugin("audioSlug", { letterMap: LETTER_MAP });
+// The pronunciation drills' file names (createDrillAudio, @icanspeak/learn/drillAudio.js), moved
+// from src/lib/drillAudio.js unchanged: still the Spanish course's letters (ã, õ, â, ê, ô, ç, à
+// fall to "-"; fixing it renames recordings, content work). A capitalised word gets its own name.
+export const DRILL_LETTERS = { á: "a1", é: "e1", í: "i1", ó: "o1", ú: "u1", ü: "u2", ñ: "ny" };
+export const DRILL_CAPITAL = /^[A-ZÁÉÍÓÚÑ]/;
+
+export default definePlugin("audioSlug", { letterMap: LETTER_MAP, drillLetters: DRILL_LETTERS, drillCapital: DRILL_CAPITAL });

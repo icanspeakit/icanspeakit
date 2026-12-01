@@ -36,8 +36,9 @@ import { LANGUAGE_REGISTRY } from "../../../lib/languages.js";
   body:has([data-runtime]) .vt-share { display: none; }
   /* „+ Sprache“ beside the language tabs (play.js mountAddLanguage): a native select under a
      quiet pill, so the phone's own picker opens. */
-  .vs-addlang { position: relative; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border: 1px dashed var(--border); border-radius: 999px; font-size: var(--text-xs, .75rem); color: var(--muted); cursor: pointer; white-space: nowrap; }
-  .vs-addlang:hover, .vs-addlang:focus-within { color: var(--brand-blue); border-color: var(--brand-blue); }
+  /* Clearly a button (upstream 8d122579: the quiet dashed „+ Sprache“ went unseen, two languages of a class were missing). */
+  .vs-addlang { position: relative; display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 4px 12px; border: 1px solid var(--brand-blue); border-radius: 999px; font-size: var(--text-sm, .8125rem); font-weight: var(--fw-semibold, 600); color: var(--brand-blue); cursor: pointer; white-space: nowrap; }
+  .vs-addlang:hover, .vs-addlang:focus-within { background: var(--blue-50, rgba(13, 148, 136, .08)); }
   .vs-addlang-plus { font-weight: 600; }
   .vs-addlang select { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 16px; }
   .vs-addlang.is-busy { border-style: solid; color: var(--brand-blue); }

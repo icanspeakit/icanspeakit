@@ -62,6 +62,9 @@
  * @typedef {object} AudioSlugPlugin
  * @property {Readonly<Record<string, string>>} letterMap  letters transliterated before a slug is made (ñ → ny);
  *   every other non-[a-z0-9] character becomes "-". Changing it renames audio files: never edit it for a live course.
+ * @property {Readonly<Record<string, string>>} drillLetters  the pronunciation drills' own letter map
+ *   (createDrillAudio in @icanspeak/learn/drillAudio.js), applied after lower-casing; accents stay apart (é → e1)
+ * @property {RegExp} drillCapital  a drill text it matches is a capitalised word: its file gets "-c"
  */
 
 /**
@@ -120,7 +123,7 @@ export const DEFAULTS = Object.freeze({
   },
   answer: { normalize: lower, polite: null, withoutAccents: null },
   typography: { joinWords: (words) => words.join(" ").replace(/\s+([.,!?;:])/g, "$1") },
-  audioSlug: { letterMap: {} },
+  audioSlug: { letterMap: {}, drillLetters: {}, drillCapital: /^[A-Z]/ },
   conjugation: { persons: [], regularPraes: null, regularPraet: null, regularP2: null, buildAll: null },
   pronunciation: { questionWords: never, questionPrepositions: null, wordSplit: /\s+/ },
   writing: {
@@ -156,7 +159,7 @@ const SHAPE = {
   articles: { list: "list", spokenForm: "fn", pluralArticle: "fn", isDrillNoun: "fn", drillPluralArticle: "fn", drillAmbiguous: "set" },
   answer: { normalize: "fn", polite: "re?", withoutAccents: "fn?" },
   typography: { joinWords: "fn" },
-  audioSlug: { letterMap: "map" },
+  audioSlug: { letterMap: "map", drillLetters: "map", drillCapital: "re" },
   conjugation: { persons: "list", regularPraes: "fn?", regularPraet: "fn?", regularP2: "fn?", buildAll: "fn?" },
   pronunciation: { questionWords: "re", questionPrepositions: "re?", wordSplit: "re" },
   writing: { languageTool: "str?", ownRules: "fn", wordRange: "fn" },

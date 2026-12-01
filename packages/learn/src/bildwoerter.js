@@ -8,12 +8,12 @@
 //
 // 100×100 grid, keyed by lexicon id. Which words are cards: src/data/bildkarten.json. The
 // first twelve (food, dishes) are kept here although only Apfel, Brot and Glas are cards.
-import { NOMEN_A } from "virtual:icanspeak/app/lib/bildkarten/nomen-a.js";
-import { NOMEN_B } from "virtual:icanspeak/app/lib/bildkarten/nomen-b.js";
-import { VERBEN } from "virtual:icanspeak/app/lib/bildkarten/verben.js";
-import { ADJEKTIVE } from "virtual:icanspeak/app/lib/bildkarten/adjektive.js";
-import { ADVERBIEN } from "virtual:icanspeak/app/lib/bildkarten/adverbien.js";
-import { PRAEPOSITIONEN } from "virtual:icanspeak/app/lib/bildkarten/praepositionen.js";
+import { NOMEN_A } from "./bildkarten/nomen-a.js";
+import { NOMEN_B } from "./bildkarten/nomen-b.js";
+import { VERBEN } from "./bildkarten/verben.js";
+import { ADJEKTIVE } from "./bildkarten/adjektive.js";
+import { ADVERBIEN } from "./bildkarten/adverbien.js";
+import { PRAEPOSITIONEN } from "./bildkarten/praepositionen.js";
 
 const INK = "#1a2230";
 const HI = `stroke="#fff" fill="none" stroke-width="4" opacity=".85"`;

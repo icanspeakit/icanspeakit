@@ -4,6 +4,7 @@
 // Three views, switched by src/lib/account/page.js: out (sign in), sent (check your inbox),
 // in (signed in). The same file in every course app; the page passes its own links.
 import "../styles/auth.css";
+import InDepthSetting from "@icanspeak/learn/components/InDepthSetting.astro";
 
 interface Props {
   termsHref: string;
@@ -64,6 +65,8 @@ const { termsHref, privacyHref, progressHref } = Astro.props;
       <h1 class="da-auth-title"><span data-acct-name data-private></span></h1>
       <p class="da-auth-lead"><span data-i18n="auth.nav.signedIn">Signed in</span>: <b data-acct-email data-private></b></p>
       <a class="da-auth-btn da-auth-btn--primary" href={progressHref} data-i18n="nav.account.progress.short">Progress</a>
+      {/* Account setting (@icanspeak/learn, port-ausfuehrlich-ueben). */}
+      <InDepthSetting />
       <button type="button" class="da-auth-btn da-auth-btn--ghost" data-acct-signout>
         <span class="da-auth-spinner da-auth-spinner--dark" aria-hidden="true" hidden></span>
         <span data-i18n="auth.nav.signOut">Sign out</span>

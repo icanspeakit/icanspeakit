@@ -65,6 +65,40 @@
  * @property {boolean} [navActiveNoBase] SiteNav.astro: the progress / step-by-step icons compare the path WITH
  *                                     the base, so they are never marked aria-current (a latent bug). English.
  *                                     Off = stripBase(), as in the other four.
+ * @property {boolean} [progressNoBase] progress family (@icanspeak/learn): nextStep / NextStepCta, the exam
+ *                                     dashboard's links and the mistakes page's address bar without the base
+ *                                     path (latent bugs: the links leave the course). English. Off =
+ *                                     withBase()/stripBase(), as in the other four.
+ * @property {boolean} [mistakesNoLang] FehlerSprache.astro: the wrong/right pair gets no lang attribute (off =
+ *                                     `brand.pillLang` on it, except pronunciation mistakes). English.
+ * @property {boolean} [lernZaehler]   practice counter (@icanspeak/learn lernZaehler.js, lernTageSync.js,
+ *                                     LernZaehlerBlock.astro): send the anonymous per-exercise report, read
+ *                                     the totals for the home-page block, and merge a signed-in learner's
+ *                                     days with public.lern_tage. Off in every course until Edgar applies
+ *                                     the lern_zaehler / lern_tage migrations (port-lernzaehler).
+ * @property {boolean} [cardsFork]     cards family (@icanspeak/learn wortschatz-app, VokabelTrainer, LernsetPicker,
+ *                                     cardLangPicker): the German fork's trainer as it was: the "Erklärung auf
+ *                                     Deutsch" toggle (card language "de"), lang="de" and German labels on the
+ *                                     course-language text ("oder auch:", the "Deutsch" side), "Level" (not
+ *                                     "Stufe") and no i18n key on the side list, the print link based at build
+ *                                     time. English. Off = the Romance courses' trainer (lang = brand.pillLang).
+ * @property {boolean} [cardsNoBase]   cards family: the gloss/lexicon fetches, deckSwap's fetch and address bar,
+ *                                     the trainer's address bar and pictures, the class-chip link, the side
+ *                                     list's recent rows and the sign-in `next` without the base path (latent
+ *                                     bugs). English. Off = withBase()/stripBase(), as in the other four.
+ * @property {boolean} [grammarNoBase] grammar workspace family (@icanspeak/learn practicePicker, TopicRail,
+ *                                     practiceWorkspace): the practice picker's resume rows, the topic rail's
+ *                                     "continue" link (and its is-this-page check) and the sign-in `next`
+ *                                     without the base path (latent bugs). English. Off = withBase()/stripBase()
+ *                                     and location.pathname, as in the other four.
+ * @property {boolean} [searchNoBase]  search overlay (@icanspeak/learn SiteSearch.astro): the result links without
+ *                                     the base path (a latent bug: they leave the course). English. Off = withBase().
+ * @property {boolean} [searchFork]    search overlay: lang="de" on the verb preview and the reference rows (the
+ *                                     German fork's markup). English. Off = `brand.pillLang` on the verb preview.
+ * @property {boolean} [einfachNoBase] step-by-step path (@icanspeak/learn einfach-view): the ⌂ home button and the
+ *                                     "More about this in the course" link (`/<unit.grammar>`) without the base
+ *                                     path (latent bugs: they leave the course). English. Off = withBase(), and
+ *                                     the link only from the page's `grammarPath`, as in the other four.
  */
 
 /**

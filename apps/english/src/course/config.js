@@ -26,6 +26,16 @@ export default defineCourse({
   features: {
     touchpointsNoBase: true, entrySwitcher: true, entrySlashFree: true, entryLd: true,
     htmlDataBase: true, clickNoBaseNet: true, navActiveNoBase: true, routeWithBase: true, learnShellNoBase: true,
+    // progressNoBase, mistakesNoLang: English's progress family as it was (extract-progress report).
+    progressNoBase: true, mistakesNoLang: true,
+    // cardsFork, cardsNoBase: English's flashcard trainer as it was (extract-cards-srs report).
+    cardsFork: true, cardsNoBase: true,
+    // grammarNoBase: English's grammar workspace family as it was (extract-grammar-workspace report).
+    grammarNoBase: true,
+    // searchNoBase, searchFork: English's search overlay as it was (extract-search report).
+    searchNoBase: true, searchFork: true,
+    // einfachNoBase: English's step-by-step path as it was (extract-einfach report).
+    einfachNoBase: true,
   },
   // Entry pages per language (packages/core/src/integrations/entry-pages.mjs).
   entryPages: {

@@ -41,6 +41,12 @@ const { topic, kind, title, level, tasks = 0, showKind = true, scoped = false, h
 const Title = heading ? "h1" : "span";
 ---
 <div class:list={["tb", "tb--fresh", Astro.slots.has("end") && "tb--merged"]} data-topic-bar data-topic={topic} data-tasks={tasks}>
+  {/* Foldable: once the learner knows where they are, the strip is a row of height between
+      the nav and the work. Folded, a small tab hangs under the nav (level, title, chevron)
+      and brings it back. Kept per browser; the inline script applies it before first paint
+      so the page does not jump. Folded is the default (upstream: only "0" means open). */}
+  <script is:inline>try{localStorage.getItem("da:tb-folded")!=="0"&&document.currentScript.parentElement.classList.add("is-folded","no-anim")}catch(e){}</script>
+  <div class="tb-clip">
   <div class="tb-inner">
     <div class="tb-where">
       {showKind && <a href={SECTION_PATHS.grammar}>{kind}</a>}
@@ -66,13 +72,136 @@ const Title = heading ? "h1" : "span";
 
     {/* The course controls (CourseBar inline): one bar instead of two stacked. */}
     {Astro.slots.has("end") && <div class="tb-end"><slot name="end" /></div>}
+
+    <button type="button" class="tb-fold" data-tb-fold aria-expanded="true" aria-label="Topic bar" title="Collapse the bar" data-i18n-attr="aria-label:topic.bar;title:topic.barFold">
+      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"></polyline></svg>
+    </button>
+  </div>
+  </div>
+  <div class="tb-tabrow">
+    <button type="button" class="tb-tab" data-tb-unfold aria-expanded="false" aria-label="Topic bar" title="Expand the bar" data-i18n-attr="aria-label:topic.bar;title:topic.barUnfold" tabindex="-1">
+      {level && <span class="tb-level">{level}</span>}
+      <span class="tb-tab-title">{title}</span>
+      <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </button>
   </div>
 </div>
 
 <style>
   .tb {
+    position: relative;
+    z-index: 5;
     background: var(--surface-card);
     border-bottom: 1px solid var(--border);
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows .32s cubic-bezier(.2, .7, .2, 1);
+  }
+  .tb-clip { min-height: 0; overflow: hidden; }
+  /* Fold: the row shrinks to nothing (grid 1fr → 0fr animates the real height); the
+     hairline stays as the edge the tab hangs from. Clipped only while folded or moving,
+     so tooltips and the share menu are not cut off at rest. */
+  .tb.is-folded { grid-template-rows: 0fr; }
+  .tb:not(.is-folded):not(.is-moving) .tb-clip { overflow: visible; }
+  .tb.is-folded .tb-inner { visibility: hidden; transition: visibility 0s linear .32s; }
+  .tb.no-anim, .tb.no-anim * { transition: none !important; }
+  /* Folded, the tab stays under the (sticky) nav while the page scrolls, so the way back to
+     the bar is always in reach. On a phone the tab sits in the flow, not stuck. */
+  @media (min-width: 721px) {
+    .tb.is-folded { position: sticky; top: var(--tb-nav-h, 69px); }
+  }
+
+  /* Open, the bar scrolls away with the page (~60px of a phone is too much to keep), but
+     it comes back the moment the learner scrolls up: that is when they look for the next
+     topic or the switch. Pinned under the nav, it slides out again on the next scroll down.
+     Tucked, it sits behind the nav, so nothing peeks out below it. */
+  .tb.is-pinned {
+    position: sticky;
+    top: var(--tb-nav-h, 69px);
+    transition: transform .26s cubic-bezier(.2, .7, .2, 1), box-shadow .26s ease, grid-template-rows .32s cubic-bezier(.2, .7, .2, 1);
+  }
+  .tb.is-pinned:not(.is-tucked) { box-shadow: 0 8px 18px -12px rgba(0, 0, 0, .28); }
+  .tb.is-pinned.is-tucked { transform: translateY(-100%); visibility: hidden; transition: transform .22s ease, visibility 0s linear .22s; }
+  @media (prefers-reduced-motion: reduce) { .tb.is-pinned, .tb.is-pinned.is-tucked { transition: none; } }
+
+  .tb-fold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    margin-left: -4px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted-soft);
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease;
+  }
+  .tb-fold:hover { background: var(--blue-50); color: var(--brand-blue-dark); }
+  .tb-fold:focus-visible, .tb-tab:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+
+  /* The tab hangs from the folded strip's hairline, right-aligned to the strip's column.
+     It takes no room in the page flow. */
+  .tb-tabrow {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 0 var(--space-6, 24px);
+    padding-right: var(--tb-tab-right, var(--space-6, 24px));
+    display: flex;
+    justify-content: flex-end;
+    pointer-events: none;
+  }
+  .tb-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: min(320px, 70vw);
+    height: 30px;
+    margin-top: -1px;
+    padding: 0 12px 0 10px;
+    border: 1px solid var(--border);
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    background: var(--surface-card);
+    color: var(--muted);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+    box-shadow: 0 3px 8px -4px rgba(0, 0, 0, .12);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s, color .15s ease;
+  }
+  .tb-tab .tb-level { font-size: 11px; padding: 1px 7px; }
+  .tb-tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tb-tab svg { flex-shrink: 0; transition: transform .2s ease; }
+  /* Scrolled down, the tab brings the bar back pinned under the nav: the chevron points up. */
+  .tb.is-scrolled .tb-tab svg { transform: rotate(180deg); }
+  .tb-tab:hover { color: var(--brand-blue-dark); }
+  .tb.is-folded .tb-tab {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    pointer-events: auto;
+    transition: opacity .2s ease .18s, transform .2s ease .18s, visibility 0s, color .15s ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tb, .tb-tab, .tb.is-folded .tb-tab, .tb.is-folded .tb-inner { transition: none; }
+  }
+  @media (max-width: 720px) {
+    .tb-tabrow { padding: 0 16px; }
+    .tb.is-folded .tb-tabrow { --tb-tab-right: 16px; }
+    .tb-tab { height: 26px; }
+    /* On a phone the page's own content starts right under the strip, so the hanging
+       tab would sit on it. Folded, the tab takes its own short row instead: still
+       ~60px less than the open strip. */
+    .tb.is-folded .tb-tabrow { position: static; grid-row: 2; }
   }
   .tb-inner {
     display: flex;
@@ -190,7 +319,8 @@ const Title = heading ? "h1" : "span";
     /* Merged on a phone: the topic, then the course controls, then the track with its
        count: three short rows where the two bars took five. */
     .tb--merged .tb-inner { padding: 6px 16px 8px; }
-    .tb--merged .tb-where { flex-basis: 100%; }
+    .tb--merged .tb-where { flex-basis: calc(100% - 40px); }
+    .tb-fold { order: 1; margin-left: auto; }
     .tb--merged .tb-end { order: 2; margin-left: 0; }
     .tb--merged .tb-count { order: 5; margin-left: 0; }
     .tb--merged .tb-saved { order: 6; flex-basis: auto; }
@@ -202,11 +332,90 @@ const Title = heading ? "h1" : "span";
   // Hydrate from the store, then keep the bar in step with answers as they land. The page
   // that owns the exercise tells us about each one via a `da:progress` event, so this file
   // never has to know which of the five exercise widgets produced it.
-  import { getTopicProgress } from "virtual:icanspeak/app/lib/progress.js";
+  import { getTopicProgress } from "../progress.js";
   import { onLangChange, translate } from "virtual:icanspeak/app/lib/i18n.js";
 
   const bar = document.querySelector<HTMLElement>("[data-topic-bar]");
   if (bar) {
+    // Fold / unfold. Keyboard focus moves to whichever control is still visible.
+    const foldBtn = bar.querySelector<HTMLButtonElement>("[data-tb-fold]");
+    const unfoldBtn = bar.querySelector<HTMLButtonElement>("[data-tb-unfold]");
+    let moveTimer = 0;
+    const settle = () => { window.clearTimeout(moveTimer); bar.classList.remove("is-moving"); };
+    const syncTabs = (folded: boolean) => {
+      foldBtn?.setAttribute("tabindex", folded ? "-1" : "0");
+      unfoldBtn?.setAttribute("tabindex", folded ? "0" : "-1");
+      foldBtn?.setAttribute("aria-expanded", String(!folded));
+      unfoldBtn?.setAttribute("aria-expanded", String(!folded));
+    };
+    const setFolded = (folded: boolean, keyboard: boolean) => {
+      bar.classList.remove("no-anim");
+      bar.classList.add("is-moving");
+      window.clearTimeout(moveTimer);
+      moveTimer = window.setTimeout(settle, 500); // no transitionend under reduced motion
+      bar.classList.toggle("is-folded", folded);
+      syncTabs(folded);
+      try { localStorage.setItem("da:tb-folded", folded ? "1" : "0"); } catch (e) {}
+      if (keyboard) (folded ? unfoldBtn : foldBtn)?.focus({ preventScroll: true });
+      // Unfolding while scrolled down: the open bar would appear at its place far above the
+      // viewport and look like the click did nothing, so it is pinned under the nav instead.
+      if (folded) unpin();
+      else if (scrollY > pinFrom()) pin(false);
+    };
+    // The bar sticks under the site nav, whatever height the nav has at this width.
+    const navH = () => Number.parseInt(bar.style.getPropertyValue("--tb-nav-h")) || 69;
+    const alignTab = () => {
+      const nav = document.querySelector<HTMLElement>("nav.lp-nav");
+      if (nav) bar.style.setProperty("--tb-nav-h", Math.round(nav.getBoundingClientRect().height) + "px");
+    };
+    // Scroll up → the open bar comes back pinned; scroll down → it slides away. Small
+    // jitters (a finger resting on the screen) do nothing.
+    let naturalTop = 0;
+    const measure = () => {
+      alignTab();
+      const was = bar.classList.contains("is-pinned");
+      if (was) bar.classList.remove("is-pinned");
+      naturalTop = bar.getBoundingClientRect().top + scrollY;
+      if (was) bar.classList.add("is-pinned");
+    };
+    const pinFrom = () => naturalTop - navH() + bar.offsetHeight;
+    const pin = (tucked: boolean) => {
+      if (!bar.classList.contains("is-pinned")) {
+        // Entering tucked: no slide, it is already out of sight.
+        bar.classList.add("no-anim", "is-pinned");
+        bar.classList.toggle("is-tucked", tucked);
+        void bar.offsetHeight;
+        bar.classList.remove("no-anim");
+      } else bar.classList.toggle("is-tucked", tucked);
+    };
+    const unpin = () => bar.classList.remove("is-pinned", "is-tucked");
+    let lastY = scrollY;
+    const headroom = () => {
+      const y = scrollY;
+      const dy = y - lastY;
+      if (bar.classList.contains("is-folded")) { lastY = y; return; }
+      if (y <= naturalTop - navH()) unpin();
+      else if (y > pinFrom()) {
+        if (dy > 6) pin(true);
+        else if (dy < -10) pin(false);
+        else if (!bar.classList.contains("is-pinned")) pin(true);
+        else return; // keep lastY so slow scrolls still add up
+      }
+      lastY = y;
+    };
+    measure();
+    requestAnimationFrame(measure);
+    document.fonts?.ready.then(measure);
+    addEventListener("load", measure);
+    addEventListener("resize", measure);
+    const onScroll = () => { bar.classList.toggle("is-scrolled", scrollY > 40); headroom(); };
+    onScroll();
+    addEventListener("scroll", onScroll, { passive: true });
+    bar.addEventListener("transitionend", (e) => { if (e.target === bar) settle(); });
+    syncTabs(bar.classList.contains("is-folded"));
+    foldBtn?.addEventListener("click", (e) => setFolded(true, e.detail === 0));
+    unfoldBtn?.addEventListener("click", (e) => setFolded(false, e.detail === 0));
+
     const topic = bar.dataset.topic!;
     let tasks = Number(bar.dataset.tasks || 0);
     const fill = bar.querySelector<HTMLElement>("[data-topic-fill]");

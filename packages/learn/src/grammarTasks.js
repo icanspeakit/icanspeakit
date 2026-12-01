@@ -26,9 +26,12 @@ export function slotsOf(ex) {
  * Hören is checked by the site, so it counts. The Sprechen drill is not: it is self-rated
  * and lives on its own counter (recordDrill in progress.js), so counting it here would put
  * a denominator on /dashboard that no checked answer can ever fill.
+ *
+ * Exercises marked `"zusatz": true` are left out: they are more of the same material, shown
+ * only with "Practise in depth" (practiseInDepth.js), and a topic is done without them.
  */
 export const workspaceSlots = (w) =>
-  (w.exercises ?? []).reduce((n, e) => n + slotsOf(e), 0) + (w.aktiv?.hoeren?.items?.length ?? 0);
+  (w.exercises ?? []).filter((e) => !e.zusatz).reduce((n, e) => n + slotsOf(e), 0) + (w.aktiv?.hoeren?.items?.length ?? 0);
 
 /**
  * Tasks in whatever [id].astro was handed: a workspace (exercises) or a bare quiz topic
