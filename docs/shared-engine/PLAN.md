@@ -118,6 +118,16 @@ gained `story { town, lang, roleLang, metroSign, punct, capital, notWords }`, `f
 blue, rejectKey, neutral }` and the switches `storyFrSpace` (French) and `kniggeLegacy` (English). English
 keeps its own older Front Desk (a different program: one shift, no days) and restates its old colours in
 the CSS stubs. The `sims/*` components and `zimmerSzene` were already moved by earlier items.
+`extract-exam` done 2026-12-02 (lane se-games; all five courses built, check-parity and check-engine ok, old
+vs new reviewed per course): `exam/{pruefungEngine,renderHelpers}`, `dtzTrainer`, the components
+`ExamDisclaimer`, `ExamFacts`, `ExamPractice`, `ExamRail` and `styles/{exam-app,pruefung-satz,pruefungen}.css`
+in `@icanspeak/learn` (`examApp`, `examHoeren`, `exam/{i18n,minutes,saetze,scoring,state}`, `ExamApp`,
+`ExamShell` were already there; ExamShell now imports the package's rail and disclaimer). `exam/registry.js`
+and `pruefungsplan.js` are factories (`createExamRegistry`, `createPruefungsplan`) the app stubs apply. The
+course's part is the new `src/course/exams.js` (keys in `packages/learn/src/exam/course.js`): `EXAM_NAMES`,
+`examLabel` (moved from `exam/names.js`, now a stub), `label`, `registry` texts, `rail`, `practice`,
+`disclaimer`, `plan`; content lang = `brand.pillLang`, mistakes link = `sections.mistakes`. English keeps its
+own older engine, renderHelpers, dtzTrainer and exam CSS; English-only switch `examRailNoBase`.
 `extract-live-quiz` done 2026-11-29 (lane se-classroom, quick check): `liveQuiz/{host,player,builder,
 chapters,recordView,sound,questions}`, `quiz.js`, `liveQuizNav.js`, `LiveQuizLink.astro` and
 `styles/quiz-record.css` in `@icanspeak/classroom` (stubs at the old paths; `live-quiz.css` and

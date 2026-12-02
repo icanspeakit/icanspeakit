@@ -99,6 +99,10 @@
  *                                     "More about this in the course" link (`/<unit.grammar>`) without the base
  *                                     path (latent bugs: they leave the course). English. Off = withBase(), and
  *                                     the link only from the page's `grammarPath`, as in the other four.
+ * @property {boolean} [examRailNoBase] exam family (@icanspeak/learn ExamRail.astro): the current exam is found
+ *                                     by comparing the hrefs with the path WITH the base (a latent bug: no tab is
+ *                                     ever marked). English. Off = stripBase(). The exams' texts, slots and
+ *                                     slugs are `src/course/exams.js` (packages/learn/src/exam/course.js).
  */
 
 /**
