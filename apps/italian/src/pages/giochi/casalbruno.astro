@@ -7,6 +7,7 @@
 // Since 2026-10-22 in the „Spiele“ menu, indexable, in every UI language (ld.* keys) and in
 // the Android app; the dialogue itself is the Italian being learnt (EXPERIMENTE.md).
 import Layout from "../../layouts/Layout.astro";
+import SpielMelden from "@icanspeak/games/SpielMelden.astro";
 import SiteNav from "../../components/SiteNav.astro";
 import SectionMascot from "../../components/mascots/SectionMascot.astro";
 import { AREAS } from "../../lib/lindenau/quests.js";
@@ -78,6 +79,7 @@ import "../../styles/lindenau.css";
         <div class="sf-panel ld-panel" data-panel hidden aria-live="polite"></div>
       </div>
     </section>
+    <SpielMelden game="lindenau" />
   </main>
 
   <script>

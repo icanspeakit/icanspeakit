@@ -6,6 +6,7 @@
 // Logic: src/lib/hochstapler/ (rules game.js, this screen party.js, strings strings.js).
 // A prototype until Edgar releases it: noindex, not in the menu (EXPERIMENTE.md).
 import Layout from "../../layouts/Layout.astro";
+import SpielMelden from "@icanspeak/games/SpielMelden.astro";
 import SiteNav from "../../components/SiteNav.astro";
 import { detectiveSvg } from "../../lib/hochstapler/bruno.js";
 import { S } from "../../lib/hochstapler/strings.js";
@@ -40,6 +41,7 @@ import "../../styles/hochstapler.css";
         <li><span aria-hidden="true">🤫</span>{S.how1}</li>
         <li><span aria-hidden="true">🗣️</span>{S.how2}</li>
         <li><span aria-hidden="true">🕵️</span>{S.how3}</li>
+        <li class="hst-how-win"><span aria-hidden="true">🏆</span>{S.how4}</li>
       </ol>
       <div class="hst-modes">
         <button type="button" class="hst-mode hst-mode--party" data-go-setup>
@@ -196,6 +198,7 @@ import "../../styles/hochstapler.css";
     </section>
 
     <p class="hst-foot" lang="en">icanspeak.it/english/games/impostor – free to play</p>
+    <SpielMelden game="hochstapler" />
   </main>
 
   <script type="application/json" id="hst-redemittel" set:html={JSON.stringify(redemittel)}></script>

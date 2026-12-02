@@ -43,6 +43,9 @@ const BIG = 1.35; // the hero's size with die Seife
 // Thumbs are late: on a touch screen a jump counts a little longer before and after an edge.
 const TOUCH = typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches;
 const COYOTE = TOUCH ? 0.14 : 0.1, JUMP_BUF = TOUCH ? 0.2 : 0.14;
+// The timed double jump, no power-up needed: press jump again at the top of a jump (vy inside
+// this window, about 0.15 s around the apex, wider for thumbs) for a smaller second jump.
+const APEX_UP = TOUCH ? -260 : -200, APEX_DOWN = TOUCH ? 220 : 160, APEX_JUMP = 0.8;
 
 // Each level its own place. far: the background; ground, pit: the street and its gaps;
 // obst: what stands on the street to jump over.
@@ -691,6 +694,11 @@ export function playLevel(stageEl, { area, stage, words, direct = false, say }) 
         hero.vy = -JUMP * 0.9; hero.double = true; hero.buf = 0;
         sfx("jump");
         sparkle(hero.x, hero.y, 6, 40);
+      } else if (!over && hero.buf === JUMP_BUF && !hero.double && hero.coyote <= 0 && hero.vy > APEX_UP && hero.vy < APEX_DOWN) {
+        // timed right at the top: a second, smaller jump
+        hero.vy = -JUMP * APEX_JUMP; hero.double = true; hero.buf = 0;
+        sfx("jump2");
+        sparkle(hero.x, hero.y, 8, 50);
       }
       hero.star = Math.max(0, hero.star - dt);
       if (hero.star === 0 && hero._star) updateCount();

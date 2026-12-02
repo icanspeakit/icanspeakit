@@ -1242,9 +1242,13 @@ export function mountHoerSafari(root, allWords) {
     if (phase === "end") renderAlbum();
   });
   ui.play.addEventListener("click", () => (levels() ? intro(levelProgress(boardId()).open) : start()));
-  ui.again.addEventListener("click", () => (levels() ? intro(stage) : start()));
-  ui.next.addEventListener("click", () => intro(stage + 1));
-  ui.back.addEventListener("click", () => setPhase("start"));
+  // The end card opens under a cursor that was just shooting: a shot fired a moment too late
+  // would land on "All levels" and throw you back to the menu unseen. Clicks that early don't count.
+  let endShownAt = 0;
+  const settled = () => performance.now() - endShownAt > 900;
+  ui.again.addEventListener("click", () => settled() && (levels() ? intro(stage) : start()));
+  ui.next.addEventListener("click", () => settled() && intro(stage + 1));
+  ui.back.addEventListener("click", () => settled() && setPhase("start"));
   ui.introGo.addEventListener("click", start);
   ui.introBack.addEventListener("click", () => setPhase("start"));
 
@@ -1256,6 +1260,7 @@ export function mountHoerSafari(root, allWords) {
     ui.end.hidden = p !== "end";
     ui.hud.hidden = p !== "play";
     ui.pauseCard.hidden = true;
+    if (p === "end") endShownAt = performance.now();
     music.setPlaying(p === "play");
     if (p === "start") showBest();
     // cards sit in the flow on phones and can be taller than the screen: bring them into view

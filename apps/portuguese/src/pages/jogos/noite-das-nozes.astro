@@ -5,6 +5,7 @@
 // angrier. Survive 10 minutes. Logic: src/lib/nussnacht/. Plan: NUSSNACHT-TIERED-PROMPT.md.
 // A prototype since 2026-10-28: noindex and not in the menu (EXPERIMENTE.md).
 import Layout from "../../layouts/Layout.astro";
+import SpielMelden from "@icanspeak/games/SpielMelden.astro";
 import SiteNav from "../../components/SiteNav.astro";
 import { woerterFuer, LEVELS } from "../../lib/nussnacht/woerter.js";
 import { bosseFuer } from "../../lib/nussnacht/bosse.js";
@@ -109,6 +110,7 @@ const data = { words, bosse };
         </section>
       </div>
     </div>
+    <SpielMelden game="nussnacht" />
   </main>
 
   <script type="application/json" id="nn-data" set:html={JSON.stringify(data)}></script>

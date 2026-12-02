@@ -5,6 +5,7 @@
 // Logic: src/lib/buergeramt/. Plan: BUERGERAMT-TIERED-PROMPT.md.
 // A prototype since 2026-10-28: noindex, not in the menu (EXPERIMENTE.md).
 import Layout from "../../layouts/Layout.astro";
+import SpielMelden from "@icanspeak/games/SpielMelden.astro";
 import SiteNav from "../../components/SiteNav.astro";
 import "../../styles/buergeramt.css";
 ---
@@ -72,6 +73,7 @@ import "../../styles/buergeramt.css";
 
       <section class="ba-card ba-ende" data-ende hidden aria-live="polite"></section>
     </div>
+    <SpielMelden game="buergeramt" />
   </main>
 
   <script>

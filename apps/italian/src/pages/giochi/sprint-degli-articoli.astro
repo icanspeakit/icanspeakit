@@ -7,6 +7,7 @@
 // on the lexicon's nouns per level (woerter-<level>.json, loaded by main.js). enrich() adds each item's
 // lexicon id and recording.
 import Layout from "../../layouts/Layout.astro";
+import SpielMelden from "@icanspeak/games/SpielMelden.astro";
 import SiteNav from "../../components/SiteNav.astro";
 import "../../styles/artikel-sprint.css";
 import rawWords from "../../data/artikel-sprint/words.json";
@@ -299,6 +300,7 @@ const counts = Object.fromEntries(levels.map((l) => [l, {
       <p data-i18n-html="sprint.about.p1">Bruno Kart verbindet ein Kartrennen mit Grammatik: Alle paar Sekunden steht ein Wort über der Strecke, und die drei Spuren tragen die Antworten. You practise <b>il, lo, la and l'</b>, <b>plural forms</b> or <b>verb forms</b> – at A1, A2 or B1. Whatever you got wrong is listed at the end under “Practise”.</p>
       <p data-i18n-html="sprint.about.p2">Prefer to take your time? The <a href="/articles">il / lo / la / l' trainer</a> asks the same questions with no time pressure.</p>
     </section>
+    <SpielMelden game="artikel-sprint" />
   </main>
 
   <script type="application/json" id="asp-data" set:html={JSON.stringify(words)}></script>
