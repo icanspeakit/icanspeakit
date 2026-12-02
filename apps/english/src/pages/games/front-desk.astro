@@ -7,6 +7,8 @@
 import Layout from "../../layouts/Layout.astro";
 import SpielMelden from "@icanspeak/games/SpielMelden.astro";
 import SiteNav from "../../components/SiteNav.astro";
+import MascotGuide from "../../components/mascots/MascotGuide.astro";
+import BuergeramtSim from "../../components/sims/BuergeramtSim.astro";
 import "../../styles/buergeramt.css";
 ---
 <Layout
@@ -21,6 +23,17 @@ import "../../styles/buergeramt.css";
         <p class="ba-eyebrow" data-ui="eyebrow" lang="en">Game · Prototype</p>
         <h1 data-ui="titel" lang="en">Bruno’s Front Desk</h1>
         <p class="ba-lead" data-ui="lead"></p>
+        {/* What the player does, before the shift starts (port of deutschacademy 587029e8 +
+            f7e6d3ab): the film plays one round (rule, Check, stamp) once when it is on screen,
+            lighting up the three steps with it, then stops with all three lit; "Watch again"
+            replays it. The game's words (Check, APPROVED, REJECTED) stay English in every UI
+            language, as on the game's buttons. */}
+        <MascotGuide id="front-desk" title="How to play" titleKey="fd.soTitel" name="bruno" extra="lupe" class="ba-so" once>
+          <BuergeramtSim slot="sim" />
+          <li data-i18n="fd.so1">Regi's memo has today's rules, for example: the name and date of birth must be the same as on the ID.</li>
+          <li data-i18n="fd.so2">Compare the papers. Something doesn't match? Tap 🔍 Check, then the two fields that don't go together.</li>
+          <li data-i18n="fd.so3">Stamp APPROVED if everything is right. Otherwise stamp REJECTED and pick the mistake from your notes as the reason.</li>
+        </MascotGuide>
         <div data-start-body></div>
         <button type="button" class="ba-go" data-los data-ui="los" lang="en">Start your shift</button>
         <noscript><p lang="en">This game needs JavaScript.</p></noscript>

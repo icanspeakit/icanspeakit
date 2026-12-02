@@ -108,6 +108,7 @@ export function makeTisch(root, { ui, ton, onStempel, onFrage, onNotiz, onPasst,
     root.classList.toggle("ba--stack", stack);
     const cards = [...area.querySelectorAll(".ba-doc")];
     if (stack) {
+      area.style.minHeight = "";
       if (!front || !cards.some((c) => c.dataset.doc === front)) front = cards.find((c) => c.dataset.doc !== "memo")?.dataset.doc ?? "memo";
       const order = cards.map((c) => c.dataset.doc);
       const fi = order.indexOf(front);
@@ -140,6 +141,11 @@ export function makeTisch(root, { ui, ton, onStempel, onFrage, onNotiz, onPasst,
         }
         k++;
       }
+      // the desk is as tall as its lowest paper, so no paper hangs over the edge (the memo
+      // scrolls inside its own height); port of deutschacademy de1ef7e9
+      area.style.minHeight = "";
+      const low = Math.max(0, ...cards.filter((c) => c.dataset.doc !== "memo").map((c) => c.offsetTop + c.offsetHeight));
+      if (low > area.clientHeight) area.style.minHeight = `${low + 8}px`;
     }
     drawLines();
   }

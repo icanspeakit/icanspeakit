@@ -186,6 +186,50 @@ kbd { font: 600 .7rem ui-monospace, monospace; border: 1.5px solid currentColor;
 .ba--stack .ba-toast { top: 160px; }
 .ba--stack kbd { display: none; }
 
+/* ---- Fit and finish (port of deutschacademy de1ef7e9: dates broke mid-number, labels split
+   inside a word, the game ran past a laptop screen, the memo showed a grey scrollbar) ---- */
+/* A value takes the room it has and wraps only between words; a date never breaks. */
+.ba-f-v { flex: 1 1 auto; min-width: 0; overflow-wrap: normal; word-break: normal; }
+.ba-f-l { width: 92px; hyphens: manual; -webkit-hyphens: manual; overflow-wrap: break-word; }
+/* Calendar: "Today" above the date, so "Wednesday, 23/06/2027" has the whole width. */
+.ba-kalender { flex-direction: column; gap: 0; }
+.ba-kalender .ba-f-l { width: auto; }
+/* The rules are prose: there a hyphen is fine. */
+.ba-regel { hyphens: auto; -webkit-hyphens: auto; }
+.ba-doc--memo { overflow-x: hidden; scrollbar-width: thin; scrollbar-color: #d9c46a transparent; }
+.ba-doc--memo::-webkit-scrollbar { width: 6px; }
+.ba-doc--memo::-webkit-scrollbar-thumb { background: #d9c46a; border-radius: 3px; }
+.ba-doc--memo::-webkit-scrollbar-track { background: transparent; }
+
+/* Computer, but a laptop-height screen: the clock and points sit in the window's corner, the
+   window and the papers get compact, so the whole counter fits under the site header. */
+@media (min-width: 720px) and (max-height: 900px) {
+  .ba:not(.ba--stack) .ba-hud { position: absolute; z-index: 4; top: 6px; right: 8px; max-width: 230px; justify-content: flex-end; padding: 0; background: none; border: 0; font-size: .85rem; gap: 4px; }
+  .ba:not(.ba--stack) .ba-hud-sp { display: none; }
+  .ba:not(.ba--stack) .ba-hud-i { background: rgba(255,255,255,.85); padding: 2px 8px; }
+  .ba:not(.ba--stack) .ba-icon { min-height: 30px; min-width: 34px; font-size: .95rem; }
+  .ba:not(.ba--stack) .ba-fenster { height: 130px; grid-template-columns: 120px 1fr 240px; overflow: hidden; }
+  .ba:not(.ba--stack) .ba-schlange { height: 70px; }
+  .ba:not(.ba--stack) .ba-anzeige { margin: 8px; padding: 3px 8px; }
+  .ba:not(.ba--stack) .ba-anzeige b { font-size: 1.6rem; }
+  .ba:not(.ba--stack) .ba-kunde { width: 124px; height: 124px; margin-bottom: -4px; }
+  .ba:not(.ba--stack) .ba-bubble { top: 8px; left: calc(50% + 50px); font-size: .92rem; padding: 6px 10px; }
+  .ba:not(.ba--stack) .ba-desk { min-height: 0; padding: 8px 10px; }
+  .ba:not(.ba--stack) .ba-docs { min-height: 300px; }
+  .ba:not(.ba--stack) .ba-doc { width: 270px; }
+  .ba:not(.ba--stack) .ba-doc--ausweis, .ba:not(.ba--stack) .ba-doc--pass { width: 292px; }
+  .ba:not(.ba--stack) .ba-doc--memo { width: 200px; }
+  .ba:not(.ba--stack) .ba-f { padding: 1px 5px; }
+  .ba:not(.ba--stack) .ba-f-v { font-size: .9rem; line-height: 1.25; }
+  .ba:not(.ba--stack) .ba-f-l { font-size: .68rem; }
+  .ba:not(.ba--stack) .ba-kopf { padding: 4px 8px; }
+  .ba:not(.ba--stack) .ba-regel { font-size: .8rem; padding: 3px 5px; }
+}
+/* the customer is drawn at 200px: scale the drawing to the window, never crop the head */
+.ba-kunde > svg { display: block; width: 100%; height: 100%; }
+/* the how-to-play guide on the start card (MascotGuide + BuergeramtSim) */
+.ba-start .ba-so { margin: 0 0 8px; }
+
 /* reduced motion: no breathing, no zooms, no thunk */
 .ba--ruhig .ba-kunde-svg, .ba--ruhig .ba-f.is-hint { animation: none; }
 .ba--ruhig .ba-kunde.is-kommt, .ba--ruhig .ba-kunde.is-geht { animation-name: ba-fadein; }
