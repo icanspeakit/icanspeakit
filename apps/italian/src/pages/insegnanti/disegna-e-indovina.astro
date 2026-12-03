@@ -1,0 +1,34 @@
+---
+// /insegnanti/disegna-e-indovina — Draw and guess for the classroom (port of deutschacademy
+// /lehrkraefte/zeichnen-raten, "Zeichnen und Raten"): an endless canvas on the projector, the
+// class shouts; with ?game one learner draws a secret word on their phone and the others guess.
+// Built once in @icanspeak/games (zeichnenRaten/); this course adds its words in
+// src/data/zeichnen-raten.json. Phones open /giochi/disegna-e-indovina. Playing on phones needs
+// Supabase Realtime; with the offline stand-in the page says so. A prototype since 2026-12-01:
+// noindex, not in the menu or the teachers' hub yet.
+import Layout from "../../layouts/Layout.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import ZeichnenRaten from "@icanspeak/games/zeichnenRaten/ZeichnenRaten.astro";
+import data from "../../data/zeichnen-raten.json";
+import { withBase } from "../../lib/paths.js";
+import { SECTION_PATHS } from "../../lib/routes.js";
+
+const handy = withBase(`${SECTION_PATHS.games}/disegna-e-indovina`);
+---
+<Layout
+  title="Draw and guess – for teachers – icanspeak Italian"
+  description="Draw a word on the screen and the class shouts it out – or one learner draws on their phone and everyone guesses in Italian."
+  noindex
+>
+  <SiteNav active="lehrkraefte" />
+  <ZeichnenRaten data={data} handy={handy} />
+</Layout>
+
+<script>
+  import QRCode from "qrcode";
+  import { mountZeichnen } from "@icanspeak/games/zeichnenRaten/lehrkraft.js";
+  const root = document.getElementById("zr-root");
+  const data = JSON.parse(document.getElementById("zr-data")?.textContent || "{}");
+  const qr = (text: string) => QRCode.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
+  if (root) mountZeichnen(root, { data, qr, handy: root.dataset.handy || "" });
+</script>

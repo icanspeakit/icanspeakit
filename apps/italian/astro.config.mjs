@@ -2,13 +2,14 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import icanspeakCourse from '@icanspeak/core/integration';
 import postcssRTLCSS from 'postcss-rtlcss';
 import { topicSlug, refSlug } from './src/lib/routes.js';
 import sitemap from './src/integrations/sitemap.mjs';
 import baseLanguage from './src/integrations/base-language.mjs';
 import entryPages from './src/integrations/entry-pages.mjs';
 import llmsTxt from './src/integrations/llms-txt.mjs';
-import legacyRedirectsIntegration from './src/integrations/legacy-redirects.mjs';
+import legacyRedirectsIntegration, { astroRedirects as legacyRedirects } from './src/integrations/legacy-redirects.mjs';
 import { SITE_ORIGIN, BASE_PATH } from './src/lib/paths.js';
 
 const r301 = (destination) => ({ status: 301, destination });
@@ -16,11 +17,8 @@ const r301 = (destination) => ({ status: 301, destination });
 /* 2026-11-15: every address moved into Italian (/grammar -> /grammatica, /listening -> /ascolto ...). src/data/legacy-redirects.json
  * maps each address of the English-slug build to its new one (generated once from that build's
  * output; see docs/slug-map.md). Site paths, like every other redirect here. Astro writes them as
- * meta-refresh stubs; src/integrations/legacy-redirects.mjs adds real 301s as dist/_redirects. */
-function legacyRedirects() {
-  const map = JSON.parse(readFileSync(new URL('./src/data/legacy-redirects.json', import.meta.url), 'utf8'));
-  return Object.fromEntries(Object.entries(map).map(([from, to]) => [from, r301(to)]));
-}
+ * meta-refresh stubs (`legacyRedirects()` = astroRedirects of src/integrations/legacy-redirects.mjs);
+ * the same module's integration adds real 301s as dist/_redirects. */
 
 /* A grammar topic lives at /<slug>, but /grammatica/<slug> is the address people guess. Pages and
  * reference tables under /grammatica win over a guessed topic address. Keys are the workspaces'
@@ -63,7 +61,8 @@ export default defineConfig({
 
   // React is available for islands; the site itself is vanilla .astro plus the JS modules in
   // src/lib/ — the zero-JS default on content pages is deliberate.
-  integrations: [react(), baseLanguage(), entryPages(), sitemap(), llmsTxt(), legacyRedirectsIntegration()],
+  // icanspeakCourse: the shared engine (packages/core): virtual:icanspeak/course = src/course/config.js.
+  integrations: [icanspeakCourse(), react(),baseLanguage(), entryPages(), sitemap(), llmsTxt(), legacyRedirectsIntegration()],
 
   redirects: {
     ...legacyRedirects(),

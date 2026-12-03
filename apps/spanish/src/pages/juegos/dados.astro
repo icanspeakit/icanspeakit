@@ -1,0 +1,22 @@
+---
+// /juegos/dados — dice for board games: one to five dice, a short throw with sound, the result
+// as a Spanish number word (port of deutschacademy /spiele/wuerfel, df63ba22 … 3f95cfb8).
+// Built once in @icanspeak/games (wuerfel/); this course adds its number words in
+// src/data/wuerfelspiel.json. A prototype since 2026-12-01: noindex, not in the menu or the games hub yet.
+import Layout from "../../layouts/Layout.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import SectionMascot from "../../components/mascots/SectionMascot.astro";
+import Wuerfel from "@icanspeak/games/wuerfel/Wuerfel.astro";
+import data from "../../data/wuerfelspiel.json";
+import { withBase } from "../../lib/paths.js";
+---
+<Layout
+  title="Online dice – 1 to 5 dice for board games – icanspeak Spanish"
+  description="Online dice for board games in your Spanish class: one to five dice, with a throw and sound. The result is shown as a Spanish number word."
+  noindex
+>
+  <SiteNav active="ueben" />
+  <Wuerfel numbers={data.numbers} gameHref={withBase("/juegos/juego-de-dados")}>
+    <SectionMascot slot="mascot" name="quaki" say={data.mascot} />
+  </Wuerfel>
+</Layout>

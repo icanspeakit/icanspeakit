@@ -1,0 +1,202 @@
+/* The conjugation trainer's work area (components/ConjugationTrainer.astro, conjugation/trainer.js;
+   port of deutschacademy src/styles/konjugation.css). The frame (rail, panel, drawer) is the
+   /prepositions one; this file adds the card, the typing line, the Sprint HUD, the level filter,
+   the "All mixed" switch and the table under verb flashcards (card.js). Colours are the site's
+   tokens only. */
+
+/* Pack rows: the name over its example ("she works, he plays"), the count at the end. */
+.kj .ap-nvb .akp-pack.pr-pack { grid-template-columns: minmax(0, 1fr) 6ch; grid-template-areas: "name state"; }
+.kj .pr-pack-body { grid-area: name; display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
+.kj .pr-pack-body .akp-pack-name { white-space: normal; line-height: 1.3; }
+.kj .pr-pack-preps { font-size: .75rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kj-pane-best { margin: 10px 0 0; font-size: .875rem; color: var(--muted); }
+.kj-regel .pr-rule + .pr-rule { margin-top: 18px; }
+.kj-regel .pr-rule:first-of-type { margin-top: 18px; }
+.kj-regel .pr-rule-kicker { margin: 0 0 6px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-blue-dark); }
+.kj-regel .pr-rule-text { margin: 0 0 8px; line-height: 1.55; color: var(--ink); }
+.kj-rule-links { margin: 0; padding-left: 18px; line-height: 1.9; }
+.kj-rule-links a { color: var(--brand-blue-dark); }
+.kj-rule-title { margin: 0 0 8px; font-size: 1.05rem; font-weight: 800; color: var(--ink); }
+.kj-rule-grid { margin: 6px 0 4px; max-width: 22rem; }
+
+/* Tense chips. */
+.kj-tenses { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
+.kj-tense { font: inherit; font-size: .8rem; font-weight: 600; padding: 5px 11px; min-height: 40px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-card); color: var(--muted); cursor: pointer; }
+.kj-tense.is-on { background: var(--brand-blue-dark, var(--brand-blue)); border-color: transparent; color: #fff; }
+
+.kj-root { min-height: 320px; }
+.kj-loading, .kj-empty { color: var(--muted); padding: 24px 0; text-align: center; }
+/* Loading on a slow network: a turning ring says it is working, and no big blank area. */
+.kj-root:has(> .kj-loading) { min-height: 0; }
+.kj-loading::before { content: ""; display: block; width: 28px; height: 28px; margin: 0 auto 12px; border-radius: 50%; border: 3px solid var(--border); border-top-color: var(--brand-blue); animation: kj-spin .9s linear infinite; }
+@keyframes kj-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .kj-loading::before { animation: none; } }
+.kj-nojs { line-height: 1.55; }
+
+/* ---------------------------------------------------------------------- card ---- */
+.kj-card { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 8px 0 4px; text-align: center; }
+.kj-head { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 440px; font-size: .8rem; color: var(--muted); }
+.kj-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.kj-bar { flex: 1; height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.kj-bar > span { display: block; height: 100%; background: var(--brand-blue); transition: width .3s ease; }
+
+.kj-verb { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 10px; margin: 6px 0 0; }
+.kj-inf { font-size: clamp(1.9rem, 6vw, 2.6rem); font-weight: 800; letter-spacing: -.01em; color: var(--ink); }
+.kj-gloss { font-size: .95rem; color: var(--muted); }
+.kj-tense-now { margin: -8px 0 0; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--brand-blue-dark, var(--brand-blue)); }
+
+.kj-ask { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; max-width: 440px; }
+/* The course language stays left-to-right, also on an Arabic page: the RTL plugin must not flip these. */
+/*rtl:begin:ignore*/
+.kj-line { display: flex; align-items: center; gap: 10px; width: 100%; direction: ltr; }
+.kj-pron { flex: 0 0 auto; font-size: 1.35rem; font-weight: 700; color: var(--ink); min-width: 2.2em; text-align: right; }
+/* 16 px and up: iOS zooms into anything smaller. */
+.kj-input { flex: 1; min-width: 0; font: inherit; font-size: max(16px, 1.35rem); font-weight: 600; padding: 12px 14px; min-height: 52px; border-radius: 12px; border: 2px solid var(--border-strong, var(--border)); background: var(--surface-card); color: var(--ink); text-align: left; direction: ltr; }
+/*rtl:end:ignore*/
+.kj-input:focus { outline: none; border-color: var(--brand-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-blue) 22%, transparent); }
+.kj-card[data-state="right"] .kj-input { border-color: var(--success); background: var(--success-soft); }
+.kj-card[data-state="wrong"] .kj-input { border-color: var(--danger); background: var(--danger-soft); text-decoration: line-through; text-decoration-color: var(--danger); }
+
+.kj-keys { display: flex; gap: 8px; justify-content: center; }
+.kj-key { font: inherit; font-size: 1.15rem; font-weight: 700; width: 48px; height: 44px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface, #f3f5f8); color: var(--ink); cursor: pointer; touch-action: manipulation; }
+.kj-key:active { transform: translateY(1px); background: var(--border); }
+.kj-check { min-width: 160px; }
+.kj-ask.is-done .kj-keys, .kj-ask.is-done .kj-check { display: none; }
+
+.kj-fb { width: 100%; max-width: 480px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.kj-fb:empty { display: none; }
+.kj-ok { margin: 0; font-size: 1.1rem; font-weight: 700; color: var(--success); }
+.kj-card[data-state="right"] { cursor: pointer; }
+.kj-ok::before { content: "✓"; display: block; font-size: 2.6rem; line-height: 1; margin-bottom: 4px; }
+.kj-ok span, .kj-ok b { color: var(--ink); font-weight: 600; }
+.kj-no { margin: 0; font-size: 1.05rem; color: var(--danger); font-weight: 700; }
+.kj-answer { color: var(--ink); font-size: 1.35rem; margin-left: 4px; }
+.kj-why { margin: 0; font-size: .95rem; line-height: 1.5; color: var(--ink); }
+.kj-grid { width: 100%; margin: 0; }
+.kj-grid .ct-table { font-size: 1rem; }
+.kj-grid .ct-pron { width: 40%; color: var(--muted); }
+.kj-grid tr.is-asked > * { background: color-mix(in srgb, var(--brand-blue) 9%, transparent); }
+.kj-grid tr.is-asked .ct-pron { color: var(--ink); }
+.kj-cap { caption-side: top; text-align: start; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 0 0 6px; }
+.kj-next { min-width: 160px; }
+/* The part to learn: irregular (ct-x, as on the verb tables) or a regular ending. */
+.kj mark.ct-end, .cj-card-konj mark.ct-end { background: none; color: var(--brand-blue-dark, var(--brand-blue)); font-weight: 700; }
+
+/* -------------------------------------------------------------------- summary ---- */
+.kj-sum-title { margin: 6px 0 0; font-size: 1.3rem; }
+.kj-sum-score { margin: 0; font-size: 2.6rem; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+.kj-sum-score b { color: var(--brand-blue-dark, var(--brand-blue)); }
+.kj-sum-sub { margin: 0; color: var(--muted); }
+.kj-sum-list { list-style: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 0; padding: 0; }
+.kj-sum-list a { color: var(--brand-blue-dark); font-weight: 600; }
+.kj-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 6px; }
+/* The whole table of the one verb at the end of a ?verb= round. */
+.kj-sum-grids { display: grid; gap: 14px; width: 100%; max-width: 22rem; margin: 14px auto 4px; text-align: left; }
+.kj-sum-grids .kj-grid { margin: 0; }
+
+/* --------------------------------------------------------------------- Sprint ---- */
+.kj-sprint { gap: 12px; }
+.kj-sp-kicker { margin: 4px 0 0; font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .12em; color: var(--brand-blue-dark, var(--brand-blue)); }
+.kj-sp-title { margin: 0; font-size: clamp(2.2rem, 9vw, 3.2rem); font-weight: 800; line-height: 1; }
+.kj-sp-lead { margin: 0; max-width: 34ch; color: var(--ink); line-height: 1.5; }
+.kj-sp-best, .kj-sp-sub { margin: 0; color: var(--muted); }
+.kj-sp-newbest { margin: 0; font-weight: 800; color: var(--success); font-size: 1.15rem; }
+.kj-sp-go { min-width: 200px; font-size: 1.15rem; min-height: 56px; }
+/*rtl:begin:ignore*/
+.kj-sp-hud { display: grid; grid-template-columns: 1fr 1.3fr 1fr; gap: 8px; width: 100%; max-width: 460px; direction: ltr; }
+.kj-grid { direction: ltr; }
+.kj-grid .ct-pron { text-align: right !important; }
+.kj-grid .ct-form { text-align: left !important; }
+/*rtl:end:ignore*/
+/* Course-language words inside a translated sentence: one unit, never split over two lines. */
+.kj-why bdi, .kj-cap bdi { unicode-bidi: isolate; white-space: nowrap; }
+.kj-sp-stat { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 14px; background: var(--surface, #f3f5f8); }
+.kj-sp-stat--main { background: color-mix(in srgb, var(--brand-blue) 12%, var(--surface-card)); }
+.kj-sp-num { font-size: clamp(2rem, 9vw, 2.8rem); font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; color: var(--ink); }
+.kj-sp-stat--main .kj-sp-num { font-size: clamp(2.4rem, 11vw, 3.4rem); color: var(--brand-blue-dark, var(--brand-blue)); }
+.kj-sp-lbl { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.kj-sp-stat.is-hot { background: color-mix(in srgb, var(--success) 18%, var(--surface-card)); }
+.kj-sp-stat.is-hot .kj-sp-num { color: var(--success); }
+.kj-sp-timebar { width: 100%; max-width: 460px; height: 8px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.kj-sp-timebar > span { display: block; height: 100%; width: 100%; background: var(--brand-blue); }
+.kj-sprint.is-late .kj-sp-timebar > span { background: var(--danger); }
+.kj-sprint.is-late [data-time] { color: var(--danger); }
+.kj-sp-body { display: flex; flex-direction: column; align-items: center; gap: 12px; width: 100%; }
+.kj-no--big { font-size: 1.5rem; }
+.kj-no--big b { color: var(--ink); }
+.kj-sp-final { margin: 0; font-size: clamp(4rem, 22vw, 6rem); font-weight: 800; line-height: 1; color: var(--brand-blue-dark, var(--brand-blue)); font-variant-numeric: tabular-nums; }
+.kj-sp-wrong { flex-direction: column; align-items: center; gap: 4px; }
+.kj-sp-copied { margin: 0; min-height: 1.2em; font-size: .875rem; color: var(--success); }
+.kj-sprint.is-flash { animation: kj-flash .35s ease; }
+.kj-sprint.is-shake { animation: kj-shake .4s ease; }
+@keyframes kj-flash { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+@keyframes kj-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@media (prefers-reduced-motion: reduce) { .kj-sprint.is-flash, .kj-sprint.is-shake { animation: none; } }
+
+@media (max-width: 600px) {
+  /* One line that swipes, not rows of chips above the card. */
+  .kj-tenses { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -4px; padding-inline: 4px; }
+  .kj-tenses::-webkit-scrollbar { display: none; }
+  .kj-tense { flex: 0 0 auto; font-size: .75rem; min-height: 40px; padding: 4px 12px; }
+  .kj-rule-tabs { flex-wrap: wrap; }
+}
+@media (max-width: 480px) {
+  .kj-pron { font-size: 1.2rem; min-width: 1.8em; }
+}
+
+/* Phones: the sheet's head already says "Packs". */
+@media (max-width: 1000px) {
+  .kj .ap-packs .ap-phase-head { display: none; }
+}
+.kj .kj-packs-note { margin: 0 8px 8px; font-size: .75rem; line-height: 1.4; color: var(--muted); }
+/* A pack in several parts: its name once, above its "Part 1", "Part 2". */
+.kj .kj-group { margin: 12px 8px 4px; }
+.kj .kj-group-name { margin: 0; font-size: var(--text-sm); font-weight: 700; color: var(--ink); }
+.kj .kj-group-ex { margin: 1px 0 0; font-size: .75rem; color: var(--muted); }
+
+/* The level filter over the one pack list. */
+.kj .kj-upto { display: flex; flex-direction: column; gap: 6px; margin: 0 4px 12px; }
+.kj .kj-upto-label { font-size: var(--text-sm); color: var(--muted); }
+.kj .kj-levels { display: flex; gap: 4px; }
+.kj .kj-level { position: relative; flex: 1 1 0; min-width: 0; min-height: 40px; padding: 4px 0; font: inherit; font-size: .8rem; font-weight: 700; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-card); color: var(--muted); cursor: pointer; }
+.kj .kj-level.is-on { background: var(--brand-blue-dark, var(--brand-blue)); border-color: transparent; color: #fff; }
+
+/* "All mixed": a light switch beside Practise · Sprint; its tip says what on and off mean. */
+.kj .kj-mix-wrap { position: relative; display: inline-flex; }
+.kj .kj-mix { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 6px; border: 0; background: none; font: inherit; font-size: .85rem; font-weight: 600; color: var(--ink); cursor: pointer; }
+.kj .kj-mix-track { position: relative; flex: none; width: 34px; height: 20px; border-radius: 99px; background: var(--border-strong, var(--border)); transition: background .15s ease; }
+.kj .kj-mix-knob { position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform .15s ease; }
+.kj .kj-mix[aria-checked="true"] .kj-mix-track { background: var(--brand-blue); }
+.kj .kj-mix[aria-checked="true"] .kj-mix-knob { transform: translateX(14px); }
+.kj .kj-mix:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; border-radius: 8px; }
+.kj .kj-mix-tip { position: absolute; top: calc(100% + 6px); left: 0; z-index: 6; display: flex; flex-direction: column; gap: 4px; width: max-content; max-width: 260px; padding: 8px 10px; border-radius: 8px; background: var(--ink); color: var(--surface, #fff); font-size: .75rem; line-height: 1.4; white-space: normal; opacity: 0; pointer-events: none; transition: opacity .12s ease; }
+.kj .kj-mix-wrap:hover .kj-mix-tip, .kj .kj-mix:focus-visible + .kj-mix-tip { opacity: 1; }
+@media (hover: none) { .kj .kj-mix-tip { display: none; } }
+@media (prefers-reduced-motion: reduce) { .kj .kj-mix-track, .kj .kj-mix-knob { transition: none; } }
+
+/* Progress as a percentage; the words come up on hover over the number. */
+.kj .kj-pct { position: relative; white-space: nowrap; cursor: help; }
+.kj .kj-pct-tip { position: absolute; inset-inline-end: calc(100% + 6px); top: 50%; transform: translateY(-50%); z-index: 5; padding: 4px 8px; border-radius: 6px; background: var(--ink); color: var(--surface, #fff); font-size: .75rem; font-weight: var(--fw-regular); white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .12s ease; }
+.kj .kj-pct--below .kj-pct-tip { inset-inline-end: auto; inset-inline-start: 0; top: calc(100% + 4px); transform: none; }
+.kj .kj-pct:hover .kj-pct-tip { opacity: 1; }
+@media (hover: none) { .kj .kj-pct-tip { display: none; } }
+/* The speaker button: mutes the read-out after a right answer. */
+.kj .kj-sound { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.kj .kj-sound:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.kj .kj-sound:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+.kj .kj-sound[aria-pressed="false"] { color: var(--muted); }
+.kj .kj-sound[aria-pressed="true"] .kj-sound-off,
+.kj .kj-sound[aria-pressed="false"] .kj-sound-on { display: none; }
+
+/* ------------------------------------------------------- under a verb flashcard ---- */
+/* card.js: "Conjugation" folds open once the course-language side is up (29dee1ad, 6b824361). */
+.cj-card-konj { margin: 10px auto 0; max-width: 26rem; text-align: left; font-size: .9rem; }
+.vt-info:not(.is-shown) ~ .cj-card-konj { display: none; }
+.cj-card-konj > summary { cursor: pointer; font-weight: 700; color: var(--brand-blue-dark, var(--brand-blue)); list-style-position: inside; }
+.cj-card-konj table { width: 100%; margin: 8px 0 4px; border-collapse: collapse; }
+.cj-card-cap { caption-side: top; text-align: start; padding-bottom: 2px; font-size: .75rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.cj-card-konj th { width: 40%; padding: 3px 8px 3px 0; text-align: right; font-weight: 600; color: var(--muted); }
+.cj-card-konj td { padding: 3px 0; color: var(--ink); }
+.cj-card-more { margin: 6px 0 0; padding: 0; list-style: none; color: var(--ink); line-height: 1.6; }
+.cj-card-more .cj-card-tense { color: var(--muted); }
+.cj-card-link { display: inline-block; margin-top: 6px; font-size: .85rem; color: var(--muted); }

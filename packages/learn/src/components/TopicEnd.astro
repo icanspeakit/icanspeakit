@@ -1,0 +1,126 @@
+---
+// The end of a topic page: where to go once the last exercise is done. The bar at the top
+// says the same (‹ Topic 13 of 27 ›), but up there it is for finding your way; down here,
+// at the moment a learner decides what's next, it is the next step itself: one big card
+// for the next topic, the previous one small beside it, and the way back to the map.
+// Same order as the bar and the progress page (kursOrder.js). Nothing for a topic that
+// is in no level's list. Port of deutschacademy TopicEnd.astro.
+import Mascot from "virtual:icanspeak/app/components/mascots/Mascot.astro";
+import { kursPosition } from "virtual:icanspeak/app/lib/kursOrder.js";
+import { topicPath, SECTION_PATHS } from "virtual:icanspeak/app/lib/routes.js";
+
+interface Props { topic: string }
+const { topic } = Astro.props;
+const pos = kursPosition(topic);
+const stufe = pos?.level.toLowerCase();
+const courseHref = `${SECTION_PATHS.progress}?stufe=${stufe}&thema=${topic}`;
+---
+{pos && (
+  <nav class="te" aria-label="Your course" data-i18n-attr="aria-label:kb.course">
+    <p class="te-head">
+      <span data-i18n="te.done">Done with this topic?</span>
+      <span class="te-pos"><span class="te-level">{pos.level}</span> <span data-i18n="kb.pos" data-i18n-vars={JSON.stringify({ n: pos.index, total: pos.total })}>Topic {pos.index} of {pos.total}</span></span>
+    </p>
+    <div class="te-row">
+      {pos.next ? (
+        <a class="te-next" href={topicPath(pos.next.id)} rel="next">
+          <span class="te-who" aria-hidden="true"><Mascot name="bruno" expr="celebrate" size={64} /></span>
+          <span class="te-text">
+            <span class="te-label" data-i18n="kb.next">Next topic</span>
+            <span class="te-name">{pos.next.name}</span>
+          </span>
+          <span class="te-arrow" aria-hidden="true">›</span>
+        </a>
+      ) : (
+        <a class="te-next" href={courseHref}>
+          <span class="te-who" aria-hidden="true"><Mascot name="bruno" expr="celebrate" size={64} /></span>
+          <span class="te-text">
+            <span class="te-label" data-i18n={`kb.courseLevel.${pos.level}`}>Your course, level {pos.level}</span>
+            <span class="te-name" data-i18n="kb.course">Your course</span>
+          </span>
+          <span class="te-arrow" aria-hidden="true">›</span>
+        </a>
+      )}
+      <div class="te-side">
+        {pos.prev && (
+          <a class="te-small" href={topicPath(pos.prev.id)} rel="prev">
+            <span class="te-arrow" aria-hidden="true">‹</span>
+            <span class="te-text">
+              <span class="te-label" data-i18n="kb.prev">Previous topic</span>
+              <span class="te-name">{pos.prev.name}</span>
+            </span>
+          </a>
+        )}
+        <a class="te-small" href={courseHref}>
+          <span class="te-arrow" aria-hidden="true">⌂</span>
+          <span class="te-text">
+            <span class="te-label" data-i18n="kb.course">Your course</span>
+            <span class="te-name"><span class="te-level">{pos.level}</span></span>
+          </span>
+        </a>
+      </div>
+    </div>
+  </nav>
+)}
+
+<style>
+  .te {
+    max-width: 1240px;
+    margin: 40px auto 8px;
+    padding: 0 24px;
+  }
+  .te-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    flex-wrap: wrap;
+    margin: 0 0 12px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .te-pos { font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+  .te-level {
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--blue-50);
+    color: var(--brand-blue-dark);
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .te-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 12px; }
+  .te-side { display: grid; gap: 12px; align-content: stretch; }
+  .te-next, .te-small {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface-card);
+    color: var(--ink);
+    text-decoration: none;
+    transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease;
+  }
+  .te-next { padding: 18px 20px; border-color: var(--brand-blue); background: var(--blue-50); }
+  .te-small { padding: 12px 16px; }
+  .te-next:hover, .te-small:hover { transform: translateY(-1px); box-shadow: 0 6px 16px -10px rgba(0, 0, 0, .3); }
+  .te-next:focus-visible, .te-small:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+  .te-who { flex-shrink: 0; display: inline-flex; }
+  .te-text { display: grid; gap: 2px; min-width: 0; flex: 1; }
+  .te-label { font-size: 12.5px; font-weight: 600; color: var(--brand-blue-dark); text-transform: uppercase; letter-spacing: .04em; }
+  .te-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; }
+  .te-next .te-name { font-size: 18px; line-height: 1.3; }
+  .te-small .te-name { font-size: 14px; white-space: nowrap; color: var(--muted); }
+  .te-arrow { flex-shrink: 0; font-size: 26px; line-height: 1; color: var(--brand-blue); }
+  .te-small .te-arrow { font-size: 20px; width: 20px; text-align: center; }
+  @media (max-width: 720px) {
+    .te { padding: 0 16px; margin-top: 28px; }
+    .te-head { font-size: 16px; }
+    .te-row { grid-template-columns: 1fr; }
+    .te-next { padding: 14px 16px; }
+    .te-next .te-name { font-size: 16px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .te-next, .te-small { transition: none; } }
+</style>

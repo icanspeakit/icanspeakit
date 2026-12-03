@@ -5,6 +5,7 @@ import Layout from "../layouts/Layout.astro";
 import SiteNav from "../components/SiteNav.astro";
 import TopicBar from "../components/TopicBar.astro";
 import TopicRail from "../components/TopicRail.astro";
+import TopicEnd from "../components/TopicEnd.astro";
 import ArtikelTrainer from "../components/ArtikelTrainer.astro";
 import ArtikelDiktat from "../components/ArtikelDiktat.astro";
 import CourseBar from "../components/CourseBar.astro";
@@ -30,6 +31,8 @@ import { uiTr } from "../lib/grammarUi.js";
 import deDict from "../../public/i18n/en.json";
 import { rulePairsHtml, examplePairsHtml } from "../lib/examplePairs.js";
 import "../styles/ex-pairs.css";
+import { briefZeilenHtml } from "@icanspeak/learn/briefZeilen.js";
+import "@icanspeak/ui/styles/brief-lines.css";
 import "../styles/zimmer.css";
 import PositionTable from "../components/PositionTable.astro";
 import { isDraft } from "../lib/topicStatus.js";
@@ -59,6 +62,12 @@ const qaExpr = (item: { tag?: string; expr?: string }, i: number) =>
 import LiveQuizLink from "../components/LiveQuizLink.astro";
 import GrammarActions from "../components/GrammarActions.astro";
 import GrammarRelated from "../components/GrammarRelated.astro";
+import PartnerEnd from "@icanspeak/classroom/components/partneruebungen/PartnerEnd.astro";
+import StufenLeiter from "@icanspeak/learn/components/StufenLeiter.astro";
+import RuleTonSwitch from "@icanspeak/learn/components/RuleTonSwitch.astro";
+import InDepthPrepaint from "@icanspeak/learn/components/InDepthPrepaint.astro";
+import InDepthCard from "@icanspeak/learn/components/InDepthCard.astro";
+import { extraOf, coreNumbers } from "@icanspeak/learn/practiseInDepth.js";
 import wortartenRef from "../data/wortarten.json";
 import "../styles/wortarten.css";
 import { endingHtml, stripMarks } from "../lib/endingMarks.js";
@@ -140,6 +149,11 @@ const introKey = workspace?.subtitleKey ?? ((deDict as Record<string, string>)[`
 // sit under grammatik.<id>.brief and in the help entry's `brief`.
 const briefHtml = workspace?.briefHtml as string | undefined;
 const briefKey = briefHtml && (deDict as Record<string, string>)[`grammatik.${data.id}.brief`] ? `grammatik.${data.id}.brief` : undefined;
+// A subtitle with line breaks and no own briefHtml/marking: the box shows one row per line
+// (@icanspeak/learn briefZeilen.js), repainted from `introKey` on a language switch.
+const briefZeilen = !briefHtml && !introHtml
+  ? briefZeilenHtml((introKey && (deDict as Record<string, string>)[introKey]) || intro)
+  : null;
 
 // This page used to wear PracticeHeader — a bar with four text links and no sign that it
 // belonged to the same site as everything else. Reached from the homepage it was a dead end:
@@ -169,6 +183,11 @@ const exampleHtml = (s: string) => String(s)
   .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
   .replace(/{([^{}]+)}/g, "<strong>$1</strong>");
 const premiumPractice = isPaidLevel(level) && workspace?.exercises?.some((ex) => ex.paid);
+// "Practise in depth" (@icanspeak/learn practiseInDepth.js, port-ausfuehrlich-ueben): exercises marked
+// "zusatz" stay folded until the learner switches them on. Core exercises are numbered 1…n without
+// gaps; with the extras shown every exercise gets its place in the whole list. No extras: as before.
+const hasExtra = extraOf(workspace?.exercises).length > 0;
+const coreNo = coreNumbers(workspace?.exercises);
 // No mp3s for this topic yet, so the browser's own Italian voice reads every line. Say so
 // rather than let a learner conclude the site sounds like that on purpose. The check is
 // the data, not a flag, so the notice disappears by itself the moment the generator runs.
@@ -389,7 +408,9 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
     {isArtikel ? <ArtikelTrainer /> : (
     <div class="vp-workspace">
     {/* Teilen for the rule's focus view: ruleColumn.js moves it into the column's top bar. */}
-    <div hidden data-rule-tools><ShareButton size="sm" /></div>
+    {/* "Simple" (port-einfach-regel): topics whose rule cards carry a `simple` text get a switch in
+        the focus view's top bar (ruleColumn.js moves it there; @icanspeak/learn RuleTonSwitch). */}
+    <div hidden data-rule-tools><ShareButton size="sm" /><RuleTonSwitch concept={concept} /></div>
     <aside class="vp-col vp-col--rule" id="vp-rule">
     <div class="vp-hero">
       <div class="vp-hero-badges">
@@ -397,7 +418,7 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
         <span class="badge badge-info">{level}</span>
       </div>
       {workspace?.nameHtml ? <h1 set:html={workspace.nameHtml} /> : <h1>{name}</h1>}
-      {introHtml ? <p data-i18n={introKey} set:html={introHtml} /> : <p data-i18n={introKey}>{intro}</p>}
+      {introHtml ? <p data-i18n={introKey} set:html={introHtml} /> : <p data-i18n={introKey} style="white-space: pre-line">{intro}</p>}
       <GrammarHelpText text={gx?.intro} class={introKey ? "gx-tr--i18n" : undefined} />
       {/* The switch sits with the rule it translates — in the rule card when there is one.
           A quiz-only topic has no card, so its switch goes under the intro here. */}
@@ -524,7 +545,8 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
               <div class="vp-qa-item vp-qa-say">
                 <div class="vp-qa-bubble">
                   {item.tag && <span class="vp-qa-tag">{item.tag}</span>}
-                  <div class="vp-qa-text" set:html={rulePairsHtml(item.html)} />
+                  <div class="vp-qa-text" data-ton={(item as any).simple ? "normal" : undefined} set:html={rulePairsHtml(item.html)} />
+                  {(item as any).simple && <div class="vp-qa-text" data-ton="simple" set:html={rulePairsHtml((item as any).simple)} />}
                   <GrammarHelpText text={gx?.qa?.[i]} />
                 </div>
                 <div class="vp-qa-speaker">
@@ -565,7 +587,8 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
             (`concept.pictures` "satzrahmen"): two different things, so both are drawn. */}
         {concept.pictures === "satzrahmen" && <SatzRahmen />}
 
-        {concept.noteHtml && <p class="vp-note" set:html={concept.noteHtml} />}
+        {concept.noteHtml && <p class="vp-note" data-ton={(concept as any).noteSimple ? "normal" : undefined} set:html={concept.noteHtml} />}
+        {(concept as any).noteSimple && <p class="vp-note" data-ton="simple" set:html={(concept as any).noteSimple} />}
         <GrammarHelpText text={gx?.note} />
 
         {/* The comic, explained (`concept.comicRule`): each bubble once more, with who says
@@ -731,7 +754,8 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
           </>
         ) : (
           <>
-            {introHtml ? <p class="vp-brief-text" data-i18n={introKey} set:html={introHtml} /> : <p class="vp-brief-text" data-i18n={introKey}>{intro}</p>}
+            {briefZeilen && <div class="vp-brief-text" data-brief-lines={introKey} set:html={briefZeilen} />}
+            {!briefZeilen && (introHtml ? <p class="vp-brief-text" data-i18n={introKey} set:html={introHtml} /> : <p class="vp-brief-text" data-i18n={introKey} style="white-space: pre-line">{intro}</p>)}
             <GrammarHelpText text={gx?.intro} class={introKey ? "gx-tr--i18n" : undefined} />
           </>
         )}
@@ -758,14 +782,15 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
     )}
 
     {premiumPractice && <PremiumLock feature="c1" variant="inline" />}
+    <InDepthPrepaint exercises={workspace?.exercises} />
     <div class="vp-ex-grid" data-needs={premiumPractice ? "premium" : undefined}>
     {workspace ? (
       workspace.exercises.map((ex, i) => (
-        <div class="vp-card" id={`uebung-${i + 1}`}>
+        <div class="vp-card" id={`uebung-${i + 1}`} data-zusatz={ex.zusatz ? "" : undefined}>
           {/* A stable name next to the number (#zimmer): uebung-N moves when exercises are added. */}
           {ex.anchor && <span id={ex.anchor} class="vp-anchor" aria-hidden="true"></span>}
           <div class="vp-ex-head">
-            <span class="badge badge-neutral vp-ex-no"><span data-i18n="vp.exNo">Exercise</span> {i + 1}</span>
+            <span class="badge badge-neutral vp-ex-no"><span data-i18n="vp.exNo">Exercise</span> {hasExtra && !ex.zusatz ? <Fragment><span class="vp-no-core">{coreNo[i]}</span><span class="vp-no-all">{i + 1}</span></Fragment> : i + 1}</span>
             <h3><UiText de={ex.title} /></h3>
 
             {/* Same control as the column's "Regel einblenden", at this exercise's
@@ -849,11 +874,18 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
         <div id="quiz-root"></div>
       </div>
     )}
+    {workspace && <InDepthCard exercises={workspace.exercises} />}
     </div>
     </section>
     </div>
     )}
 
+    {/* After the last exercise: the partner/group sheets that practise this topic (grammatikThemen). */}
+    {!isArtikel && <PartnerEnd topic={topicKey} />}
+    {/* After the last exercise: the next topic as a card (the bar up top says the same, for finding your way). */}
+    {!isArtikel && <TopicEnd topic={topicKey} />}
+    {/* One level easier or harder (@icanspeak/learn StufenLeiter, port-stufenleiter): nothing on a course without ladders. */}
+    {!isArtikel && <StufenLeiter slug={slug} place="end" />}
     <GrammarRelated id={slug} />
 
     <!-- Dev only. The tour is a once-per-browser thing, so the moment you have seen
@@ -874,6 +906,10 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
     import { mountExerciseRules } from "../lib/exerciseRule.js";
     import { mountQuiz, withChoices } from "../lib/quiz.js";
     import { recordAttempt } from "../lib/progress.js";
+    import { bindBriefLines } from "@icanspeak/learn/briefZeilen.js";
+    import { getLang, loadDict, onLangChange } from "../lib/i18n.js";
+
+    bindBriefLines({ getLang, loadDict, onLangChange });
     import { withBase, currentPath } from "../lib/paths.js";
 
     const data = JSON.parse(document.getElementById("topic-data").textContent);

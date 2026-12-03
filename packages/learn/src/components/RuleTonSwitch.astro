@@ -1,0 +1,69 @@
+---
+// The "Simple" switch of the big rule view (focus view). Port of deutschacademy bf3a7311
+// (port-einfach-regel): rule cards (`concept.qa[i].simple`) and the note (`concept.noteSimple`)
+// may carry a second text in very simple words, short sentences, no grammar terms, one example
+// per case. The page renders both texts (normal one with data-ton="normal", simple one with
+// data-ton="simple"); this switch sets html[data-gr-ton="simple"] (kept per device in
+// localStorage "grTon") and the CSS below shows the simple text, in the focus view only.
+//
+// Render it inside the page's hidden [data-rule-tools]: ruleColumn.js moves it to the front of
+// the rule column's top bar. It renders nothing unless the topic has at least one simple text,
+// so a course or topic without such texts looks exactly as before.
+interface Props { concept?: { qa?: { simple?: string }[]; noteSimple?: string } | null }
+const { concept } = Astro.props;
+const has = !!(concept?.qa?.some((q) => q?.simple) || concept?.noteSimple);
+---
+{has && (
+  <button
+    type="button"
+    class="vp-ton"
+    role="switch"
+    aria-checked="false"
+    data-gr-ton-switch
+    title="Show the rule in very simple words"
+    data-i18n-attr="title:gr.ton.title"
+  >
+    <span class="vp-ton-track" aria-hidden="true"><span></span></span><span data-i18n="gr.ton">Simple</span>
+  </button>
+)}
+{has && (
+  <script>
+    // One choice for every topic page, kept per device.
+    const KEY = "grTon";
+    const setTon = (on: boolean) => {
+      if (on) document.documentElement.dataset.grTon = "simple";
+      else delete document.documentElement.dataset.grTon;
+      document.querySelectorAll("[data-gr-ton-switch]").forEach((b) => b.setAttribute("aria-checked", String(on)));
+    };
+    try { if (localStorage.getItem(KEY) === "simple") setTon(true); } catch {}
+    document.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement | null)?.closest?.("[data-gr-ton-switch]");
+      if (!b) return;
+      const on = b.getAttribute("aria-checked") !== "true";
+      setTon(on);
+      try { if (on) localStorage.setItem(KEY, "simple"); else localStorage.removeItem(KEY); } catch {}
+    });
+  </script>
+)}
+
+<style is:global>
+  /* Quiet like Print/Share next to it; shown in the focus view only. */
+  .vp-ton { display: none; }
+  .vp-page--split[data-rule-max="1"] .vp-ton {
+    display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px 0 10px;
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface-card);
+    color: var(--muted); font: inherit; font-size: .8rem; font-weight: var(--fw-semibold, 600); letter-spacing: .01em;
+    cursor: pointer; transition: color .15s, border-color .15s;
+  }
+  .vp-ton:hover { color: var(--ink); border-color: var(--border-strong); }
+  .vp-ton[aria-checked="true"] { color: var(--brand-blue-dark); }
+  .vp-ton:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .vp-ton-track { position: relative; width: 26px; height: 15px; border-radius: 999px; background: var(--border-strong, #cbd5e1); transition: background .2s; }
+  .vp-ton-track span { position: absolute; top: 2px; left: 2px; width: 11px; height: 11px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform .2s cubic-bezier(.22, 1, .36, 1); }
+  .vp-ton[aria-checked="true"] .vp-ton-track { background: var(--brand-blue); }
+  .vp-ton[aria-checked="true"] .vp-ton-track span { transform: translateX(11px); }
+  [data-ton="simple"] { display: none; }
+  html[data-gr-ton="simple"] [data-rule-max="1"] [data-ton="simple"] { display: block; }
+  html[data-gr-ton="simple"] [data-rule-max="1"] [data-ton="normal"] { display: none; }
+  @media (prefers-reduced-motion: reduce) { .vp-ton-track, .vp-ton-track span { transition: none; } }
+</style>

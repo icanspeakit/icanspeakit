@@ -1,0 +1,264 @@
+{
+  "_comment": "Directions game (/games/directions): the French words on the shared plans (packages/games/src/wege/maps.js). Format: packages/games/src/wege/texts.js. One sentence per step of each route; f = two wrong sentences for 'Describe the way'; goal = the sentence that names the place; without = the same without the name, for 'Where am I?'. Walking direction at the start is up (north). The build checks this file against the plans.",
+  "prompt": {
+    "finden": "Vous êtes {at}. Vous voulez aller {to}.",
+    "beschreiben": "Décrivez le chemin {from} {to}.",
+    "wo": "Vous êtes {at} et vous voulez aller {to}. Un ami vous explique le chemin, mais il se trompe :"
+  },
+  "mascot": "Pour aller à la gare, s’il vous plaît ?",
+  "levels": {
+    "A1": {
+      "title": "En ville",
+      "places": {
+        "bahnhof": { "label": "Gare", "the": "la gare", "to": "à la gare", "at": "à la gare", "from": "de la gare" },
+        "cafe": { "label": "Café", "the": "le café", "to": "au café" },
+        "schule": { "label": "École", "the": "l’école", "to": "à l’école" },
+        "supermarkt": { "label": "Supermarché", "the": "le supermarché", "to": "au supermarché" },
+        "kino": { "label": "Cinéma", "the": "le cinéma", "to": "au cinéma" },
+        "baeckerei": { "label": "Boulangerie", "the": "la boulangerie", "to": "à la boulangerie" },
+        "post": { "label": "Poste", "the": "la poste", "to": "à la poste" },
+        "bank": { "label": "Banque", "the": "la banque", "to": "à la banque" },
+        "apotheke": { "label": "Pharmacie", "the": "la pharmacie", "to": "à la pharmacie" },
+        "park": { "label": "Parc", "the": "le parc", "to": "au parc" },
+        "krankenhaus": { "label": "Hôpital", "the": "l’hôpital", "to": "à l’hôpital" }
+      },
+      "routes": {
+        "bank": {
+          "steps": [{ "t": "Allez tout droit.", "f": ["Tournez à droite.", "Faites demi-tour."] }],
+          "goal": { "t": "La banque est à gauche.", "f": ["La banque est à droite.", "La banque est tout droit."] },
+          "without": "Elle est à gauche."
+        },
+        "schule": {
+          "steps": [{ "t": "Allez tout droit et traversez le carrefour.", "f": ["Tournez à gauche au carrefour.", "Tournez à droite au carrefour."] }],
+          "goal": { "t": "L’école est à droite.", "f": ["L’école est à gauche.", "L’école est tout droit."] },
+          "without": "Elle est à droite."
+        },
+        "supermarkt": {
+          "steps": [
+            { "t": "Allez tout droit jusqu’au carrefour.", "f": ["Tournez à gauche.", "Retournez à la gare."] },
+            { "t": "Ensuite, tournez à gauche.", "f": ["Ensuite, tournez à droite.", "Ensuite, continuez tout droit."] }
+          ],
+          "goal": { "t": "Le supermarché est à droite.", "f": ["Le supermarché est à gauche.", "Le supermarché est tout droit."] },
+          "without": "Il est à droite."
+        },
+        "post": {
+          "steps": [
+            { "t": "Allez tout droit jusqu’au carrefour.", "f": ["Tournez à droite.", "Retournez à la gare."] },
+            { "t": "Ensuite, tournez à droite.", "f": ["Ensuite, tournez à gauche.", "Ensuite, continuez tout droit."] }
+          ],
+          "goal": { "t": "La poste est à droite.", "f": ["La poste est à gauche.", "La poste est tout droit."] },
+          "without": "Elle est à droite."
+        },
+        "kino": {
+          "steps": [
+            { "t": "Allez tout droit jusqu’au carrefour.", "f": ["Tournez à gauche.", "Retournez à la gare."] },
+            { "t": "Ensuite, tournez à droite.", "f": ["Ensuite, tournez à gauche.", "Ensuite, continuez tout droit."] }
+          ],
+          "goal": { "t": "Le cinéma est à gauche.", "f": ["Le cinéma est à droite.", "Le cinéma est tout droit."] },
+          "without": "Il est à gauche."
+        },
+        "krankenhaus": {
+          "steps": [
+            { "t": "Allez tout droit jusqu’au carrefour.", "f": ["Tournez à gauche.", "Retournez à la gare."] },
+            { "t": "Tournez à droite et allez jusqu’au carrefour suivant.", "f": ["Tournez à gauche et allez jusqu’au carrefour suivant.", "Allez tout droit jusqu’à l’école."] },
+            { "t": "Ensuite, tournez à droite.", "f": ["Ensuite, tournez à gauche.", "Ensuite, continuez tout droit."] }
+          ],
+          "goal": { "t": "L’hôpital est à gauche.", "f": ["L’hôpital est à droite.", "L’hôpital est tout droit."] },
+          "without": "Il est à gauche."
+        },
+        "park": {
+          "steps": [
+            { "t": "Allez tout droit jusqu’au carrefour.", "f": ["Tournez à gauche.", "Retournez à la gare."] },
+            { "t": "Tournez à droite et allez jusqu’au carrefour suivant.", "f": ["Tournez à gauche et allez jusqu’au carrefour suivant.", "Allez tout droit jusqu’à l’école."] },
+            { "t": "Ensuite, tournez à gauche.", "f": ["Ensuite, tournez à droite.", "Ensuite, faites demi-tour."] }
+          ],
+          "goal": { "t": "Le parc est à droite.", "f": ["Le parc est à gauche.", "Le parc est tout droit."] },
+          "without": "Il est à droite."
+        },
+        "baeckerei": {
+          "steps": [
+            { "t": "Allez tout droit jusqu’au carrefour.", "f": ["Tournez à droite.", "Retournez à la gare."] },
+            { "t": "Ensuite, tournez à gauche.", "f": ["Ensuite, tournez à droite.", "Ensuite, continuez tout droit."] }
+          ],
+          "goal": { "t": "La boulangerie est à gauche.", "f": ["La boulangerie est à droite.", "La boulangerie est tout droit."] },
+          "without": "Elle est à gauche."
+        }
+      },
+      "redemittel": [
+        "Excusez-moi, où est la poste ?",
+        "Pour aller à la gare / à la banque, s’il vous plaît ?",
+        "Allez tout droit.",
+        "Tournez à gauche / tournez à droite.",
+        "au carrefour · jusqu’au carrefour",
+        "La banque est à gauche / à droite."
+      ]
+    },
+    "A2": {
+      "title": "Dans le centre-ville",
+      "places": {
+        "bus": { "label": "Arrêt de bus", "the": "l’arrêt de bus", "to": "à l’arrêt de bus", "at": "à l’arrêt de bus", "from": "de l’arrêt de bus" },
+        "apotheke": { "label": "Pharmacie", "the": "la pharmacie", "to": "à la pharmacie" },
+        "baeckerei": { "label": "Boulangerie", "the": "la boulangerie", "to": "à la boulangerie" },
+        "schule": { "label": "École", "the": "l’école", "to": "à l’école" },
+        "post": { "label": "Poste", "the": "la poste", "to": "à la poste" },
+        "cafe": { "label": "Café", "the": "le café", "to": "au café" },
+        "bank": { "label": "Banque", "the": "la banque", "to": "à la banque" },
+        "park": { "label": "Parc", "the": "le parc", "to": "au parc" },
+        "kirche": { "label": "Église", "the": "l’église", "to": "à l’église" },
+        "restaurant": { "label": "Restaurant", "the": "le restaurant", "to": "au restaurant" },
+        "museum": { "label": "Musée", "the": "le musée", "to": "au musée" },
+        "rathaus": { "label": "Mairie", "the": "la mairie", "to": "à la mairie" },
+        "hotel": { "label": "Hôtel", "the": "l’hôtel", "to": "à l’hôtel" }
+      },
+      "routes": {
+        "post": {
+          "steps": [
+            { "t": "Allez tout droit jusqu’au feu.", "f": ["Allez tout droit en traversant le pont.", "Tournez à gauche et allez jusqu’à l’école."] },
+            { "t": "Tournez à droite au feu.", "f": ["Tournez à gauche au feu.", "Continuez tout droit au feu."] }
+          ],
+          "goal": { "t": "La poste est à droite, en face de la banque.", "f": ["La poste est à gauche, à côté de la banque.", "La poste est à droite, à côté du café."] },
+          "without": "Elle est à droite, en face de la banque."
+        },
+        "cafe": {
+          "steps": [
+            { "t": "Allez tout droit jusqu’au feu.", "f": ["Allez tout droit en traversant le pont.", "Tournez à droite et allez jusqu’à la poste."] },
+            { "t": "Tournez à gauche au feu.", "f": ["Tournez à droite au feu.", "Continuez tout droit au feu."] }
+          ],
+          "goal": { "t": "Le café est à droite, en face de l’école.", "f": ["Le café est à gauche, à côté de la pharmacie.", "Le café est à droite, à côté de l’église."] },
+          "without": "Il est à droite, en face de l’école."
+        },
+        "kirche": {
+          "steps": [{ "t": "Prenez la deuxième rue à droite.", "f": ["Prenez la première rue à droite.", "Prenez la deuxième rue à gauche."] }],
+          "goal": { "t": "L’église est à droite, juste au bord de la rivière.", "f": ["L’église est à gauche, à côté de l’hôtel.", "L’église est à droite, à côté de la mairie."] },
+          "without": "Elle est à droite, juste au bord de la rivière."
+        },
+        "rathaus": {
+          "steps": [
+            { "t": "Continuez tout droit, passez le feu et traversez le pont.", "f": ["Tournez à gauche au feu.", "Allez jusqu’au feu, puis tournez à droite."] },
+            { "t": "Au carrefour, continuez encore un peu tout droit.", "f": ["Tournez à droite au carrefour.", "Tournez à gauche au carrefour."] }
+          ],
+          "goal": { "t": "La mairie est à droite, en face du musée.", "f": ["La mairie est à gauche, à côté du restaurant.", "La mairie est à droite, à côté de l’église."] },
+          "without": "Elle est à droite, en face du musée."
+        },
+        "restaurant": {
+          "steps": [
+            { "t": "Prenez la deuxième rue à gauche.", "f": ["Prenez la première rue à gauche.", "Prenez la deuxième rue à droite."] },
+            { "t": "Passez devant le parc et allez jusqu’au bout de la rue.", "f": ["Retournez jusqu’au pont.", "Tournez à droite au parc."] }
+          ],
+          "goal": { "t": "Le restaurant est à droite, à l’angle.", "f": ["Le restaurant est à gauche, au bord de la rivière.", "Le restaurant est à droite, à côté de la mairie."] },
+          "without": "Il est à droite, à l’angle."
+        },
+        "hotel": {
+          "steps": [
+            { "t": "Prenez la deuxième rue à droite.", "f": ["Prenez la première rue à droite.", "Prenez la deuxième rue à gauche."] },
+            { "t": "Passez devant l’église et allez jusqu’au bout de la rue.", "f": ["Retraversez le pont.", "Tournez à gauche à l’église."] }
+          ],
+          "goal": { "t": "L’hôtel est à gauche, à l’angle.", "f": ["L’hôtel est à droite, au bord de la rivière.", "L’hôtel est à gauche, à côté du musée."] },
+          "without": "Il est à gauche, à l’angle."
+        },
+        "baeckerei": {
+          "steps": [{ "t": "Allez tout droit sur quelques mètres.", "f": ["Allez jusqu’au feu, puis tournez à gauche.", "Traversez le pont."] }],
+          "goal": { "t": "La boulangerie est à droite, en face de la pharmacie.", "f": ["La boulangerie est à gauche, à côté de l’école.", "La boulangerie est à droite, à côté de la poste."] },
+          "without": "Elle est à droite, en face de la pharmacie."
+        }
+      },
+      "redemittel": [
+        "Excusez-moi, pour aller à la mairie, s’il vous plaît ?",
+        "Prenez la première / la deuxième rue à droite.",
+        "Tournez à gauche au feu.",
+        "Traversez le pont.",
+        "Allez jusqu’au bout de la rue.",
+        "à côté de la banque · en face du musée · à l’angle"
+      ]
+    },
+    "B1": {
+      "title": "À l’hôtel",
+      "floors": ["Rez-de-chaussée", "Sous-sol"],
+      "stairs": ["↓ Sous-sol", "↑ Rez-de-chaussée"],
+      "labels": ["Hall", "Couloir", "Couloir", "Porte vitrée"],
+      "places": {
+        "rezeption": { "label": "Réception", "the": "la réception", "to": "à la réception", "at": "à la réception", "from": "de la réception" },
+        "treppenhaus": { "label": "Escalier", "the": "l’escalier", "to": "à l’escalier" },
+        "konferenz2": { "label": "Salle de réunion 2", "the": "la salle de réunion 2", "to": "à la salle de réunion 2" },
+        "fruehstueck": { "label": "Salle du petit-déjeuner", "the": "la salle du petit-déjeuner", "to": "à la salle du petit-déjeuner" },
+        "konferenz1": { "label": "Salle de réunion 1", "the": "la salle de réunion 1", "to": "à la salle de réunion 1" },
+        "hotelbar": { "label": "Bar de l’hôtel", "the": "le bar de l’hôtel", "to": "au bar de l’hôtel" },
+        "restaurant": { "label": "Restaurant", "the": "le restaurant", "to": "au restaurant" },
+        "fitness": { "label": "Salle de sport", "the": "la salle de sport", "to": "à la salle de sport" },
+        "spiele": { "label": "Salle de jeux", "the": "la salle de jeux", "to": "à la salle de jeux" },
+        "sauna": { "label": "Sauna", "the": "le sauna", "to": "au sauna" },
+        "umkleide": { "label": "Vestiaire", "the": "le vestiaire", "to": "au vestiaire" },
+        "schwimmbad": { "label": "Piscine", "the": "la piscine", "to": "à la piscine" }
+      },
+      "routes": {
+        "konferenz1": {
+          "steps": [
+            { "t": "Traversez le hall tout droit.", "f": ["Descendez l’escalier jusqu’au sous-sol.", "Tournez à gauche vers le bar de l’hôtel."] },
+            { "t": "Passez devant le restaurant et continuez un peu dans le couloir.", "f": ["Passez devant le restaurant jusqu’au bout du couloir.", "Entrez dans le restaurant."] }
+          ],
+          "goal": { "t": "La salle de réunion 1 est à droite, en face de la salle du petit-déjeuner.", "f": ["La salle de réunion 1 est à gauche, à côté du bar de l’hôtel.", "La salle de réunion 1 est à droite, à côté de l’escalier."] },
+          "without": "Elle est à droite, en face de la salle du petit-déjeuner."
+        },
+        "sauna": {
+          "steps": [
+            { "t": "Traversez le hall et allez jusqu’au bout du couloir.", "f": ["Traversez le hall, puis entrez à droite dans le restaurant.", "Allez seulement jusqu’à la salle du petit-déjeuner."] },
+            { "t": "Au bout du couloir, tournez à gauche vers l’escalier.", "f": ["Au bout du couloir, tournez à droite.", "Au bout du couloir, entrez dans la salle de réunion 2."] },
+            { "t": "Descendez l’escalier jusqu’au sous-sol.", "f": ["Montez l’escalier jusqu’au premier étage.", "Restez au rez-de-chaussée."] },
+            { "t": "Au sous-sol, faites quelques pas dans le couloir.", "f": ["Au sous-sol, allez jusqu’au bout du couloir, à la porte vitrée.", "Au sous-sol, passez tout droit la porte vitrée."] }
+          ],
+          "goal": { "t": "Le sauna est alors à droite, en face de la salle de sport.", "f": ["Le sauna est alors à gauche, à côté de la salle de jeux.", "Le sauna est alors à droite, derrière la piscine."] },
+          "without": "Il est alors à droite, en face de la salle de sport."
+        },
+        "schwimmbad": {
+          "steps": [
+            { "t": "Traversez le hall et allez jusqu’au bout du couloir.", "f": ["Traversez le hall, puis entrez à droite dans le restaurant.", "Allez seulement jusqu’à la salle du petit-déjeuner."] },
+            { "t": "Au bout du couloir, tournez à gauche vers l’escalier.", "f": ["Au bout du couloir, tournez à droite.", "Au bout du couloir, entrez dans la salle de réunion 2."] },
+            { "t": "Descendez l’escalier jusqu’au sous-sol.", "f": ["Montez l’escalier jusqu’au premier étage.", "Restez au rez-de-chaussée."] },
+            { "t": "Au sous-sol, suivez le couloir jusqu’au bout, en passant devant le sauna et le vestiaire.", "f": ["Au sous-sol, entrez tout de suite par la première porte à droite.", "Au sous-sol, allez seulement jusqu’à la salle de sport."] },
+            { "t": "Au bout du couloir, passez la porte vitrée.", "f": ["Au bout du couloir, montez l’escalier.", "Au bout du couloir, tournez à gauche vers la salle de jeux."] }
+          ],
+          "goal": { "t": "Vous êtes alors juste devant la piscine.", "f": ["Vous êtes alors juste devant la réception.", "Vous êtes alors en plein dans le sauna."] },
+          "without": "Vous y êtes."
+        },
+        "hotelbar": {
+          "steps": [{ "t": "Allez tout droit dans le hall.", "f": ["Allez tout droit jusqu’au bout du couloir.", "Descendez l’escalier."] }],
+          "goal": { "t": "Le bar de l’hôtel est à gauche, en face du restaurant.", "f": ["Le bar de l’hôtel est à droite, à côté de la réception.", "Le bar de l’hôtel est à gauche, à côté de l’escalier."] },
+          "without": "Il est à gauche, en face du restaurant."
+        },
+        "spiele": {
+          "steps": [
+            { "t": "Traversez le hall et allez jusqu’au bout du couloir.", "f": ["Traversez le hall, puis entrez à droite dans le restaurant.", "Allez seulement jusqu’à la salle du petit-déjeuner."] },
+            { "t": "Au bout du couloir, tournez à gauche vers l’escalier.", "f": ["Au bout du couloir, tournez à droite.", "Au bout du couloir, entrez dans la salle de réunion 2."] },
+            { "t": "Descendez l’escalier jusqu’au sous-sol.", "f": ["Montez l’escalier jusqu’au premier étage.", "Restez au rez-de-chaussée."] },
+            { "t": "Au sous-sol, suivez le couloir en passant devant la salle de sport.", "f": ["Au sous-sol, passez tout droit la porte vitrée.", "Au sous-sol, arrêtez-vous à l’escalier."] }
+          ],
+          "goal": { "t": "La salle de jeux est à gauche, juste après la salle de sport.", "f": ["La salle de jeux est à droite, à côté du sauna.", "La salle de jeux est à gauche, en face de la piscine."] },
+          "without": "Elle est à gauche, juste après la salle de sport."
+        },
+        "konferenz2": {
+          "steps": [{ "t": "Traversez le hall et allez jusqu’au bout du couloir.", "f": ["Traversez le hall, puis entrez à droite dans le restaurant.", "Descendez l’escalier jusqu’au sous-sol."] }],
+          "goal": { "t": "Au bout du couloir, la salle de réunion 2 est à droite.", "f": ["Au bout du couloir, la salle du petit-déjeuner est à gauche.", "Au bout du couloir, le sauna est à droite."] },
+          "without": "Au bout du couloir, elle est à droite."
+        },
+        "umkleide": {
+          "steps": [
+            { "t": "Traversez le hall et allez jusqu’au bout du couloir.", "f": ["Traversez le hall, puis entrez à droite dans le restaurant.", "Allez seulement jusqu’à la salle du petit-déjeuner."] },
+            { "t": "Au bout du couloir, tournez à gauche vers l’escalier.", "f": ["Au bout du couloir, tournez à droite.", "Au bout du couloir, entrez dans la salle de réunion 2."] },
+            { "t": "Descendez l’escalier jusqu’au sous-sol.", "f": ["Montez l’escalier jusqu’au premier étage.", "Restez au rez-de-chaussée."] },
+            { "t": "Au sous-sol, suivez le couloir en passant devant le sauna.", "f": ["Au sous-sol, entrez tout de suite par la première porte à droite.", "Au sous-sol, allez jusqu’à la piscine."] }
+          ],
+          "goal": { "t": "Le vestiaire est à droite, en face de la salle de jeux.", "f": ["Le vestiaire est à gauche, à côté de la salle de sport.", "Le vestiaire est à droite, derrière la réception."] },
+          "without": "Il est à droite, en face de la salle de jeux."
+        }
+      },
+      "redemittel": [
+        "Excusez-moi, pourriez-vous m’indiquer le chemin du sauna ?",
+        "Traversez le hall / passez la porte vitrée.",
+        "Passez devant le restaurant.",
+        "Suivez le couloir jusqu’au bout.",
+        "Descendez l’escalier jusqu’au sous-sol.",
+        "Le sauna est en face de la salle de sport / juste après …"
+      ]
+    }
+  }
+}

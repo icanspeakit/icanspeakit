@@ -1,0 +1,10 @@
+/* The "In short" box for a subtitle with line breaks (@icanspeak/learn/briefZeilen.js): one row
+ * per rule, a leading term bold, the example under the rule with a coloured edge. */
+.vp-brief-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.vp-brief-lines li { line-height: 1.5; }
+.vp-brief-lab { font-weight: var(--fw-bold); color: var(--brand-blue-dark, #0d1a4a); }
+.vp-brief-ex {
+  display: block; margin-top: 3px; padding-block: 1px; padding-inline: 10px 0;
+  border-inline-start: 3px solid color-mix(in srgb, var(--accent, #ea580c) 55%, transparent);
+  font-weight: var(--fw-semibold, 600); color: var(--ink);
+}

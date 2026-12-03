@@ -10,6 +10,7 @@
 // (build-app.mjs drops /insegnanti).
 import Layout from "../../../layouts/Layout.astro";
 import SiteNav from "../../../components/SiteNav.astro";
+import LkPfad from "@icanspeak/classroom/components/LkPfad.astro";
 import "../../../styles/live-quiz.css";
 import "../../../styles/quiz-builder.css";
 import "../../../styles/klassen.css";
@@ -24,7 +25,7 @@ import "../../../styles/klassentest.css";
   <SiteNav active="lehrkraefte" />
 
   <main class="lq kl uf kt" id="kt-root">
-    <a class="qb-back" href="/insegnanti" data-i18n="kl.t.back">Für Lehrkräfte</a>
+    <LkPfad />
     <header class="lq-head">
       <p class="lq-eyebrow" data-i18n="kt.t.eyebrow">Für Lehrkräfte · Einstufungstest</p>
       <h1 class="lq-title" data-i18n="kt.t.title">Einstufungstest für die Klasse</h1>

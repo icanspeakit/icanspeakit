@@ -28,7 +28,11 @@ const argv = process.argv.slice(2);
 const SHOW_VORFELD = argv.includes("--vorfeld");
 const CHECK_ONLY = argv.includes("--check");
 
-const MODES = ["v2", "janein", "klammer", "nebensatz"];
+// The course's modes (src/course/games.js satzregen.modes); adverb is English only (port-satzregen-modes).
+const MODES = ["v2", "janein", "adverb", "klammer", "nebensatz"];
+/** The rule line of a relative-clause sentence ({rel}) in the clauses mode. */
+const REL_RULE = "Relative clause: who, which, that or where comes right after the noun it describes.";
+const ADVERB = /^(always|usually|often|sometimes|never|rarely|hardly ever|already|just|still|ever|really)$/;
 const errors = [];
 const err = (line, msg) => errors.push(`Zeile ${line}: ${msg}`);
 
@@ -41,6 +45,7 @@ export function parseLine(raw, mode, level, lineNo) {
     if (k === "nv") flags.nv = true;
     else if (k === "alt") (flags.a ??= []).push(rest.map(Number));
     else if (k === "rule") flags.rule = rest.join(" ");
+    else if (k === "rel") flags.rel = true;
     else err(lineNo, `unbekanntes Flag {${f}}`);
     return "";
   });
@@ -66,6 +71,7 @@ export function parseLine(raw, mode, level, lineNo) {
   if (flags.nv) s.nv = true;
   if (flags.a) s.a = flags.a;
   if (flags.rule) s.rule = flags.rule;
+  if (flags.rel) (s.rel = true), (s.rule ??= REL_RULE);
   return s;
 }
 
@@ -77,9 +83,15 @@ function validate(s, lineNo) {
   if ((s.mode === "v2" || s.mode === "klammer") && s.v !== 1) err(lineNo, "Verb nicht auf Platz 2");
   // English B1 mode: indirect questions ("Can you tell me / where / the station / is?"):
   // a question word or if/whether, and the verb after its subject at the end.
-  if (s.mode === "nebensatz" && !s.c.some((c) => /^(where|when|what|what time|who|why|how|how much|which \w+|if|whether)$/.test(c)))
+  // {rel} sentences are relative clauses ("The woman / who / lives next door / is / a nurse.").
+  const indirect = s.mode === "nebensatz" && !s.rel;
+  if (indirect && !s.c.some((c) => /^(where|when|what|what time|who|why|how|how much|which \w+|if|whether)$/.test(c)))
     err(lineNo, "indirect question without question word / if / whether chunk");
-  if (s.mode === "nebensatz" && s.v !== n - 1) err(lineNo, "indirect question: verb not at the end");
+  if (indirect && s.v !== n - 1) err(lineNo, "indirect question: verb not at the end");
+  if (s.rel && (s.mode !== "nebensatz" || !s.c.some((c) => /^(who|which|that|where|whose)(\s|$)/.test(c))))
+    err(lineNo, "{rel}: only in nebensatz, with a who / which / that / where / whose chunk");
+  // A2 adverbs: one adverb chunk of its own ("always", "hardly ever").
+  if (s.mode === "adverb" && !s.c.some((c) => ADVERB.test(c))) err(lineNo, "adverb sentence without an adverb chunk");
   for (const a of s.a || []) {
     const sorted = [...a].sort((x, y) => x - y);
     if (a.length !== n || sorted.some((x, i) => x !== i)) err(lineNo, `alt ${a.join(" ")} ist keine Umstellung aller ${n} Chunks`);

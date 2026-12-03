@@ -6,31 +6,10 @@
 // highlight exactly the part a learner has to memorise (he has, I went, she has gone).
 import data from "../data/verbtabellen.json";
 import { all } from "./lexicon.js";
+import { PERSONS, AUX, regularPraes, regularPraet, regularP2 } from "../course/conjugation.js";
 
-export const PERSONS = ["I", "you", "he/she/it", "we", "you", "they"];
-const AUX = {
-  have: ["have", "have", "has", "have", "have", "have"],
-};
-
-// he/she/it: -es after s, sh, ch, x, z, o (watches, goes); consonant + y → -ies (studies).
-export const thirdPerson = (inf) =>
-  /[^aeiou]y$/.test(inf) ? `${inf.slice(0, -1)}ies` : /(s|sh|ch|x|z|o)$/.test(inf) ? `${inf}es` : `${inf}s`;
-// -ed: -e → -d (liked); consonant + y → -ied (studied); one vowel + one consonant in a
-// one-syllable verb doubles it (stopped); British English doubles a final l after a single
-// vowel (travelled). Verbs with stress-driven doubling (prefer) are not stored as regular.
-export function pastEd(inf) {
-  if (/e$/.test(inf)) return `${inf}d`;
-  if (/[^aeiou]y$/.test(inf)) return `${inf.slice(0, -1)}ied`;
-  if (/^[^aeiou]*[aeiou][^aeiouwxy]$/.test(inf) || /[^aeiou][aeiou]l$/.test(inf)) return `${inf}${inf.slice(-1)}ed`;
-  return `${inf}ed`;
-}
-export function regularPraes(inf) {
-  return [inf, inf, thirdPerson(inf), inf, inf, inf];
-}
-export function regularPraet(inf) {
-  return Array(6).fill(pastEd(inf));
-}
-export const regularP2 = (inf) => pastEd(inf);
+// The persons and the regular forms are the course's conjugation plugin (src/course/conjugation.js).
+export { PERSONS, thirdPerson, pastEd, regularPraes, regularPraet, regularP2 } from "../course/conjugation.js";
 
 const split = (s) => s.split(",").map((f) => f.trim());
 

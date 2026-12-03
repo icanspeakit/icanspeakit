@@ -53,6 +53,12 @@ import "../styles/live-quiz.css";
   import { withBase } from "../lib/paths.js";
   import { channelName, pinFromInput, topicOfRoom } from "../lib/liveUebung/protocol.js";
   import { onUiText, t } from "../lib/uiText.js";
+  import { watchTafel } from "@icanspeak/classroom/schreibtafel/join.js";
+  import schreibtafel from "../course/schreibtafel.js";
+  import { watchPlakat } from "@icanspeak/classroom/plakat/join.js";
+  import { watchBilderkiste } from "@icanspeak/classroom/bilderkiste/join.js";
+  import plakat from "../course/plakat.js";
+  import bilderkiste from "../course/bilderkiste.js";
 
   const WAIT_MS = 6000;
   const form = document.querySelector<HTMLFormElement>(".lj-form")!;
@@ -75,11 +81,34 @@ import "../styles/live-quiz.css";
     // Listens only (no track): it does not show up on the teacher's board.
     const ch = supabase.channel(channelName(pin), { config: { presence: { key: "" } } });
     let done = false;
+    // The writing board has its own channel (st:<pin>): a board's PIN leads to its phone page
+    // (port of deutschacademy 9375227d … ffac0427; upstream /live asks both channels too).
+    const stopTafel = watchTafel(supabase, pin, () => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      supabase.removeChannel(ch);
+      location.assign(`${withBase(schreibtafel.paths.phone)}?pin=${pin}`);
+    });
+    // The group poster (pk:<pin>) and the picture box (bk:<pin>) have their own channels too (port
+    // of deutschacademy 03ee0271, 721faeea, da422281); the poster's phone page then picks the group.
+    const found = (href: string) => {
+      if (done) return;
+      done = true;
+      clearTimeout(timer);
+      supabase.removeChannel(ch);
+      stopOthers();
+      location.assign(href);
+    };
+    const stopPlakat = watchPlakat(supabase, pin, () => found(`${withBase(plakat.paths.phone)}?raum=${pin}`));
+    const stopBilder = watchBilderkiste(supabase, pin, () => found(`${withBase(bilderkiste.paths.phone)}?pin=${pin}`));
+    const stopOthers = () => { stopTafel(); stopPlakat(); stopBilder(); };
     const stop = (text: string) => {
       if (done) return;
       done = true;
       clearTimeout(timer);
       supabase.removeChannel(ch);
+      stopOthers();
       button.disabled = false;
       say(text, "fehler");
     };
@@ -90,6 +119,7 @@ import "../styles/live-quiz.css";
       done = true;
       clearTimeout(timer);
       supabase.removeChannel(ch);
+      stopOthers();
       location.assign(`${withBase(topicPath(topic))}?live=${pin}`);
     });
     ch.subscribe((state: string) => {

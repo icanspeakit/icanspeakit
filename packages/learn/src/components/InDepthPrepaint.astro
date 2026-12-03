@@ -1,0 +1,35 @@
+---
+// "Practise in depth" (practiseInDepth.js, port of deutschacademy e4f73b5f): before the
+// exercises paint, this device's last known value, so the extra exercises neither flash nor
+// pop in. A class at work (live practice, ?live= / ?ut= / ?live-start=) always sees every
+// exercise. The account has the last word (InDepthCard.astro runs syncInDepth).
+//
+// Render it right before the page's .vp-ex-grid. Nothing for a topic without extra exercises.
+// The CSS that folds them lives here too, so it ships only with topics that need it.
+import { SESSION_KEY } from "@icanspeak/core/account/config.js";
+import { KEY, extraOf } from "../practiseInDepth.js";
+
+interface Props { exercises?: any[] | null }
+const { exercises } = Astro.props;
+const has = extraOf(exercises).length > 0;
+const dev = import.meta.env.DEV;
+---
+{has && (
+  <script is:inline define:vars={{ dev, key: KEY, session: SESSION_KEY }}>
+    try {
+      var on = /[?&](live|ut|live-start)=/.test(location.search);
+      if (!on) on = localStorage.getItem(key) === "on" && (dev || !!localStorage.getItem(session));
+      if (on) document.documentElement.setAttribute("data-in-depth", "");
+    } catch (e) {}
+  </script>
+)}
+
+<style is:global>
+  /* Extra exercises are folded away until the learner switches them on; core exercises
+     count 1…n without gaps, with the extras shown every exercise counts 1…N. Only topics
+     with extras carry [data-zusatz] / .vp-no-* / .vp-more-*, so other pages are untouched. */
+  :root:not([data-in-depth]) .vp-ex-grid > [data-zusatz] { display: none; }
+  .vp-no-all, .vp-more-on { display: none; }
+  :root[data-in-depth] .vp-no-all, :root[data-in-depth] .vp-more-on { display: revert; }
+  :root[data-in-depth] .vp-no-core, :root[data-in-depth] .vp-more-off { display: none; }
+</style>

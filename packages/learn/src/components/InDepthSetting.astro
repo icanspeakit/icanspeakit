@@ -1,0 +1,75 @@
+---
+// "Practise in depth" as an account setting (practiseInDepth.js, port of deutschacademy
+// e4f73b5f): the same switch as the card under a grammar topic's exercises (InDepthCard.astro).
+// Render it in the account page's signed-in view (AccountCard.astro). It also finishes a switch
+// that a signed-out learner asked for on a topic page, once they are signed in.
+---
+<div class="ind-setting" data-ind-setting>
+  <div class="ind-setting-text">
+    <p class="ind-setting-title" id="ind-setting-label" data-i18n="ind.title">Practise in depth</p>
+    <p class="ind-setting-desc" data-i18n="ind.desc">A grammar topic shows the most important exercises. On: you also see the extra exercises, where a topic has them.</p>
+  </div>
+  <button type="button" class="ind-switch" role="switch" aria-checked="false" aria-labelledby="ind-setting-label" data-ind-switch>
+    <span class="ind-switch-knob" aria-hidden="true"></span>
+  </button>
+  <p class="ind-setting-status" role="status" aria-live="polite">
+    <span data-ind-msg="saved" hidden data-i18n="ind.saved">Saved to your account.</span>
+    <span data-ind-msg="err" hidden data-i18n="ind.err">Not saved. Please try again.</span>
+  </p>
+</div>
+
+<script>
+  import { mirrored, setInDepth, syncInDepth } from "../practiseInDepth.js";
+
+  const root = document.querySelector<HTMLElement>("[data-ind-setting]");
+  const sw = root?.querySelector<HTMLButtonElement>("[data-ind-switch]");
+  if (root && sw) {
+    const say = (key: string | null) =>
+      root.querySelectorAll<HTMLElement>("[data-ind-msg]").forEach((m) => { m.hidden = m.dataset.indMsg !== key; });
+    const paint = (on: boolean) => sw.setAttribute("aria-checked", String(on));
+    paint(mirrored());
+    syncInDepth().then(paint);
+    // Coming back from the sign-in (?code=), the session exists only once the account page has
+    // finished it and shows its signed-in view: sync again then.
+    const view = root.closest<HTMLElement>("[data-view]");
+    if (view) {
+      new MutationObserver(() => { if (!view.hidden) syncInDepth().then(paint); })
+        .observe(view, { attributes: true, attributeFilter: ["hidden"] });
+    }
+    sw.addEventListener("click", async () => {
+      const next = sw.getAttribute("aria-checked") !== "true";
+      paint(next);
+      sw.disabled = true; // saving: the one case `disabled` is right for
+      let ok = false;
+      try { ok = (await setInDepth(next)) === "ok"; } catch {}
+      sw.disabled = false;
+      if (!ok) paint(!next);
+      say(ok ? "saved" : "err");
+    });
+  }
+</script>
+
+<style is:global>
+  .ind-setting {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px;
+    margin: 18px 0 6px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface-card); text-align: start;
+  }
+  .ind-setting-title { margin: 0; font-weight: var(--fw-semibold, 600); color: var(--ink); }
+  .ind-setting-desc { margin: 2px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.45; }
+  .ind-setting-status { grid-column: 1 / -1; margin: 0; font-size: .875rem; color: var(--ink); }
+  .ind-setting-status:not(:has(> :not([hidden]))) { display: none; }
+  .ind-switch {
+    position: relative; width: 44px; height: 26px; padding: 0; border: 0; border-radius: 999px;
+    background: var(--border-strong, #cbd5e1); cursor: pointer; transition: background .2s;
+  }
+  .ind-switch-knob {
+    position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform .2s cubic-bezier(.22, 1, .36, 1);
+  }
+  .ind-switch[aria-checked="true"] { background: var(--brand-blue); }
+  .ind-switch[aria-checked="true"] .ind-switch-knob { transform: translateX(18px); }
+  .ind-switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .ind-switch:disabled { opacity: .6; cursor: progress; }
+  @media (prefers-reduced-motion: reduce) { .ind-switch, .ind-switch-knob { transition: none; } }
+</style>

@@ -1,0 +1,203 @@
+---
+// A little film of Bruno's Front Desk, for MascotGuide's "sim" slot on the start card
+// (/games/front-desk): what a round looks like before you play one. One 12 s cycle in three
+// scenes, in step with the guide's three steps (fd.so1–3):
+//   1  Regi's rule lights up ("Name and date of birth must match"), the pointer reads the papers
+//   2  Check goes blue, the pointer taps the date on the driving licence, then the date on the
+//      permit form: both turn red, a red line joins them, the notes say what is wrong
+//   3  the pointer taps REJECTED, the stamp lands on the form, "Correct!"
+//
+// Port of deutschacademy BuergeramtSim.astro (587029e8), with the English game's papers and
+// words: the English on the papers is what is learnt and stays English for every UI language,
+// like in the game. Same make as EinfachSim (pure SVG + CSS, one 12 s cycle, paused/played
+// once by MascotGuide). Reduced motion: no film, scene 2 stands still.
+---
+<div class="sim ba-sim" aria-hidden="true">
+  <svg viewBox="0 0 320 180" role="presentation">
+    <rect class="desk" x="0" y="0" width="320" height="180" rx="14" />
+
+    <!-- Regi's memo -->
+    <rect class="memo" x="8" y="10" width="74" height="96" rx="6" />
+    <text class="t-h" x="15" y="25">Rules</text>
+    <rect class="rule-hl" x="12" y="34" width="66" height="30" rx="5" />
+    <text class="t-s" x="16" y="45">Name and</text>
+    <text class="t-s" x="16" y="56">date of birth</text>
+    <text class="t-s" x="16" y="67">must match</text>
+    <rect class="line" x="16" y="80" width="52" height="4" rx="2" />
+    <rect class="line" x="16" y="90" width="40" height="4" rx="2" />
+
+    <!-- driving licence -->
+    <rect class="ausweis" x="90" y="12" width="102" height="72" rx="9" />
+    <text class="t-h" x="97" y="26">Driving licence</text>
+    <rect class="foto" x="97" y="34" width="20" height="26" rx="3" />
+    <circle class="kopf" cx="107" cy="44" r="5.5" />
+    <path class="koerper" d="M99 60q8-10 16 0z" />
+    <text class="t-l" x="122" y="38">Name</text>
+    <text class="t-v" x="122" y="47">Lena Baker</text>
+    <rect class="f fa" x="119" y="53" width="70" height="20" rx="4" />
+    <text class="t-l" x="122" y="60">Date of birth</text>
+    <text class="t-v" x="122" y="69">02/05/1997</text>
+
+    <!-- permit form -->
+    <rect class="melde" x="200" y="18" width="112" height="84" rx="7" />
+    <text class="t-h" x="207" y="32">Permit form</text>
+    <text class="t-l" x="207" y="45">Name</text>
+    <text class="t-v" x="207" y="54">Lena Baker</text>
+    <rect class="f fb" x="204" y="60" width="104" height="20" rx="4" />
+    <text class="t-l" x="207" y="67">Date of birth</text>
+    <text class="t-v" x="207" y="76">02/05/1979</text>
+    <text class="t-sig" x="207" y="95">L. Baker</text>
+
+    <!-- the red line between the two dates -->
+    <path class="redline" d="M189 64L204 70" />
+
+    <!-- the stamp -->
+    <g class="stamp">
+      <rect x="226" y="72" width="74" height="22" rx="4" transform="rotate(-12 263 83)" />
+      <text x="263" y="87" text-anchor="middle" transform="rotate(-12 263 83)">REJECTED</text>
+    </g>
+
+    <!-- notes, Check, stamps -->
+    <rect class="notiz" x="8" y="116" width="96" height="54" rx="5" />
+    <text class="t-h" x="15" y="131">Notes</text>
+    <text class="t-bad notiz-t" x="15" y="148">Date of birth</text>
+    <text class="t-bad notiz-t" x="15" y="159">doesn't match</text>
+
+    <rect class="btn" x="112" y="122" width="76" height="28" rx="8" />
+    <rect class="btn-on" x="112" y="122" width="76" height="28" rx="8" />
+    <text class="t-btn pr-t" x="150" y="140" text-anchor="middle">🔍 Check</text>
+
+    <rect class="ok" x="198" y="140" width="54" height="30" rx="8" />
+    <text class="t-st" x="225" y="159" text-anchor="middle">APPROVED</text>
+    <rect class="no" x="258" y="140" width="54" height="30" rx="8" />
+    <rect class="no-flash" x="258" y="140" width="54" height="30" rx="8" />
+    <text class="t-st" x="285" y="159" text-anchor="middle">REJECTED</text>
+
+    <g class="toast">
+      <rect x="196" y="112" width="70" height="20" rx="10" />
+      <text x="231" y="126" text-anchor="middle">Correct! ✓</text>
+    </g>
+
+    <path class="cursor" d="M0 0v14l4-3.5 3 6.5 2.5-1.2-3-6.3H12z" />
+  </svg>
+</div>
+
+<style>
+  .ba-sim { width: 100%; }
+  .ba-sim svg { display: block; width: 100%; height: auto; }
+  .ba-sim text { font-family: var(--font-body); }
+
+  .desk { fill: #c9a27a; }
+  .memo { fill: #fff3b0; stroke: #1a2230; stroke-width: 2; }
+  .ausweis { fill: #ecfeff; stroke: #1a2230; stroke-width: 2; }
+  .melde { fill: #fffdf7; stroke: #1a2230; stroke-width: 2; }
+  .notiz { fill: #fefce8; stroke: #1a2230; stroke-width: 2; }
+  .foto { fill: #e0f2fe; stroke: #1a2230; stroke-width: 1.2; }
+  .kopf { fill: #f3c9a5; stroke: #1a2230; stroke-width: 1; }
+  .koerper { fill: #ef4444; stroke: #1a2230; stroke-width: 1; }
+  .line { fill: #d6c56a; }
+  .t-h { font-size: 8.5px; font-weight: 800; fill: #1a2230; }
+  .t-s { font-size: 7.5px; font-weight: 700; fill: #1a2230; }
+  .t-l { font-size: 5.5px; fill: #475569; }
+  .t-v { font-size: 8px; font-weight: 700; fill: #1a2230; }
+  .t-sig { font-size: 8px; font-style: italic; fill: #111; }
+  .t-bad { font-size: 7px; font-weight: 700; fill: #b91c1c; }
+  .t-btn { font-size: 9px; font-weight: 800; fill: #1a2230; }
+  .t-st { font-size: 6.5px; font-weight: 800; fill: #fff; }
+  .btn { fill: #fff; stroke: #1a2230; stroke-width: 2; }
+  .btn-on { fill: #2563eb; stroke: #1a2230; stroke-width: 2; opacity: 0; }
+  .ok { fill: #15803d; stroke: #1a2230; stroke-width: 2; }
+  .no { fill: #dc2626; stroke: #1a2230; stroke-width: 2; }
+  .no-flash { fill: #1a2230; opacity: 0; }
+  .f { fill: transparent; stroke: transparent; stroke-width: 2; }
+  .rule-hl { fill: #fde68a; opacity: 0; }
+  .redline { fill: none; stroke: #dc2626; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 20; stroke-dashoffset: 20; }
+  .stamp rect { fill: rgba(254, 226, 226, .85); stroke: #dc2626; stroke-width: 2.5; }
+  .stamp text { font-size: 11px; font-weight: 900; fill: #dc2626; letter-spacing: .5px; }
+  .stamp { opacity: 0; transform-origin: 263px 83px; }
+  .notiz-t { opacity: 0; }
+  .toast rect { fill: #15803d; }
+  .toast text { font-size: 8px; font-weight: 800; fill: #fff; }
+  .toast { opacity: 0; }
+  .cursor { fill: #1a2230; stroke: #fff; stroke-width: 1; }
+
+  /* one 12 s cycle for everything */
+  .ba-sim :is(.rule-hl, .btn-on, .pr-t, .fa, .fb, .redline, .notiz-t, .no-flash, .stamp, .toast, .cursor) {
+    animation-duration: 12s;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-out;
+  }
+
+  /* 1 · the rule lights up while the pointer reads the two papers */
+  .rule-hl { animation-name: bas-rule; }
+  @keyframes bas-rule { 0%, 3% { opacity: 0 } 6%, 30% { opacity: 1 } 33%, 100% { opacity: 0 } }
+
+  /* 2 · Check on, the two dates, the line, the note */
+  .btn-on { animation-name: bas-pr; }
+  @keyframes bas-pr { 0%, 40% { opacity: 0 } 41%, 70% { opacity: 1 } 72%, 100% { opacity: 0 } }
+  .pr-t { animation-name: bas-pr-t; }
+  @keyframes bas-pr-t { 0%, 40% { fill: #1a2230 } 41%, 70% { fill: #fff } 72%, 100% { fill: #1a2230 } }
+  .fa { animation-name: bas-fa; }
+  @keyframes bas-fa {
+    0%, 47% { stroke: transparent; fill: transparent }
+    48%, 55% { stroke: #2563eb; fill: #dbeafe }
+    56%, 98% { stroke: #dc2626; fill: rgba(254, 226, 226, .7) }
+    100% { stroke: transparent; fill: transparent }
+  }
+  .fb { animation-name: bas-fb; }
+  @keyframes bas-fb {
+    0%, 55% { stroke: transparent; fill: transparent }
+    56%, 98% { stroke: #dc2626; fill: rgba(254, 226, 226, .7) }
+    100% { stroke: transparent; fill: transparent }
+  }
+  .redline { animation-name: bas-line; }
+  @keyframes bas-line { 0%, 56% { stroke-dashoffset: 20; opacity: 1 } 60%, 98% { stroke-dashoffset: 0; opacity: 1 } 100% { opacity: 0 } }
+  .notiz-t { animation-name: bas-notiz; }
+  @keyframes bas-notiz { 0%, 58% { opacity: 0 } 61%, 98% { opacity: 1 } 100% { opacity: 0 } }
+
+  /* 3 · REJECTED pressed, the stamp lands, Correct! */
+  .no-flash { animation-name: bas-press; }
+  @keyframes bas-press { 0%, 72% { opacity: 0 } 73% { opacity: .35 } 75%, 100% { opacity: 0 } }
+  .stamp { animation-name: bas-stamp; }
+  @keyframes bas-stamp {
+    0%, 74% { opacity: 0; transform: scale(1.8) }
+    77% { opacity: 1; transform: scale(.92) }
+    79%, 98% { opacity: 1; transform: scale(1) }
+    100% { opacity: 0 }
+  }
+  .toast { animation-name: bas-toast; }
+  @keyframes bas-toast { 0%, 81% { opacity: 0; transform: translateY(6px) } 84%, 98% { opacity: 1; transform: none } 100% { opacity: 0 } }
+
+  /* the pointer: reads, then Check, the two dates, then REJECTED */
+  .cursor { animation-name: bas-cursor; animation-timing-function: ease-in-out; }
+  @keyframes bas-cursor {
+    0%, 4% { transform: translate(160px, 172px) }
+    12%, 19% { transform: translate(150px, 68px) }
+    26%, 32% { transform: translate(256px, 73px) }
+    39% { transform: translate(140px, 136px) }
+    40.5% { transform: translate(140px, 136px) scale(.8) }
+    42% { transform: translate(140px, 136px) }
+    47% { transform: translate(150px, 68px) }
+    48% { transform: translate(150px, 68px) scale(.8) }
+    49% { transform: translate(150px, 68px) }
+    55% { transform: translate(256px, 73px) }
+    56% { transform: translate(256px, 73px) scale(.8) }
+    57%, 64% { transform: translate(256px, 73px) }
+    71% { transform: translate(286px, 156px) }
+    72.5% { transform: translate(286px, 156px) scale(.8) }
+    74%, 96% { transform: translate(286px, 156px) }
+    100% { transform: translate(160px, 172px) }
+  }
+
+  /* MascotGuide's pause / play-once */
+  :global(.mg-paused) .ba-sim * { animation-play-state: paused !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ba-sim * { animation: none !important; }
+    .btn-on, .redline, .notiz-t { opacity: 1; }
+    .pr-t { fill: #fff; }
+    .redline { stroke-dashoffset: 0; }
+    .fa, .fb { stroke: #dc2626; fill: rgba(254, 226, 226, .7); }
+    .cursor { transform: translate(256px, 73px); }
+  }
+</style>

@@ -8,6 +8,7 @@
 // on the lexicon's nouns per level (woerter-<level>.json, loaded by main.js). enrich() adds each item's
 // lexicon id and recording.
 import Layout from "../../layouts/Layout.astro";
+import SpielMelden from "@icanspeak/games/SpielMelden.astro";
 import SiteNav from "../../components/SiteNav.astro";
 import "../../styles/artikel-sprint.css";
 import rawWords from "../../data/artikel-sprint/words.json";
@@ -300,6 +301,7 @@ const counts = Object.fromEntries(levels.map((l) => [l, {
       <p data-i18n-html="sprint.about.p1">Bruno Kart verbindet ein Kartrennen mit Grammatik: Alle paar Sekunden steht ein Wort über der Strecke, und die drei Spuren tragen die Antworten. Du übst die Artikel <b>der, die, das</b>, die <b>Pluralformen</b> oder <b>Verbformen</b> – auf A1, A2 oder B1. Was du falsch hattest, steht am Ende unter „Üben“.</p>
       <p data-i18n-html="sprint.about.p2">Lieber in Ruhe? Der <a href="/articles">der/die/das-Trainer</a> fragt dieselben Artikel ohne Zeitdruck.</p>
     </section>
+    <SpielMelden game="artikel-sprint" />
   </main>
 
   <script type="application/json" id="asp-data" set:html={JSON.stringify(words)}></script>

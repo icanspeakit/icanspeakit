@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
+import icanspeakCourse from '@icanspeak/core/integration';
 import postcssRTLCSS from 'postcss-rtlcss';
 import {
   legacyRedirects, ROUTE_RENAMES, germanPath, topicSlug, refSlug, sheetKeys, sheetPath, tandemPath,
@@ -165,7 +166,8 @@ export default defineConfig({
 
   // React is available for islands; the site itself is vanilla .astro plus the JS modules in
   // src/lib/ — the zero-JS default on content pages is deliberate.
-  integrations: [react(), baseLanguage(), entryPages(), sitemap(), llmsTxt()],
+  // icanspeakCourse: the shared engine (packages/core): virtual:icanspeak/course = src/course/config.js.
+  integrations: [icanspeakCourse(), react(),baseLanguage(), entryPages(), sitemap(), llmsTxt()],
 
   // /dashboard and /fortschritt were two pages answering the same question under two
   // names. They are now one page at /fortschritt; this keeps old links, bookmarks and

@@ -1,0 +1,32 @@
+---
+// /enseignants/jeux/domino-en-ligne — Domino with the class in breakout rooms, the teacher's view (port of
+// deutschacademy /lehrkraefte/spiele/domino?klasse). Built once in @icanspeak/games (breakout/);
+// the words and the article rules are the printable game's (/enseignants/jeux/domino). Phones open
+// /jeux/domino. Needs Supabase Realtime; with the offline stand-in the page says so.
+// A prototype since 2026-12-01: noindex, not linked from the menu or the teachers' hub yet.
+import Layout from "../../../layouts/Layout.astro";
+import SiteNav from "../../../components/SiteNav.astro";
+import Breakout from "@icanspeak/games/breakout/Breakout.astro";
+import data from "../../../data/breakout.json";
+import { withBase } from "../../../lib/paths.js";
+import { SECTION_PATHS } from "../../../lib/routes.js";
+
+const handy = withBase(`${SECTION_PATHS.games}/domino`);
+const zurueck = withBase(`${SECTION_PATHS.teachers}${SECTION_PATHS.games}/domino`);
+---
+<Layout
+  title="Domino in breakout rooms – for teachers – icanspeak French"
+  description="Domino in breakout rooms: every phone holds tiles, the group builds a French chain together in the video call."
+  noindex
+>
+  <SiteNav active="lehrkraefte" />
+  <Breakout spiel="domino" handy={handy} zurueck={zurueck} beispiel={data.ownWords} />
+</Layout>
+
+<script>
+  import QRCode from "qrcode";
+  import { mountBreakout } from "@icanspeak/games/breakout/mount.js";
+  const root = document.getElementById("bo-root");
+  const qr = (text: string) => QRCode.toString(text, { type: "svg", margin: 1, errorCorrectionLevel: "M" });
+  if (root) mountBreakout(root, { qr });
+</script>

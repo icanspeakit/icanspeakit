@@ -1,0 +1,29 @@
+---
+// A phone in a breakout-room game (port of deutschacademy /spiele/erklaeren and /spiele/domino),
+// shared by the five courses: the teacher's QR code leads here (?pin=…[&room=n]). No account, no
+// server storage. Logic: handy.js + erklaerenSpiel.js / dominoSpiel.js. Each course page wraps
+// this in its Layout and passes `spiel` and, for Domino, `sag` (the course-language sentence
+// "I have {l}. Who has {r}?" from src/data/breakout.json).
+import "../zeichnenRaten/zeichnen-raten.css";
+import "./breakout.css";
+
+interface Props {
+  spiel: "erklaeren" | "domino";
+  sag?: string;
+}
+const { spiel, sag = "" } = Astro.props;
+---
+<main class="zrp" id="bo-root" data-spiel={spiel} data-sag={sag}>
+  <noscript><p data-i18n="zr.noscript">This game needs JavaScript.</p></noscript>
+</main>
+<script>
+  import { mountHandy } from "./handy.js";
+  import { erklaerenSpiel } from "./erklaerenSpiel.js";
+  import { dominoSpiel } from "./dominoSpiel.js";
+  const root = document.getElementById("bo-root");
+  if (root) {
+    const q = new URLSearchParams(location.search);
+    const spiel = root.dataset.spiel === "domino" ? dominoSpiel(root.dataset.sag ? { sag: root.dataset.sag } : {}) : erklaerenSpiel();
+    mountHandy(root, spiel, q.get("pin"), q.get("room"));
+  }
+</script>

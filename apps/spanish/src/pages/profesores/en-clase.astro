@@ -1,0 +1,67 @@
+---
+// /profesores/en-clase — hub sub-page of the teacher section: the tools used live with the group
+// (port of deutschacademy 8c007011, 0f7afc93). The page itself is shared by all courses:
+// packages/classroom/src/components/LkHubSeite.astro; this file keeps the course's slugs.
+import LkHubSeite from "@icanspeak/classroom/components/LkHubSeite.astro";
+import type { TeacherCardData } from "@icanspeak/classroom/components/TeacherCard.astro";
+
+const cards: TeacherCardData[] = [
+  // Live practice leads (port of deutschacademy 294d9c40): level and topic picked right here.
+  {
+    id: "live-ueben", icon: "target", title: "Live practice", titleKey: "lkh.lu.title",
+    text: "You choose a grammar topic and the class does its exercises on their phones. You see live who has which task right, and afterwards you go through the most common mistakes on the board.", textKey: "lkh.lu.text",
+    live: true, links: [],
+  },
+  // The writing board (port of deutschacademy 9375227d … ffac0427): everyone writes on their phone,
+  // the texts show live on one board and get corrected there.
+  {
+    id: "schreibtafel", icon: "pencil", title: "Writing board", titleKey: "lkh.st.title",
+    text: "You set a writing task and everyone writes on their phone. You see each text live on one board, mark mistakes and give the correction back, or put a text on the projector and correct it together.", textKey: "lkh.st.text",
+    links: [{ href: "/profesores/pizarra-de-escritura", label: "Open the writing board", key: "lkh.st.open", primary: true }],
+  },
+  // The picture box and the group poster (port of deutschacademy 03ee0271, 721faeea, da422281).
+  {
+    id: "bilderkiste", icon: "camera", title: "Picture box", titleKey: "lkh.bk.title",
+    text: "Paste pictures with Ctrl+V (a book page, a screenshot, a photo of the board) and show one of them to the class on their phones with one click. The pictures stay in your browser. No account, nothing is stored on a server.", textKey: "lkh.bk.text",
+    links: [{ href: "/profesores/caja-de-imagenes", label: "Open the picture box", key: "lkh.bk.open", primary: true }],
+  },
+  {
+    id: "plakat", icon: "pencil", title: "Group poster", titleKey: "lkh.pk.title",
+    text: "For \"Make a poster and present it\": each group scans its own QR code and designs a poster together on their phones, with pen, text and sticky notes. You see every poster live, put the pens down for the presentation and show one poster large. No account, nothing on a server.", textKey: "lkh.pk.text",
+    links: [{ href: "/profesores/cartel-en-grupo", label: "Open the group poster", key: "lkh.pk.open", primary: true }],
+  },
+  {
+    id: "quiz", icon: "sparkle", title: "Live quiz", titleKey: "lk.quiz.title",
+    text: "A quiz for the whole group: you show the QR code, everyone plays on their phone.", textKey: "lk.quiz.text",
+    film: { sim: "quiz", caption: "How a live quiz runs", captionKey: "lkh.film.quiz" },
+    links: [
+      { href: "/profesores/cuestionario", label: "Start quiz", key: "lk.quiz.start", primary: true },
+      { href: "/profesores/cuestionario/crear", label: "Create your own quiz", key: "lk.quiz.build" },
+    ],
+  },
+  {
+    id: "unterricht", icon: "pencil", title: "Teach a lesson on the projector", titleKey: "lkh.lesson.title",
+    text: "Show a lesson from the lesson plan step by step: stages, material, clock and progress per group. You start it in the lesson plan generator.", textKey: "lkh.lesson.text",
+    film: { sim: "plan", caption: "How a lesson takes shape", captionKey: "lkh.film.plan" },
+    links: [{ href: "/profesores/horario", label: "Go to the lesson plan", key: "lkh.lesson.open", primary: true }],
+  },
+  {
+    id: "tests", icon: "target", title: "Placement test for your class", titleKey: "lk.kt.title",
+    text: "The class takes the test on their phones via QR code.", textKey: "lk.kt.text",
+    links: [{ href: "/profesores/pruebas", label: "Create a test", key: "lk.kt.open", primary: true }],
+  },
+  {
+    id: "spiele", icon: "grid", title: "Printable games", titleKey: "lk.sp.title",
+    text: "Bingo, dominoes and explain-the-word cards, from the vocabulary of a word set.", textKey: "lk.sp.text",
+    film: { sim: "sheet", caption: "How worksheets and games get printed", captionKey: "lkh.film.sheet" },
+    links: [{ href: "/profesores/juegos", label: "Open games", key: "lk.sp.open", primary: true }],
+  },
+];
+---
+<LkHubSeite
+  title="In class – For teachers – icanspeak Spanish"
+  description="A live quiz with a QR code, a planned lesson step by step on the projector, placement tests and printable games: the tools for the group in the Spanish class."
+  heading="In class" headingKey="lkh.inclass.title"
+  lead="Everything you do live with the group: a quiz on the projector, a planned lesson step by step, tests and games." leadKey="lkh.inclass.lead"
+  cards={cards}
+/>

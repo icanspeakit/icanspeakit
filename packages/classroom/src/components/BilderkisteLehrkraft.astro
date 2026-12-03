@@ -1,0 +1,35 @@
+---
+// The picture box, the teacher's page (port of deutschacademy src/pages/lehrkraefte/bilderkiste.astro,
+// 03ee0271, 721faeea, da422281): the teacher pastes (Ctrl+V), drops or picks pictures and shows one
+// to the class at a time; phones show it live. The pictures stay in the teacher's browser, a
+// Realtime channel carries the shown one, nothing is stored on a server. Engine:
+// ../bilderkiste/lehrkraft.js; paths: the app's src/course/bilderkiste.js. The app's page (at its
+// paths.teacher) only renders this component.
+import Layout from "virtual:icanspeak/app/layouts/Layout.astro";
+import SiteNav from "virtual:icanspeak/app/components/SiteNav.astro";
+import classroom from "virtual:icanspeak/app/course/classroom.js";
+import LkPfad from "./LkPfad.astro";
+import "virtual:icanspeak/app/styles/live-quiz.css";
+import "../styles/bilderkiste.css";
+---
+<Layout
+  title={`Picture box – For teachers – ${classroom.siteTitle}`}
+  description="Paste pictures from the clipboard and show them to the class live on their phones."
+  noindex
+>
+  <SiteNav active="lehrkraefte" />
+  <main class="lq" id="bk-root">
+    <LkPfad gruppe="unterricht" titel="Picture box" titelKey="lkh.bk.title" />
+    <header class="lq-head">
+      <p class="lq-eyebrow"><span data-i18n="lk.eyebrow">For teachers</span> · <span data-i18n="lkh.bk.title">Picture box</span></p>
+      <h1 class="lq-title" data-i18n="lkh.bk.title">Picture box</h1>
+      <p class="lq-lead" data-i18n="lkh.bk.lead">A big white canvas for your pictures: a book page, a screenshot, a photo of the board. Paste with Ctrl+V, with a button or by dragging. Move pictures, make them bigger at the corner, zoom with the mouse wheel. If you like, the class sees one picture live on their phones ("Share with phones"). No account. The pictures stay in this browser and are not stored on any server.</p>
+    </header>
+    <div id="bk-mount" lang="en"></div>
+  </main>
+</Layout>
+
+<script>
+  import { mountBilderkiste } from "../bilderkiste/lehrkraft.js";
+  mountBilderkiste(document.getElementById("bk-mount")!);
+</script>

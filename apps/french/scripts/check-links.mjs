@@ -94,6 +94,8 @@ const KNOWN = new Map([
   ["/test", "a class test needs a backend: no page until there is one (src/lib/klassentest)"],
   ["/jeu/hochstapler", "class mode of the impostor game needs live rooms: no page in this build"],
   ["/intern/meldungen", "demo dock only, not in a visitor's page"],
+  ["/teachers/quiz", "not a link: legacy.navQuizPaths in src/course/liveQuiz.js (paths where the drawer's quiz button hides)"],
+  ["/game", "not a link: legacy.navQuizPaths in src/course/liveQuiz.js (paths where the drawer's quiz button hides)"],
 ]);
 const isKnown = (raw) => {
   const p = raw.replace(/\/+$/, "");

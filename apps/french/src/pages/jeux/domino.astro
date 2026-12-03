@@ -1,0 +1,18 @@
+---
+// /jeux/domino?pin=…[&room=n] — Domino in breakout rooms, the phone's side (port of
+// deutschacademy /spiele/domino): the teacher's QR code (/enseignants/jeux/domino-en-ligne) leads here.
+// Built once in @icanspeak/games (breakout/). A prototype since 2026-12-01: noindex, not in the
+// menu or the games hub yet.
+import Layout from "../../layouts/Layout.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import BreakoutHandy from "@icanspeak/games/breakout/BreakoutHandy.astro";
+import data from "../../data/breakout.json";
+---
+<Layout
+  title="Domino – icanspeak French"
+  description="Build a French domino chain in small groups, with your phone."
+  noindex
+>
+  <SiteNav active="ueben" />
+  <BreakoutHandy spiel="domino" sag={data.dominoSay} />
+</Layout>

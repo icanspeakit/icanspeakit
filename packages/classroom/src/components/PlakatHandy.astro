@@ -1,0 +1,27 @@
+---
+// The group poster, the phone's page (port of deutschacademy src/pages/plakat.astro): the group's
+// QR code leads here (paths.phone?raum=<PIN>&g=<n>); the live PIN page leads here without g (the
+// phone picks its group). No account, nothing stored on a server. Engine: ../plakat/handy.js (UI
+// strings pk.* in the app's public/i18n/*.json). The app's page (at its paths.phone) only renders this.
+import Layout from "virtual:icanspeak/app/layouts/Layout.astro";
+import SiteNav from "virtual:icanspeak/app/components/SiteNav.astro";
+import classroom from "virtual:icanspeak/app/course/classroom.js";
+import "virtual:icanspeak/app/styles/live-quiz.css";
+import "../styles/plakat.css";
+---
+<Layout
+  title={`Group poster – ${classroom.siteTitle}`}
+  description="Make a poster together with your group on your phones."
+  noindex
+>
+  <SiteNav />
+  <main class="lq" id="pk-handy">
+    <noscript>JavaScript is needed.</noscript>
+  </main>
+</Layout>
+
+<script>
+  import { mountHandy } from "../plakat/handy.js";
+  const q = new URLSearchParams(location.search);
+  mountHandy(document.getElementById("pk-handy")!, q.get("raum"), q.get("g"));
+</script>

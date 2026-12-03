@@ -8,12 +8,13 @@
 // meet an account wall, and students join the quiz with a PIN and a nickname. Klassen is
 // the one exception and says so on its card.
 import TeacherNudge from "../../components/TeacherNudge.astro";
-import LkWegweiser from "../../components/LkWegweiser.astro";
+import LkWegweiser from "@icanspeak/classroom/components/LkWegweiser.astro";
 import Layout from "../../layouts/Layout.astro";
-import HubBild from "../../components/HubBild.astro";
 import SiteNav from "../../components/SiteNav.astro";
-import Icon from "../../components/Icon.astro";
 import SectionMascot from "../../components/mascots/SectionMascot.astro";
+import HubFilm from "@icanspeak/classroom/components/HubFilm.astro";
+import StundenplanSim from "@icanspeak/classroom/components/sims/StundenplanSim.astro";
+import TeacherHubGroups, { type TeacherGroup } from "@icanspeak/classroom/components/TeacherHubGroups.astro";
 import "../../styles/practice.css";
 
 const sections = [
@@ -104,6 +105,23 @@ const sections = [
     links: [{ href: "/knowledge", label: "Zur Wissensdatenbank", key: "lk.wi.open", primary: true }],
   },
 ];
+// The cards, grouped by kind of task, each group leading on to its hub sub-page
+// (port of deutschacademy 4d601583, e6c02a58; cards and styles in @icanspeak/classroom).
+const card = (id: string) => sections.find((s) => s.id === id)!;
+const groups: TeacherGroup[] = [
+  {
+    title: "In class", titleKey: "lkh.g1.title", lead: "For the lesson itself: on the projector and on paper, no account.", leadKey: "lkh.g1.lead",
+    cards: ["quiz", "arbeitsblaetter", "spiele"].map(card),
+    more: { href: "/teachers/in-class", label: "All in-class tools →", key: "lkh.inclass.more" },
+  },
+  {
+    title: "Your class", titleKey: "lkh.g2.title", lead: "Test, ask, see progress. With a free account.", leadKey: "lkh.g2.lead",
+    cards: ["tests", "umfragen", "klassen", "karten"].map(card),
+    more: { href: "/teachers/course-and-classes", label: "Course and classes →", key: "lkh.course.more" },
+  },
+  { title: "More", titleKey: "lkh.g3.title", lead: "Look things up and hand them out.", leadKey: "lkh.g3.lead", cards: ["wissen"].map(card),
+    more: { href: "/teachers/material", label: "All materials →", key: "lkm.more" } },
+];
 ---
 <Layout
   title="For teachers – icanspeak English"
@@ -112,31 +130,21 @@ const sections = [
   <SiteNav active="lehrkraefte" />
 
   <main class="lk">
-    <HubBild id="lehrkraefte" />
-    <header class="lk-head">
+    {/* A film instead of the stock photo (port of deutschacademy 279c92a8). */}
+    <header class="lk-head lk-head--film">
+      <div>
       {/* Bruno looks after the teacher area (BRUNO-LEHRKRAEFTE-STICKER-TIERED-PROMPT.md). */}
       <SectionMascot name="bruno" extra="klemmbrett" say="Great that you teach!" sayKey="lk.bruno.say" class="lk-bruno" />
       <p class="lk-eyebrow" data-i18n="lk.eyebrow">Für Lehrkräfte</p>
       <h1 data-i18n="lk.title">Material für den Unterricht</h1>
       <p class="lk-lead" data-i18n="lk.lead">Für Gruppenstunden, Vertretung und Hausaufgaben: alles kostenlos, ohne Konto, und aus demselben Wortschatz und derselben Grammatik wie die Übungen hier.</p>
+      </div>
+      <HubFilm caption="How a lesson takes shape" captionKey="lkh.film.plan"><StundenplanSim /></HubFilm>
     </header>
     <LkWegweiser />
     <TeacherNudge />
 
-    <div class="lk-grid">
-      {sections.map((s) => (
-        <section class:list={["lk-card", `lk-card--${s.id}`]} aria-labelledby={`lk-${s.id}`}>
-          <span class="lk-ic" aria-hidden="true"><Icon name={s.icon} size={22} /></span>
-          <h2 id={`lk-${s.id}`} data-i18n={s.titleKey}>{s.title}</h2>
-          <p data-i18n={s.textKey}>{s.text}</p>
-          <div class="lk-links">
-            {s.links.map((l) => (
-              <a class:list={["lk-btn", l.primary && "lk-btn--primary"]} href={l.href} data-i18n={l.key}>{l.label}</a>
-            ))}
-          </div>
-        </section>
-      ))}
-    </div>
+    <TeacherHubGroups groups={groups} />
 
     <p class="lk-merch"><a href="/merch#klassensatz" data-i18n="lk.merch">Mugs or T-shirts with tongue twisters for your class? Ask for a class set →</a></p>
     <p class="lk-merch lk-merch--next"><a href="/merch?kind=crew" data-i18n="lk.sticker">Sticker für deine Klasse →</a></p>
@@ -158,35 +166,8 @@ const sections = [
     .lk-head h1 { margin: 0 0 8px; font-family: var(--font-display); font-size: var(--text-2xl); line-height: 1.15; color: var(--ink); }
     .lk-lead { margin: 0; max-width: 62ch; color: var(--muted); font-size: var(--text-sm); line-height: 1.55; }
 
-    .lk-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
-    .lk-card {
-      display: flex; flex-direction: column; gap: 8px;
-      padding: 18px 16px;
-      background: var(--surface-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-    }
-    .lk-card--quiz { border-color: color-mix(in srgb, var(--brand-blue) 45%, var(--border)); background: linear-gradient(180deg, var(--blue-50), var(--surface-card) 70%); }
-    .lk-ic {
-      display: grid; place-items: center;
-      width: 42px; height: 42px; border-radius: 12px;
-      background: var(--gradient-brand); color: #fff;
-    }
-    .lk-card h2 { margin: 4px 0 0; font-size: var(--text-lg); color: var(--ink); }
-    .lk-card p { margin: 0; color: var(--muted); font-size: var(--text-sm); line-height: 1.55; }
-    .lk-links { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 8px; }
-    .lk-btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      min-height: 44px; padding: 0 16px;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-strong);
-      color: var(--ink); font-weight: var(--fw-semibold); font-size: var(--text-sm);
-      text-decoration: none;
-    }
-    .lk-btn:hover { background: var(--surface); }
-    .lk-btn--primary { border-color: transparent; background: var(--gradient-brand); color: #fff; }
-    .lk-btn--primary:hover { background: var(--gradient-brand); filter: brightness(1.05); }
-    .lk-btn:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+    .lk-head--film { display: grid; gap: var(--space-4); }
+    .lk-head--film > :global(.hf) { max-width: 440px; }
     .lk-note { margin: var(--space-6) 4px 0; font-size: 12px; color: var(--muted); }
     .lk-merch { margin: var(--space-5) 4px 0; font-size: var(--text-sm); }
     .lk-merch--next { margin-top: 4px; }
@@ -195,8 +176,7 @@ const sections = [
     @media (min-width: 720px) {
       .lk { padding-top: var(--space-8); }
       .lk-head h1 { font-size: var(--text-3xl); }
-      .lk-grid { grid-template-columns: 1fr 1fr; gap: 18px; }
-      .lk-card { padding: 22px; }
+      .lk-head--film { grid-template-columns: 1fr minmax(300px, 400px); align-items: center; gap: var(--space-6); margin-bottom: var(--space-6); }
     }
   </style>
 </Layout>

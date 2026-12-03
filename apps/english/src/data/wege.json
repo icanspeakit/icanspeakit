@@ -1,0 +1,264 @@
+{
+  "_comment": "Directions game (/games/directions): the English words on the shared plans (packages/games/src/wege/maps.js). Format: packages/games/src/wege/texts.js. One sentence per step of each route; f = two wrong sentences for 'Describe the way'; goal = the sentence that names the place; without = the same without the name, for 'Where am I?'. Walking direction at the start is up (north). The build checks this file against the plans.",
+  "prompt": {
+    "finden": "You are {at}. You want to go {to}.",
+    "beschreiben": "Describe the way {from} {to}.",
+    "wo": "You are {at} and you want to go {to}. A friend explains the way, but gets it wrong:"
+  },
+  "mascot": "How do I get to the station?",
+  "levels": {
+    "A1": {
+      "title": "In town",
+      "places": {
+        "bahnhof": { "label": "Station", "the": "the station", "to": "to the station", "at": "at the station", "from": "from the station" },
+        "cafe": { "label": "Café", "the": "the café", "to": "to the café" },
+        "schule": { "label": "School", "the": "the school", "to": "to the school" },
+        "supermarkt": { "label": "Supermarket", "the": "the supermarket", "to": "to the supermarket" },
+        "kino": { "label": "Cinema", "the": "the cinema", "to": "to the cinema" },
+        "baeckerei": { "label": "Bakery", "the": "the bakery", "to": "to the bakery" },
+        "post": { "label": "Post office", "the": "the post office", "to": "to the post office" },
+        "bank": { "label": "Bank", "the": "the bank", "to": "to the bank" },
+        "apotheke": { "label": "Chemist's", "the": "the chemist's", "to": "to the chemist's" },
+        "park": { "label": "Park", "the": "the park", "to": "to the park" },
+        "krankenhaus": { "label": "Hospital", "the": "the hospital", "to": "to the hospital" }
+      },
+      "routes": {
+        "bank": {
+          "steps": [{ "t": "Go straight on.", "f": ["Turn right.", "Go back."] }],
+          "goal": { "t": "The bank is on the left.", "f": ["The bank is on the right.", "The bank is straight ahead."] },
+          "without": "It's on the left."
+        },
+        "schule": {
+          "steps": [{ "t": "Go straight on, over the crossroads.", "f": ["Turn left at the crossroads.", "Turn right at the crossroads."] }],
+          "goal": { "t": "The school is on the right.", "f": ["The school is on the left.", "The school is straight ahead."] },
+          "without": "It's on the right."
+        },
+        "supermarkt": {
+          "steps": [
+            { "t": "Go straight on to the crossroads.", "f": ["Turn left.", "Go back to the station."] },
+            { "t": "Then turn left.", "f": ["Then turn right.", "Then go straight on."] }
+          ],
+          "goal": { "t": "The supermarket is on the right.", "f": ["The supermarket is on the left.", "The supermarket is straight ahead."] },
+          "without": "It's on the right."
+        },
+        "post": {
+          "steps": [
+            { "t": "Go straight on to the crossroads.", "f": ["Turn right.", "Go back to the station."] },
+            { "t": "Then turn right.", "f": ["Then turn left.", "Then go straight on."] }
+          ],
+          "goal": { "t": "The post office is on the right.", "f": ["The post office is on the left.", "The post office is straight ahead."] },
+          "without": "It's on the right."
+        },
+        "kino": {
+          "steps": [
+            { "t": "Go straight on to the crossroads.", "f": ["Turn left.", "Go back to the station."] },
+            { "t": "Then turn right.", "f": ["Then turn left.", "Then go straight on."] }
+          ],
+          "goal": { "t": "The cinema is on the left.", "f": ["The cinema is on the right.", "The cinema is straight ahead."] },
+          "without": "It's on the left."
+        },
+        "krankenhaus": {
+          "steps": [
+            { "t": "Go straight on to the crossroads.", "f": ["Turn left.", "Go back to the station."] },
+            { "t": "Turn right and go to the next crossroads.", "f": ["Turn left and go to the next crossroads.", "Go straight on to the school."] },
+            { "t": "Then turn right.", "f": ["Then turn left.", "Then go straight on."] }
+          ],
+          "goal": { "t": "The hospital is on the left.", "f": ["The hospital is on the right.", "The hospital is straight ahead."] },
+          "without": "It's on the left."
+        },
+        "park": {
+          "steps": [
+            { "t": "Go straight on to the crossroads.", "f": ["Turn left.", "Go back to the station."] },
+            { "t": "Turn right and go to the next crossroads.", "f": ["Turn left and go to the next crossroads.", "Go straight on to the school."] },
+            { "t": "Then turn left.", "f": ["Then turn right.", "Then go back."] }
+          ],
+          "goal": { "t": "The park is on the right.", "f": ["The park is on the left.", "The park is straight ahead."] },
+          "without": "It's on the right."
+        },
+        "baeckerei": {
+          "steps": [
+            { "t": "Go straight on to the crossroads.", "f": ["Turn right.", "Go back to the station."] },
+            { "t": "Then turn left.", "f": ["Then turn right.", "Then go straight on."] }
+          ],
+          "goal": { "t": "The bakery is on the left.", "f": ["The bakery is on the right.", "The bakery is straight ahead."] },
+          "without": "It's on the left."
+        }
+      },
+      "redemittel": [
+        "Excuse me, where is the post office?",
+        "How do I get to the station / to the bank?",
+        "Go straight on.",
+        "Turn left / turn right.",
+        "at the crossroads · to the crossroads",
+        "The bank is on the left / on the right."
+      ]
+    },
+    "A2": {
+      "title": "In the town centre",
+      "places": {
+        "bus": { "label": "Bus stop", "the": "the bus stop", "to": "to the bus stop", "at": "at the bus stop", "from": "from the bus stop" },
+        "apotheke": { "label": "Chemist's", "the": "the chemist's", "to": "to the chemist's" },
+        "baeckerei": { "label": "Bakery", "the": "the bakery", "to": "to the bakery" },
+        "schule": { "label": "School", "the": "the school", "to": "to the school" },
+        "post": { "label": "Post office", "the": "the post office", "to": "to the post office" },
+        "cafe": { "label": "Café", "the": "the café", "to": "to the café" },
+        "bank": { "label": "Bank", "the": "the bank", "to": "to the bank" },
+        "park": { "label": "Park", "the": "the park", "to": "to the park" },
+        "kirche": { "label": "Church", "the": "the church", "to": "to the church" },
+        "restaurant": { "label": "Restaurant", "the": "the restaurant", "to": "to the restaurant" },
+        "museum": { "label": "Museum", "the": "the museum", "to": "to the museum" },
+        "rathaus": { "label": "Town hall", "the": "the town hall", "to": "to the town hall" },
+        "hotel": { "label": "Hotel", "the": "the hotel", "to": "to the hotel" }
+      },
+      "routes": {
+        "post": {
+          "steps": [
+            { "t": "Go straight on to the traffic lights.", "f": ["Go straight on over the bridge.", "Turn left and go to the school."] },
+            { "t": "Turn right at the traffic lights.", "f": ["Turn left at the traffic lights.", "Go straight on at the traffic lights."] }
+          ],
+          "goal": { "t": "The post office is on the right, opposite the bank.", "f": ["The post office is on the left, next to the bank.", "The post office is on the right, next to the café."] },
+          "without": "It's on the right, opposite the bank."
+        },
+        "cafe": {
+          "steps": [
+            { "t": "Go straight on to the traffic lights.", "f": ["Go straight on over the bridge.", "Turn right and go to the post office."] },
+            { "t": "Turn left at the traffic lights.", "f": ["Turn right at the traffic lights.", "Go straight on at the traffic lights."] }
+          ],
+          "goal": { "t": "The café is on the right, opposite the school.", "f": ["The café is on the left, next to the chemist's.", "The café is on the right, next to the church."] },
+          "without": "It's on the right, opposite the school."
+        },
+        "kirche": {
+          "steps": [{ "t": "Take the second street on the right.", "f": ["Take the first street on the right.", "Take the second street on the left."] }],
+          "goal": { "t": "The church is on the right, right by the river.", "f": ["The church is on the left, next to the hotel.", "The church is on the right, next to the town hall."] },
+          "without": "It's on the right, right by the river."
+        },
+        "rathaus": {
+          "steps": [
+            { "t": "Keep going straight on, past the traffic lights and over the bridge.", "f": ["Turn left at the traffic lights.", "Go to the traffic lights and then turn right."] },
+            { "t": "At the crossroads, go straight on a little further.", "f": ["Turn right at the crossroads.", "Turn left at the crossroads."] }
+          ],
+          "goal": { "t": "The town hall is on the right, opposite the museum.", "f": ["The town hall is on the left, next to the restaurant.", "The town hall is on the right, next to the church."] },
+          "without": "It's on the right, opposite the museum."
+        },
+        "restaurant": {
+          "steps": [
+            { "t": "Take the second street on the left.", "f": ["Take the first street on the left.", "Take the second street on the right."] },
+            { "t": "Go past the park to the end of the street.", "f": ["Go back to the bridge.", "Turn right at the park."] }
+          ],
+          "goal": { "t": "The restaurant is on the right, on the corner.", "f": ["The restaurant is on the left, by the river.", "The restaurant is on the right, next to the town hall."] },
+          "without": "It's on the right, on the corner."
+        },
+        "hotel": {
+          "steps": [
+            { "t": "Take the second street on the right.", "f": ["Take the first street on the right.", "Take the second street on the left."] },
+            { "t": "Go past the church to the end of the street.", "f": ["Go back over the bridge.", "Turn left at the church."] }
+          ],
+          "goal": { "t": "The hotel is on the left, on the corner.", "f": ["The hotel is on the right, by the river.", "The hotel is on the left, next to the museum."] },
+          "without": "It's on the left, on the corner."
+        },
+        "baeckerei": {
+          "steps": [{ "t": "Go straight on for a few metres.", "f": ["Go to the traffic lights and then turn left.", "Go over the bridge."] }],
+          "goal": { "t": "The bakery is on the right, opposite the chemist's.", "f": ["The bakery is on the left, next to the school.", "The bakery is on the right, next to the post office."] },
+          "without": "It's on the right, opposite the chemist's."
+        }
+      },
+      "redemittel": [
+        "Excuse me, how do I get to the town hall?",
+        "Take the first / second street on the right.",
+        "Turn left at the traffic lights.",
+        "Go over the bridge.",
+        "Go to the end of the street.",
+        "next to the bank · opposite the museum · on the corner"
+      ]
+    },
+    "B1": {
+      "title": "In the hotel",
+      "floors": ["Ground floor", "Basement"],
+      "stairs": ["↓ Basement", "↑ Ground floor"],
+      "labels": ["Lobby", "Hallway", "Corridor", "Glass door"],
+      "places": {
+        "rezeption": { "label": "Reception", "the": "reception", "to": "to reception", "at": "at reception", "from": "from reception" },
+        "treppenhaus": { "label": "Stairs", "the": "the stairs", "to": "to the stairs" },
+        "konferenz2": { "label": "Meeting room 2", "the": "meeting room 2", "to": "to meeting room 2" },
+        "fruehstueck": { "label": "Breakfast room", "the": "the breakfast room", "to": "to the breakfast room" },
+        "konferenz1": { "label": "Meeting room 1", "the": "meeting room 1", "to": "to meeting room 1" },
+        "hotelbar": { "label": "Hotel bar", "the": "the hotel bar", "to": "to the hotel bar" },
+        "restaurant": { "label": "Restaurant", "the": "the restaurant", "to": "to the restaurant" },
+        "fitness": { "label": "Gym", "the": "the gym", "to": "to the gym" },
+        "spiele": { "label": "Games room", "the": "the games room", "to": "to the games room" },
+        "sauna": { "label": "Sauna", "the": "the sauna", "to": "to the sauna" },
+        "umkleide": { "label": "Changing room", "the": "the changing room", "to": "to the changing room" },
+        "schwimmbad": { "label": "Pool", "the": "the swimming pool", "to": "to the swimming pool" }
+      },
+      "routes": {
+        "konferenz1": {
+          "steps": [
+            { "t": "Go straight on through the lobby.", "f": ["Go down the stairs to the basement.", "Turn left into the hotel bar."] },
+            { "t": "Go past the restaurant and a little further along the hallway.", "f": ["Go past the restaurant to the end of the hallway.", "Go into the restaurant."] }
+          ],
+          "goal": { "t": "Meeting room 1 is on the right, opposite the breakfast room.", "f": ["Meeting room 1 is on the left, next to the hotel bar.", "Meeting room 1 is on the right, next to the stairs."] },
+          "without": "It's on the right, opposite the breakfast room."
+        },
+        "sauna": {
+          "steps": [
+            { "t": "Go through the lobby and all the way along the hallway.", "f": ["Go through the lobby and then right into the restaurant.", "Only go as far as the breakfast room."] },
+            { "t": "At the end of the hallway, turn left to the stairs.", "f": ["At the end of the hallway, turn right.", "At the end of the hallway, go into meeting room 2."] },
+            { "t": "Go down the stairs to the basement.", "f": ["Go up the stairs to the first floor.", "Stay on the ground floor."] },
+            { "t": "Downstairs, walk a few steps along the corridor.", "f": ["Downstairs, walk all the way along the corridor to the glass door.", "Downstairs, go straight through the glass door."] }
+          ],
+          "goal": { "t": "The sauna is then on the right, opposite the gym.", "f": ["The sauna is then on the left, next to the games room.", "The sauna is then on the right, behind the swimming pool."] },
+          "without": "It's then on the right, opposite the gym."
+        },
+        "schwimmbad": {
+          "steps": [
+            { "t": "Go through the lobby and all the way along the hallway.", "f": ["Go through the lobby and then right into the restaurant.", "Only go as far as the breakfast room."] },
+            { "t": "At the end of the hallway, turn left to the stairs.", "f": ["At the end of the hallway, turn right.", "At the end of the hallway, go into meeting room 2."] },
+            { "t": "Go down the stairs to the basement.", "f": ["Go up the stairs to the first floor.", "Stay on the ground floor."] },
+            { "t": "Downstairs, walk all the way along the corridor, past the sauna and the changing room.", "f": ["Downstairs, go straight in through the first door on the right.", "Downstairs, only go as far as the gym."] },
+            { "t": "At the end of the corridor, go through the glass door.", "f": ["At the end of the corridor, go up the stairs.", "At the end of the corridor, turn left into the games room."] }
+          ],
+          "goal": { "t": "Then you're right at the swimming pool.", "f": ["Then you're right at reception.", "Then you're right in the sauna."] },
+          "without": "Then you're there."
+        },
+        "hotelbar": {
+          "steps": [{ "t": "Go straight on into the lobby.", "f": ["Go straight on to the end of the hallway.", "Go down the stairs."] }],
+          "goal": { "t": "The hotel bar is on the left, opposite the restaurant.", "f": ["The hotel bar is on the right, next to reception.", "The hotel bar is on the left, next to the stairs."] },
+          "without": "It's on the left, opposite the restaurant."
+        },
+        "spiele": {
+          "steps": [
+            { "t": "Go through the lobby and all the way along the hallway.", "f": ["Go through the lobby and then right into the restaurant.", "Only go as far as the breakfast room."] },
+            { "t": "At the end of the hallway, turn left to the stairs.", "f": ["At the end of the hallway, turn right.", "At the end of the hallway, go into meeting room 2."] },
+            { "t": "Go down the stairs to the basement.", "f": ["Go up the stairs to the first floor.", "Stay on the ground floor."] },
+            { "t": "Downstairs, walk along the corridor, past the gym.", "f": ["Downstairs, go straight through the glass door.", "Downstairs, stop at the stairs."] }
+          ],
+          "goal": { "t": "The games room is on the left, just after the gym.", "f": ["The games room is on the right, next to the sauna.", "The games room is on the left, opposite the swimming pool."] },
+          "without": "It's on the left, just after the gym."
+        },
+        "konferenz2": {
+          "steps": [{ "t": "Go through the lobby and all the way along the hallway.", "f": ["Go through the lobby and then right into the restaurant.", "Go down the stairs to the basement."] }],
+          "goal": { "t": "At the end of the hallway, meeting room 2 is on the right.", "f": ["At the end of the hallway, the breakfast room is on the left.", "At the end of the hallway, the sauna is on the right."] },
+          "without": "At the end of the hallway, it's on the right."
+        },
+        "umkleide": {
+          "steps": [
+            { "t": "Go through the lobby and all the way along the hallway.", "f": ["Go through the lobby and then right into the restaurant.", "Only go as far as the breakfast room."] },
+            { "t": "At the end of the hallway, turn left to the stairs.", "f": ["At the end of the hallway, turn right.", "At the end of the hallway, go into meeting room 2."] },
+            { "t": "Go down the stairs to the basement.", "f": ["Go up the stairs to the first floor.", "Stay on the ground floor."] },
+            { "t": "Downstairs, walk along the corridor, past the sauna.", "f": ["Downstairs, go straight in through the first door on the right.", "Downstairs, go all the way to the swimming pool."] }
+          ],
+          "goal": { "t": "The changing room is on the right, opposite the games room.", "f": ["The changing room is on the left, next to the gym.", "The changing room is on the right, behind reception."] },
+          "without": "It's on the right, opposite the games room."
+        }
+      },
+      "redemittel": [
+        "Excuse me, could you tell me how to get to the sauna?",
+        "Go through the lobby / through the glass door.",
+        "Go past the restaurant.",
+        "Go along the hallway to the end.",
+        "Go down the stairs to the basement.",
+        "The sauna is opposite the gym / just after …"
+      ]
+    }
+  }
+}

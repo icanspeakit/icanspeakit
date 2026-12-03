@@ -1,0 +1,59 @@
+---
+// What a teacher sees about a student, and what not. Shown on sections.join before the
+// button (that is the consent) and on the teachers' classes page, where the teacher reads the
+// same list from their side ("You see", "they"; port of deutschacademy f837caca): exactly the
+// list their students agreed to. Keep it in step with what Tiers 2–3 actually show
+// (KLASSEN-TIERED-PROMPT.md): if the dashboard ever shows more, this list changes first.
+interface Props {
+  /** "lehrkraft": the same list from the teacher's side. The teacher keys end in "T". */
+  fuer?: "schueler" | "lehrkraft";
+}
+const { fuer = "schueler" } = Astro.props;
+const forTeacher = fuer === "lehrkraft";
+// [key, student text, teacher text] (English fallbacks; the build renders the UI language).
+const JA: [string, string, string][] = [
+  ["name", "the name you enter here", "the name they enter when they join"],
+  ["what", "which exercises you do, and when", "which exercises they do, and when"],
+  ["score", "how many answers were right", "how many answers were right"],
+  ["time", "how long an exercise took", "how long an exercise took"],
+  ["hints", "Hints as a number: how often text was pasted, the tab was switched or an answer came very fast. Only the count, never the text.", "Hints as a number: how often text was pasted, the tab was switched or an answer came very fast. Only the count, never the text."],
+];
+const NEIN: [string, string, string][] = [
+  ["email", "your email address", "their email address"],
+  ["before", "what you practised before joining", "what they practised before joining"],
+  ["other", "other classes you are in", "other classes they are in"],
+  ["progress", "your streak, your weekly goal and the Easy path", "their streak, their weekly goal and the Easy path"],
+  ["content", "what you write or say", "what they write or say"],
+];
+const T = forTeacher ? "T" : "";
+const txt = (x: [string, string, string]) => (forTeacher ? x[2] : x[1]);
+// Lines that read the same from both sides keep the student key.
+const kT = (x: [string, string, string]) => (forTeacher && x[1] !== x[2] ? "T" : "");
+---
+<section class="lq-card kl-consent" aria-labelledby={`kl-consent-${fuer}`}>
+  <h2 id={`kl-consent-${fuer}`}>
+    {forTeacher
+      ? <span data-i18n="kl.consent.titleT">What you see of your students</span>
+      : <span data-i18n="kl.consent.title">What your teacher sees</span>}
+  </h2>
+  {forTeacher && <p class="kl-consent-lead" data-i18n="kl.consent.leadT">This is exactly the list they read and agree to before they join.</p>}
+  <div class="kl-consent-cols">
+    <div>
+      <h3 class="kl-yes" data-i18n={`kl.consent.sees${T}`}>{forTeacher ? "You see" : "Your teacher sees"}</h3>
+      <ul>
+        {JA.map((x) => <li data-i18n={`kl.consent.yes${kT(x)}.${x[0]}`}>{txt(x)}</li>)}
+      </ul>
+    </div>
+    <div>
+      <h3 class="kl-no" data-i18n={`kl.consent.notSees${T}`}>{forTeacher ? "You don't see" : "Your teacher does not see"}</h3>
+      <ul>
+        {NEIN.map((x) => <li data-i18n={`kl.consent.no${kT(x)}.${x[0]}`}>{txt(x)}</li>)}
+      </ul>
+    </div>
+  </div>
+  <p class="kl-consent-foot" data-i18n={`kl.consent.foot${T}`}>{forTeacher ? "They can leave the class at any time in their account. You then immediately see nothing more of them." : "You can leave the class at any time in your account. Your teacher then immediately sees nothing more of you."}</p>
+</section>
+
+<style>
+  .kl-consent-lead { margin: -4px 0 12px; color: var(--muted); font-size: var(--text-sm); }
+</style>

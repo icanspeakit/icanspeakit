@@ -1,3 +1,5 @@
+import { createApplyLangCss } from "@icanspeak/core/langCss.js";
+
 // The CSS that shows a translation in the interface language and hides the rest
 // (SPRACHEN-NESTED-TIERED-PROMPT.md, Tier 2).
 //
@@ -11,6 +13,9 @@
 // by applyLang() in i18n.js on every switch.
 //
 // German shows the German and needs no rule.
+// These are the English course's own rules, older than the shared ones in
+// @icanspeak/core/langCss.js (no English-base help lines, `lang=` instead of `lang|=`, nothing for
+// "de"); kept so the site behaves as before. Layout.astro inlines this function's source.
 export function langRules(c) {
   if (!c || c === "de" || !/^[a-z]{2,3}$/.test(c)) return "";
   var r = ":root[lang=\"" + c + "\"] ";
@@ -30,14 +35,6 @@ export function langRules(c) {
   );
 }
 
-/** Writes the rules for `code` into <style id="lang-css">, creating it if needed. */
-export function applyLangCss(code) {
-  if (typeof document === "undefined") return;
-  let el = document.getElementById("lang-css");
-  if (!el) {
-    el = document.createElement("style");
-    el.id = "lang-css";
-    document.head.append(el);
-  }
-  el.textContent = langRules(code);
-}
+/** Writes the rules for `code` into <style id="lang-css">, creating it if needed (shared engine,
+ *  @icanspeak/core/langCss.js, with this course's rules). */
+export const applyLangCss = createApplyLangCss(langRules);

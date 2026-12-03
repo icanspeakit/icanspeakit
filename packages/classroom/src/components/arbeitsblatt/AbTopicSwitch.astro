@@ -1,0 +1,53 @@
+---
+// One grammar topic, two ways to practise it: the worksheet (Einzelarbeit) and the
+// Tandembogen (Partnerübung). Both pages open with this switch, so a teacher moves between
+// them in one tap. The pill slides to the tapped side before the page changes (segSwitch.js),
+// and the switch keeps its place across the page change (view-transition-name).
+// Partner and group sheets that name the topic in `grammatikThemen` (partneruebungen/schema.js)
+// join as further options, so the switch leads to all of them (upstream 9aebf28c). With fewer
+// than two options there is nothing to switch to, and nothing is shown.
+import { mascotSvg } from "@icanspeak/ui/mascots.js";
+import { sheetPath, tandemPath, topicKeyFromSlug } from "virtual:icanspeak/app/lib/routes.js";
+import { sheetsForTopic } from "virtual:icanspeak/app/lib/partneruebungen/index.js";
+import classroom from "virtual:icanspeak/app/course/classroom.js";
+import ws from "virtual:icanspeak/app/course/worksheets.js";
+import "@icanspeak/ui/styles/teacher-switch.css";
+
+/** current: "blatt", "tandem" or the id of a partner sheet. slug: the topic's slug or key. */
+interface Props { slug: string; current: string; hasTandem: boolean }
+const { slug, current, hasTandem } = Astro.props;
+const fig = (...names: string[]) => names.map((name) => mascotSvg({ name, expr: "happy", view: "three", size: 30, label: "" })).join("");
+const partner = sheetsForTopic(topicKeyFromSlug(slug));
+const opts = [
+  { k: "blatt", href: sheetPath(slug), t: "ab.switch.single", label: "Einzelarbeit", st: "ab.switch.singleSub", sub: "Arbeitsblatt", fig: fig("hamsti") },
+  { k: "tandem", href: tandemPath(slug), t: "ab.switch.pair", label: "Partnerübung", st: "ab.switch.pairSub", sub: "Tandem", fig: fig("bruno", "regi") },
+  // A partner sheet: its title (before a colon) is the small line, in the course's language.
+  ...partner.map((p: any) => ({ k: p.id, href: `${classroom.paths.partnerSheets}/${p.id}`, t: p.modus === "gruppe" ? "ab.switch.group" : "ab.switch.pair", label: p.modus === "gruppe" ? "Gruppenübung" : "Partnerübung", st: undefined, sub: String(p.titel).split(":")[0], fig: fig("regi", "quaki") })),
+].filter((o) => o.k !== "tandem" || hasTandem);
+---
+{opts.length > 1 && (
+  <nav class="ab-tswitch t-sw t-sw--fill" aria-label="Übungsform" data-i18n-attr="aria-label:ab.switch.label" data-ab-tswitch>
+    {opts.map((o) => (
+      <a href={o.href} class:list={[o.k === current && "is-active"]} aria-current={o.k === current ? "page" : undefined}>
+        <span class="t-sw-ic" data-mascot-part set:html={o.fig} />
+        <span class="t-sw-txt"><b data-i18n={o.t}>{o.label}</b><small data-i18n={o.st} lang={o.st ? undefined : ws.partner.lang}>{o.sub}</small></span>
+      </a>
+    ))}
+  </nav>
+)}
+
+<script>
+  import { enhanceSwitch } from "@icanspeak/ui/segSwitch.js";
+  for (const nav of document.querySelectorAll<HTMLElement>("[data-ab-tswitch]")) {
+    enhanceSwitch(nav, { options: ":scope > a" });
+    // Mark the tapped side at once, so the pill slides there while the next page loads.
+    nav.addEventListener("click", (e) => {
+      const a = (e.target as Element).closest("a");
+      if (!a || a.classList.contains("is-active") || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const was = nav.querySelector(".is-active");
+      was?.classList.remove("is-active");
+      was?.removeAttribute("aria-current");
+      a.classList.add("is-active");
+    });
+  }
+</script>

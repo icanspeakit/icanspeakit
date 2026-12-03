@@ -9,6 +9,8 @@
 import Layout from "../../../layouts/Layout.astro";
 import SiteNav from "../../../components/SiteNav.astro";
 import MascotEmpty from "../../../components/mascots/MascotEmpty.astro";
+import MascotGuide from "../../../components/mascots/MascotGuide.astro";
+import KlassenSim from "@icanspeak/classroom/components/sims/KlassenSim.astro";
 import KlassenConsent from "../../../components/klassen/KlassenConsent.astro";
 import { NIVEAUS } from "../../../lib/klassen.js";
 import "../../../styles/live-quiz.css";
@@ -29,6 +31,15 @@ import "../../../styles/klassen.css";
       <h1 class="lq-title" data-i18n="kl.t.title">Klassen: sehen, wer übt</h1>
       <p class="lq-lead" data-i18n="kl.t.lead">Leg eine Klasse an und gib den Code weiter. Wer mit dem Code beitritt, sieht vorher genau, was du siehst, und stimmt dem zu.</p>
     </header>
+
+    {/* How it works, with the film (port of deutschacademy 088b98db). */}
+    <MascotGuide id="klassen" title="How it works" titleKey="uf.t.guide.title" extra="klemmbrett">
+      <KlassenSim slot="sim" />
+      <li data-i18n="kl.t.guide.1">Give the class a name and choose the level: it gets a code straight away.</li>
+      <li data-i18n="kl.t.guide.2">Show the QR code or pass on the code. Anyone who joins first reads what you see and agrees to it.</li>
+      <li data-i18n="kl.t.guide.3">Tap the class: you see who did which exercises, when, and how many answers were right.</li>
+      <li class="mg-tip" data-i18n="kl.t.guide.4">A new code blocks the old one. Archive the classes you have finished: they stay in the archive.</li>
+    </MascotGuide>
 
     <section class="lq-card" data-gate="loading">
       <p data-i18n="kl.loading">Einen Moment …</p>
@@ -69,9 +80,8 @@ import "../../../styles/klassen.css";
 
       <p class="kl-status" data-status role="status" aria-live="polite"></p>
       <ul class="kl-list" data-list></ul>
-      <MascotEmpty data-empty hidden text="Noch keine Klasse. Leg oben die erste an." textKey="kl.t.empty">
-        <button slot="action" type="button" class="lq-btn lq-btn--primary" data-empty-go data-i18n="kl.t.new.button">Klasse anlegen</button>
-      </MascotEmpty>
+      {/* No button here: "Create class" is right above in "New class" (port of deutschacademy 088b98db). */}
+      <MascotEmpty data-empty hidden text="Noch keine Klasse. Leg oben die erste an." textKey="kl.t.empty" />
 
       <details class="kl-archive" data-archive hidden>
         <summary data-archive-summary></summary>
@@ -86,11 +96,5 @@ import "../../../styles/klassen.css";
     import { mountKlassen } from "../../../lib/klassenLehrkraft.js";
     const root = document.getElementById("kl-root");
     if (root) mountKlassen(root);
-    // The empty state's button: to the name field of „Neue Klasse“ above.
-    document.querySelector("[data-empty-go]")?.addEventListener("click", () => {
-      const name = document.querySelector<HTMLInputElement>("[data-new-name]");
-      name?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-      name?.focus({ preventScroll: true });
-    });
   </script>
 </Layout>
