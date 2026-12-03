@@ -128,6 +128,18 @@ course's part is the new `src/course/exams.js` (keys in `packages/learn/src/exam
 `examLabel` (moved from `exam/names.js`, now a stub), `label`, `registry` texts, `rail`, `practice`,
 `disclaimer`, `plan`; content lang = `brand.pillLang`, mistakes link = `sections.mistakes`. English keeps its
 own older engine, renderHelpers, dtzTrainer and exam CSS; English-only switch `examRailNoBase`.
+`extract-pronunciation` done 2026-12-03 (lane se-games; all five courses built, check-parity and check-engine ok,
+old vs new reviewed per course, satzmelodie lines identical in Node): `ausspracheCheck`, `ausspracheCheckFuerDich`,
+`ausspracheFuerDich`, `aussprachePatterns`, `pronunciation`, `satzmelodie`, the components `AusspracheFuerDich`,
+`AusspracheRegeln` and `styles/{aussprache,satzmelodie}.css` in `@icanspeak/learn` (`pronunciation/{index,browser,
+types}.ts`, `aussprache-check.css`, `aussprache-fuer-dich.css`, `AusspracheSim` were already moved); `satzmelodieData`
+is the Node-safe factory `createSatzmelodieData({ data, satzSlug, marks })` (the app stub keeps the line marks).
+The language logic is the `pronunciation` plugin: each course's `pronunciation/patterns.ts` and `ausspracheTipps.js`
+moved unchanged to `src/course/pronunciationPatterns.ts` / `pronunciationTips.js` (stubs at the old paths), new
+members `drillPatterns`, `detectPatterns`, `sounds`, `tipFor`, `soundLabel`, `alignNorm`, `alignPunct`, `bareWord`.
+Voice = `course.locale`, lang attributes = `brand.pillLang`; the pages are the new `src/course/speaking.js`
+(`checkPage`, `mistakesPage`, `loginPath`; keys in `packages/learn/src/speakingCourse.js`). English-only switch
+`pronunciationLegacy`. `learn` gained the `pitchy` dependency.
 `extract-live-quiz` done 2026-11-29 (lane se-classroom, quick check): `liveQuiz/{host,player,builder,
 chapters,recordView,sound,questions}`, `quiz.js`, `liveQuizNav.js`, `LiveQuizLink.astro` and
 `styles/quiz-record.css` in `@icanspeak/classroom` (stubs at the old paths; `live-quiz.css` and

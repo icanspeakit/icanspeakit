@@ -9,7 +9,8 @@
  *   typography    how tiles are joined into a sentence (spacing before ? ! : ;, ¿ ¡)
  *   audioSlug     the letter map that turns a word into an audio file name
  *   conjugation   persons and verb-form builders of the verb tables and the trainer
- *   pronunciation question words that decide a sentence's melody
+ *   pronunciation question words that decide a sentence's melody; the drill error patterns, the
+ *                 sound tips, word alignment and the article-less word of the pronunciation pages
  *   writing       the writing check's own rules and its LanguageTool language
  *   grammar       grammar-workspace pieces: distance fold, clause swap, article colour
  *   gap           the example-gap matcher (which token of an example sentence is the word)
@@ -84,6 +85,17 @@
  * @property {RegExp} questionWords  a question's first word that makes it a question-word question (voice falls)
  * @property {RegExp | null} questionPrepositions  a first word that may come before the question word (¿De dónde …?)
  * @property {RegExp} wordSplit  how the first words of a sentence are split off
+ *   (extract-pronunciation, read by @icanspeak/learn ausspracheCheck*, ausspracheFuerDich, aussprachePatterns,
+ *   AusspracheRegeln; each course's code moved unchanged:)
+ * @property {(w: string) => string} alignNorm  a word as the scored words are lined up with the sentence
+ * @property {RegExp} alignPunct  punctuation stripped from a shown word (global)
+ * @property {(text: string) => string} bareWord  a lexicon text without its article, to find its recording
+ * @property {Record<string, any>} drillPatterns  drill id → error pattern (src/course/pronunciationPatterns.ts)
+ * @property {(input: any, opts?: any) => any[]} detectPatterns  the findings of one scored take
+ * @property {readonly any[]} sounds  the sound tips ({ id, label, test, tip })
+ * @property {(word: string, focus?: string[]) => ({ sound: string | null, label: string | null, text: string })} tipFor
+ *   the tip for the word the learner scored worst on
+ * @property {(id: string) => string} soundLabel  a focus sound's chip label
  */
 
 /**
@@ -128,7 +140,17 @@ export const DEFAULTS = Object.freeze({
   typography: { joinWords: (words) => words.join(" ").replace(/\s+([.,!?;:])/g, "$1") },
   audioSlug: { letterMap: {}, drillLetters: {}, drillCapital: /^[A-Z]/ },
   conjugation: { persons: [], regularPraes: null, regularPraet: null, regularP2: null, buildAll: null, trainer: null },
-  pronunciation: { questionWords: never, questionPrepositions: null, wordSplit: /\s+/ },
+  pronunciation: {
+    questionWords: never, questionPrepositions: null, wordSplit: /\s+/,
+    alignNorm: (w) => w.toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""),
+    alignPunct: /[.,!?;:¿¡„“"«»…]/g,
+    bareWord: lower,
+    drillPatterns: {},
+    detectPatterns: () => [],
+    sounds: [],
+    tipFor: () => ({ sound: null, label: null, text: "Listen to the word again and repeat it slowly, one syllable at a time. Then say the whole sentence at normal speed." }),
+    soundLabel: (id) => id,
+  },
   writing: {
     languageTool: null,
     ownRules: () => [],
@@ -164,7 +186,10 @@ const SHAPE = {
   typography: { joinWords: "fn" },
   audioSlug: { letterMap: "map", drillLetters: "map", drillCapital: "re" },
   conjugation: { persons: "list", regularPraes: "fn?", regularPraet: "fn?", regularP2: "fn?", buildAll: "fn?", trainer: "obj?" },
-  pronunciation: { questionWords: "re", questionPrepositions: "re?", wordSplit: "re" },
+  pronunciation: {
+    questionWords: "re", questionPrepositions: "re?", wordSplit: "re",
+    alignNorm: "fn", alignPunct: "re", bareWord: "fn", drillPatterns: "obj", detectPatterns: "fn", sounds: "list", tipFor: "fn", soundLabel: "fn",
+  },
   writing: { languageTool: "str?", ownRules: "fn", wordRange: "fn" },
   grammar: { foldForDistance: "fn", subordinators: "set", pronouns: "set", lowerWord: "fn", swapClauses: "fn", articleColour: "fn", articleLang: "str" },
   gap: { matcher: "fn" },
