@@ -1,0 +1,130 @@
+---
+// The dice speaking game's page body (port of deutschacademy /spiele/wuerfelspiel, df63ba22 …
+// 3f95cfb8), shared by the five courses: a board game on one screen for 1–5 people, mascot
+// tokens, roll, hop, and each field's card gives both roles a task plus phrases to tap open.
+// Each course page wraps it in its Layout and passes its topics and number words
+// (src/data/wuerfelspiel.json, learning content in the course language), the mascot drawing
+// function and its SectionMascot in the "mascot" slot. Logic: spiel.js, brett.js, regeln.js.
+// The topics are checked at build time (regeln.js pruefeThemen): a broken course file stops the build.
+import course from "virtual:icanspeak/course";
+import Wuerfel3D from "./Wuerfel3D.astro";
+import { pruefeThemen, MAX_SPIELER } from "./regeln.js";
+import "./wuerfel.css";
+import "./wuerfelspiel.css";
+
+interface Field { id: string; emoji: string; title: string; a: string; b: string; phrases: { a: string[]; b: string[] } }
+interface Topic { id: string; title: string; level: string; emoji: string; roles: { a: string; b: string }; fields: Field[] }
+interface Props {
+  topics: Topic[];
+  numbers: string[];
+  /** mascotSvg from the app's lib/mascots.js */
+  mascot: (o: { name: string; size: number; label: string }) => string;
+  toolHref?: string;
+}
+const { topics, numbers, mascot, toolHref } = Astro.props;
+const fehler = pruefeThemen(topics);
+if (fehler.length) throw new Error(`Wuerfelspiel.astro: ${fehler.join("; ")}`);
+const lang = course.code;
+const FIGUREN = [
+  { id: "bruno", name: "Bruno" },
+  { id: "regi", name: "Regi" },
+  { id: "hamsti", name: "Hamsti" },
+  { id: "quaki", name: "Quaki" },
+];
+const ZEILEN = Array.from({ length: MAX_SPIELER }, (_, i) => FIGUREN[i] ?? null);
+const daten = { themen: topics, figuren: FIGUREN.map((f) => f.id), namen: FIGUREN.map((f) => f.name), zahlwort: numbers.slice(0, 31), lang };
+---
+<main class="ws" id="ws-root" data-screen="setup">
+  <header class="ws-head">
+    <slot name="mascot" />
+    <div>
+      <p class="ws-eyebrow" data-i18n="dg.eyebrow">Speaking game · 1–5 people · one screen</p>
+      <h1 class="ws-title" data-i18n="dg.title">Dice game</h1>
+    </div>
+  </header>
+
+  <section class="ws-setup" data-ws-setup>
+    <button type="button" class="ws-klasse-link ws-fortsetzen" data-ws-fortsetzen hidden>
+      <span aria-hidden="true">▶</span>
+      <span><b data-i18n="dg.resume">Continue the last game</b><small></small></span>
+    </button>
+
+    <h2 class="ws-h2" data-i18n="dg.where">Where are you?</h2>
+    <div class="ws-themen" role="radiogroup" aria-label="Topic" data-i18n-attr="aria-label:dg.topic" data-ws-themen>
+      {topics.map((t, i) => (
+        <button type="button" class="ws-thema" role="radio" aria-checked={String(i === 0)} data-thema={t.id}>
+          <span class="ws-thema-emoji" aria-hidden="true">{t.emoji}</span>
+          <b lang={lang}>{t.title}</b>
+          <small><span>{t.level}</span> · <span lang={lang}>{t.roles.a} · {t.roles.b}</span></small>
+        </button>
+      ))}
+    </div>
+
+    <h2 class="ws-h2" data-i18n="dg.howMany">How many are playing?</h2>
+    <div class="ws-stepper" data-ws-anzahl>
+      <button type="button" data-schritt="-1" aria-label="One person fewer" data-i18n-attr="aria-label:dg.fewer">−</button>
+      <input type="number" min="1" max={MAX_SPIELER} step="1" value="2" inputmode="numeric" aria-label="How many are playing? 1 to 5" data-i18n-attr="aria-label:dg.howMany.aria" data-ws-anzahl-feld />
+      <button type="button" data-schritt="1" aria-label="One person more" data-i18n-attr="aria-label:dg.more">+</button>
+      <small data-i18n="dg.oneToFive">1 to 5</small>
+    </div>
+    <ol class="ws-figuren">
+      {ZEILEN.map((f, i) => (
+        <li data-figur-zeile={i} hidden={i > 1}>
+          {f
+            ? <span class="ws-figur-bild" set:html={mascot({ name: f.id, size: 40, label: "" })} />
+            : <span class="ws-figur-bild ws-figur-scheibe" aria-hidden="true">{i + 1}</span>}
+          {f
+            ? <input type="text" maxlength="14" value={f.name} aria-label={`Name ${i + 1}`} data-figur-name={i} autocomplete="off" />
+            : <input type="text" maxlength="14" value="" placeholder={`Person ${i + 1}`} data-i18n-attr="placeholder:dg.person5" aria-label={`Name ${i + 1}`} data-figur-name={i} autocomplete="off" />}
+        </li>
+      ))}
+    </ol>
+
+    <div class="ws-sogehts">
+      <b data-i18n="dg.how">How it works</b>
+      <p data-i18n="dg.rules">Take turns to roll. Whoever's turn it is plays the first role (for example the guest), the next person plays the second role (for example the waiter). Every field has a task for both of you. The first one to reach the finish wins.</p>
+    </div>
+
+    <button type="button" class="ws-los" data-ws-start data-i18n="dg.startGame">Start the game</button>
+    {toolHref && (
+      <a class="ws-klasse-link" href={toolHref}>
+        <span aria-hidden="true">🎲</span>
+        <span><b data-i18n="dg.toTool">Just the dice</b><small data-i18n="dg.toTool.sub">One to five dice for any board game, with the number in words.</small></span>
+      </a>
+    )}
+  </section>
+
+  <section class="ws-spiel" data-ws-spiel hidden>
+    <div class="ws-spielkopf">
+      <p class="ws-thema-name" data-ws-thema-name></p>
+      <button type="button" class="ws-neu" data-ws-neu data-i18n="dg.new">New game</button>
+    </div>
+    <p class="ws-dran" aria-live="polite" data-ws-dran></p>
+    <div class="ws-brett" data-ws-brett></div>
+    <ol class="ws-leiste" data-ws-leiste aria-label="Players" data-i18n-attr="aria-label:dg.players"></ol>
+    <p class="ws-klein ws-leiste-hinweis" data-ws-leiste-hinweis hidden data-i18n="dg.nameHint">Name wrong or missing? Tap it and change it.</p>
+    <div class="ws-wurfzeile">
+      <button type="button" class="ws-wuerfel" data-ws-wuerfel aria-label="Roll" data-i18n-attr="aria-label:dice.roll">
+        <Wuerfel3D />
+      </button>
+      <button type="button" class="ws-los" data-ws-wurf data-i18n="dice.roll">Roll</button>
+      <button type="button" class="ws-ton" data-ws-ton aria-pressed="true" aria-label="Sound off" data-i18n-attr="aria-label:dice.soundOff">
+        <svg class="ws-ton-an" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" /></svg>
+        <svg class="ws-ton-aus" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M17 9l5 6M22 9l-5 6" fill="none" /></svg>
+      </button>
+    </div>
+  </section>
+
+  <div class="ws-karte-hg" data-ws-karte hidden>
+    <div class="ws-karte" role="dialog" aria-modal="true" aria-labelledby="ws-karte-titel" data-ws-karte-inhalt></div>
+  </div>
+
+  <noscript><p data-i18n="dg.noscript">This game needs JavaScript.</p></noscript>
+  {FIGUREN.map((f) => <template data-figur-svg={f.id} set:html={mascot({ name: f.id, size: 64, label: "" })} />)}
+  <script type="application/json" data-ws-data set:html={JSON.stringify(daten).replace(/</g, "\\u003c")}></script>
+</main>
+<script>
+  import { mountWuerfelspiel } from "./spiel.js";
+  const root = document.getElementById("ws-root");
+  if (root) mountWuerfelspiel(root);
+</script>

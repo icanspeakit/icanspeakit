@@ -1,0 +1,65 @@
+/* One 3D die (Wuerfel3D.astro), used by the dice tool and the dice game.
+   Size: --wf-size on any ancestor. Turning and tossing: kern.js. */
+.wf-wurf {
+  --wf-face: #ffffff;
+  --wf-edge: #e2e5ea;
+  --wf-pip: #172a6e;
+}
+:root[data-theme="dark"] .wf-wurf { --wf-face: #f3f4f6; --wf-edge: #c9ced6; }
+.wf-wurf { position: relative; width: var(--wf-size); height: var(--wf-size); }
+.wf-wurf[hidden] { display: none; }
+.wf-die {
+  position: absolute; inset: 0;
+  transform-style: preserve-3d;
+  transition: transform 1.1s cubic-bezier(.2, .75, .25, 1);
+}
+.wf-face {
+  position: absolute; inset: 0;
+  display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+  padding: 14%;
+  gap: 4%;
+  background: var(--wf-face);
+  border: 2px solid var(--wf-edge);
+  border-radius: 18%;
+  box-shadow: inset 0 0 calc(var(--wf-size) * .12) rgba(0, 0, 0, .08);
+  backface-visibility: hidden;
+}
+.wf-face i { display: block; border-radius: 50%; place-self: center; width: 78%; aspect-ratio: 1; }
+.wf-face i.on { background: radial-gradient(circle at 35% 35%, #3a4f9a, var(--wf-pip) 70%); }
+.wf-face--1 i.on { background: radial-gradient(circle at 35% 35%, #f87171, #c1462f 70%); width: 100%; }
+
+.wf-face--1 { transform: translateZ(calc(var(--wf-size) / 2)); }
+.wf-face--6 { transform: rotateY(180deg) translateZ(calc(var(--wf-size) / 2)); }
+.wf-face--3 { transform: rotateY(90deg) translateZ(calc(var(--wf-size) / 2)); }
+.wf-face--4 { transform: rotateY(-90deg) translateZ(calc(var(--wf-size) / 2)); }
+.wf-face--2 { transform: rotateX(90deg) translateZ(calc(var(--wf-size) / 2)); }
+.wf-face--5 { transform: rotateX(-90deg) translateZ(calc(var(--wf-size) / 2)); }
+
+.wf-schatten {
+  position: absolute; left: 10%; right: 10%; bottom: -18%; height: 14%;
+  border-radius: 50%; background: rgba(15, 20, 28, .18); filter: blur(6px);
+  transform: translateZ(-1px);
+}
+
+/* The toss: up, down, two small bounces. */
+.wf-toss { animation: wf-toss 1.1s cubic-bezier(.3, .6, .4, 1); }
+.wf-toss .wf-schatten { animation: wf-schatten 1.1s cubic-bezier(.3, .6, .4, 1); }
+@keyframes wf-toss {
+  0%   { translate: 0 0; }
+  30%  { translate: 0 calc(var(--wf-size) * -.9); }
+  58%  { translate: 0 0; }
+  72%  { translate: 0 calc(var(--wf-size) * -.18); }
+  84%  { translate: 0 0; }
+  92%  { translate: 0 calc(var(--wf-size) * -.05); }
+  100% { translate: 0 0; }
+}
+@keyframes wf-schatten {
+  0%, 58%, 84%, 100% { opacity: 1; scale: 1; }
+  30% { opacity: .35; scale: .55; }
+  72% { opacity: .8; scale: .9; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wf-die { transition: none; }
+  .wf-toss, .wf-toss .wf-schatten { animation: none; }
+}

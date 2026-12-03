@@ -1,10 +1,11 @@
 ---
-// /juegos/saltos-de-quaki — Quaki springt: der Sprachturm von A1 bis C1. Halten lädt den Sprung,
-// ← / → (oder links/Mitte/rechts tippen) zielt, Loslassen springt. Vor jeder Lücke ein Schild mit
+// /juegos/saltos-de-quaki — Quaki springt: der Sprachturm von A1 bis C1. ← / → läuft und lenkt
+// (auch in der Luft), Springen: je länger gehalten, desto höher (Physik v2), X: Zunge (Fliegen, Vögel). Vor jeder Lücke ein Schild mit
 // einer Frage, auf den Seerosen die Antworten – die falsche sinkt. Sanft (Fahne pro Stufe) und
 // Wut-Modus (keine Fahnen). Logik: src/lib/quakiSpringt/, Turm src/data/quakiSpringt/turm.json,
 // Plan QUAKI-SPRINGT-TIERED-PROMPT.md. Prototyp: noindex, nicht im Menü (EXPERIMENTE.md).
 import Layout from "../../layouts/Layout.astro";
+import SpielMelden from "@icanspeak/games/SpielMelden.astro";
 import SiteNav from "../../components/SiteNav.astro";
 import { TXT } from "../../lib/quakiSpringt/main.js";
 import "../../styles/artikel-sprint.css";
@@ -12,7 +13,7 @@ import "../../styles/quaki-springt.css";
 ---
 <Layout
   title="Quaki Jumps: the language tower – icanspeak Spanish"
-  description="Quaki jumps up the language tower, from A1 to C1. Hold, aim, let go – and find the right answer on the water lilies."
+  description="Quaki jumps up the language tower, from A1 to C1. Walk, jump, steer – and find the right answer on the water lilies."
   noindex
 >
   <SiteNav active="ueben" />
@@ -20,9 +21,11 @@ import "../../styles/quaki-springt.css";
     <div class="asp qs" id="quaki-springt" data-phase="start">
       <div class="asp-hud qs-hud" data-hud hidden>
         <span class="asp-hud-item qs-lv" title={TXT.level}><b data-lv>A1</b></span>
-        <span class="asp-hud-item"><span class="asp-hud-k">{TXT.height}</span> <b data-h>0 m</b></span>
-        <span class="asp-hud-item"><span class="asp-hud-k">{TXT.falls}</span> <b data-falls>0</b></span>
-        <span class="asp-hud-item qs-rec"><span class="asp-hud-k">{TXT.record}</span> <b data-rec>0 m</b></span>
+        <span class="asp-hud-item" data-k="↑"><span class="asp-hud-k">{TXT.height}</span> <b data-h>0 m</b></span>
+        <span class="asp-hud-item" data-k="✱" title={TXT.falls}><span class="asp-hud-k">{TXT.falls}</span> <b data-falls>0</b></span>
+        <span class="asp-hud-item qs-rec" data-k="⤓" title={TXT.record}><span class="asp-hud-k">{TXT.record}</span> <b data-rec>0 m</b></span>
+        <span class="asp-hud-item qs-loot" title={TXT.brezeln} aria-label={TXT.brezeln}><span aria-hidden="true">🥨</span> <b data-brezeln>0</b></span>
+        <span class="asp-hud-item qs-loot" title={TXT.fliegen} aria-label={TXT.fliegen}><span aria-hidden="true">🪰</span> <b data-fliegen>0</b></span>
         <span class="asp-hud-item qs-time" data-time-wrap hidden><b data-time>0:00,00</b></span>
         <span class="asp-hud-tools">
           <button type="button" class="asp-icon-btn" data-pause aria-label={TXT.pauseBtn} title={TXT.pauseBtn}>
@@ -50,9 +53,10 @@ import "../../styles/quaki-springt.css";
         <p class="qs-toast" data-toast hidden role="status"></p>
 
         <div class="qs-touch" data-touch hidden aria-hidden="true">
-          <span data-zone="-1">◀ {TXT.touchL}</span>
-          <span data-zone="0">▲ {TXT.touchU}</span>
-          <span data-zone="1">{TXT.touchR} ▶</span>
+          <span data-zone="l">◀</span>
+          <span data-zone="r">▶</span>
+          <span data-zone="t">👅 {TXT.touchT}</span>
+          <span data-zone="j">▲ {TXT.touchU}</span>
         </div>
 
         <section class="asp-screen" data-screen="start">
@@ -70,6 +74,8 @@ import "../../styles/quaki-springt.css";
                 <li set:html={TXT.how2} />
                 <li set:html={TXT.how3} />
                 <li set:html={TXT.how4} />
+                <li set:html={TXT.how5} />
+                <li set:html={TXT.how6} />
               </ul>
             </details>
           </div>
@@ -98,6 +104,8 @@ import "../../styles/quaki-springt.css";
               <div><dt>{TXT.overStats.longest}</dt><dd data-o-longest>0</dd></div>
               <div><dt>{TXT.overStats.answers}</dt><dd data-o-answers>0</dd></div>
               <div><dt>{TXT.overStats.height}</dt><dd data-o-height>0</dd></div>
+              <div><dt>{TXT.overStats.brezeln}</dt><dd data-o-brezeln>0</dd></div>
+              <div><dt>{TXT.overStats.fliegen}</dt><dd data-o-fliegen>0</dd></div>
             </dl>
             <div class="asp-missed qs-missed" data-o-missed-wrap hidden>
               <h3>{TXT.missed}</h3>
@@ -110,6 +118,7 @@ import "../../styles/quaki-springt.css";
         </section>
       </div>
     </div>
+    <SpielMelden game="quaki-springt" />
   </main>
 
   <script>

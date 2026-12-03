@@ -1,0 +1,40 @@
+---
+// "Report a problem" under the stage of every game page, always there – not only on the pause
+// and end screens (spielMelden.js), which several games did not have. Same sheet and ref
+// (s:<game>) as those; the snapshot carries the game, the screen the page is on and the URL,
+// and the learner names the word or step in the comment. Port of deutschacademy 54c754b6.
+//
+//   <SpielMelden game="front-desk" />
+interface Props {
+  /** The game id; becomes the report ref s:<game>. */
+  game: string;
+}
+const { game } = Astro.props;
+---
+<div class="spm" data-spiel-melden={game}></div>
+
+<script>
+  import { spielMeldenRow } from "./spielMelden.js";
+
+  for (const slot of document.querySelectorAll<HTMLElement>("[data-spiel-melden]")) {
+    if (slot.firstChild) continue;
+    const game = slot.dataset.spielMelden!;
+    slot.append(spielMeldenRow(game, () => ({
+      seite: location.pathname + location.search,
+      // What is on screen right now, where the page says so.
+      screen: document.querySelector<HTMLElement>("[data-screen-now]")?.dataset.screenNow
+        ?? document.querySelector<HTMLElement>("[data-phase]")?.dataset.phase
+        ?? [...document.querySelectorAll<HTMLElement>("[data-screen]")].find((s) => !s.hidden)?.dataset.screen,
+    })));
+  }
+</script>
+
+<style>
+  .spm { display: flex; justify-content: center; margin: 10px auto 4px; padding: 0 16px; }
+  .spm :global(.mf-row) { margin: 0; }
+  .spm :global(.mf-link-melden) {
+    margin: 0; padding: 6px 14px; min-height: 40px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-pill);
+    background: var(--surface-card); opacity: 1; font-weight: var(--fw-semibold);
+  }
+</style>

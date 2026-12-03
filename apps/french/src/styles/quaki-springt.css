@@ -17,9 +17,15 @@
 }
 .qs-time b { font-size: 1.05rem !important; }
 @media (max-width: 420px) {
+  .qs-hud { gap: 8px; }
   .qs-hud .asp-hud-item b { font-size: 1.05rem; }
-  .qs-rec .asp-hud-k { display: none; }
-  .qs-rec::before { content: "⤓"; color: var(--muted); }
+  .qs-hud .asp-icon-btn { width: 36px; height: 36px; }
+  /* icons instead of words: ↑ height, ✱ falls, ⤓ longest fall */
+  .qs-hud .asp-hud-k { display: none; }
+  .qs-hud [data-k]::before { content: attr(data-k); color: var(--muted); font-size: .85rem; }
+  /* room for 🥨 and 🪰: the longest fall stays on the end screen */
+  .qs-hud .qs-rec { display: none; }
+  .qs-loot span { font-size: .85rem; }
 }
 
 /* The question of this room for screen readers (the sign on the canvas shows it to the eye;
@@ -76,9 +82,10 @@
 .qs-toast {
   position: absolute;
   left: 50%;
-  bottom: 64px;
+  top: 10px;
   transform: translateX(-50%);
   max-width: calc(100% - 24px);
+  font-size: var(--text-sm);
   margin: 0;
   padding: 8px 14px;
   border-radius: var(--radius-pill);
@@ -93,12 +100,12 @@
 .qs-toast.is-ok { background: rgba(21, 128, 61, .94); }
 .qs-toast.is-bad { background: rgba(185, 28, 28, .94); }
 
-/* Touch zones: where to hold for left / up / right. Shown while playing, faint. */
+/* Touch zones like a gamepad: left quarter ◀, second quarter ▶, then the tongue, the rest jumps. Shown while playing, faint. */
 .qs-touch {
   position: absolute;
   inset: auto 0 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 5fr 5fr 4fr 6fr; /* ◀ ▶ tongue jump, as roleOf() in main.js */
   pointer-events: none;
 }
 .qs-touch[hidden] { display: none; }

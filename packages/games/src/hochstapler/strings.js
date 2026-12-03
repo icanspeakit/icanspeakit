@@ -16,6 +16,7 @@ export const S = {
   how1: "Everyone looks at the phone in secret: the word – or “You are the impostor”.",
   how2: "Take turns: each person says one sentence about the word without giving it away.",
   how3: "Discuss and vote. Caught? Then the impostor can still guess the word.",
+  how4: "The impostor doesn't know the word and pretends to. They win if you vote for the wrong person – or if they guess the word from six pictures at the end.",
 
   // Setup
   setupTitle: "Who's playing?",
@@ -45,7 +46,7 @@ export const S = {
   yourWord: "Your word",
   youAre: "You are the impostor!",
   themeIs: "Theme: {theme}",
-  impostorTip: "Listen carefully, say something that fits – and don't get caught.",
+  impostorTip: "You don't know the word. Listen carefully to the others and say a sentence that fits. You win if they vote for the wrong person – or if you guess the word at the end.",
   wordTip: "Describe the word, but don't say it. The impostor is listening!",
   hideBtn: "Hide and pass on",
   hideLast: "Hide – let's go",

@@ -10,13 +10,17 @@
 #   End: " ." or " ?" after the last chunk.
 #   {alt 3 0 1 2}   another correct order, as chunk indices (several allowed)
 #   {rule …}        own rule line for "These sentences were tricky"
+#   {rel}           a relative clause in the nebensatz mode (gets the relative-clause rule line)
 # English has no verb-second "Vorfeld" rule, so the checker accepts only the canonical order
 # and the {alt …} orders (src/lib/satzregen/check.js). Typical alt: the time phrase moved to
 # the front ("On Mondays I play football."). Place before time is the canonical order.
 # The note after " = " names the pattern of the sentence (subject, verb, object, place, time …).
 # Modes keep their German ids: v2 = statements and wh-questions (A1), janein = yes/no
 # questions (A1), klammer = auxiliaries and modal verbs (A2), nebensatz = indirect questions (B1).
-# Source: all sentences written for the game by the games run (2026-10-30), British English.
+# English-only mode (port-satzregen-modes, 2026-11-30): adverb = where always, never, already …
+# go (A2). The nebensatz mode ("Clauses") also has relative clauses ({rel}) since then.
+# Source: all sentences written for the game by the games run (2026-10-30), British English;
+# the adverb and relative-clause sentences by the modes port (2026-11-30).
 
 @v2 A1
 ^I / *live / in Leeds . = subject + verb + place
@@ -86,6 +90,30 @@ how often / *do / ^you / ~go / to the gym ? = question word + do + subject + ver
 *are / ^you / from Spain ? = be + subject + from …
 *do / ^you / ~want / a cup of tea ? = Do + subject + verb + object
 
+@adverb A2
+^I / always / *drink / tea / in the morning . = subject + always + verb + object + time {alt 4 0 1 2 3}
+^she / *is / never / late . = subject + be + never + adjective
+^we / usually / *go / to the cinema / on Fridays . = subject + usually + verb + place + time {alt 4 0 1 2 3} {alt 1 0 2 3 4}
+^I / sometimes / *walk / to work . = subject + sometimes + verb + place {alt 1 0 2 3} {alt 0 2 3 1}
+^he / often / *forgets / his keys . = subject + often + verb + object
+^they / *are / always / very friendly . = subject + be + always + adjective
+^I / *have / already / ~eaten . = subject + have + already + past participle
+^the train / *is / usually / on time . = subject + be + usually + on time
+^we / hardly ever / *eat / meat . = subject + hardly ever + verb + object
+^my brother / *can / never / ~find / his phone . = subject + modal + never + verb + object
+^I / *have / just / ~finished / my homework . = subject + have + just + past participle + object
+^you / *should / always / ~wear / a helmet . = subject + modal + always + verb + object
+^she / still / *lives / with her parents . = subject + still + verb + place
+^I / *don't / often / ~watch / TV . = subject + don't + often + verb + object {alt 0 1 3 4 2}
+^he / *is / still / ~sleeping . = subject + be + still + -ing
+^we / rarely / *go out / during the week . = subject + rarely + verb + time {alt 3 0 1 2}
+^I / *will / never / ~forget / this day . = subject + will + never + verb + object
+^my parents / often / *visit / us / at the weekend . = subject + often + verb + object + time {alt 4 0 1 2 3}
+^the shop / *is / always / ~closed / on Sundays . = subject + be + always + past participle + time {alt 4 0 1 2 3}
+^I / really / *like / your new haircut . = subject + really + verb + object
+*have / ^you / ever / ~been / to Scotland ? = have + subject + ever + past participle + place
+*do / ^you / often / ~cook / at home ? = do + subject + often + verb + place {alt 0 1 3 4 2}
+
 @klammer A2
 ^I / *can't / ~come / to the party . = subject + modal + verb + place
 ^she / *has / ~lost / her keys . = subject + has + past participle + object
@@ -134,3 +162,11 @@ tell me / what / ^you / *think . = main clause + what + subject + verb
 nobody knows / where / ^the cat / *has gone . = main clause + where + subject + verb
 I asked / if / ^the shop / *was open . = reported question + if + subject + verb
 do you remember / where / ^we / *parked the car ? = polite question + where + subject + verb
+^the woman / who / lives next door / *is / a nurse . = subject + who + verb + main verb + noun {rel} {alt 0 3 4 1 2}
+^I / *have / a friend / who / speaks five languages . = main clause + who + verb + object {rel}
+^this / *is / the café / where / we first met . = main clause + where + subject + verb {rel}
+^the bus / that / goes to the airport / *leaves / every hour . = subject + that + verb + main verb + time {rel}
+^she / *wears / a ring / that / belonged to her grandmother . = main clause + that + verb + object {rel}
+^the hotel / where / we stayed / *was / very clean . = subject + where + subject + verb + main verb + adjective {rel}
+^the film / that / we saw last night / *was / brilliant . = subject + that + subject + verb + main verb + adjective {rel}
+^he / *is / the man / whose car / was stolen . = main clause + whose + noun + verb {rel}

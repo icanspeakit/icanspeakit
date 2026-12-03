@@ -1,0 +1,19 @@
+---
+// One 3D die: six faces with pips. Size via --wf-size on an ancestor; kern.js turns it.
+// (port of deutschacademy src/components/Wuerfel3D.astro)
+import "./die.css";
+interface Props { index?: number; hidden?: boolean }
+const { index = 0, hidden = false } = Astro.props;
+// Pips on a 3×3 grid, cells 0–8 row by row.
+const PIPS: Record<number, number[]> = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+---
+<span class="wf-wurf" data-wf-wurf={index} hidden={hidden}>
+  <span class="wf-die" data-wf-die>
+    {[1, 2, 3, 4, 5, 6].map((n) => (
+      <span class={`wf-face wf-face--${n}`}>
+        {Array.from({ length: 9 }, (_, c) => <i class={PIPS[n].includes(c) ? "on" : ""} />)}
+      </span>
+    ))}
+  </span>
+  <span class="wf-schatten" aria-hidden="true"></span>
+</span>

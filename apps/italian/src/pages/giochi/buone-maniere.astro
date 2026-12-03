@@ -4,6 +4,7 @@
 // Sympathie of the person you talk to and your Ruf. Logic: src/lib/knigge/game.js, scenes:
 // src/lib/knigge/scenes.js. A prototype (EXPERIMENTE.md): noindex, not in the „Spiele“ menu.
 import Layout from "../../layouts/Layout.astro";
+import SpielMelden from "@icanspeak/games/SpielMelden.astro";
 import SiteNav from "../../components/SiteNav.astro";
 import { mascotSvg, MASCOT_LABELS } from "../../lib/mascots.js";
 import { PLAYERS } from "../../lib/knigge/scenes.js";
@@ -63,6 +64,7 @@ import "../../styles/knigge.css";
       <div class="kn-sheet" data-sheet aria-live="polite"></div>
       <p class="kn-sr" data-live aria-live="polite"></p>
     </section>
+    <SpielMelden game="knigge" />
   </main>
 
   <script>

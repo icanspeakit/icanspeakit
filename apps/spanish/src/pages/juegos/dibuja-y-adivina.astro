@@ -1,0 +1,18 @@
+---
+// /juegos/dibuja-y-adivina?pin=… — Draw and guess, the phone's side (port of deutschacademy
+// /zeichnen-raten): the teacher's QR code leads here. Draw a word, or guess one. Built once in
+// @icanspeak/games (zeichnenRaten/). A prototype since 2026-12-01: noindex, not in the menu or
+// the games hub yet.
+import Layout from "../../layouts/Layout.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import ZeichnenRatenHandy from "@icanspeak/games/zeichnenRaten/ZeichnenRatenHandy.astro";
+import data from "../../data/zeichnen-raten.json";
+---
+<Layout
+  title="Draw and guess – icanspeak Spanish"
+  description="Draw a Spanish word or guess what the others are drawing."
+  noindex
+>
+  <SiteNav active="ueben" />
+  <ZeichnenRatenHandy data={data} />
+</Layout>

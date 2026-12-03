@@ -36,6 +36,10 @@ export default defineCourse({
     searchNoBase: true, searchFork: true,
     // einfachNoBase: English's step-by-step path as it was (extract-einfach report).
     einfachNoBase: true,
+    // examRailNoBase: English's exam rail as it was (extract-exam report).
+    examRailNoBase: true,
+    // pronunciationLegacy: English's pronunciation family as it was (extract-pronunciation report).
+    pronunciationLegacy: true,
   },
   // Entry pages per language (packages/core/src/integrations/entry-pages.mjs).
   entryPages: {

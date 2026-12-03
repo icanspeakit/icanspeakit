@@ -7,6 +7,7 @@
 // (The voice says el / la + noun.) Logic: src/lib/hoerSafari/. Plan: HOER-SAFARI-TIERED-PROMPT.md.
 // A prototype from 2026-10-26, in the menu "Spiele" and indexed since 2026-10-27 (EXPERIMENTE.md).
 import Layout from "../../layouts/Layout.astro";
+import SpielMelden from "@icanspeak/games/SpielMelden.astro";
 import SiteNav from "../../components/SiteNav.astro";
 import { safariWords } from "../../lib/hoerSafari/woerter.js";
 import "../../styles/hoer-safari.css";
@@ -164,6 +165,7 @@ const levels = [
       <p class="hs-muted" data-i18n="hs.about.voice">The voice comes from your browser, from Spain where such a voice is installed, so how it sounds depends on your device. We have no recordings for this game yet.</p>
       <p class="hs-muted" data-i18n="hs.about.credit">Bilder: OpenMoji (CC BY-SA 4.0).</p>
     </section>
+    <SpielMelden game="hoer-safari" />
   </main>
 
   <script type="application/json" id="hs-data" set:html={JSON.stringify(words)}></script>

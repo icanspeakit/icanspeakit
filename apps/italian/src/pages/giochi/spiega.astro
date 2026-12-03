@@ -1,0 +1,17 @@
+---
+// /giochi/spiega?pin=…[&room=n] — Explain the word in breakout rooms, the phone's side (port of
+// deutschacademy /spiele/erklaeren): the teacher's QR code (/insegnanti/giochi/spiega-online) leads here.
+// Built once in @icanspeak/games (breakout/). A prototype since 2026-12-01: noindex, not in the
+// menu or the games hub yet.
+import Layout from "../../layouts/Layout.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import BreakoutHandy from "@icanspeak/games/breakout/BreakoutHandy.astro";
+---
+<Layout
+  title="Explain the word – icanspeak Italian"
+  description="Explain Italian words in small groups, with your phone."
+  noindex
+>
+  <SiteNav active="ueben" />
+  <BreakoutHandy spiel="erklaeren" />
+</Layout>

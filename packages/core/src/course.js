@@ -99,6 +99,19 @@
  *                                     "More about this in the course" link (`/<unit.grammar>`) without the base
  *                                     path (latent bugs: they leave the course). English. Off = withBase(), and
  *                                     the link only from the page's `grammarPath`, as in the other four.
+ * @property {boolean} [examRailNoBase] exam family (@icanspeak/learn ExamRail.astro): the current exam is found
+ *                                     by comparing the hrefs with the path WITH the base (a latent bug: no tab is
+ *                                     ever marked). English. Off = stripBase(). The exams' texts, slots and
+ *                                     slugs are `src/course/exams.js` (packages/learn/src/exam/course.js).
+ * @property {boolean} [pronunciationLegacy] pronunciation family (@icanspeak/learn): English's copies as they
+ *                                     were. Latent base-path bugs: a finding's practise/why links without the
+ *                                     base, the address bar rewritten without it (currentPath), the intonation
+ *                                     page's fetch and the pronunciation page's recordings resolved without it;
+ *                                     and: the drill words without a lang attribute, the sign-in link's `next`
+ *                                     with the base, the rule column's recordings through withBase(). English.
+ *                                     Off = as the other four. The pages are `src/course/speaking.js`
+ *                                     (packages/learn/src/speakingCourse.js), the language logic the
+ *                                     pronunciation plugin.
  */
 
 /**

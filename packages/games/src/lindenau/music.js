@@ -195,6 +195,7 @@ export function sfx(name) {
     case "trap": tone(sfxBus, "triangle", 300, t, 0.18, 0.2, 700); break;
     case "pop": tone(sfxBus, "sine", 900, t, 0.08, 0.22, 1800); hiss(sfxBus, t, 0.06, 0.12, "highpass", 3000); break;
     case "jump": tone(sfxBus, "square", 260, t, 0.14, 0.07, 620); break;
+    case "jump2": tone(sfxBus, "square", 390, t, 0.14, 0.07, 930); break;
     case "hit": tone(sfxBus, "sawtooth", 220, t, 0.25, 0.1, 70); hiss(sfxBus, t, 0.15, 0.12, "lowpass", 600); break;
     case "splash": hiss(sfxBus, t, 0.4, 0.25, "lowpass", 900); tone(sfxBus, "sine", 180, t, 0.3, 0.15, 60); break;
     case "throw": tone(sfxBus, "triangle", 160, t, 0.2, 0.14, 90); break;

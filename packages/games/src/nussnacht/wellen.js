@@ -23,4 +23,9 @@ export const WELLEN = [
   { every: 0.3, group: 6, flank: 0.6, speed: 1.5, hp: 4.5 },    // 10:00 Endgegner
 ];
 
+// The night walks through four areas (seconds from the start). Only the look changes – the
+// ground, the light and the creature family (render.js); the waves above stay as they are.
+export const AREA_AT = [0, 150, 300, 450];
+export const areaAt = (t) => (t >= AREA_AT[3] ? 3 : t >= AREA_AT[2] ? 2 : t >= AREA_AT[1] ? 1 : 0);
+
 export const welleAt = (minute) => WELLEN[Math.max(0, Math.min(WELLEN.length - 1, minute))];

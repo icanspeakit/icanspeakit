@@ -7,6 +7,7 @@
 // (English course: the voice says a / an + noun.) Logic: src/lib/hoerSafari/. Plan: HOER-SAFARI-TIERED-PROMPT.md.
 // A prototype from 2026-10-26, in the menu "Spiele" and indexed since 2026-10-27 (EXPERIMENTE.md).
 import Layout from "../../layouts/Layout.astro";
+import SpielMelden from "@icanspeak/games/SpielMelden.astro";
 import SiteNav from "../../components/SiteNav.astro";
 import { nouns } from "../../lib/lexicon.js";
 import { wortBild } from "../../lib/wortBild.js";
@@ -174,6 +175,7 @@ const levels = [
       <p data-i18n-html="hs.about.p">Hamsti’s Bird Safari practises <b>listening and vocabulary</b> at the same time: you hear each noun with its a or an, as it is spoken in class, and have to recognise it quickly. Reloading brings a / an and picture questions. All words come from our <a href="/vocabulary">vocabulary</a> – you can also practise them there at your own pace.</p>
       <p class="hs-muted" data-i18n="hs.about.credit">Pictures: OpenMoji (CC BY-SA 4.0).</p>
     </section>
+    <SpielMelden game="hoer-safari" />
   </main>
 
   <script type="application/json" id="hs-data" set:html={JSON.stringify(words)}></script>

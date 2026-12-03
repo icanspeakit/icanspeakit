@@ -1,0 +1,36 @@
+---
+// /jeux/devine-mon-metier — Guess my job, a speaking game for online classes (port of deutschacademy
+// /spiele/berufe-raten, "Berufe-Raten"): the note on the forehead, on the phone. Built once in
+// @icanspeak/games (berufeRaten/: rules, room, screens, page body); this course adds its jobs,
+// questions and answers in src/data/berufe-raten.json. Playing together needs Supabase Realtime;
+// with the offline stand-in the page says so. A prototype since 2026-12-01: noindex, not in the
+// menu or the games hub yet.
+import Layout from "../../layouts/Layout.astro";
+import SiteNav from "../../components/SiteNav.astro";
+import SectionMascot from "../../components/mascots/SectionMascot.astro";
+import MascotGuide from "../../components/mascots/MascotGuide.astro";
+import BerufeRaten from "@icanspeak/games/berufeRaten/BerufeRaten.astro";
+import data from "../../data/berufe-raten.json";
+---
+<Layout
+  title="Guess my job – a speaking game for online classes – icanspeak French"
+  description="Who am I? Everyone gets a job that all the others can see – except them. Ask yes/no questions in French in the video call. Made for breakout rooms."
+  noindex
+>
+  <SiteNav active="ueben" />
+  <BerufeRaten data={data}>
+    <SectionMascot slot="mascot" name="bruno" say={data.mascot} class="br-mascot" />
+    <MascotGuide slot="guide-learner" id="berufe-raten-schueler" title="How to play" titleKey="br.guideLearner" name="quaki" extra="lupe">
+      <li data-i18n="br.s1">Open the link from the video call chat and type your name. Keep the page open.</li>
+      <li data-i18n="br.s2">Everyone can see your job – except you. You see “?”.</li>
+      <li data-i18n="br.s3">Your turn: ask yes/no questions (“Do I work indoors?”). You know it? Tap “I'll guess”.</li>
+      <li class="mg-tip" data-i18n="br.s4">With a “yes” you ask again, with a “no” it's the next person's turn.</li>
+    </MascotGuide>
+    <MascotGuide slot="guide-teacher" id="berufe-raten-lehrkraft" title="How it works in your class" titleKey="br.guideTeacher" name="bruno" extra="klemmbrett">
+      <li data-i18n="br.l1">Copy the link and send it in the video call chat. The class joins with their names – you see who is here.</li>
+      <li data-i18n="br.l2">Demo round: share your screen. You see “?”, the class sees your job on their phones and answers your questions.</li>
+      <li data-i18n="br.l3">Open the breakout rooms in the video call and tap “Start the breakout rooms” here: every phone picks its room number, you see all the rooms.</li>
+      <li class="mg-tip" data-i18n="br.l4">2–4 people per room is best. Anyone who comes late just uses the same link.</li>
+    </MascotGuide>
+  </BerufeRaten>
+</Layout>

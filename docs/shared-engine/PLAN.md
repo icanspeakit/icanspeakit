@@ -86,6 +86,60 @@ plugin. German/Spanish leftovers in a course's language code are kept as they we
 `check-engine` (5) checks every course has all nine and they load in Node. Later items take a plugin
 instead of a course switch: games read `articles`, the grammar workspace `answer`/`grammar`, audio
 `audioSlug`, pronunciation `pronunciation` (patterns.ts and the sound tips still to move there).
+`extract-games-kit` done 2026-11-30 (lane se-games): `spielKit`, `spielMelden`, `spiele/{common,bingo,
+domino,erklaeren}`, Quaki (`main`, `renderer`), Sentence Rain (`engine`, `game`) and Listening Safari
+(`game`, `board`, `levels`) in `@icanspeak/games`, stubs at the old paths. Per-course game config is
+its own file `src/course/games.js` (`defineGames()` in `packages/games/src/config.js`, read as
+`virtual:icanspeak/app/course/games.js`): `print { collation, dominoArticleLabel, dominoArticleNoun,
+dominoPlural, display, explainNorm }`, `safari { page, board, articles, articlePrompt, b1Levels,
+inline, voiceLang }`, `satzregen { lang, rule, v2Sub }` and switches `features.strictVoice` (FR),
+`voiceClipNoBase`, `safariLegacyVoice`, `safariGlossDeEn`, `safariImgNoBase`, `safariLoginLegacy`,
+`printCurrentPath` (EN), `quakiLangEn` (EN/ES/FR/IT), `safariTopUp` (PT). Course data stays in the
+apps: `hoerSafari/woerter.js` and `satzregen/check.js` (sentence typography, loaded in Node by
+`scripts/build-satzregen.mjs`). Details: `reports/extract-games-kit.md` (outside the repo).
+`extract-games-articles` done 2026-12-01 (lane se-games; check-parity ok, English built, old vs new checked
+in Node per course): Impostor (`hochstapler/{host,party,view,bruno}`), `artikelDiktat`, `artikelPacks` (the
+Node-safe factory `createArtikelPacks(config, rules)`: FR/IT/EN pass their own `ruleMatch`/`classify`),
+Nut Night (`nussnacht/{main,render,input}`, `sim.js` the Node-safe factory `createNussnachtSim(rules)`
+applied by each app's `src/lib/nussnacht/sim.js`) and Article Sprint (`artikelSprint/{main,board,
+challenge,renderer,speak}`) in `@icanspeak/games`, stubs at the old paths. games.js gained `impostor`,
+`diktat`, `nussnacht`, `sprint` and the English switches `impostorNoBase`, `impostorLangDe`,
+`sprintCurrentPath`, `sprintLoginLegacy`. Course data stays in the apps: `hochstapler/themes.js`,
+`nussnacht/{bosse,woerter,upgrades}.js`, `artikelSprint/{questions,lexWords,glosses}.js`; English keeps its
+own older `artikelDiktat.js`; `generoDrill.js` was already a stub of the articles plugin.
+`extract-games-story` done 2026-12-01 (lane se-games; all five courses built, check-parity and check-engine ok,
+old vs new reviewed per course): the town game (`lindenau/{action,game}` + `lindenau.css`), the manners sim
+(`knigge/game` + `knigge.css`) and Bruno at the desk (`buergeramt/{spiel,tisch}` + `buergeramt.css`, the four
+Romance courses) in `@icanspeak/games`; `zimmerUebung.js` + `styles/zimmer.css` in `@icanspeak/learn` (the
+grammar workspace uses it; learn must not import games). Stubs at the old paths. Story text and names are
+per-course data: `src/lib/lindenau/story.js` (STORY) and `src/lib/buergeramt/ui.js` (UI) moved verbatim;
+`lindenau/quests.js`, `knigge/scenes.js`, `buergeramt/{faelle,regeln,daten}.js` stay in the apps. games.js
+gained `story { town, lang, roleLang, metroSign, punct, capital, notWords }`, `frontDesk { today, faxHead,
+blue, rejectKey, neutral }` and the switches `storyFrSpace` (French) and `kniggeLegacy` (English). English
+keeps its own older Front Desk (a different program: one shift, no days) and restates its old colours in
+the CSS stubs. The `sims/*` components and `zimmerSzene` were already moved by earlier items.
+`extract-exam` done 2026-12-02 (lane se-games; all five courses built, check-parity and check-engine ok, old
+vs new reviewed per course): `exam/{pruefungEngine,renderHelpers}`, `dtzTrainer`, the components
+`ExamDisclaimer`, `ExamFacts`, `ExamPractice`, `ExamRail` and `styles/{exam-app,pruefung-satz,pruefungen}.css`
+in `@icanspeak/learn` (`examApp`, `examHoeren`, `exam/{i18n,minutes,saetze,scoring,state}`, `ExamApp`,
+`ExamShell` were already there; ExamShell now imports the package's rail and disclaimer). `exam/registry.js`
+and `pruefungsplan.js` are factories (`createExamRegistry`, `createPruefungsplan`) the app stubs apply. The
+course's part is the new `src/course/exams.js` (keys in `packages/learn/src/exam/course.js`): `EXAM_NAMES`,
+`examLabel` (moved from `exam/names.js`, now a stub), `label`, `registry` texts, `rail`, `practice`,
+`disclaimer`, `plan`; content lang = `brand.pillLang`, mistakes link = `sections.mistakes`. English keeps its
+own older engine, renderHelpers, dtzTrainer and exam CSS; English-only switch `examRailNoBase`.
+`extract-pronunciation` done 2026-12-03 (lane se-games; all five courses built, check-parity and check-engine ok,
+old vs new reviewed per course, satzmelodie lines identical in Node): `ausspracheCheck`, `ausspracheCheckFuerDich`,
+`ausspracheFuerDich`, `aussprachePatterns`, `pronunciation`, `satzmelodie`, the components `AusspracheFuerDich`,
+`AusspracheRegeln` and `styles/{aussprache,satzmelodie}.css` in `@icanspeak/learn` (`pronunciation/{index,browser,
+types}.ts`, `aussprache-check.css`, `aussprache-fuer-dich.css`, `AusspracheSim` were already moved); `satzmelodieData`
+is the Node-safe factory `createSatzmelodieData({ data, satzSlug, marks })` (the app stub keeps the line marks).
+The language logic is the `pronunciation` plugin: each course's `pronunciation/patterns.ts` and `ausspracheTipps.js`
+moved unchanged to `src/course/pronunciationPatterns.ts` / `pronunciationTips.js` (stubs at the old paths), new
+members `drillPatterns`, `detectPatterns`, `sounds`, `tipFor`, `soundLabel`, `alignNorm`, `alignPunct`, `bareWord`.
+Voice = `course.locale`, lang attributes = `brand.pillLang`; the pages are the new `src/course/speaking.js`
+(`checkPage`, `mistakesPage`, `loginPath`; keys in `packages/learn/src/speakingCourse.js`). English-only switch
+`pronunciationLegacy`. `learn` gained the `pitchy` dependency.
 `extract-live-quiz` done 2026-11-29 (lane se-classroom, quick check): `liveQuiz/{host,player,builder,
 chapters,recordView,sound,questions}`, `quiz.js`, `liveQuizNav.js`, `LiveQuizLink.astro` and
 `styles/quiz-record.css` in `@icanspeak/classroom` (stubs at the old paths; `live-quiz.css` and
