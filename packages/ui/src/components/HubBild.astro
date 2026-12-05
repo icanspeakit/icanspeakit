@@ -62,6 +62,7 @@ const ganz = variant === "banner" && set === "hubs" ? (voll as Record<string, { 
         width={ganz.width}
         height={ganz.height}
         fetchpriority="high"
+        style={bild.vollY != null ? `object-position: 50% ${bild.vollY}%` : undefined}
         decoding="async"
       />
     ) : (
