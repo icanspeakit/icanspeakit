@@ -140,6 +140,12 @@ members `drillPatterns`, `detectPatterns`, `sounds`, `tipFor`, `soundLabel`, `al
 Voice = `course.locale`, lang attributes = `brand.pillLang`; the pages are the new `src/course/speaking.js`
 (`checkPage`, `mistakesPage`, `loginPath`; keys in `packages/learn/src/speakingCourse.js`). English-only switch
 `pronunciationLegacy`. `learn` gained the `pitchy` dependency.
+`extract-components-rest` done 2026-12-05 (lane se-finish; all five courses built, check-parity ok): 17 diverged
+components into `@icanspeak/ui` (CaseMap, MascotComic, Mascot, MascotGuide, TextWithTranslation, VocabList,
+KursTimeline, WortDesTagesCard, WortAbo, RwStrip, SprintTeaser, GrammatikStartTeaser, ZitatAbo, ThemeToggle, HubBild,
+PositionTable, SatzRahmen), UiText/ZitatCard/ArtikelPicker into `learn`, DeckActions/GrammarPicker into `classroom`,
+41 more stylesheets into `packages/ui/src/styles` (course value differences restated in the stubs). Per-course links
+in the new `src/course/components.js`; English-only switch `componentsFork`.
 `extract-live-quiz` done 2026-11-29 (lane se-classroom, quick check): `liveQuiz/{host,player,builder,
 chapters,recordView,sound,questions}`, `quiz.js`, `liveQuizNav.js`, `LiveQuizLink.astro` and
 `styles/quiz-record.css` in `@icanspeak/classroom` (stubs at the old paths; `live-quiz.css` and
