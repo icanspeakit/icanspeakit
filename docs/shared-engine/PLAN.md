@@ -146,6 +146,16 @@ KursTimeline, WortDesTagesCard, WortAbo, RwStrip, SprintTeaser, GrammatikStartTe
 PositionTable, SatzRahmen), UiText/ZitatCard/ArtikelPicker into `learn`, DeckActions/GrammarPicker into `classroom`,
 41 more stylesheets into `packages/ui/src/styles` (course value differences restated in the stubs). Per-course links
 in the new `src/course/components.js`; English-only switch `componentsFork`.
+`extract-scripts` done 2026-12-05 (lane se-finish; check-parity, check-engine and every course's prebuild ok,
+outputs compared old against new per course): new package `@icanspeak/course-scripts` (`packages/course-scripts`,
+Node only, never bundled) with the 34 `.mjs` scripts that were identical or differed in comments only (28 + 6,
+among them `clean-prerender`, `check-lehrwerk-leak`, `check-base` (strict), `check-pillen`, `check-pruefungen`,
+`check-premium`, `validate-wortgeschichte`, `validate-partner`, `check-grammatik-ui`, `lib/pdf-art`,
+`lib/stockfoto`). `lib/app.mjs` finds the course app (the app whose `scripts/` holds the started file, else the
+cwd) and resolves app paths, app modules and npm packages (sharp, playwright, pdfkit, astro) from it. The apps'
+package.json scripts run `node ../../packages/course-scripts/<x>.mjs`; `apps/<course>/scripts/<x>.mjs` are
+`export *` stubs, so `node scripts/<x>.mjs`, `check-content`'s list and imports keep working. Diverged scripts
+(PDF generators, `check-links`, `build-paid-manifest`, `lib/wiktionary`, …) and the Python tools stay per course.
 `extract-live-quiz` done 2026-11-29 (lane se-classroom, quick check): `liveQuiz/{host,player,builder,
 chapters,recordView,sound,questions}`, `quiz.js`, `liveQuizNav.js`, `LiveQuizLink.astro` and
 `styles/quiz-record.css` in `@icanspeak/classroom` (stubs at the old paths; `live-quiz.css` and
