@@ -40,6 +40,8 @@ export default defineCourse({
     examRailNoBase: true,
     // pronunciationLegacy: English's pronunciation family as it was (extract-pronunciation report).
     pronunciationLegacy: true,
+    // componentsFork: English's small shared components as they were (extract-components-rest report).
+    componentsFork: true,
   },
   // Entry pages per language (packages/core/src/integrations/entry-pages.mjs).
   entryPages: {

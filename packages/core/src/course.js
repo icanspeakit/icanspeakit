@@ -112,6 +112,13 @@
  *                                     Off = as the other four. The pages are `src/course/speaking.js`
  *                                     (packages/learn/src/speakingCourse.js), the language logic the
  *                                     pronunciation plugin.
+ * @property {boolean} [componentsFork] the small shared components (@icanspeak/ui CaseMap, MascotComic, VocabList,
+ *                                     TextWithTranslation, RwStrip; @icanspeak/learn UiText, ZitatCard): the German
+ *                                     fork's markup as it was: lang="de" on the course-language text of CaseMap,
+ *                                     MascotComic, VocabList and UiText, no lang on TextWithTranslation and RwStrip,
+ *                                     ZitatCard's "easy" label keyed lid.fk.level.easy. English. Off = `brand.pillLang`
+ *                                     on that text (ZitatCard: `code`), the label keyed zitate.card.easyLabel. The
+ *                                     links these components need are `src/course/components.js`.
  */
 
 /**
