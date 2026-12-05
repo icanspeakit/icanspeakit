@@ -1,0 +1,86 @@
+---
+// "Show how-it-works guides" as an account setting (@icanspeak/core/guidePrefs.js, port of
+// deutschacademy 1f3ecc11, port-kurzfilm-standard). Off: every "How it works" box (MascotGuide)
+// is hidden on the site and only a small ? beside the page heading is left; on again, every
+// guide hidden on this device comes back. Render it in the account page's signed-in view
+// (AccountCard.astro); the value is kept on the account (user_metadata.guides) and mirrored in
+// this browser (localStorage "da-guides"), which the guides read before paint.
+---
+<div class="gd-setting" data-gd-setting>
+  <div class="gd-setting-text">
+    <p class="gd-setting-title" id="gd-setting-label" data-i18n="guides.title">Show how-it-works guides</p>
+    <p class="gd-setting-desc" data-i18n="guides.desc">The “How it works” boxes on the tool pages. Switched off, only a small ? beside the heading is left. Switched on again, every guide you hid comes back too.</p>
+  </div>
+  <button type="button" class="gd-switch" role="switch" aria-checked="true" aria-labelledby="gd-setting-label" data-gd-switch>
+    <span class="gd-switch-knob" aria-hidden="true"></span>
+  </button>
+  <p class="gd-setting-status" role="status" aria-live="polite">
+    <span data-gd-msg="saved" hidden data-i18n="guides.saved">Saved to your account.</span>
+    <span data-gd-msg="err" hidden data-i18n="guides.err">Saved in this browser only. Please try again.</span>
+  </p>
+</div>
+
+<script>
+  import { guidesEnabled, setGuidesEnabled, syncGuidesFromAccount } from "@icanspeak/core/guidePrefs.js";
+  import { getClient, hasSession } from "@icanspeak/core/account/client.js";
+
+  const root = document.querySelector<HTMLElement>("[data-gd-setting]");
+  const sw = root?.querySelector<HTMLButtonElement>("[data-gd-switch]");
+  if (root && sw) {
+    const say = (key: string | null) =>
+      root.querySelectorAll<HTMLElement>("[data-gd-msg]").forEach((m) => { m.hidden = m.dataset.gdMsg !== key; });
+    const paint = () => sw.setAttribute("aria-checked", String(guidesEnabled()));
+    paint();
+    // The account's value wins (another device may have switched it).
+    const sync = async () => {
+      if (!hasSession()) return;
+      try {
+        const sb = await getClient();
+        const { data } = await sb.auth.getSession();
+        syncGuidesFromAccount(data?.session?.user);
+      } catch {}
+      paint();
+    };
+    sync();
+    // Coming back from the sign-in (?code=), the session exists only once the account page has
+    // finished it and shows its signed-in view: sync again then.
+    const view = root.closest<HTMLElement>("[data-view]");
+    if (view) {
+      new MutationObserver(() => { if (!view.hidden) sync(); })
+        .observe(view, { attributes: true, attributeFilter: ["hidden"] });
+    }
+    sw.addEventListener("click", async () => {
+      const next = sw.getAttribute("aria-checked") !== "true";
+      sw.setAttribute("aria-checked", String(next));
+      sw.disabled = true; // saving: the one case `disabled` is right for
+      const ok = await setGuidesEnabled(next);
+      sw.disabled = false;
+      say(ok === false ? "err" : ok ? "saved" : null);
+    });
+  }
+</script>
+
+<style is:global>
+  .gd-setting {
+    display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 16px;
+    margin: 18px 0 6px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 12px;
+    background: var(--surface-card); text-align: start;
+  }
+  .gd-setting-title { margin: 0; font-weight: var(--fw-semibold, 600); color: var(--ink); }
+  .gd-setting-desc { margin: 2px 0 0; color: var(--muted); font-size: .875rem; line-height: 1.45; }
+  .gd-setting-status { grid-column: 1 / -1; margin: 0; font-size: .875rem; color: var(--ink); }
+  .gd-setting-status:not(:has(> :not([hidden]))) { display: none; }
+  .gd-switch {
+    position: relative; width: 44px; height: 26px; padding: 0; border: 0; border-radius: 999px;
+    background: var(--border-strong, #cbd5e1); cursor: pointer; transition: background .2s;
+  }
+  .gd-switch-knob {
+    position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform .2s cubic-bezier(.22, 1, .36, 1);
+  }
+  .gd-switch[aria-checked="true"] { background: var(--brand-blue); }
+  .gd-switch[aria-checked="true"] .gd-switch-knob { transform: translateX(18px); }
+  .gd-switch:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .gd-switch:disabled { opacity: .6; cursor: progress; }
+  @media (prefers-reduced-motion: reduce) { .gd-switch, .gd-switch-knob { transition: none; } }
+</style>

@@ -10,6 +10,14 @@
 // script runs before paint, so a folded guide never flashes open. With storage blocked it just
 // opens again.
 //
+// Getting rid of it (port of deutschacademy 1f3ecc11, port-kurzfilm-standard), three steps:
+// - Three arrivals without touching it, and it starts folded from then on.
+// - Folded, the bar has a small × ("Hide"): the guide is gone and a round ? beside the
+//   page's H1 is all that is left; the ? brings it back, open.
+// - The account page switch "Show how-it-works guides" (@icanspeak/core/guidePrefs.js) hides every guide on
+//   the site (only the ? stays); switching it on again brings back all hidden ones.
+// `wide`: folded, the bar spans the content width instead of a pill.
+//
 // Only the figure hides with "Maskottchen ausblenden" (it carries .mascot) — the steps stay,
 // they are the explanation. Keep the mascot OUTSIDE data-i18n elements (the i18n pass would
 // wipe the SVG); the slot holds <li> items with their own data-i18n.
@@ -18,8 +26,13 @@
 // It must run a 12 s cycle in three 4 s scenes — the first three steps light up in time with
 // it. A pause button sits under the film (moving content longer than 5 s needs one).
 //
-// `once` (the films page of each course): the film waits until it is on screen, plays its 12 s one
-// time and stops on its last scene with every step lit; the button under it is „Nochmal“.
+// Every film plays ONCE (the one film standard, port of deutschacademy 6f44454d, 30b510b9; as on
+// each course films page): it waits until it is on screen, plays its 12 s one time and
+// stops on its last scene with every step lit; the button under it is "↻ Watch again".
+// `once={false}` brings back the endless loop with a pause button.
+//
+// `scenes={5}`: a 20 s film in five 4 s scenes, the first five steps light up in turn
+// (sims/PartnerSim.astro).
 import { mascotSvg } from "../../mascots.js";
 
 interface Props {
@@ -32,15 +45,23 @@ interface Props {
    *  props (pfeife, stoppuhr, lupe …) give every film's mascot its own gimmick, moving after the walk-in. */
   extra?: "schleife" | "fliege" | "klemmbrett" | "pfeife" | "stoppuhr" | "megafon" | "pokal" | "ballon" | "zeigestock" | "bleistift" | "lupe" | "mikrofon" | "karten";
   class?: string;
-  /** Play the film once when it comes into view, then stop; the button replays it. */
+  /** Play the film once when it comes into view, then stop; the button replays it (default). */
   once?: boolean;
+  /** 3 scenes in 12 s (default) or 5 scenes in 20 s; each scene is 4 s. */
+  scenes?: 3 | 5;
+  /** Open on every arrival, even if the person folded it last time (folding still works on the page). */
+  startOpen?: boolean;
+  /** Folded, a bar across the full content width instead of a pill. */
+  wide?: boolean;
 }
-const { id, title, titleKey, name = "bruno", expr = "happy", extra, class: cls, once = false } = Astro.props;
+const { id, title, titleKey, name = "bruno", expr = "happy", extra, class: cls, once = true, scenes = 3, startOpen = false, wide = false } = Astro.props;
 const svg = mascotSvg({ name, expr, view: "three", size: 56, extra, label: "", className: "mg-fig" });
 const key = `da_guide_${id}`;
 const hasSim = Astro.slots.has("sim");
+const cycleMs = scenes * 4000;
 ---
-<details class:list={["mg", hasSim && "mg--sim", once && hasSim && ["mg--once", "mg-paused"], cls]} open data-guide={key} data-once={once && hasSim ? "" : undefined}>
+<div class:list={["mg-wrap", wide && "mg-wrap--wide"]} data-guide-wrap={key}>
+<details class:list={["mg", hasSim && "mg--sim", hasSim && scenes === 5 && "mg--s5", once && hasSim && ["mg--once", "mg-paused"], cls]} open data-guide={key} data-once={once && hasSim ? String(cycleMs - 400) : undefined}>
   <summary class="mg-sum">
     <Fragment set:html={svg} />
     <span class="mg-title" data-i18n={titleKey}>{title}</span>
@@ -54,7 +75,7 @@ const hasSim = Astro.slots.has("sim");
         <slot name="sim" />
         {once ? (
           <button type="button" class="mg-pause mg-replay" data-guide-replay>
-            <span data-i18n="guide.replay">↻ Nochmal ansehen</span>
+            <span data-i18n="guide.replay">↻ Watch again</span>
           </button>
         ) : (
           <button type="button" class="mg-pause" data-guide-pause>
@@ -67,11 +88,87 @@ const hasSim = Astro.slots.has("sim");
     <ol class="mg-steps"><slot /></ol>
   </div>
 </details>
-<script is:inline define:vars={{ key }}>
+<button type="button" class="mg-hide" data-guide-hide title="Hide" aria-label="Hide" data-i18n-attr="title:guide.hide;aria-label:guide.hide">
+  <svg viewBox="0 0 20 20" width="14" height="14" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
+</button>
+</div>
+<script is:inline define:vars={{ key, startOpen }}>
   (() => {
     const el = document.querySelector(`[data-guide="${key}"]`);
     if (!el) return;
-    try { if (localStorage.getItem(key) === "zu") el.open = false; } catch {}
+    const wrap = el.parentElement;
+    const get = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+    const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} };
+    let state = get(key);
+    // Three arrivals without a touch, then it starts folded. Any click on the bar stops the count.
+    const nKey = `${key}_n`;
+    if (!startOpen && !state && get(nKey) !== "x") {
+      const n = Number(get(nKey)) || 0;
+      if (n >= 3) { state = "zu"; set(key, "zu"); set(nKey, "x"); } else set(nKey, String(n + 1));
+    }
+    if (!startOpen && state === "zu") el.open = false;
+    const folded = () => wrap.toggleAttribute("data-folded", !el.open);
+    folded();
+
+    // Hidden (this guide, or all of them with the account page switch): only a round ? beside the
+    // page's H1 is left. It brings this guide back, open, without changing the site-wide switch.
+    let back = null;
+    const h1 = () => wrap.closest("main")?.querySelector("h1") ?? document.querySelector("h1");
+    const place = () => {
+      const h = h1();
+      if (!back || !h) return;
+      const box = h.offsetParent ?? h.parentElement;
+      if (box && getComputedStyle(box).position === "static") box.style.position = "relative";
+      const lh = parseFloat(getComputedStyle(h).lineHeight) || h.getBoundingClientRect().height;
+      back.style.top = `${h.offsetTop + Math.max(0, (Math.min(lh, h.offsetHeight) - 34) / 2)}px`;
+      back.style.right = `${(box?.clientWidth ?? 0) - h.offsetLeft - h.offsetWidth}px`;
+      h.style.paddingRight = "48px";
+    };
+    const showBack = () => {
+      if (back) return;
+      const h = h1();
+      back = document.createElement("button");
+      back.type = "button";
+      back.className = "mg-back";
+      back.innerHTML = '<span aria-hidden="true">?</span>';
+      const label = el.querySelector(".mg-title")?.textContent?.trim() || "How it works";
+      back.title = label;
+      back.setAttribute("aria-label", label);
+      back.setAttribute("data-i18n-attr", "title:guide.show;aria-label:guide.show");
+      back.addEventListener("click", () => {
+        set(key, null);
+        set(nKey, "x");
+        back.remove(); back = null;
+        if (h) h.style.paddingRight = "";
+        wrap.hidden = false;
+        el.open = true;
+        folded();
+        wrap.animate?.([{ opacity: 0, transform: "translateY(-6px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
+        el.querySelector(".mg-sum")?.focus();
+      });
+      if (h) { (h.offsetParent ?? h.parentElement)?.appendChild(back); place(); addEventListener("resize", place); }
+      else wrap.before(back);
+    };
+    const hidden = state === "weg" || get("da-guides") === "off";
+    if (hidden) {
+      wrap.hidden = true;
+      // The H1 comes before the guide, so it is already parsed.
+      showBack();
+    }
+    addEventListener("da:guides-change", (e) => {
+      if (!e.detail.on) { wrap.hidden = true; showBack(); }
+      else if (get(key) !== "weg" && back) back.click();
+    });
+    el.querySelector(".mg-sum")?.addEventListener("click", () => set(nKey, "x"));
+    wrap.querySelector("[data-guide-hide]")?.addEventListener("click", () => {
+      set(key, "weg");
+      set(nKey, "x");
+      const done = () => { wrap.hidden = true; showBack(); back?.focus(); };
+      if (matchMedia("(prefers-reduced-motion: reduce)").matches || !wrap.animate) return done();
+      const h = wrap.offsetHeight;
+      wrap.animate([{ height: `${h}px`, opacity: 1, overflow: "clip" }, { height: "0px", opacity: 0, marginBottom: "-18px", overflow: "clip" }],
+        { duration: 360, easing: "cubic-bezier(.4, 0, .2, 1)" }).finished.then(done, done);
+    });
     // Bruno walks in from the right edge to his place once the box is on screen – open or
     // folded – and „So funktioniert's“ appears when he is there: slow enough to be noticed,
     // nothing else moves. Set before paint (data-walk hides him), started by the observer.
@@ -110,7 +207,7 @@ const hasSim = Astro.slots.has("sim");
         void el.offsetWidth;
         el.classList.remove("mg-restart", "mg-paused");
         clearTimeout(timer);
-        timer = setTimeout(done, 11600);
+        timer = setTimeout(done, Number(el.dataset.once) || 11600);
       };
       if (calm || !sim || !("IntersectionObserver" in window)) done();
       else {
@@ -124,6 +221,8 @@ const hasSim = Astro.slots.has("sim");
       el.querySelector("[data-guide-replay]")?.addEventListener("click", play);
     }
     el.addEventListener("toggle", () => {
+      folded();
+      if (wrap.hidden) return;
       try { el.open ? localStorage.removeItem(key) : localStorage.setItem(key, "zu"); } catch {}
     });
   })();
@@ -136,10 +235,31 @@ const hasSim = Astro.slots.has("sim");
     border-radius: 18px;
     margin: 0 0 18px;
   }
-  .mg:not([open]) {
-    display: inline-block;
-    border-radius: 999px;
+  .mg:not([open]) { border-radius: 999px; }
+  /* The wrapper carries the × beside the folded bar; folded and not wide it shrinks to the pill. */
+  .mg-wrap { position: relative; }
+  .mg-wrap[data-folded]:not(.mg-wrap--wide) { width: fit-content; max-width: 100%; }
+  .mg-wrap[hidden] { display: none; }
+  .mg-hide {
+    display: none; position: absolute; top: 0; right: 46px; height: 100%; max-height: 52px;
+    align-items: center; justify-content: center; width: 28px; padding: 0;
+    border: 0; background: none; color: var(--muted); cursor: pointer;
   }
+  .mg-hide svg { width: 24px; height: 24px; padding: 5px; border-radius: 50%; transition: background-color .15s, color .15s; }
+  .mg-hide:hover svg { background: var(--surface-card); color: var(--ink); }
+  .mg-hide:focus-visible { outline: none; }
+  .mg-hide:focus-visible svg { outline: 2px solid var(--brand-blue); outline-offset: 1px; }
+  .mg-wrap[data-folded] .mg-hide { display: flex; }
+  /* Room for the × between the title and the fold arrow. */
+  .mg-wrap[data-folded] .mg-fold { margin-left: 30px; }
+  /* The ? that is left when the guide is hidden, beside the H1 (placed by the script). */
+  :global(.mg-back) {
+    position: absolute; z-index: 1; display: grid; place-items: center; width: 34px; height: 34px; padding: 0;
+    border: 1px solid var(--blue-200); border-radius: 50%; background: var(--blue-50); color: var(--brand-blue-dark);
+    font: 700 1rem/1 var(--font-voice, inherit); cursor: pointer; transition: transform .15s, border-color .15s;
+  }
+  :global(.mg-back:hover) { border-color: var(--brand-blue); transform: scale(1.06); }
+  :global(.mg-back:focus-visible) { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
   .mg-sum {
     display: flex;
     align-items: center;
@@ -236,9 +356,18 @@ const hasSim = Astro.slots.has("sim");
   .mg--sim .mg-steps :global(li:nth-child(2)) { animation-delay: 4s; }
   .mg--sim .mg-steps :global(li:nth-child(3)) { animation-delay: 8s; }
   .mg--sim .mg-steps :global(li:nth-child(n + 4):not(.mg-tip)) { animation: none; }
-  .mg-paused .mg-steps :global(li) { animation-play-state: paused; }
+  /* five scenes: a 20 s cycle, a step every 4 s */
+  .mg--s5.mg--sim .mg-steps :global(li:not(.mg-tip)) { animation: mg-step5 20s infinite; }
+  .mg--s5.mg--sim .mg-steps :global(li:nth-child(2):not(.mg-tip)) { animation-delay: 4s; }
+  .mg--s5.mg--sim .mg-steps :global(li:nth-child(3):not(.mg-tip)) { animation-delay: 8s; }
+  .mg--s5.mg--sim .mg-steps :global(li:nth-child(4):not(.mg-tip)) { animation: mg-step5 20s 12s infinite; }
+  .mg--s5.mg--sim .mg-steps :global(li:nth-child(5):not(.mg-tip)) { animation: mg-step5 20s 16s infinite; }
+  .mg--s5.mg--sim .mg-steps :global(li:nth-child(n + 6):not(.mg-tip)) { animation: none; }
+  @keyframes mg-step5 { 0% { opacity: .5 } 1.2%, 19% { opacity: 1 } 20%, 100% { opacity: .5 } }
+  /* !important: the animation shorthands above would otherwise set it running again */
+  .mg-paused .mg-steps :global(li) { animation-play-state: paused !important; }
   /* once: run through, then every step stays lit; the replay button appears when it is over */
-  .mg--sim.mg-done .mg-steps :global(li:not(.mg-tip)) { animation: none; opacity: 1; transition: opacity .4s ease; }
+  .mg--sim.mg-done .mg-steps :global(li:not(.mg-tip)) { animation: none !important; opacity: 1; transition: opacity .4s ease; }
   .mg-restart :global(.sim *), .mg-restart .mg-steps :global(li) { animation: none !important; }
   .mg--once:not(.mg-done) .mg-replay { visibility: hidden; }
   @keyframes mg-step { 0% { opacity: .5 } 2%, 31% { opacity: 1 } 33%, 100% { opacity: .5 } }
@@ -308,7 +437,7 @@ const hasSim = Astro.slots.has("sim");
   @media (prefers-reduced-motion: reduce) {
     .mg :global(.mg-fig [class^="mx-"]) { animation: none; }
     .mg :global(.mx-toot), .mg :global(.mx-wellen), .mg :global(.mx-n1), .mg :global(.mx-n2) { opacity: 1; }
-    .mg--sim .mg-steps :global(li:not(.mg-tip)) { animation: none; opacity: 1; }
+    .mg--sim .mg-steps :global(li:not(.mg-tip)) { animation: none !important; opacity: 1; }
     .mg-pause { display: none; }
     .mg-fold, .mg-sum :global(.mg-fig) { transition: none; }
   }
