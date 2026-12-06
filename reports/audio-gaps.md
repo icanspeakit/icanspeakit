@@ -1,4 +1,64 @@
-# Audio gaps: audit (2026-12-06)
+# Audio-Lücken: Zusammenfassung für Edgar (6.12.2026)
+
+**Alles, was vorgelesen werden darf, ist vertont: 7.038 neue Clips. Live ist davon noch nichts.**
+Dafür braucht es ein Release: Branch `audio-gaps` in `monorepo` übernehmen und die fünf Kurs-Apps
+deployen (dazu `apps/admin`, damit das Cockpit den neuen Stand zeigt). Nichts wurde gepusht.
+
+## Clips pro Kurs
+
+"Vorhanden" zählt die Clips, die die Seiten verlangen und die als Datei da sind.
+
+| Kurs | verlangt | vorhanden vorher | vorhanden nachher | neu | fehlt noch (Absicht) |
+|---|---:|---:|---:|---:|---:|
+| Englisch | 15.429 | 13.379 | 14.962 | 1.583 | 467 |
+| Spanisch | 13.074 | 10.464 | 12.260 | 1.796 | 814 |
+| Französisch | 13.219 | 10.436 | 12.300 | 1.864 | 919 |
+| Italienisch | 7.639 | 6.338 | 6.753 | 415 | 886 |
+| Portugiesisch | 6.575 | 4.644 | 6.024 | 1.380 | 551 |
+
+Neu sind: Berufe (Wörter und Beispielsätze) 5.029, Übungen nach Muttersprache 847, Lindenau-Spiel 410,
+Prüfungs-Hörtexte 408, Satzmelodie 344. Im Cockpit ist "pages that expect audio but have none" für alle
+fünf Kurse leer.
+
+## Azure-Zeichen und Kosten
+
+- Reiner Text: **342.284 Zeichen**.
+- Abgerechnet vermutlich **rund 533.000**. Azure zählt auch die SSML-Tags mit (außer `<speak>` und
+  `<voice>`): bei den Berufen etwa 153.000, bei den Prüfungen etwa 38.000 zusätzlich. Die Zwischenstände
+  während der Arbeit haben das nicht mitgezählt.
+- Damit liegt die Queue wahrscheinlich **über deiner Grenze von 500.000** (Gratis-Kontingent pro Monat).
+  Fehler wegen Kontingent (429) oder Schlüssel (401) gab es keine.
+- Kosten: im Gratis-Tarif (F0) 0 US$. Im bezahlten Tarif (S0) grob 9 US$, gerechnet mit etwa
+  16 US$ je 1 Mio. Zeichen (Preis nicht nachgeprüft).
+- **Bitte im Azure-Portal nachsehen**, welcher Tarif läuft und wie viel im Dezember verbraucht ist,
+  bevor du in diesem Monat weiter vertonst.
+
+## Was fehlt und warum
+
+- **Karten-Erklärungen (`erklaerung`), 3.545 Clips in allen Kursen:** der Text ist die deutsche
+  Bedeutung. Deutsch wird nicht vertont; ohne Datei erscheint kein Abspielknopf.
+- **Englisch, 62 Clips in bezahlten Prüfungssätzen** (DTZ 2 bis 4, goethe-c1-1, telc-c1-1): der Text
+  ist noch deutsch. Erst übersetzen, dann `scripts/generate-exam-hoeren-audio.mjs` laufen lassen.
+- **Quiz-Musik, 6 Dateien je Kurs:** Musik, keine Sprache. Bis die Dateien unter
+  `apps/<kurs>/public/audio/quiz/` liegen, spielt das Quiz seine Ersatzmelodien. Das Cockpit führt sie
+  nicht mehr als Lücke.
+- **Englisch `speak`:** Fehlalarm des Cockpits (nur ein Kommentar im Code), nichts zu vertonen.
+
+## Vor dem Release wissen
+
+- Die neuen Clips hat niemand angehört. Geprüft ist, dass die Dateien da sind: alle fünf Kurse gebaut,
+  in den HTML-Seiten kein Audio-Verweis ins Leere. Stichprobe im Browser lohnt sich.
+- In den DTZ-Dialogen wechseln die Stimmen der Reihe nach (Frau, Mann, ...). Eine "Mr"-Rolle kann also
+  eine Frauenstimme haben.
+- Nebenbei behoben: ein falscher Audio-Pfad auf der portugiesischen Startseite und der Aufnahme-Vergleich
+  auf der englischen Intonationsseite.
+
+---
+
+# Audit vor dem Vertonen (Stand zu Beginn der Queue)
+
+Die Zahlen unten sind der Ausgangsstand. Das dort genannte Budget von 2.000.000 Zeichen ist überholt
+(es gelten 500.000), und die vorgeschlagene Satzmelodie ist inzwischen vertont.
 
 Queue `icanspeak · Audio gaps`, item `audit`. Numbers from `node scripts/audit-audio.mjs` (rewritten for
 the shared engine in this item). Full per-clip lists: `reports/missing-<course>.txt`, machine-readable
