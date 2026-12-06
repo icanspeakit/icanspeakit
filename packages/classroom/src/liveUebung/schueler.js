@@ -34,16 +34,51 @@ export function joinLiveUebung(data, topic, pin) {
   // The exercises the teacher picked (null = all); the others are hidden on this phone.
   let pick = null;
   const picked = (i) => !pick || pick.includes(Number(i));
+  let pickSeen = null; // the exercises this phone showed before the last change
   function applyPick(raw) {
     pick = pickOf(raw, exercises.length);
     exercises.forEach((_, i) => {
       const card = document.getElementById(`uebung-${i + 1}`);
       if (card) card.hidden = !picked(i);
     });
+    const now = exercises.map((_, i) => i).filter(picked);
+    const added = pickSeen ? now.filter((i) => !pickSeen.includes(i)) : [];
+    pickSeen = now;
+    if (added.length) newExercises(added);
   }
-  let id = get(ID_KEY);
-  if (!id) { id = makeId(); put(ID_KEY, id); }
-  let name = cleanName(get(NAME_KEY));
+  // The teacher added an exercise during the round: say so on the phone, and a phone that had
+  // handed in is open again, so the new one counts and the ✓ comes back with the next hand-in.
+  let neuBox = null;
+  function newExercises(added) {
+    if (handedIn) {
+      handedIn = false;
+      try { sessionStorage.removeItem(AB_KEY); } catch {}
+      setTimeout(sendNow, 300);
+    }
+    neuBox?.remove();
+    const first = added[0];
+    const title = exercises[first]?.title ?? t("lu.t.exN", "Exercise {n}", { n: first + 1 });
+    neuBox = document.createElement("div");
+    neuBox.className = "lu-neu";
+    neuBox.setAttribute("role", "status");
+    neuBox.innerHTML = `<span>${added.length > 1 ? t("lu.s.neuN", "{n} new exercises added", { n: added.length }) : t("lu.s.neu", "New exercise added: {title}", { title: esc(title) })}</span>
+      <button type="button" class="lu-btn lu-btn--main">${t("lu.s.neuGo", "Go to the exercise")}</button>`;
+    const box = neuBox;
+    box.querySelector("button").addEventListener("click", () => {
+      document.getElementById(`uebung-${first + 1}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      box.remove();
+    });
+    document.body.append(box);
+    setTimeout(() => box.remove(), 12000);
+  }
+  // 🧪 ?sim (simBot.js): this tab is a simulated learner. Its id and name live in this tab only,
+  // so several tabs of one browser are several learners; the name is an animal name, no sheet.
+  const sim = new URLSearchParams(location.search).has("sim");
+  const who = sim ? sessionStorage : localStorage;
+  let id = get(ID_KEY, who);
+  if (!id) { id = makeId(); put(ID_KEY, id, who); }
+  let name = cleanName(get(NAME_KEY, who));
+  if (sim && !name) { name = cleanName(animalName("")); put(NAME_KEY, name, who); }
   // This page's answers survive a reload of the tab: the teacher's row should not reset.
   const ANS_KEY = `lu:${pin}:${topic}`;
   let answers = {};
@@ -212,6 +247,18 @@ export function joinLiveUebung(data, topic, pin) {
   for (const type of ["click", "input"]) document.addEventListener(type, () => setTimeout(drawCheck, 0));
   let away = null; // { topic, title } the teacher moved on to
 
+  // "My results" (ergebnisse.js): after the round, and after one's own hand-in.
+  function resButton() {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "lu-btn lu-btn--main";
+    b.dataset.luRes = "";
+    b.textContent = t("lu.r.show", "My results");
+    b.addEventListener("click", () => import("./ergebnisse.js").then(({ openErgebnisse }) =>
+      openErgebnisse({ exercises, picked, answers, wrong, name, topic: data.name ?? "" })));
+    return b;
+  }
+
   function drawBar() {
     const mine = Object.entries(answers).filter(([k]) => picked(k.split("/")[0]));
     const done = mine.length;
@@ -219,7 +266,7 @@ export function joinLiveUebung(data, topic, pin) {
     const total = exercises.reduce((n, ex, i) => n + (picked(i) ? totalOf(ex) : 0), 0);
     if (state === "ende") {
       bar.innerHTML = `<span class="lu-bar-t">${t("lu.s.ended", "The live round has ended. You can keep practising here.")}</span>`;
-      bar.append(checkBtn);
+      bar.append(resButton(), checkBtn);
       return;
     }
     const where = away
@@ -235,6 +282,7 @@ export function joinLiveUebung(data, topic, pin) {
       <button type="button" class="lu-bar-name" data-lu-rename>${t("lu.s.rename", "Change name")}</button>`;
     bar.querySelector("[data-lu-rename]").addEventListener("click", () => ask(true));
     bar.querySelector("[data-lu-rename]").before(checkBtn);
+    if (handedIn) bar.querySelector("[data-lu-rename]").before(resButton());
   }
 
   // The name, once (kept for the next live round on this phone).
@@ -266,7 +314,7 @@ export function joinLiveUebung(data, topic, pin) {
         const n = cleanName(input.value);
         if (!n) return;
         name = n;
-        put(NAME_KEY, n);
+        put(NAME_KEY, n, who);
         if (joined) ch.track({ name: n });
         sheet.remove();
         // The teacher moved on while this phone was asking for the name: go along now.
@@ -382,4 +430,13 @@ export function joinLiveUebung(data, topic, pin) {
   onUiText(() => { drawBar(); drawCheck(); });
   // After the dictionary: the name sheet is the first thing a learner reads.
   if (!name) loadDict(getLang()).catch(() => {}).then(() => { if (!name) ask(); });
+  // 🧪 Simulation: this phone is a bot that works through the exercises (simBot.js). Upstream's
+  // harness steps it through window.__daSimBot from a frame; a top-level tab steps itself.
+  if (sim) {
+    import("./simBot.js").then(({ makeBot }) => {
+      const bot = makeBot(data, () => ({ name, locked: false }));
+      window.__daSimBot = bot;
+      if (window.top === window) setInterval(() => { try { bot(); } catch (err) { console.warn("[sim bot]", err); } }, 2500);
+    });
+  }
 }

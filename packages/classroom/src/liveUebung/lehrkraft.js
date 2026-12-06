@@ -51,12 +51,14 @@ function mistakeHtml(m, a, exercises, nr) {
   const k = kontextOf(ex, m.item, (n) => t("lu.e.gapN", "Gap {n}", { n }));
   const where = `${t("lu.t.exN", "Exercise {n}", { n: m.ex + 1 })}${/^\d+$/.test(m.item) ? ` · ${t("lu.t.taskN", "task {n}", { n: +m.item + 1 })}` : ""}${ex?.title ? ` · ${esc(ex.title)}` : ""}`;
   const given = m.given.slice(0, 4).map(([g, n]) => `<span class="lu-err-g"><s>${esc(g === "(leer)" ? t("lu.e.empty", "(empty)") : g)}</s>${n > 1 ? ` <small>×${n}</small>` : ""}</span>`).join("");
-  const n = `<div class="lu-err-n"><b>${m.n}</b><span>${t("lu.e.of", "of {n}", { n: a.count })}</span></div>`;
+  // "Go to exercise": auswertung.js scrolls the page to this exercise and marks the task.
+  const go = `<button type="button" class="lu-err-go" data-lu-go="${m.ex}" data-lu-go-item="${esc(m.item)}">${t("lu.e.goto", "Go to exercise")} ›</button>`;
+  const n =`<div class="lu-err-n"><b>${m.n}</b><span>${t("lu.e.of", "of {n}", { n: a.count })}</span></div>`;
   if (!k) {
     return `<li>${n}<div class="lu-err-t">
       <p class="lu-err-p">${num}${m.prompt ? esc(m.prompt) : esc(ex?.title ?? "")}</p>
       ${m.expected || given ? `<p class="lu-err-a">${given ? `<span class="lu-err-l">${t("lu.e.written", "written")}</span>${given}` : ""}${m.expected ? `<span class="lu-err-l">${t("lu.e.correct", "correct")}</span><span class="lu-err-e">${esc(m.expected)}</span>` : ""}</p>` : ""}
-      <p class="lu-err-w">${where}</p></div></li>`;
+      <p class="lu-err-w">${where} ${go}</p></div></li>`;
   }
   const why = k.why
     ? `<p>${esc(k.why)}</p>`
@@ -83,7 +85,7 @@ function mistakeHtml(m, a, exercises, nr) {
     <p class="lu-err-s">${num}${esc(k.before)} <mark class="lu-err-e">${esc(k.gap)}</mark> ${esc(k.after)}</p>
     ${given ? `<p class="lu-err-a"><span class="lu-err-l">${t("lu.e.written", "written")}</span>${given}</p>` : ""}
     ${why ? `<details class="lu-why" open><summary>${t("lu.e.why", "Why?")}</summary>${why}${more}</details>` : ""}
-    <p class="lu-err-w">${where}</p></div></li>`;
+    <p class="lu-err-w">${where} ${go}</p></div></li>`;
 }
 
 /**
@@ -195,6 +197,7 @@ export function createLiveUebung(data, topic) {
             <summary class="lu-pick-head">
               <span class="lu-pick-step" aria-hidden="true">1</span>
               <span class="lu-pick-h"><b>${t("lu.t.pickTitle", "What is the class practising?")}</b><span data-lu-pick-n></span></span>
+              <span class="lu-pick-add" data-lu-pick-add hidden>${t("lu.t.pickAdd", "+ Add an exercise")}</span>
               <span class="lu-pick-chev" aria-hidden="true"></span>
             </summary>
             <p class="lu-pick-how">${t("lu.t.pickHow", "Tap what to leave out. The phones only show the exercises with a tick.")}</p>
@@ -250,6 +253,8 @@ export function createLiveUebung(data, topic) {
       $("[data-lu-legend]").hidden = !here.length;
       // The first phone in: the checklist folds to its summary line and the board gets the room.
       if (here.length && !pickFolded) { pickFolded = true; $("[data-lu-pick-box]").open = false; }
+      // While the class is in, "+ Add an exercise" on the folded line: the phones get a new one at once.
+      $("[data-lu-pick-add]").hidden = !here.length || countable.length < 2;
       const share = sumT ? Math.round((sumA / sumT) * 100) : 0;
       chip.innerHTML = `<span class="lu-live" aria-hidden="true"></span> ${t("lu.name", "Live practice")} · ${t("lu.t.present", "{n} taking part", { n })}${here.length ? ` · ${t("lu.t.handedShort", "{handed} handed in", { handed })} · ${share} %` : ""}`;
     }
@@ -447,10 +452,25 @@ export function createLiveUebung(data, topic) {
     // QR code and link in one go, for a slide, an email or a class chat: one PNG card (QR,
     // address, PIN – readable even where only the picture arrives) plus HTML with the picture
     // and a clickable link, plus the bare link as text. The target app takes the richest it can.
+    // Chat apps (WhatsApp, Telegram) paste only the picture and drop the link. So after the
+    // picture the same button offers step 2 for a while: the bare link, for the caption, where
+    // the chat makes it clickable.
     let qrTimer = 0;
+    let linkNext = false;
     $("[data-lu-copyqr]").addEventListener("click", async (e) => {
       const btn = e.currentTarget;
-      const reset = () => { clearTimeout(qrTimer); qrTimer = setTimeout(() => { btn.textContent = t("lu.t.copyQr", "Copy QR code + link"); }, 2500); };
+      const label = () => { linkNext = false; btn.textContent = t("lu.t.copyQr", "Copy QR code + link"); };
+      const reset = (ms = 2500) => { clearTimeout(qrTimer); qrTimer = setTimeout(label, ms); };
+      if (linkNext) {
+        linkNext = false;
+        try {
+          await navigator.clipboard.writeText(link);
+          btn.textContent = t("lu.t.copiedLink", "Link copied ✓ – paste it as the caption");
+        } catch {
+          btn.textContent = t("lu.t.copyQrNo", "Doesn't work in this browser");
+        }
+        return reset(4000);
+      }
       if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
         btn.textContent = t("lu.t.copyQrNo", "Doesn't work in this browser");
         return reset();
@@ -467,7 +487,9 @@ export function createLiveUebung(data, topic) {
           ], { type: "text/html" })),
           "text/plain": new Blob([link], { type: "text/plain" }),
         })]);
-        btn.textContent = t("lu.t.copied", "Copied ✓");
+        btn.textContent = t("lu.t.copyQrStep2", "Picture copied ✓ – now here: link for the chat");
+        linkNext = true;
+        return reset(30000);
       } catch {
         btn.textContent = t("lu.t.copyQrNo", "Doesn't work in this browser");
       }
