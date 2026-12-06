@@ -38,6 +38,14 @@ function git(args) {
   try { return execFileSync("git", args, { cwd: APPS, encoding: "utf8" }).trim(); } catch { return ""; }
 }
 
+const PACKAGES = path.resolve(APPS, "..", "packages");
+const PACKAGE_SRC = dirs(PACKAGES).map((p) => path.join(PACKAGES, p, "src"));
+// Folders the engine can play but a course should not have: erklaerung is the card's German
+// gloss (deHint) read aloud, German text the course voices must not speak
+// (reports/audio-gaps.md, scripts/audit-audio.mjs). knigge: packages/games/src/knigge/game.js
+// builds a clip path but always calls voice.say(null, …), so the browser voice reads every line.
+const NOT_EXPECTED = { erklaerung: "German gloss", knigge: "browser voice only" };
+
 const out = { generated: new Date().toISOString(), courses: [] };
 for (const c of COURSES) {
   const app = path.join(APPS, c.id);
@@ -46,11 +54,15 @@ for (const c of COURSES) {
   const have = {};
   for (const d of dirs(audioRoot)) have[d] = countFiles(path.join(audioRoot, d));
 
+  // A folder counts as expected when a string starts with /audio/<folder> ("…", '…', `…` or
+  // `${base}/audio/…`), in the app's src or in the shared engine (packages/*/src: since
+  // docs/shared-engine the players live there and serve from each app's public/audio).
+  // Prose like "public/audio/x" or "cards/audio/speak/read" in a comment is not a reference.
   const referenced = new Set();
-  for (const f of walk(path.join(app, "src"))) {
-    for (const m of readFileSync(f, "utf8").matchAll(/\/audio\/([a-z][a-z0-9-]*)[\/"'`]/g)) referenced.add(m[1]);
+  for (const f of [path.join(app, "src"), ...PACKAGE_SRC].flatMap((d) => walk(d))) {
+    for (const m of readFileSync(f, "utf8").matchAll(/(?<=["'`}])\/audio\/([a-z][a-z0-9-]*)[\/"'`]/g)) referenced.add(m[1]);
   }
-  const missing = [...referenced].filter((d) => !(d in have)).sort();
+  const missing = [...referenced].filter((d) => !(d in have) && !NOT_EXPECTED[d]).sort();
 
   let words = 0;
   const lex = path.join(app, "src", "content", "lexicon");
