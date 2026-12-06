@@ -4,6 +4,25 @@ pnpm monorepo for icanspeak.it. Course apps: `apps/english`, `spanish`, `french`
 `portuguese` (clones of one German-origin site, they drift apart); `apps/hub` is the landing site.
 Also `apps/admin`, `apps/linguistics`, `apps/rel`.
 
+## Shared engine (packages/*)
+
+The five courses' shared code lives once in `packages/`: `core` (config contract, routes, i18n,
+backend stand-ins, analytics, build integrations, language-plugin contract), `ui` (layout, shell,
+components, CSS), `learn` (audio, progress, cards, grammar, search, exams, pronunciation), `games`,
+`classroom` (live quiz/practice, classes, worksheets) and `course-scripts` (Node-only build/check
+scripts). Each course keeps only its part in `apps/<course>/src/course/*.js` (config, slug tables,
+language plugins, per-family config), its content/data, `public/i18n/*.json` and `src/pages`.
+The old paths under `apps/<course>/src/lib` etc. are mostly stubs re-exporting the package: edit the
+package, not the stub.
+
+- **A fix reaches all courses** by changing the package once; course differences become a config key,
+  a `features.*` switch (documented in `packages/core/src/course.js`) or a plugin member, never a copy.
+- A change under `packages/` must be built and deployed for all five courses; packages are bundled
+  into each Worker at build time (no runtime link between Workers).
+- Checks: `node scripts/check-engine.mjs` (package boundaries, Node-safe modules, plugins, sections)
+  besides check-parity. Details: `docs/shared-engine/PLAN.md`, `docs/shared-engine/_FINAL-REPORT.md`,
+  and each app's `ARCHITECTURE.md`.
+
 ## Commands
 
 - Install: `pnpm install` (pnpm 10, Node >= 22.12).

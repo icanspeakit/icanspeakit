@@ -19,9 +19,9 @@
 //   wrong-type  whyNot on an item the page does not show it for (only fill, table, story)
 import fs from "node:fs";
 import path from "node:path";
-import { APP, appImport } from "./lib/app.mjs";
-import { createWhyNot } from "../learn/src/whyNotMatch.js";
+import { APP, appImport, appImportPkg } from "./lib/app.mjs";
 
+const { createWhyNot } = await appImportPkg("@icanspeak/learn/whyNotMatch.js");
 const { accepts } = await appImport("src/lib/answerMatch.js");
 const { default: answer } = await appImport("src/course/answer.js");
 const { whyNotKey } = createWhyNot(answer?.polite ?? null);

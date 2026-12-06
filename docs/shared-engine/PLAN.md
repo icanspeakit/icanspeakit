@@ -223,6 +223,10 @@ in `@icanspeak/learn`, stubs at the old paths. The course's part is `src/course/
 article task, row "why"), lang attributes, voice, Bruno's lines, gap spacing (French no-break spaces),
 the help tag, the account path and the placement jumps. The path data (`einfach-pfad.json`) and the
 fixtures stay per course. English-only switch `einfachNoBase` (latent base-path bugs).
+`final` (lane se-finish, 2026-12-06): `dup-report-after.md` (diverged 455 → 212 files, 111,786 → 38,591
+lines; identical 233 → 491, mostly stubs), root CLAUDE.md and the five ARCHITECTURE.md say where shared code
+lives and how a fix reaches all courses, owner summary `_FINAL-REPORT.md`; check-engine fix in
+`course-scripts/check-whynot.mjs` (package import instead of `../learn/src`).
 
 Inputs: `node scripts/dup-report.mjs --md docs/shared-engine/dup-report.md` (the full per-file report,
 committed as the "before" snapshot), five read-only per-course reviews (one subagent per course, their

@@ -9,6 +9,41 @@ was removed**. The interface is English-only and set up so more languages can be
 > material from deutschacademy and works as placeholder data showing each module's shape.
 > Turning it into English-course content is the next phase (see "Content migration" below).
 
+## Shared engine: where the code lives (since 2026-12)
+
+Most of the code under `src/lib`, `src/components`, `src/layouts`, `src/integrations`, `src/styles`
+and `scripts/` is **no longer this app's own**: it lives once in the workspace packages under
+`packages/` and is shared by all five courses (details: `docs/shared-engine/PLAN.md`, owner summary
+`docs/shared-engine/_FINAL-REPORT.md`).
+
+| package | what |
+|---|---|
+| `@icanspeak/core` | course config contract (`course.js`), routes factory, paths, languages, i18n, backend stand-ins, analytics/consent, build integrations, middleware, language-plugin contract (`language.js`) |
+| `@icanspeak/ui` | Layout, shell (nav, footer, header, LearnShell), mascots, shared components, most stylesheets |
+| `@icanspeak/learn` | audio, progress, cards/SRS, grammar workspace, search, step-by-step path, exams, pronunciation, "Why not …?" |
+| `@icanspeak/games` | game kit and the games |
+| `@icanspeak/classroom` | live quiz, live practice, classes, class tests, lesson mode, timetable, worksheets, injected QR tool pages |
+| `@icanspeak/course-scripts` | the shared build/check scripts (Node only, never bundled) |
+
+What stays in this app:
+- `src/course/*.js`: **this course's part** — `config.js` (ids, base path, brand, SEO, `features.*`
+  switches), `routes.js` (slug tables, named `sections`), the language plugins (`articles`, `answer`,
+  `typography`, `audioSlug`, `conjugation`, `pronunciation`, `writing`, `grammar`, `gap`) and one file per
+  family (`games.js`, `exams.js`, `cards.js`, `workspace.js`, `liveQuiz.js`, `pages.js` …).
+- The old files under `src/lib`, `src/components` … are mostly **one-line stubs** re-exporting the package
+  (`export * from "@icanspeak/learn/srs.js"`), so pages and scripts keep their imports. Edit the package
+  file, not the stub. Modules engine code needs from the app are reached through
+  `virtual:icanspeak/app/<path>` (Vite only; `scripts/check-engine.mjs` guards it).
+- Content and data (`src/data`, `src/content`, `src/paid`, `public/`, `public/i18n/*.json`) and the
+  pages (`src/pages`, see PLAN.md §6) stay per course.
+
+**How a fix reaches all courses:** fix it once in `packages/<pkg>/src/…`; if a course needs a different
+value, add a config key or a `features.*` switch (documented in `packages/core/src/course.js`) or a
+plugin member, never a copy. UI strings go into each app's `public/i18n/*.json`. A change under
+`packages/` must be built and deployed for **all five** courses (the pre-push hook builds them all;
+`pnpm run deploy` deploys every app); each Worker bundles the package code at build time, there is no
+runtime dependency between Workers. Checks: `node scripts/check-parity.mjs`, `node scripts/check-engine.mjs`.
+
 ## Stack
 
 | Layer | What | Where |
