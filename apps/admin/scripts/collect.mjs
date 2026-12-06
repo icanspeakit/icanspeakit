@@ -44,7 +44,9 @@ const PACKAGE_SRC = dirs(PACKAGES).map((p) => path.join(PACKAGES, p, "src"));
 // gloss (deHint) read aloud, German text the course voices must not speak
 // (reports/audio-gaps.md, scripts/audit-audio.mjs). knigge: packages/games/src/knigge/game.js
 // builds a clip path but always calls voice.say(null, …), so the browser voice reads every line.
-const NOT_EXPECTED = { erklaerung: "German gloss", knigge: "browser voice only" };
+// quiz: the live-quiz music loops (packages/classroom/src/liveQuiz/sound.js) are CC0 music, not TTS;
+// the files were never in the repo and the game falls back to its synthesised songs without them.
+const NOT_EXPECTED = { erklaerung: "German gloss", knigge: "browser voice only", quiz: "optional music loops, synthesised fallback" };
 
 const out = { generated: new Date().toISOString(), courses: [] };
 for (const c of COURSES) {
