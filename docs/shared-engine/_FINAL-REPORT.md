@@ -78,8 +78,8 @@ Ziel war „sieht genauso aus wie vorher“. Nicht ganz vermeidbar (alles klein)
 
 ## Was Edgar ansehen sollte
 
-- **Builds auf diesem Laptop zu langsam.** Ein einzelner Kurs-Build braucht unter Last über 40 Minuten
-  (siehe unten). Für Releases die Builds laufen lassen, wenn sonst nichts baut; ggf. `overclaude\work` von
+- **Builds auf diesem Laptop zu langsam.** Ein einzelner Kurs-Build braucht ohne Last 6-10 Minuten,
+  unter Last (andere Lanes bauen parallel) über 40 Minuten (siehe unten). Für Releases die Builds laufen lassen, wenn sonst nichts baut; ggf. `overclaude\work` von
   Windows Defender ausnehmen (das Kopieren von `public/audio` dauert 10+ Minuten).
 - Englische Pfad-Schalter oben nach und nach abschalten (mit kurzem Blick auf die Seite).
 - Inhalte noch in falscher Sprache (Content-Arbeit, je eine Datei): z. B. spanische Spitznamen/Hinweise im
@@ -107,8 +107,9 @@ Ziel war „sieht genauso aus wie vorher“. Nicht ganz vermeidbar (alles klein)
 - `check-parity`: ok. `check-engine`: ok, nachdem ein Fehler aus `port-whynot-engine` behoben wurde
   (`check-whynot.mjs` griff per relativem Pfad ins learn-Paket, jetzt über `@icanspeak/learn`).
 - `check:i18n`: 0 Befunde. `check:whynot` (en, es): ok.
-- Kurs-Builds: **noch offen.** Der englische Build lief zweimal in das 40-Minuten-Limit (Prebuild-Checks alle
-  ok, vite fertig nach 8-13 Minuten, dann beim Schreiben der Seiten abgebrochen; parallel bauten andere
-  Lanes). Die anderen Apps wurden deshalb nicht gebaut. Vor dem Release einmal auf ruhigem Laptop:
-  `pnpm build:english`, `build:spanish`, `build:french`, `build:italian`, `build:portuguese`, `build:hub`,
-  `build:admin`, `build:linguistics` nacheinander.
+- Builds (6.12., einzeln nacheinander, Stand 410e0a94): **alle acht Apps grün**, Postbuild-Checks inklusive.
+  Englisch 8 Min., Spanisch 6 Min., Französisch 7 Min., Italienisch 10 Min., Portugiesisch 10 Min., Hub,
+  Admin, Linguistics je unter 1 Min. Vorher liefen Englisch und Portugiesisch unter Last (andere Lanes bauten
+  parallel) ins 40-Minuten-Limit; das war Last, kein Fehler.
+- Warnungen ohne Fehler: „entry-pages: home hero not found, intro skipped“ (es, fr, it, pt) und
+  „llms.txt is over 10 KB“ (pt). Bei Gelegenheit ansehen.
