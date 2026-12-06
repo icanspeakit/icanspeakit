@@ -279,6 +279,16 @@ body.lu-mit-bar .demo-dock { bottom: calc(64px + env(safe-area-inset-bottom, 0px
 .lu-why p { margin: 6px 0 0 !important; padding: 8px 12px; border-left: 3px solid #86efac; border-radius: 0 8px 8px 0; background: #f0fdf4; font-size: var(--text-sm); line-height: 1.5; }
 .lu-why p + p { margin-top: 4px !important; }
 .lu-why .lu-err-l { margin-right: 4px; }
+/* "More on this": why each wrong answer does not fit (whyNot), the class's own answers first. */
+.lu-why-more { margin-top: 6px; }
+.lu-why-more summary { cursor: pointer; font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--brand-blue-dark); }
+.lu-why-more ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.lu-why-more li { padding: 6px 12px; border-left: 3px solid #fca5a5; border-radius: 0 8px 8px 0; background: #fef2f2; font-size: var(--text-sm); line-height: 1.5; }
+.lu-err .lu-why-more li { display: block; border-top: 0; }
+.lu-why-rest { margin-top: 4px; }
+.lu-why-rest summary { cursor: pointer; font-size: .8rem; color: var(--muted); }
+.lu-why-rest li { opacity: .8; }
+.lu-why-more li b { margin-right: 4px; }
 /* Exercises: one bar each, right share of what was answered. */
 .lu-ex, .lu-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .lu-ex li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }

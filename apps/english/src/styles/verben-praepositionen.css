@@ -312,6 +312,20 @@ html:not([data-mascots="off"]) .vp-ex-tip > .vp-ex-hint::before {
 }
 .vp-table-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 0; border-top: 1px solid var(--border); }
 .vp-table-row:first-child { border-top: none; padding-top: 0; }
+/* An instant row's "Why?" and "Why not …?" go on full-width lines under the row, not
+   squeezed in as extra columns beside the pills (port of deutschacademy 2026-12-03). */
+.vp-table-row:has(> .vp-fill-why) { flex-wrap: wrap; row-gap: 8px; }
+.vp-table-row > .vp-fill-why { flex: 1 1 100%; margin: 0; }
+/* The row just answered: the wrong pill wobbles, the right one pops, and the "Why?" lines
+   slide open one after the other (2026-12-04). */
+.vp-table-row.is-fresh .vp-pill-opt.is-wrong { animation: vp-shake .35s ease; }
+.vp-table-row.is-fresh .vp-pill-opt.is-correct { animation: vp-pop .35s ease; }
+.vp-table-row.is-fresh > .vp-fill-why { animation: vp-why-in .38s cubic-bezier(.2,.8,.2,1) both; }
+.vp-table-row.is-fresh > .vp-fill-why + .vp-fill-why { animation-delay: .14s; }
+@keyframes vp-why-in { from { opacity: 0; transform: translateY(-6px); max-height: 0; padding-block: 0; } to { opacity: 1; transform: none; max-height: 12em; } }
+@media (prefers-reduced-motion: reduce) {
+  .vp-table-row.is-fresh .vp-pill-opt, .vp-table-row.is-fresh > .vp-fill-why { animation: none; }
+}
 /* Rows with their own three choices: on a phone the verb goes on its own line and the
    pills sit under it, instead of wrapping around it. */
 @media (max-width: 560px) {
@@ -325,6 +339,10 @@ html:not([data-mascots="off"]) .vp-ex-tip > .vp-ex-hint::before {
 .vp-fix-table td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--border); color: var(--ink); vertical-align: top; }
 .vp-fix-table .vp-fix-given { color: var(--danger); }
 .vp-fix-table .vp-fix-right { color: var(--success); font-weight: 700; }
+/* Under a wrong row: its "Why?" and "Why not …?" (whyNot). */
+.vp-fix-table .vp-fix-why td { padding-top: 0; color: var(--muted); font-size: .8125rem; line-height: 1.5; }
+.vp-fix-table .vp-fix-why .vp-fill-why { margin: 4px 0 0; }
+.vp-fix-table tr:has(+ .vp-fix-why) td { border-bottom: 0; }
 
 /* Exercise 4: Geschichte — sentence rows.
    One sentence, then its answers, repeating: the same shape as the Lückensatz

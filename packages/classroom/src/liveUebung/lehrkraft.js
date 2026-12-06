@@ -15,6 +15,7 @@ import { LIVE_JOIN_PATH, topicPath } from "virtual:icanspeak/app/lib/routes.js";
 import { withBase } from "virtual:icanspeak/app/lib/paths.js";
 import { openAuswertung, ROOM_KEY } from "./auswertung.js";
 import { kontextOf } from "./kontext.js";
+import { whyNotSaid } from "@icanspeak/learn/whyNot.js";
 import { auswertung, band, channelName, makePin, PIN_RE, pickOf, readWrong, rowOf, totalOf } from "./protocol.js";
 import "@icanspeak/ui/styles/live-uebung.css";
 
@@ -62,10 +63,26 @@ function mistakeHtml(m, a, exercises, nr) {
     : k.hint || k.rule
       ? `${k.hint ? `<p><span class="lu-err-l">${t("lu.e.help", "Hint")}</span> ${esc(k.hint)}</p>` : ""}${k.rule ? `<p><span class="lu-err-l">${t("lu.e.rule", "Rule")}</span> ${esc(k.rule)}</p>` : ""}`
       : "";
+  // "More on this": why each wrong answer does not fit (whyNot), the ones this class wrote first.
+  // Same matching as the topic page (@icanspeak/learn whyNot.js): a sentence without its full
+  // stop still counts. Only what the class wrote is open; the rest waits behind "Other answers".
+  const said = whyNotSaid(m.given.map(([g]) => g));
+  const not = Object.entries(k.whyNot ?? {});
+  const line = ([g, txt]) => `<li><b>${esc(t("vp.whyNot", "Why not “{a}”?", { a: g }))}</b> ${esc(txt)}</li>`;
+  const mine = not.filter(([g]) => said(g));
+  const rest = not.filter(([g]) => !said(g));
+  const restHtml = rest.length
+    ? (mine.length
+      ? `<details class="lu-why-rest"><summary>${t("lu.e.whyOthers", "Other answers ({n})", { n: rest.length })}</summary><ul>${rest.map(line).join("")}</ul></details>`
+      : `<ul>${rest.map(line).join("")}</ul>`)
+    : "";
+  const more = not.length
+    ? `<details class="lu-why-more"><summary>${t("lu.e.whyMore", "More on this")}</summary>${mine.length ? `<ul>${mine.map(line).join("")}</ul>` : ""}${restHtml}</details>`
+    : "";
   return `<li>${n}<div class="lu-err-t">
     <p class="lu-err-s">${num}${esc(k.before)} <mark class="lu-err-e">${esc(k.gap)}</mark> ${esc(k.after)}</p>
     ${given ? `<p class="lu-err-a"><span class="lu-err-l">${t("lu.e.written", "written")}</span>${given}</p>` : ""}
-    ${why ? `<details class="lu-why" open><summary>${t("lu.e.why", "Why?")}</summary>${why}</details>` : ""}
+    ${why ? `<details class="lu-why" open><summary>${t("lu.e.why", "Why?")}</summary>${why}${more}</details>` : ""}
     <p class="lu-err-w">${where}</p></div></li>`;
 }
 
