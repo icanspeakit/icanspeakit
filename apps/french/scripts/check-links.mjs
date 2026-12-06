@@ -16,6 +16,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ITEM_SLUGS, TOPIC_SLUGS, WORK_GROUP_SLUGS } from "../src/lib/routes.js";
+import INJECTED from "../src/course/pages.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PAGES = join(ROOT, "src/pages");
@@ -33,6 +34,8 @@ function walk(dir, out = []) {
 const routes = walk(PAGES)
   .filter((p) => /\.(astro|ts)$/.test(p))
   .map((p) => relative(PAGES, p).split(sep).join("/").replace(/\.astro$|\.ts$/, "").replace(/(^|\/)index$/, ""))
+  // The pages the engine injects (src/course/pages.js) have no file here but are pages all the same.
+  .concat(INJECTED.map(({ pattern }) => pattern.slice(1)))
   .map((r) => r.split("/").filter(Boolean));
 
 const isParam = (seg) => /\[.*\]/.test(seg);

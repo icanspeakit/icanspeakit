@@ -14,6 +14,7 @@ import baseLanguage from './src/integrations/base-language.mjs';
 import entryPages from './src/integrations/entry-pages.mjs';
 import llmsTxt from './src/integrations/llms-txt.mjs';
 import { SITE_ORIGIN, BASE_PATH } from './src/lib/paths.js';
+import injectedPages from './src/course/pages.js';
 
 const r301 = (destination) => ({ status: 301, destination });
 
@@ -54,6 +55,8 @@ function englishRedirects() {
     }
   };
   walk(pagesDir.replace(/[\\/]$/, ''), '');
+  // The pages the engine injects (src/course/pages.js) have no file but keep their old address too.
+  routes.push(...injectedPages.map(({ pattern }) => pattern));
   const out = {};
   for (const [from, to] of ROUTE_RENAMES) out[from] = r301(to);
   for (const route of routes) {

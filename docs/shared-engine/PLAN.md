@@ -588,10 +588,56 @@ After this queue a new course needs:
    files carry the localised slugs in their file names). Until `extract-pages-eval` decides on
    injected routes, a new course copies `src/pages` from the closest course and renames the folders.
    With `injectRoute` and the routes table, pages could become engine templates too; then a new course
-   is config + plugins + data only.
+   is config + plugins + data only. **Decision (`extract-pages-eval`, 2026-12-05): see "Pages" below.**
 7. Non-Latin script specifics the engine must already handle generally: `scriptFonts` (Greek
    glyph coverage), search folding, `langCss`, slug transliteration. Check them in the first Greek
    item; nothing in the five Latin-script courses exercises them today.
 
 No engine code would be copied: a fix in a game, the live quiz, the cards or the shell reaches Greek
 and the other five courses with one change.
+
+### Pages: measured, prototyped, decided (`extract-pages-eval`, 2026-12-05)
+
+**Measured** (before the prototype; pages matched across courses by content, because the file
+names carry the localised slugs; scripts in the se-finish lane's `reports/pe-measure.mjs`,
+`pe-routes.mjs`): src/pages has 172 / 181 / 181 / 183 / 179 files (en/es/fr/it/pt), about 28,500
+lines per course, 142,800 together. Of the 172 English pages, matched in the other four:
+
+| kind | pages | lines (en) |
+|---|---|---|
+| identical in all five | 23 | 787 |
+| near-identical (>= 90 % of the lines) | 35 | 10,658 |
+| same structure, localised copy inline (>= 80 % after blanking strings/text) | 94 | 12,646 |
+| diverged (50-80 %) | 17 | 3,212 |
+| course-specific | 3 | 172 |
+
+Each other course has 15-18 pages of its own (exams and national tracks: DELE/SIELE/CCSE, DELF/TCF,
+CELI/CILS, CELPE/CAPLE, business vocabulary …). 43 pages are thin (<= 40 lines). The slug table
+(`src/course/routes.js` `sections`) names 24 pages by role, and all 24 exist in every course;
+34-40 pages per course are dynamic routes (`[slug]`, `[id]` …) whose slugs come from the tables.
+
+**Prototyped**: the six QR classroom tool pages (picture box, group poster, writing board; teacher
+and phone side) had an identical eight-line page file in every course (30 files). Now there is
+none: `packages/classroom/src/pages.js` (`classroomPages()`) lists `{ pattern, entrypoint }` from the
+course's own `paths` (src/course/bilderkiste.js, plakat.js, schreibtafel.js), each app lists its
+injected pages in `src/course/pages.js`, and `@icanspeak/core/integration` calls Astro's
+`injectRoute` for every entry. The routes keep their localised slugs (/enseignants/boite-a-images,
+/image …); the built HTML is the same (snapshot compare); the checks that walk src/pages
+(check-links in es/fr/it/pt, the English old-address redirects) read `src/course/pages.js` too.
+
+**Decision**:
+1. Injected routes are the pattern for **engine-owned pages**: a page whose file is only an import
+   of a package component (or an identical JSON endpoint) moves to `<pkg>/src/pages.js` and the app's
+   `src/course/pages.js`, its pattern taken from the course config or the `sections` table, never
+   a hard-coded slug. Next candidates: the other 17 identical pages (the JSON endpoints,
+   `games/index`, `word-stories/review`, `cambridge/[slug]`-style wrappers), then the 35
+   near-identical ones once their few differing lines are config (`features.*`) — family by family,
+   with the family's extract item, not as one big move.
+2. The ~110 **localised-copy and diverged pages stay files** in each course for now: their copy is
+   inline in the markup, so templating them first means moving that copy into i18n/config, which is
+   content work per page and course, not a mechanical move. Revisit page by page when a page is
+   touched anyway (port or redesign).
+3. **Course-own pages** (exams, national tracks) stay files in that course for good.
+4. For **Greek** this means: config + plugins + data + the injected engine pages for free, plus a
+   copy of the ~110 localised pages from the closest course (to translate anyway) and its own exam
+   pages. Roughly 60 of ~175 page files would no longer be copied once decision 1 is done.
