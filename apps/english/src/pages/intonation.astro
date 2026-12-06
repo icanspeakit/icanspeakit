@@ -425,7 +425,7 @@ const chip = (c: string) => (c === "rise" || c === "echo" ? "rise" : c === "excl
     const text = row.dataset.text!;
     panel.innerHTML = msg(t("satzmelodie.res.analysing", "Ich höre mir deine Melodie an …"));
     try {
-      const [ref, you] = await Promise.all([melodyFromUrl(row.dataset.src || ""), learnerMelody(blob)]);
+      const [ref, you] = await Promise.all([melodyFromUrl(withBase(row.dataset.src || "")), learnerMelody(blob)]);
       if (!you || you.length < 8) {
         panel.innerHTML = msg(t("satzmelodie.res.tooQuiet", "Ich habe fast nichts gehört. Sprich etwas lauter und näher am Mikrofon."));
         return;
