@@ -107,4 +107,8 @@ Ziel war „sieht genauso aus wie vorher“. Nicht ganz vermeidbar (alles klein)
 - `check-parity`: ok. `check-engine`: ok, nachdem ein Fehler aus `port-whynot-engine` behoben wurde
   (`check-whynot.mjs` griff per relativem Pfad ins learn-Paket, jetzt über `@icanspeak/learn`).
 - `check:i18n`: 0 Befunde. `check:whynot` (en, es): ok.
-- Kurs-Builds: siehe Bericht `reports/final.md` der Lane (Ergebnis je App).
+- Kurs-Builds: **noch offen.** Der englische Build lief zweimal in das 40-Minuten-Limit (Prebuild-Checks alle
+  ok, vite fertig nach 8-13 Minuten, dann beim Schreiben der Seiten abgebrochen; parallel bauten andere
+  Lanes). Die anderen Apps wurden deshalb nicht gebaut. Vor dem Release einmal auf ruhigem Laptop:
+  `pnpm build:english`, `build:spanish`, `build:french`, `build:italian`, `build:portuguese`, `build:hub`,
+  `build:admin`, `build:linguistics` nacheinander.
