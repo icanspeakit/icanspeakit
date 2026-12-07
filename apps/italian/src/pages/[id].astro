@@ -421,7 +421,9 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
       {workspace?.nameHtml ? <h1 set:html={workspace.nameHtml} /> : <h1>{name}</h1>}
       {/* A subtitle with line breaks as the same rows as the "In short" box (briefZeilen), not
           one pre-line block (port of deutschacademy 02668799). */}
-      {introHtml ? <p data-i18n={introKey} set:html={introHtml} /> : briefZeilen ? <div class="vp-hero-lines" data-brief-lines={introKey} set:html={briefZeilen} /> : <p data-i18n={introKey} style="white-space: pre-line">{intro}</p>}
+      {introHtml && <p data-i18n={introKey} set:html={introHtml} />}
+      {!introHtml && briefZeilen && <div class="vp-hero-lines" data-brief-lines={introKey} set:html={briefZeilen} />}
+      {!introHtml && !briefZeilen && <p data-i18n={introKey} style="white-space: pre-line">{intro}</p>}
       <GrammarHelpText text={gx?.intro} class={introKey ? "gx-tr--i18n" : undefined} />
       {/* The switch sits with the rule it translates — in the rule card when there is one.
           A quiz-only topic has no card, so its switch goes under the intro here. */}
