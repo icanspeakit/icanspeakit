@@ -31,6 +31,7 @@ const SWITCHES = [
   { sel: ".akk-difficulty" },
   // Satzmelodie: the four exercises
   { sel: ".sm-tabs", content: "#sm-p-hoeren, #sm-p-quiz, #sm-p-akzent, #sm-p-labyrinth" },
+  { sel: ".sm-tempo-seg" },
   // Aussprache-Check
   { sel: ".ac-mode" },
   { sel: ".ac-levels" },
