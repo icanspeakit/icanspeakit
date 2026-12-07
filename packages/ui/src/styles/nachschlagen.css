@@ -83,6 +83,35 @@
 .nr-legend .nr-stress { text-decoration-thickness: 2px; text-underline-offset: 3px; }
 .nr-legend-gap { margin: 0 6px; }
 
+/* Arriving on a section, or a section chip pressed (../nachschlagenJump.js): the section
+   glows for a moment and the others step back, so the learner sees where they landed. */
+.nr-section { transition: opacity .45s ease; }
+.nr-section:focus { outline: none; }
+.nr-page.is-spotting .nr-section:not(.is-spot) { opacity: .4; }
+.nr-section.is-spot { position: relative; isolation: isolate; }
+.nr-section.is-spot::before {
+  content: ""; position: absolute; inset: 6px -6px -8px; z-index: -1; pointer-events: none;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--brand-blue) 8%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-blue) 40%, transparent);
+  animation: nr-spot 2.8s ease forwards;
+}
+@media (min-width: 640px) { .nr-section.is-spot::before { inset: 6px -14px -8px; } }
+@keyframes nr-spot {
+  0% { opacity: 0; transform: scale(.985); }
+  14% { opacity: 1; transform: none; }
+  72% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nr-section { transition: none; }
+  .nr-section.is-spot::before { animation: none; opacity: 1; }
+}
+@media print {
+  .nr-page.is-spotting .nr-section:not(.is-spot) { opacity: 1; }
+  .nr-section.is-spot::before { display: none; }
+}
+
 /* Drucken / PDF (RefActions): the list alone, rules open, no page chrome. */
 @media print {
   @page { margin: 12mm; }

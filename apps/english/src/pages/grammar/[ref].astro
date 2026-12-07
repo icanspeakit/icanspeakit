@@ -9,6 +9,7 @@
 import Layout from "../../layouts/Layout.astro";
 import SiteNav from "../../components/SiteNav.astro";
 import RefActions from "../../components/RefActions.astro";
+import NrArrive from "@icanspeak/ui/components/NrArrive.astro";
 import { refSlug } from "../../lib/routes.js";
 import "../../styles/practice.css";
 import "../../styles/verbtabellen.css";
@@ -39,6 +40,7 @@ const count = data.sections.reduce((n: number, s: any) => n + s.items.filter((it
 <Layout title={data.metaTitle} description={data.description}>
   <SiteNav active="grammatik" />
   <main class="practice-main vb-page nr-page" id="nr-page">
+    <NrArrive />
     <a href="/grammar" class="vp-back-link" data-i18n="header.back">Back to overview</a>
     <header class="vb-head">
       <p class="eyebrow" data-i18n="nav.wissen.nachschlagen">Reference</p>
@@ -120,6 +122,7 @@ const count = data.sections.reduce((n: number, s: any) => n + s.items.filter((it
 
 <script>
   import { mountRefToggle } from "../../lib/ruleColumn.js";
+  import { mountNachschlagenJump } from "@icanspeak/ui/nachschlagenJump.js";
   for (const btn of document.querySelectorAll<HTMLButtonElement>(".vb-regel-toggle")) {
     mountRefToggle(btn, document.getElementById(btn.getAttribute("aria-controls") ?? ""));
   }
@@ -158,4 +161,6 @@ const count = data.sections.reduce((n: number, s: any) => n + s.items.filter((it
     q.value = asked;
     q.dispatchEvent(new Event("input"));
   }
+  // Section chips and arrival on #section: glide there and light the section.
+  mountNachschlagenJump();
 </script>
