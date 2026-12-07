@@ -418,7 +418,9 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
         <span class="badge badge-info">{level}</span>
       </div>
       {workspace?.nameHtml ? <h1 set:html={workspace.nameHtml} /> : <h1>{name}</h1>}
-      {introHtml ? <p data-i18n={introKey} set:html={introHtml} /> : <p data-i18n={introKey} style="white-space: pre-line">{intro}</p>}
+      {/* A subtitle with line breaks as the same rows as the "In short" box (briefZeilen), not
+          one pre-line block (port of deutschacademy 02668799). */}
+      {introHtml ? <p data-i18n={introKey} set:html={introHtml} /> : briefZeilen ? <div class="vp-hero-lines" data-brief-lines={introKey} set:html={briefZeilen} /> : <p data-i18n={introKey} style="white-space: pre-line">{intro}</p>}
       <GrammarHelpText text={gx?.intro} class={introKey ? "gx-tr--i18n" : undefined} />
       {/* The switch sits with the rule it translates — in the rule card when there is one.
           A quiz-only topic has no card, so its switch goes under the intro here. */}
@@ -903,6 +905,7 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
     import { mountGrammarWorkspace } from "../lib/grammarWorkspace.js";
     import { mountRuleColumn } from "../lib/ruleColumn.js";
     import { mountBriefMini } from "@icanspeak/learn/briefMini.js";
+    import { mountFlowStack } from "@icanspeak/learn/flowStack.js";
     import { nudgeStep } from "../lib/mascotNudge.js";
     import { mountExerciseRules } from "../lib/exerciseRule.js";
     import { mountQuiz, withChoices } from "../lib/quiz.js";
@@ -911,6 +914,7 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
     import { getLang, loadDict, onLangChange } from "../lib/i18n.js";
 
     bindBriefLines({ getLang, loadDict, onLangChange });
+    mountFlowStack();
     import { withBase, currentPath } from "../lib/paths.js";
 
     const data = JSON.parse(document.getElementById("topic-data").textContent);
