@@ -905,6 +905,7 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
   <script type="module">
     import { mountGrammarWorkspace } from "../lib/grammarWorkspace.js";
     import { mountRuleColumn } from "../lib/ruleColumn.js";
+    import { mountBriefMini } from "@icanspeak/learn/briefMini.js";
     import { nudgeStep } from "../lib/mascotNudge.js";
     import { mountExerciseRules } from "../lib/exerciseRule.js";
     import { mountQuiz, withChoices } from "../lib/quiz.js";
@@ -1011,6 +1012,10 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
       // exercise off the screen and carried its own way out down with it.
       sheet: true,
     });
+
+    // The "In short" box folds into one line after the tour, or after a while (@icanspeak/learn briefMini.js).
+    // After mountRuleColumn, so a tour that has just started is already flagged.
+    mountBriefMini(document.querySelector(".vp-brief"));
 
     // „Ganze Regel ansehen“ in the Kurz-erklärt box: the same press as whichever rule
     // button this screen shows — the toolbar pill on a desktop, „Regel anzeigen“ on a phone.

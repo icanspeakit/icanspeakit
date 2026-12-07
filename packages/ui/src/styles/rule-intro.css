@@ -83,8 +83,20 @@
 }
 .ri-hello-fig { display: block; opacity: 0; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .35)); }
 .ri-hello-fig svg { transform-origin: 50% 85%; }
-.ri-hello.is-on .ri-hello-fig { animation: ri-hello-pop .6s cubic-bezier(.2, 1.4, .4, 1) both; }
-.ri-hello.is-on .ri-hello-fig svg { animation: ri-wave .9s ease-in-out .6s 2; }
+/* He walks in from the right (ruleIntro.js, hello): the wrapper is moved by the script, the
+   figure trots in small hops meanwhile; once he is there, a landing bounce and a wave. */
+.ri-hello.is-on .ri-hello-fig { opacity: 1; }
+.ri-hello.is-walking .ri-hello-fig svg { animation: ri-trot .32s ease-in-out infinite; }
+.ri-hello.is-here .ri-hello-fig svg { animation: ri-land .35s cubic-bezier(.3, 1.6, .5, 1), ri-wave .9s ease-in-out .35s 2; }
+@keyframes ri-trot {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  50% { transform: translateY(-12px) rotate(-4deg); }
+}
+@keyframes ri-land {
+  0% { transform: translateY(0) scale(1.08, .9); }
+  60% { transform: translateY(-14px) scale(.97, 1.04); }
+  100% { transform: none; }
+}
 .ri-hello-bubble {
   position: relative; box-sizing: border-box; width: 100%;
   padding: 14px 18px; text-align: center;
@@ -97,7 +109,7 @@
   background: var(--surface-card); border: 1px solid var(--border); border-right: none; border-bottom: none;
   transform: rotate(45deg);
 }
-.ri-hello.is-on .ri-hello-bubble { animation: ri-bubble .35s var(--ri-ease) .45s both; }
+.ri-hello.is-here .ri-hello-bubble { animation: ri-bubble .35s var(--ri-ease) .3s both; }
 .ri-hello-title { margin: 0 0 4px; font-family: var(--font-voice, var(--font-label)); font-size: 1.15rem; font-weight: 600; color: var(--ink); }
 .ri-hello-text { margin: 0; font-size: .9rem; line-height: 1.5; color: var(--muted); }
 .ri-hello.is-leaving { transition: transform .45s var(--ri-ease), opacity .4s ease; transform: translate(-50%, -50%) scale(.4); opacity: 0; }
@@ -117,7 +129,9 @@
 
 @media (prefers-reduced-motion: reduce) {
   .ri-coach--mascot.is-on .ri-coach-mascot, .ri-coach--mascot.is-on .ri-coach-mascot svg { animation: none; }
-  .ri-hello.is-on .ri-hello-fig, .ri-hello.is-on .ri-hello-fig svg, .ri-hello.is-on .ri-hello-bubble { animation: none; opacity: 1; transform: none; }
+  .ri-hello.is-on .ri-hello-fig, .ri-hello.is-on .ri-hello-fig svg, .ri-hello.is-on .ri-hello-bubble,
+  .ri-hello .ri-hello-fig svg { animation: none !important; opacity: 1; transform: none; }
+  .ri-mini.is-hopping { animation: none; }
   .ri-hello.is-leaving { transition: none; }
 }
 /* Beak on whichever side of the target the card ended up on. */
@@ -161,3 +175,47 @@
   .ri-hole, .ri-coach, .ri-cursor { transition: none; }
   .ri-cursor.is-clicking .ri-ripple { animation: none; }
 }
+
+/* The mascot after the tour (ruleIntro.js, park): small, round, bottom right, for this visit.
+   One tap shows the tour again. Above the page, below the tour's own scrim. */
+/*rtl:begin:ignore*/
+.ri-mini {
+  position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 9990;
+  width: 52px; height: 52px; padding: 4px; box-sizing: border-box;
+  display: none; place-items: center;
+  border: 1px solid var(--border); border-radius: 50%;
+  background: var(--surface-card); box-shadow: 0 6px 18px rgb(15 20 28 / .2);
+  cursor: pointer;
+}
+.ri-mini.is-shown { display: grid; }
+.ri-mini svg { width: 100%; height: 100%; display: block; transition: transform .2s ease; }
+.ri-mini:hover svg { transform: translateY(-2px) rotate(-4deg); }
+.ri-mini:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 3px; }
+.ri-mini.is-hopping { animation: ri-mini-hop .7s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes ri-mini-hop {
+  0% { transform: translateY(0) scale(1); }
+  20% { transform: translateY(2px) scale(1.1, .88); }
+  50% { transform: translateY(-20px) scale(.94, 1.07) rotate(-8deg); }
+  80% { transform: translateY(0) scale(1.05, .95); }
+  100% { transform: none; }
+}
+/* In the top bar: part of the row, not floating over the page. */
+.ri-mini.ri-mini--dock {
+  position: static; width: 36px; height: 36px; padding: 2px;
+  border-color: var(--border); box-shadow: none; background: var(--surface-card);
+}
+.ri-mini--dock.is-hopping { animation-name: ri-mini-hop-dock; }
+/* On the folded topic bar's tab (his first days): smaller, in his own little tab. */
+.ri-mini.ri-mini--dock.ri-mini--tab { width: 30px; height: 30px; padding: 1px; margin-top: -2px; border: 0; background: none; }
+@media (max-width: 720px) { .ri-mini.ri-mini--dock.ri-mini--tab { width: 26px; height: 26px; } }
+@keyframes ri-mini-hop-dock {
+  0% { transform: translateY(0) scale(1); }
+  20% { transform: translateY(1px) scale(1.12, .86); }
+  50% { transform: translateY(-12px) scale(.94, 1.08) rotate(-8deg); }
+  80% { transform: translateY(0) scale(1.05, .95); }
+  100% { transform: none; }
+}
+.ri-mini-ghost { position: fixed; z-index: 9991; pointer-events: none; display: block; }
+.ri-mini-ghost svg { width: 100%; height: 100%; display: block; }
+/*rtl:end:ignore*/
+@media print { .ri-mini { display: none !important; } }

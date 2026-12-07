@@ -73,12 +73,19 @@ const Title = heading ? "h1" : "span";
     {/* The course controls (CourseBar inline): one bar instead of two stacked. */}
     {Astro.slots.has("end") && <div class="tb-end"><slot name="end" /></div>}
 
+    {/* The page's mascot lands here after its tour (@icanspeak/learn ruleIntro.js, park):
+        small, in the bar, one tap shows the tour again. Empty and hidden until then. */}
+    <span class="tb-mascot" data-mascot-dock hidden></span>
+
     <button type="button" class="tb-fold" data-tb-fold aria-expanded="true" aria-label="Topic bar" title="Collapse the bar" data-i18n-attr="aria-label:topic.bar;title:topic.barFold">
       <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"></polyline></svg>
     </button>
   </div>
   </div>
   <div class="tb-tabrow">
+    {/* Folded, the bar's own dock is hidden, so in his first days the mascot rides on the
+        tab instead. After that he lives in the bar only. See ruleIntro.js. */}
+    <span class="tb-tab-mascot" data-mascot-dock-tab hidden></span>
     <button type="button" class="tb-tab" data-tb-unfold aria-expanded="false" aria-label="Topic bar" title="Expand the bar" data-i18n-attr="aria-label:topic.bar;title:topic.barUnfold" tabindex="-1">
       {level && <span class="tb-level">{level}</span>}
       <span class="tb-tab-title">{title}</span>
@@ -178,6 +185,21 @@ const Title = heading ? "h1" : "span";
     transform: translateY(-6px);
     transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s, color .15s ease;
   }
+  /* The mascot's own little tab, hung left of the title tab. */
+  .tb-tab-mascot {
+    display: inline-flex; align-items: flex-start; justify-content: center;
+    width: 38px; height: 30px; margin: -1px 4px 0 0;
+    border: 1px solid var(--border); border-top: 0; border-radius: 0 0 10px 10px;
+    background: var(--surface-card); box-shadow: 0 3px 8px -4px rgba(0, 0, 0, .12);
+    opacity: 0; visibility: hidden; transform: translateY(-6px);
+    transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s;
+  }
+  .tb-tab-mascot[hidden] { display: none; }
+  .tb.is-folded .tb-tab-mascot {
+    opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+    transition: opacity .2s ease .18s, transform .2s ease .18s, visibility 0s;
+  }
+  @media (max-width: 720px) { .tb-tab-mascot { height: 26px; width: 34px; } }
   .tb-tab .tb-level { font-size: 11px; padding: 1px 7px; }
   .tb-tab-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tb-tab svg { flex-shrink: 0; transition: transform .2s ease; }
@@ -214,6 +236,8 @@ const Title = heading ? "h1" : "span";
   }
 
   .tb-end { margin-left: auto; min-width: 0; }
+  .tb-mascot { display: flex; align-items: center; flex: none; }
+  .tb-mascot[hidden] { display: none; }
   /* Sharing the row with the course controls, the saved note is its check mark only —
      the sentence stays for screen readers and as the tooltip. The full sentence cost the
      row its single line. */
@@ -325,6 +349,12 @@ const Title = heading ? "h1" : "span";
     .tb--merged .tb-count { order: 5; margin-left: 0; }
     .tb--merged .tb-saved { order: 6; flex-basis: auto; }
     .tb--merged .tb-track { order: 4; flex: 1 1 calc(100% - 140px); min-width: 0; }
+    /* The parked mascot shares the topic's row with the fold arrow, instead of taking a
+       row of his own between the topic and the controls. */
+    .tb-mascot { order: 1; margin-left: auto; }
+    .tb-mascot:not([hidden]) + .tb-fold { margin-left: 0; }
+    .tb--merged:has(.tb-mascot:not([hidden])) .tb-where { flex-basis: calc(100% - 84px); }
+    .tb-mascot :global(.ri-mini.ri-mini--dock) { width: 30px; height: 30px; }
   }
 </style>
 
@@ -355,6 +385,7 @@ const Title = heading ? "h1" : "span";
       moveTimer = window.setTimeout(settle, 500); // no transitionend under reduced motion
       bar.classList.toggle("is-folded", folded);
       syncTabs(folded);
+      moveMascot(folded);
       try { localStorage.setItem("da:tb-folded", folded ? "1" : "0"); } catch (e) {}
       if (keyboard) (folded ? unfoldBtn : foldBtn)?.focus({ preventScroll: true });
       // Unfolding while scrolled down: the open bar would appear at its place far above the
@@ -412,6 +443,24 @@ const Title = heading ? "h1" : "span";
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });
     bar.addEventListener("transitionend", (e) => { if (e.target === bar) settle(); });
+    // The mascot follows the bar: open, he is in it; folded, he rides on the tab, but only
+    // while ruleIntro.js marks him `data-place="tab"` (his first days). After that the
+    // folded bar is his tray: he stays in it, out of sight until the learner opens it.
+    const tabDock = bar.querySelector<HTMLElement>("[data-mascot-dock-tab]");
+    const barDock = bar.querySelector<HTMLElement>("[data-mascot-dock]");
+    function moveMascot(folded: boolean) {
+      if (!tabDock || !barDock) return;
+      const mini = bar!.querySelector<HTMLElement>(".ri-mini");
+      if (!mini) return;
+      const to = folded && mini.dataset.place === "tab" ? tabDock : barDock;
+      if (mini.parentElement === to) return;
+      const from = mini.parentElement as HTMLElement;
+      to.appendChild(mini);
+      mini.classList.toggle("ri-mini--tab", to === tabDock);
+      to.hidden = false;
+      from.hidden = true;
+      window.setTimeout(() => { mini.classList.remove("is-hopping"); void mini.offsetWidth; mini.classList.add("is-hopping"); }, folded ? 360 : 120);
+    }
     syncTabs(bar.classList.contains("is-folded"));
     foldBtn?.addEventListener("click", (e) => setFolded(true, e.detail === 0));
     unfoldBtn?.addEventListener("click", (e) => setFolded(false, e.detail === 0));
