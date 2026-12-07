@@ -8,8 +8,9 @@
 // Opens on the lens, on "/" and on Ctrl/⌘+K. Arrow keys move through the results, Enter
 // follows the highlighted one.
 //
-// Sections: grammar (topics and preposition packs) first when it is what was asked for
-// (grammarLeads), teacher tools apart from the exercises, and never the same link twice.
+// Sections: grammar (topics and preposition packs) first on any hit, then a matching exercise
+// page (pageLeads), teacher tools apart from the exercises, and never the same link twice.
+// Grammar, topics and sets list their hits A1 before A2 before B1.
 //
 // Shared engine (@icanspeak/learn). The course's part: its stylesheet (imported by the stub
 // at src/components/SiteSearch.astro, so it keeps its place in the cascade), the little words
@@ -196,13 +197,17 @@
     const wq = q.replace(/^(der|die|das|ein|eine) (?=\S)/, "");
     const rank = (list, fn, max) =>
       list.map((e) => [fn(e), e]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).slice(0, max);
+    // The best hits are picked by score, then shown easy first: A1 before A2 before B1 …
+    // (same level: the better hit first; no level: last).
+    const lv = (e) => { const i = LEVEL_ORDER.indexOf(e.l); return i < 0 ? LEVEL_ORDER.length : i; };
+    const byLevel = (hits) => hits.sort((a, b) => lv(a[1]) - lv(b[1]) || b[0] - a[0]);
     return {
       q,
-      grammar: rank(index.grammar, (e) => scoreEntry(e, q, tokens), 6),
-      topics: rank(index.topics, (e) => scoreEntry(e, q, tokens), 6),
+      grammar: byLevel(rank(index.grammar, (e) => scoreEntry(e, q, tokens), 6)),
+      topics: byLevel(rank(index.topics, (e) => scoreEntry(e, q, tokens), 6)),
       pages: rank(index.pages.filter((e) => !isTool(e)), (e) => scoreEntry(e, q, tokens), 3),
       tools: rank(index.pages.filter(isTool), (e) => scoreEntry(e, q, tokens), 3),
-      sets: rank(index.sets, (e) => scoreSet(e, q, tokens), 6),
+      sets: byLevel(rank(index.sets, (e) => scoreSet(e, q, tokens), 6)),
       words: rank(index.words, (w) => scoreWord(w, wq), 12),
       // Only an exact verb or form: a table is an answer, not a suggestion list.
       verbs: rank(index.verbs, (v) => (v.n === q ? 101 : v.forms.has(q) ? 99 : 0), 2),
@@ -217,20 +222,10 @@
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const lvl = (l) => (l ? `<span class="ss-level">${esc(l)}</span>` : "");
 
-  // Grammar has first priority: its section leads on any real hit, with two exceptions for a
-  // typed word that is itself the answer. A noun, verb or theme ("table", "sport") stays on
-  // top unless the topic is called that: a topic's keywords may just use it as an example. Any
-  // other exact word leads with grammar only if a topic names it, not if it merely sits among
-  // the keywords.
-  function grammarLeads(r) {
-    const top = r.grammar[0]?.[0] ?? 0;
-    if (top < 50) return false;
-    if (top >= 80) return true;
-    const word = r.words[0];
-    const exact = (word?.[0] ?? 0) >= 85;
-    if (r.verbs.length || (r.sets[0]?.[0] ?? 0) >= 101 || (exact && ["noun", "verb"].includes(word[1].pos))) return false;
-    return !exact || r.grammar.some(([, e]) => e.n.split(/[\s-]/).includes(r.q));
-  }
+  // An exercise page leads only when a word of its name is the query or starts or ends with it
+  // (from 4 letters), not when the query merely sits inside a word or among the keywords.
+  const pageLeads = (r) => r.q.length >= 4 && r.pages.some(([, e]) =>
+    e.n.split(/[^\p{L}]+/u).some((w) => w.startsWith(r.q) || w.endsWith(r.q)));
 
   function render() {
     const raw = input.value;
@@ -244,14 +239,15 @@
       return;
     }
     const r = search(raw);
-    // Sections come in the order of their best hit, so "table" leads with the word. Grammar
-    // goes first when it leads (grammarLeads). Tools and pages go last: they are the fallback.
-    const best = (list) => list[0]?.[0] ?? 0;
+    // Exercises first: grammar leads on any hit, and an exercise page that really matches
+    // (pageLeads) comes right after it, before words and sets. The other sections follow in the
+    // order of their best hit; tools and weak page hits stay last.
+    const best = (list) => list.reduce((m, [s]) => Math.max(m, s), 0);
     const groups = [];
     const topics = r.topics.map(([, e]) => e);
     const words = r.words.map(([, w]) => w);
     if (r.grammar.length)
-      groups.push([grammarLeads(r) ? 1000 : best(r.grammar), section("grammar", r.grammar.map(([, e]) =>
+      groups.push([1000, section("grammar", r.grammar.map(([, e]) =>
         row(e.h, `<span class="ss-title">${esc(e.t)}</span>${e.s && e.c !== "grammatik" ? `<span class="ss-sub">${esc(e.s)}</span>` : ""}`, lvl(e.l))))]);
     if (topics.length)
       groups.push([best(r.topics), section("topics", topics.map((e) =>
@@ -276,7 +272,7 @@
       groups.push([-1, section("tools", r.tools.map(([, e]) =>
         row(e.h, `<span class="ss-title">${esc(e.t)}</span>${e.s ? `<span class="ss-sub">${esc(e.s)}</span>` : ""}`, "")))]);
     if (r.pages.length)
-      groups.push([-1, section("pages", r.pages.map(([, e]) => row(e.h, `<span class="ss-title">${esc(e.t)}</span>`, "")))]);
+      groups.push([pageLeads(r) ? 999 : -1, section("pages", r.pages.map(([, e]) => row(e.h, `<span class="ss-title">${esc(e.t)}</span>`, "")))]);
     groups.sort((a, b) => b[0] - a[0]);
     results.innerHTML = groups.length ? groups.map(([, html]) => html).join("") : `<p class="ss-hint">${esc(str("none"))}</p>`;
     // Never the same link twice, whichever sections it came from: the first (best) one stays.
