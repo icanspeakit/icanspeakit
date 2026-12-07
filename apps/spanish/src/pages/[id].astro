@@ -67,6 +67,7 @@ import StufenLeiter from "@icanspeak/learn/components/StufenLeiter.astro";
 import RuleTonSwitch from "@icanspeak/learn/components/RuleTonSwitch.astro";
 import InDepthPrepaint from "@icanspeak/learn/components/InDepthPrepaint.astro";
 import InDepthCard from "@icanspeak/learn/components/InDepthCard.astro";
+import ZenMode from "@icanspeak/learn/components/ZenMode.astro";
 import { extraOf, coreNumbers } from "@icanspeak/learn/practiseInDepth.js";
 import wortartenRef from "../data/wortarten.json";
 import "../styles/wortarten.css";
@@ -898,6 +899,7 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
          again. Our own devices only (DemoDock.astro). -->
     <button type="button" class="vp-dev-reset" id="vp-dev-reset" title="Tour-Flags löschen und neu laden" data-i18n-attr="title:vp.devReset.title" data-i18n="vp.devReset">↻ Tour neu</button>
   </main>
+  <ZenMode />
   </div>
 
   <script type="application/json" id="topic-data" set:html={JSON.stringify(clientData)}></script>
