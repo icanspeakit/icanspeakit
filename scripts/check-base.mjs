@@ -11,7 +11,9 @@ import { join, extname } from 'node:path';
 const [dir = 'dist', base = '/', ...allowed] = process.argv.slice(2);
 const norm = (b) => b.replace(/\/+$/, '');
 const bases = [base, ...allowed].map(norm);
-const attr = /\b(?:href|src|action|poster)=["'](\/(?!\/)[^"']*)["']|url\(\s*["']?(\/(?!\/)[^)"']*)/g;
+// data-src is not a link: the page scripts resolve it with withBase() when they play it (the
+// intonation page's data-src="/audio/satzmelodie/…"), so a leading "-" must not count as a boundary.
+const attr = /(?<![\w-])(?:href|src|action|poster)=["'](\/(?!\/)[^"']*)["']|url\(\s*["']?(\/(?!\/)[^)"']*)/g;
 const under = (path, b) => path === b || path.startsWith(`${b}/`);
 // The hub (base "/") owns every path no other app claims: a link there must either go to one
 // of the allowed app bases or to a file this build actually produced.
