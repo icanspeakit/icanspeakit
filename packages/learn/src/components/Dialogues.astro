@@ -1,0 +1,613 @@
+---
+// Dialogues (prototype; port of deutschacademy /dialoge 5b1992e6, 23adacc7, 5af0abc9): dialogues on
+// everyday topics with options – topic, level (A1–B2), number of speakers (2–4), mode (read,
+// role-play, gaps, order) and "Shuffle" (names, numbers, line variants). No AI at run time: all
+// from the course's data (src/data/dialogues.json, built by dialogues/engine.js), shuffled with a
+// seed in the URL (?topic&level&n&mode&seed) so one link shows the whole class the same dialogue.
+// Tools on top: class test (Gaps mode, dialogues/classTest.js, channel dlg:<PIN>), print, share.
+// Voice: the browser's speech synthesis in the course language (course.locale), one voice per role
+// where the browser has several, pitch by the role's gender.
+//
+// Not ported from upstream (see reports/port-dialoge.md): the exam topics (Goethe/telc speaking
+// tasks), the ElevenLabs audio files, the left rail and the link to the reading analysis
+// (/textanalyse is not on icanspeak yet).
+//
+// The page (apps/<course>/src/pages/<slug>.astro) wraps this in Layout + SiteNav and passes its
+// data and its own path. UI text: dlg.* keys in public/i18n/*.json.
+import course from "virtual:icanspeak/course";
+import { withBase } from "virtual:icanspeak/app/lib/paths.js";
+
+interface Props {
+  /** The course's dialogue data: { themen: [...] } (see dialogues/engine.js). */
+  data: { themen: any[] };
+  /** This page's path without the base, e.g. "/dialogues". */
+  path: string;
+}
+const { data, path } = Astro.props;
+---
+<main class="dg vp-page" data-dg-path={withBase(path)} data-dg-lang={course.locale}>
+  <header class="dg-head">
+    <p class="dg-tag" data-i18n="dlg.tag">Prototype</p>
+    <h1 data-i18n="dlg.title">Dialogues</h1>
+    <p class="dg-sub" data-i18n="dlg.lead">Pick a topic and a level. Every time you get a slightly different dialogue.</p>
+    <div class="dg-tools" role="group" aria-label="Tools" data-i18n-attr="aria-label:dlg.tools">
+      <button type="button" class="dg-pill dg-pill--test" id="dg-classtest"><span aria-hidden="true">▣</span> <span data-i18n="dlg.classTest">Class test</span></button>
+      <button type="button" class="dg-pill" id="dg-print"><span aria-hidden="true">🖨</span> <span data-i18n="dlg.print">Print</span></button>
+      <button type="button" class="dg-pill" id="dg-share"><span aria-hidden="true">↗</span> <span data-dg-share-t data-i18n="dlg.share">Share</span></button>
+    </div>
+  </header>
+  <div class="dg-testbar" id="dg-testbar" hidden></div>
+
+  <details class="dg-options" id="dg-options">
+    <summary class="dg-summary">
+      <span class="dg-summary-text" id="dg-summary"></span>
+      <span class="dg-summary-btn" data-i18n="dlg.change">Change</span>
+    </summary>
+    <div class="dg-options-in">
+      <div class="dg-field">
+        <span class="dg-label" data-i18n="dlg.topics">Topics</span>
+        <div class="dg-topics" id="dg-topics"></div>
+      </div>
+      <div class="dg-row">
+        <div class="dg-field">
+          <span class="dg-label" data-i18n="dlg.level">Level</span>
+          <div class="dg-seg" id="dg-level" role="radiogroup" aria-label="Level" data-i18n-attr="aria-label:dlg.level"></div>
+        </div>
+        <div class="dg-field">
+          <span class="dg-label" data-i18n="dlg.speakers">Speakers</span>
+          <div class="dg-seg" id="dg-n" role="radiogroup" aria-label="Number of speakers" data-i18n-attr="aria-label:dlg.speakersAria"></div>
+        </div>
+      </div>
+      <div class="dg-field">
+        <span class="dg-label" data-i18n="dlg.mode">Mode</span>
+        <div class="dg-seg dg-seg--wrap" id="dg-mode" role="radiogroup" aria-label="Mode" data-i18n-attr="aria-label:dlg.mode"></div>
+      </div>
+      <div class="dg-field" id="dg-role-field" hidden>
+        <span class="dg-label" data-i18n="dlg.iPlay">I play</span>
+        <div class="dg-seg dg-seg--wrap" id="dg-role" role="radiogroup" aria-label="My role" data-i18n-attr="aria-label:dlg.myRole"></div>
+      </div>
+    </div>
+  </details>
+
+  <div class="dg-actions">
+    <button type="button" class="dg-btn" id="dg-shuffle"><span aria-hidden="true">🎲</span> <span data-i18n="dlg.shuffle">Shuffle</span></button>
+    <button type="button" class="dg-btn dg-btn--quiet" id="dg-read"></button>
+  </div>
+
+  <section class="dg-stage" aria-live="polite">
+    <div class="dg-cast" id="dg-cast"></div>
+    <p class="dg-hint" id="dg-hint"></p>
+    <ol class="dg-lines" id="dg-lines" lang={course.code}></ol>
+    <div class="dg-foot" id="dg-foot"></div>
+  </section>
+</main>
+
+<script type="application/json" id="dg-data" set:html={JSON.stringify(data.themen)} />
+
+<script>
+  import { build, gapChoices, levelsOf, maxSpeakersOf, plain, shuffle, LEVELS, MODES, GAP } from "../dialogues/engine.js";
+  import { setWaiting, waitAttrs } from "@icanspeak/ui/notReady.js";
+  import { onUiText, t } from "virtual:icanspeak/app/lib/uiText.js";
+
+  type Topic = { id: string; titel: string; emoji: string; rollen: any[]; niveaus: Record<string, any>; maxSprecher?: number };
+  type Line = { s: string; text: string; gap: string | null };
+  type Person = { id: string; rolle: string; g: string; name: string; colour: string };
+
+  const root = document.querySelector<HTMLElement>("[data-dg-path]")!;
+  const PATH = root.dataset.dgPath!;
+  const LANG = root.dataset.dgLang || "en-GB";
+  const TOPICS: Topic[] = JSON.parse(document.getElementById("dg-data")!.textContent || "[]");
+  const modeLabel = (id: string) => ({
+    read: t("dlg.mode.read", "Read"), role: t("dlg.mode.role", "Role-play"), gaps: t("dlg.mode.gaps", "Gaps"), order: t("dlg.mode.order", "Order"),
+  })[id]!;
+  const modeHint = (id: string) => ({
+    read: t("dlg.hint.read", "Read the dialogue with a partner, one role each. ▶ reads it aloud."),
+    role: t("dlg.hint.role", "Your lines are hidden. Say them yourself first, then uncover them."),
+    gaps: t("dlg.hint.gaps", "Pick the right word for each gap."),
+    order: t("dlg.hint.order", "The lines are mixed up. Tap them in the right order."),
+  })[id]!;
+
+  // ---- state from the URL -------------------------------------------------------------
+  const q = new URLSearchParams(location.search);
+  const st = {
+    topic: TOPICS.find((x) => x.id === q.get("topic"))?.id ?? TOPICS[0].id,
+    level: LEVELS.includes(q.get("level") || "") ? q.get("level")! : "A1",
+    n: Math.min(4, Math.max(2, Number(q.get("n")) || 2)),
+    mode: MODES.includes(q.get("mode") || "") ? q.get("mode")! : "read",
+    seed: Number(q.get("seed")) || Math.floor(Math.random() * 1e9),
+    me: q.get("me") || "A",
+  };
+  const topicNow = () => TOPICS.find((x) => x.id === st.topic)!;
+  function adjust() {
+    const x = topicNow();
+    if (!x.niveaus[st.level]) st.level = levelsOf(x)[0];
+    st.n = Math.min(st.n, maxSpeakersOf(x));
+  }
+  // Class test (gaps): ?test=PIN on the phone
+  const PIN = /^[1-9][0-9]{5}$/.test(q.get("test") || "") ? q.get("test")! : null;
+  const TEST = { on: !!PIN, phase: "wait" as "wait" | "run" | "sent" | "over", endsAt: null as number | null, show: true };
+  if (PIN) st.mode = "gaps";
+  let pupil: any = null;
+  let teacher: { show(): void; update(): void } | null = null;
+  const linkFor = (extra: Record<string, string> = {}) => {
+    const p = new URLSearchParams({ topic: st.topic, level: st.level, n: String(st.n), mode: st.mode, seed: String(st.seed), ...extra });
+    return `${PATH}?${p}`;
+  };
+  const writeUrl = () => {
+    const extra: Record<string, string> = {};
+    if (st.mode === "role") extra.me = st.me;
+    if (PIN) extra.test = PIN;
+    history.replaceState(null, "", linkFor(extra));
+  };
+
+  // ---- view helpers ------------------------------------------------------------------------
+  const $ = (id: string) => document.getElementById(id)!;
+  const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  const GAP_RE = new RegExp(`${GAP}([^${GAP}]+)${GAP}`);
+  const withWord = (x: string) => esc(x).replace(GAP_RE, "<mark>$1</mark>");
+  const withoutWord = (x: string, content: string) => esc(x).replace(GAP_RE, () => content);
+
+  function segment(el: HTMLElement, items: { id: string; label: string; why?: string }[], active: string, pick: (id: string) => void) {
+    el.innerHTML = items.map((i) => `<button type="button" role="radio" aria-checked="${i.id === active}" data-id="${esc(i.id)}"${waitAttrs(i.why ?? "")}>${esc(i.label)}</button>`).join("");
+    el.onclick = (e) => {
+      const b = (e.target as HTMLElement).closest("button");
+      if (b && !b.hasAttribute("aria-disabled")) pick(b.dataset.id!);
+    };
+  }
+
+  let now: ReturnType<typeof build> & { lines: Line[]; cast: Person[] };
+  let speaking = false;
+  const person = (s: string) => now.cast.find((b) => b.id === s)!;
+  function bubble(z: Line, i: number, content: string, extra = "") {
+    const b = person(z.s);
+    const right = b.id !== now.cast[0].id;
+    return `<li class="dg-line${right ? " dg-line--right" : ""}${extra}" style="--c:${b.colour}" data-i="${i}"><span class="dg-who">${esc(b.name)}</span><div class="dg-bubble">${content}</div></li>`;
+  }
+
+  function draw() {
+    stop();
+    adjust();
+    writeUrl();
+    const topic = topicNow();
+    now = build(topic, st.level, st.n, st.seed) as any;
+    const { cast } = now;
+    if (!cast.some((b) => b.id === st.me)) st.me = "A";
+
+    $("dg-topics").innerHTML = TOPICS.map((x) =>
+      `<button type="button" class="dg-topic" aria-pressed="${x.id === st.topic}" data-id="${esc(x.id)}"><span class="dg-topic-emoji" aria-hidden="true">${x.emoji}</span><span class="dg-topic-title">${esc(x.titel)}</span><span class="dg-topic-level">${levelsOf(x).join(" · ")}</span></button>`).join("");
+    segment($("dg-level"), LEVELS.map((x) => ({ id: x, label: x, why: topic.niveaus[x] ? "" : t("dlg.levelMissing", "“{topic}” is not available at {level}. Choose {levels}.", { topic: topic.titel, level: x, levels: levelsOf(topic).join(", ") }) })), st.level, (id) => { st.level = id; draw(); });
+    segment($("dg-n"), [2, 3, 4].map((x) => ({ id: String(x), label: String(x), why: x > maxSpeakersOf(topic) ? t("dlg.speakersMax", "This dialogue has at most {n} speakers.", { n: maxSpeakersOf(topic) }) : "" })), String(st.n), (id) => { st.n = Number(id); draw(); });
+    segment($("dg-mode"), MODES.map((m) => ({ id: m, label: modeLabel(m) })), st.mode, (id) => { st.mode = id; draw(); });
+    $("dg-role-field").hidden = st.mode !== "role";
+    segment($("dg-role"), cast.map((b) => ({ id: b.id, label: `${b.name} · ${b.rolle}` })), st.me, (id) => { st.me = id; draw(); });
+    $("dg-read").hidden = st.mode !== "read";
+    $("dg-summary").innerHTML = `<b>${topic.emoji} ${esc(topic.titel)}</b><span>${esc(t("dlg.summary", "{level} · {n} speakers · {mode}", { level: st.level, n: st.n, mode: modeLabel(st.mode) }))}</span>`;
+
+    $("dg-cast").innerHTML = cast.map((b) =>
+      `<span class="dg-person" style="--c:${b.colour}"><span class="dg-ava" aria-hidden="true">${esc(b.name.replace(/^(Mr|Mrs|Ms|Dr)\.? /, "")[0])}</span>${esc(b.name)} <small>${esc(b.rolle)}</small></span>`).join("");
+    $("dg-hint").textContent = modeHint(st.mode);
+    $("dg-foot").innerHTML = "";
+    $("dg-foot").onclick = null;
+    $("dg-lines").onclick = null;
+    teacher?.update();
+    if (st.mode === "read") $("dg-lines").innerHTML = now.lines.map((z, i) => bubble(z, i, withWord(z.text))).join("");
+    else if (st.mode === "role") rolePlay();
+    else if (st.mode === "gaps") (TEST.on ? gapsTest() : gaps());
+    else order();
+  }
+
+  // Role-play: lines come one by one; mine are hidden until I uncover them
+  function rolePlay() {
+    const { lines } = now;
+    const list = $("dg-lines");
+    let pos = 0;
+    let shown = -1;
+    const view = () => {
+      list.innerHTML = lines.slice(0, pos + 1).map((z, i) => {
+        const mine = z.s === st.me;
+        const open = i < pos || !mine || shown === i;
+        const content = open ? withWord(z.text) : `<span class="dg-hidden">${esc(t("dlg.yourTurn", "Your turn. It starts: “{start} …”", { start: plain(z.text).split(" ").slice(0, 2).join(" ") }))}</span>`;
+        return bubble(z, i, content, mine ? " dg-line--me" : "");
+      }).join("");
+      const z = lines[pos];
+      const mineClosed = z && z.s === st.me && shown !== pos;
+      const done = pos >= lines.length - 1 && !mineClosed;
+      $("dg-foot").innerHTML = done
+        ? `<p class="dg-end">${esc(t("dlg.done.role", "Well done! Swap roles or shuffle again."))}</p>`
+        : `<button type="button" class="dg-btn" id="dg-next">${esc(mineClosed ? t("dlg.reveal", "Uncover my line") : t("dlg.next", "Next"))}</button>`;
+      if (z && z.s !== st.me) say(plain(z.text), person(z.s));
+      list.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      document.getElementById("dg-next")?.addEventListener("click", () => {
+        if (mineClosed) shown = pos;
+        else pos++;
+        view();
+      });
+    };
+    view();
+  }
+
+  const gapsLeftText = (n: number) => (n === 1 ? t("dlg.gapLeft", "1 gap left.") : t("dlg.gapsLeft", "{n} gaps left.", { n }));
+
+  // Gaps: one gap is open at a time (its three words below it); tap another gap to switch
+  function gaps() {
+    const { lines, r } = now;
+    const list = $("dg-lines");
+    const choices = gapChoices(lines, r);
+    const solved = new Set<number>();
+    const openIdx = () => lines.map((z, i) => (z.gap && !solved.has(i) ? i : -1)).filter((i) => i >= 0);
+    let active = openIdx()[0] ?? -1;
+    const view = () => {
+      list.innerHTML = lines.map((z, i) => {
+        if (!z.gap || solved.has(i)) return bubble(z, i, z.gap ? withoutWord(z.text, `<mark class="dg-ok">${esc(z.gap)}</mark>`) : withWord(z.text));
+        const is = i === active;
+        const gap = `<button type="button" class="dg-gap${is ? " dg-gap--active" : ""}" data-gap="${i}" aria-label="${esc(is ? t("dlg.gapOpen", "Gap (open now)") : t("dlg.gapOpenIt", "Open this gap"))}"></button>`;
+        const btns = is ? `<div class="dg-choice">${choices[i].map((w) => `<button type="button" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div>` : "";
+        return bubble(z, i, withoutWord(z.text, gap) + btns, is ? " dg-line--active" : "");
+      }).join("");
+      const left = openIdx().length;
+      $("dg-foot").innerHTML = left
+        ? `<p class="dg-status">${esc(gapsLeftText(left))}</p>`
+        : `<p class="dg-end">${esc(t("dlg.done.gaps", "All correct! Now read the dialogue aloud with a partner, or shuffle again."))}</p>`;
+    };
+    list.onclick = (e) => {
+      const target = e.target as HTMLElement;
+      const l = target.closest("[data-gap]") as HTMLElement | null;
+      if (l) { active = Number(l.dataset.gap); view(); return; }
+      const b = target.closest(".dg-choice button") as HTMLButtonElement | null;
+      if (!b) return;
+      const i = Number(b.closest("li")!.dataset.i);
+      if (b.dataset.w === lines[i].gap) {
+        solved.add(i);
+        active = openIdx().find((x) => x > i) ?? openIdx()[0] ?? -1;
+        view();
+        document.querySelector(".dg-line--active")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      } else {
+        b.classList.remove("dg-wrong"); void b.offsetWidth; b.classList.add("dg-wrong");
+      }
+    };
+    view();
+  }
+
+  // Order: first line given, the rest shuffled below; tap the next one
+  function order() {
+    const { lines, r } = now;
+    const list = $("dg-lines");
+    let pos = 1;
+    const pool = shuffle(lines.map((_: Line, i: number) => i).slice(1), r);
+    const view = () => {
+      list.innerHTML = lines.slice(0, pos).map((z, i) => bubble(z, i, withWord(z.text))).join("");
+      if (pos >= lines.length) { $("dg-foot").innerHTML = `<p class="dg-end">${esc(t("dlg.done.order", "Correct order! Now read it aloud with a partner."))}</p>`; return; }
+      $("dg-foot").innerHTML = `<p class="dg-status">${esc(t("dlg.whatNext", "What comes next? ({pos} of {total})", { pos, total: lines.length }))}</p><div class="dg-stack">${pool.filter((i: number) => i >= pos).map((i: number) => {
+        const b = person(lines[i].s);
+        return `<button type="button" class="dg-card" style="--c:${b.colour}" data-i="${i}"><b>${esc(b.name)}</b> ${esc(plain(lines[i].text))}</button>`;
+      }).join("")}</div>`;
+    };
+    $("dg-foot").onclick = (e) => {
+      const k = (e.target as HTMLElement).closest(".dg-card") as HTMLButtonElement | null;
+      if (!k) return;
+      const i = Number(k.dataset.i);
+      // the same text at the right place counts too (two identical lines are interchangeable)
+      if (i === pos || (plain(lines[i].text) === plain(lines[pos].text) && lines[i].s === lines[pos].s)) {
+        if (i !== pos) { const a = pool.indexOf(i), b = pool.indexOf(pos); [pool[a], pool[b]] = [pool[b], pool[a]]; }
+        pos++; view();
+        list.lastElementChild?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      } else {
+        k.classList.remove("dg-wrong"); void k.offsetWidth; k.classList.add("dg-wrong");
+      }
+    };
+    view();
+  }
+
+  // ---- read aloud: the browser's voice in the course language --------------------------------
+  const base = LANG.split("-")[0].toLowerCase();
+  const voices = () => {
+    const all = speechSynthesis.getVoices();
+    const exact = all.filter((v) => v.lang.replace("_", "-").toLowerCase() === LANG.toLowerCase());
+    const same = all.filter((v) => v.lang.toLowerCase().startsWith(base));
+    return exact.length >= 2 ? exact : same;
+  };
+  function say(text: string, role: Person, done?: () => void) {
+    if (!("speechSynthesis" in window)) return done?.();
+    const u = new SpeechSynthesisUtterance(text);
+    const all = voices();
+    u.lang = LANG;
+    const i = now.cast.findIndex((b) => b.id === role.id);
+    if (all.length) u.voice = all[i % all.length];
+    u.pitch = role.g === "m" ? 0.85 : 1.1;
+    u.rate = 0.95;
+    u.onend = () => done?.();
+    speechSynthesis.speak(u);
+  }
+  const readLabel = () => { $("dg-read").textContent = speaking ? `■ ${t("dlg.stop", "Stop")}` : `▶ ${t("dlg.readAloud", "Read aloud")}`; };
+  function stop() {
+    speaking = false;
+    if ("speechSynthesis" in window) speechSynthesis.cancel();
+    readLabel();
+    document.querySelectorAll(".dg-line--now").forEach((e) => e.classList.remove("dg-line--now"));
+  }
+  $("dg-read").addEventListener("click", () => {
+    if (speaking) return stop();
+    speaking = true;
+    readLabel();
+    const { lines } = now;
+    const items = [...document.querySelectorAll<HTMLElement>("#dg-lines .dg-line")];
+    const next = (i: number) => {
+      items.forEach((e) => e.classList.remove("dg-line--now"));
+      if (!speaking || i >= lines.length) return stop();
+      items[i]?.classList.add("dg-line--now");
+      items[i]?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      say(plain(lines[i].text), person(lines[i].s), () => next(i + 1));
+    };
+    next(0);
+  });
+
+  // ---- controls ------------------------------------------------------------------------------
+  $("dg-topics").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest(".dg-topic") as HTMLElement | null;
+    if (b) { st.topic = b.dataset.id!; draw(); }
+  });
+  $("dg-shuffle").addEventListener("click", () => { st.seed = Math.floor(Math.random() * 1e9); draw(); });
+  // settings open on a first visit, folded into one line when the link already says what to show
+  ($("dg-options") as HTMLDetailsElement).open = !q.has("topic");
+
+  // ---- tools: share, print, class test -------------------------------------------------------
+  $("dg-share").addEventListener("click", async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const label = btn.querySelector<HTMLElement>("[data-dg-share-t]")!;
+    const url = location.href.replace(/&test=\d+/, "");
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: t("dlg.shareTitle", "Dialogue: {topic} ({level})", { topic: topicNow().titel, level: st.level }), url }); } catch {}
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      label.textContent = t("dlg.copied", "Link copied");
+      setTimeout(() => (label.textContent = t("dlg.share", "Share")), 1600);
+    } catch { setWaiting(btn, t("dlg.copyFail", "Copying doesn't work here. Take the address from the browser bar.")); }
+  });
+  $("dg-print").addEventListener("click", () => print());
+
+  const gapLines = () => now.lines.map((z, i) => (z.gap ? i : -1)).filter((i) => i >= 0);
+  $("dg-classtest").addEventListener("click", async () => {
+    if (st.mode !== "gaps") { st.mode = "gaps"; draw(); }
+    if (!teacher) {
+      const { openClassTest } = await import("../dialogues/classTest.js");
+      teacher = openClassTest({
+        link: (pin: string) => linkFor({ test: pin }),
+        info: () => ({
+          topic: st.topic, level: st.level,
+          title: `${topicNow().titel} · ${t("dlg.speakersN", "{n} speakers", { n: st.n })}`,
+          questions: gapLines().map((i) => plain(now.lines[i].text.replace(GAP_RE, "___"))),
+          extra: { n: st.n, seed: st.seed },
+        }),
+      });
+    }
+    teacher!.show();
+  });
+
+  // Gaps in the test: choose each gap once (can be changed until submitting), no feedback;
+  // after the end green/red with the right word, if the teacher shows it.
+  const testChoice: Record<number, string> = {};
+  const answers = () => gapLines().map((i) => (testChoice[i] ? testChoice[i] === now.lines[i].gap : null));
+  function gapsTest() {
+    const { lines, r } = now;
+    const list = $("dg-lines");
+    const choices = gapChoices(lines, r);
+    const gapIdx = gapLines();
+    const open = () => gapIdx.filter((i) => !testChoice[i]);
+    let active = open()[0] ?? -1;
+    const free = () => TEST.phase === "run";
+    const revealed = () => TEST.phase === "over" && TEST.show;
+    const send = (done = false) => pupil?.send(answers(), done);
+    let once = false;
+    const view = () => {
+      once = false;
+      if (TEST.phase === "wait") { list.innerHTML = ""; $("dg-foot").innerHTML = `<p class="dg-status">${esc(t("dlg.test.wait", "Starting soon. Your teacher starts the test."))}</p>`; return; }
+      list.innerHTML = lines.map((z, i) => {
+        if (!z.gap) return bubble(z, i, withWord(z.text));
+        const w = testChoice[i];
+        if (revealed()) {
+          const ok = w === z.gap;
+          return bubble(z, i, withoutWord(z.text, ok ? `<mark class="dg-ok">${esc(z.gap)}</mark>` : `<mark class="dg-no">${w ? `<s>${esc(w)}</s> ` : ""}${esc(z.gap)}</mark>`));
+        }
+        const is = i === active && free();
+        const content = w && !is
+          ? `<button type="button" class="dg-chosen" data-gap="${i}">${esc(w)}</button>`
+          : `<button type="button" class="dg-gap${is ? " dg-gap--active" : ""}" data-gap="${i}" aria-label="${esc(t("dlg.gap", "Gap"))}"></button>`;
+        const btns = is ? `<div class="dg-choice">${choices[i].map((x) => `<button type="button" data-w="${esc(x)}"${x === w ? ' aria-pressed="true"' : ""}>${esc(x)}</button>`).join("")}</div>` : "";
+        return bubble(z, i, withoutWord(z.text, content) + btns, is ? " dg-line--active" : "");
+      }).join("");
+      const n = gapIdx.length - open().length;
+      if (revealed()) {
+        const right = gapIdx.filter((i) => testChoice[i] === lines[i].gap).length;
+        $("dg-foot").innerHTML = `<p class="dg-end">${esc(t("dlg.test.score", "{right} of {total} gaps correct.", { right, total: gapIdx.length }))}</p>`;
+      } else if (TEST.phase === "run") {
+        $("dg-foot").innerHTML = `<p class="dg-status">${esc(t("dlg.test.filled", "{n} of {total} gaps filled. Tap a gap to change it.", { n, total: gapIdx.length }))}</p><button type="button" class="dg-btn" id="dg-submit">${esc(t("dlg.test.submit", "Submit · {n}/{total}", { n, total: gapIdx.length }))}</button>`;
+        document.getElementById("dg-submit")!.addEventListener("click", () => {
+          if (open().length && !confirmOnce()) return;
+          TEST.phase = "sent"; send(true); testBar(); view();
+        });
+      } else {
+        $("dg-foot").innerHTML = `<p class="dg-end">${esc(TEST.phase === "over" ? t("dlg.test.over", "Test finished. Your teacher will go through the answers.") : t("dlg.test.sent", "Submitted ✓ Wait until your teacher ends the test."))}</p>`;
+      }
+    };
+    // No browser dialog: a second tap submits with gaps still open.
+    const confirmOnce = () => {
+      if (once) return true;
+      once = true;
+      const p = document.createElement("p");
+      p.className = "dg-status";
+      p.textContent = t("dlg.test.confirm", "{n} gaps still open. Tap again to submit anyway.", { n: open().length });
+      $("dg-foot").prepend(p);
+      return false;
+    };
+    list.onclick = (e) => {
+      if (!free()) return;
+      const target = e.target as HTMLElement;
+      const l = target.closest("[data-gap]") as HTMLElement | null;
+      if (l) { active = Number(l.dataset.gap); view(); return; }
+      const b = target.closest(".dg-choice button") as HTMLButtonElement | null;
+      if (!b) return;
+      const i = Number(b.closest("li")!.dataset.i);
+      testChoice[i] = b.dataset.w!;
+      send();
+      active = open().find((x) => x > i) ?? open()[0] ?? -1;
+      view();
+      document.querySelector(".dg-line--active")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    };
+    view();
+  }
+
+  function testBar() {
+    const el = $("dg-testbar");
+    if (!TEST.on) { el.hidden = true; return; }
+    el.hidden = false;
+    const what = {
+      wait: t("dlg.test.ph.wait", "waiting for the start"), run: t("dlg.test.ph.run", "running"),
+      sent: t("dlg.test.ph.sent", "submitted"), over: t("dlg.test.ph.over", "finished"),
+    }[TEST.phase];
+    el.innerHTML = `<span class="lu-live${TEST.phase === "run" ? "" : " lu-live--wait"}" aria-hidden="true"></span><b>${esc(t("dlg.classTest", "Class test"))}</b><span>${esc(pupil?.name ?? "")} · ${esc(what)}</span><span class="dg-tb-clock" id="dg-clock"></span>`;
+  }
+
+  if (PIN) {
+    document.documentElement.classList.add("dg-in-test");
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const tick = () => {
+      const el = document.getElementById("dg-clock");
+      if (!TEST.endsAt) { if (el) el.textContent = ""; return; }
+      const rest = TEST.endsAt - Date.now();
+      const sec = Math.max(0, Math.ceil(rest / 1000));
+      if (el) el.textContent = `⏱ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+      if (rest <= 0 && TEST.phase === "run") { TEST.phase = "sent"; testBar(); draw(); pupil?.send(answers(), true); }
+    };
+    import("../dialogues/classTest.js").then(({ joinClassTest }) => {
+      pupil = joinClassTest(PIN, {
+        heading: t("dlg.test.heading", "Gaps in the dialogue"),
+        onName: () => testBar(),
+        differs: (h: any) => h.topic !== st.topic || h.level !== st.level || h.n !== st.n || h.seed !== st.seed,
+        follow: (h: any) => {
+          location.assign(`${PATH}?${new URLSearchParams({ topic: String(h.topic), level: String(h.level), n: String(Number(h.n) || 2), mode: "gaps", seed: String(Number(h.seed) || 1), test: PIN })}`);
+        },
+        onHost: (h: any) => { TEST.endsAt = h.test.endsAt; TEST.show = h.test.show; },
+        onStart: () => {
+          TEST.phase = "run";
+          for (const k of Object.keys(testChoice)) delete testChoice[Number(k)];
+          testBar(); draw();
+          if (timer) clearInterval(timer);
+          timer = setInterval(tick, 1000); tick();
+        },
+        onEnd: () => {
+          if (TEST.phase === "over") return;
+          TEST.phase = "over";
+          if (timer) clearInterval(timer);
+          testBar(); draw();
+        },
+      });
+      testBar();
+    });
+  }
+
+  draw();
+  testBar();
+  // Text built in the script follows the interface language (first load and every switch).
+  onUiText(() => { if (!speaking && TEST.phase !== "run") { draw(); testBar(); } });
+</script>
+
+<style is:global>
+  .dg { max-width: 680px; margin: 0 auto; padding: 24px 16px 72px; }
+  .dg-head { margin-bottom: 20px; }
+  .dg-head h1 { margin: 6px 0; font-size: clamp(1.8rem, 6vw, 2.4rem); }
+  .dg-tag { display: inline-block; margin: 0; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .dg-sub { margin: 0; color: var(--muted); line-height: 1.5; }
+  .dg-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  .dg-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface-card); color: var(--ink); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+  .dg-pill:hover { border-color: var(--brand-blue); }
+  .dg-pill--test { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }
+  .dg-pill--test > span:first-child { color: var(--danger); }
+  @media (max-width: 480px) { .dg-tools { gap: 6px; } .dg-pill { min-height: 38px; padding: 5px 11px; font-size: .86rem; } }
+  .dg-testbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--danger) 7%, var(--surface-card)); border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--border)); font-size: .9rem; }
+  .dg-testbar[hidden] { display: none; }
+  .dg-testbar span:not(.lu-live) { color: var(--muted); flex: 1; min-width: 0; }
+  .dg-testbar .dg-tb-clock { flex: none; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .dg-in-test .dg-tools, .dg-in-test .dg-options, .dg-in-test .dg-actions, .dg-in-test .dg-sub { display: none !important; }
+  .dg-chosen { display: inline; padding: 0 6px; border: 0; border-bottom: 2px solid var(--brand-blue); border-radius: 4px 4px 0 0; background: color-mix(in srgb, var(--brand-blue) 10%, transparent); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+  .dg-choice button[aria-pressed="true"] { border-color: var(--brand-blue); box-shadow: inset 0 0 0 1px var(--brand-blue); }
+  .dg-bubble mark.dg-no { background: color-mix(in srgb, var(--danger) 14%, transparent); }
+  .dg-bubble mark.dg-no s { opacity: .7; }
+  .dlg-kt .lu-btn[hidden], .dlg-kt .lu-test[hidden], .dlg-kt .lu-htimer[hidden] { display: none; }
+  .dlg-kt .lu-test { margin-bottom: 14px; }
+  .dlg-kt-check { display: flex; align-items: center; gap: 8px; margin: 0 0 6px 36px; font-size: .92rem; }
+  .dlg-kt-hint { margin: 0 0 0 36px; color: var(--muted); font-size: .84rem; }
+  .dlg-kt .lu-table tfoot th { text-align: left; color: var(--muted); font-size: .8rem; }
+  .dlg-kt-gone th { opacity: .5; }
+  @media print {
+    .dg-tools, .dg-options, .dg-actions, .dg-foot, .dg-testbar { display: none !important; }
+    .dg { max-width: none; padding: 0; }
+    .dg-line { break-inside: avoid; }
+  }
+
+  .dg-options { border: 1px solid var(--border); border-radius: 16px; background: var(--surface-card); }
+  .dg-summary { display: flex; align-items: center; gap: 12px; padding: 14px 16px; cursor: pointer; list-style: none; }
+  .dg-summary::-webkit-details-marker { display: none; }
+  .dg-summary-text { display: grid; gap: 2px; flex: 1; min-width: 0; }
+  .dg-summary-text b { font-size: 1rem; }
+  .dg-summary-text span { color: var(--muted); font-size: .88rem; }
+  .dg-summary-btn { flex: none; padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border); font-size: .85rem; font-weight: 600; color: var(--ink); }
+  .dg-options[open] .dg-summary-btn { visibility: hidden; }
+  .dg-options-in { display: grid; gap: 18px; padding: 4px 16px 18px; }
+  .dg-field { display: grid; gap: 8px; min-width: 0; }
+  .dg-field[hidden] { display: none; }
+  .dg-label { font-size: .78rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .dg-row { display: grid; gap: 18px; grid-template-columns: auto auto; justify-content: start; }
+  @media (max-width: 460px) { .dg-row { grid-template-columns: 1fr; } }
+
+  .dg-topics { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+  .dg-topic { display: grid; justify-items: start; gap: 3px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--page-bg); color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+  .dg-topic[aria-pressed="true"] { border-color: var(--brand-blue); box-shadow: inset 0 0 0 1px var(--brand-blue); background: color-mix(in srgb, var(--brand-blue) 6%, var(--surface-card)); }
+  .dg-topic-emoji { font-size: 1.25rem; }
+  .dg-topic-title { font-weight: 650; line-height: 1.25; font-size: .95rem; }
+  .dg-topic-level { font-size: .72rem; color: var(--muted); }
+
+  .dg-seg { display: inline-flex; flex-wrap: nowrap; gap: 4px; padding: 3px; border-radius: 12px; background: var(--page-bg); border: 1px solid var(--border); max-width: 100%; }
+  .dg-seg--wrap { flex-wrap: wrap; }
+  .dg-seg button { flex: 0 0 auto; min-width: 44px; min-height: 40px; padding: 6px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .dg-seg button[aria-checked="true"] { background: var(--brand-blue); color: #fff; }
+  .dg-seg button[aria-disabled="true"] { opacity: .4; }
+
+  .dg-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 28px; }
+  .dg-btn { min-height: 44px; padding: 10px 18px; border: 0; border-radius: 12px; background: var(--brand-blue); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .dg-btn--quiet { background: transparent; color: var(--ink); border: 1px solid var(--border); font-weight: 600; }
+  .dg-btn[hidden] { display: none; }
+
+  .dg-cast { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+  .dg-person { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: .9rem; }
+  .dg-person small { color: var(--muted); font-weight: 500; }
+  .dg-ava { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: #fff; font-size: .75rem; }
+  .dg-hint { margin: 14px 0 22px; color: var(--muted); font-size: .92rem; line-height: 1.5; }
+
+  .dg-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+  .dg-line { display: grid; justify-items: start; gap: 4px; max-width: 88%; }
+  .dg-line--right { justify-self: end; justify-items: end; }
+  .dg-who { font-size: .76rem; font-weight: 700; color: var(--c); padding: 0 4px; }
+  .dg-bubble { padding: 11px 15px; border-radius: 16px; background: var(--surface-card); border: 1px solid var(--border); box-shadow: inset 3px 0 0 var(--c); color: var(--ink); line-height: 1.6; font-size: 1.04rem; }
+  .dg-line--right .dg-bubble { box-shadow: inset -3px 0 0 var(--c); }
+  .dg-line--now .dg-bubble, .dg-line--active .dg-bubble { border-color: var(--c); }
+  .dg-line--me .dg-bubble { border-style: dashed; }
+  .dg-bubble mark { background: color-mix(in srgb, var(--c) 16%, transparent); color: inherit; padding: 0 3px; border-radius: 4px; }
+  .dg-bubble mark.dg-ok { background: color-mix(in srgb, #2f9e5b 16%, transparent); }
+  .dg-hidden { color: var(--muted); font-style: italic; }
+  .dg-gap { display: inline-block; vertical-align: baseline; min-width: 4.5em; height: 1.2em; margin: 0 2px; padding: 0; border: 0; border-bottom: 2px dashed color-mix(in srgb, var(--c) 55%, var(--border)); background: transparent; cursor: pointer; }
+  .dg-gap--active { border-bottom: 2px solid var(--c); background: color-mix(in srgb, var(--c) 10%, transparent); border-radius: 4px 4px 0 0; }
+  .dg-choice { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .dg-choice button { min-height: 40px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--border); background: var(--page-bg); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer; }
+
+  .dg-foot { margin-top: 22px; display: grid; gap: 10px; }
+  .dg-status { margin: 0; color: var(--muted); font-size: .92rem; }
+  .dg-end { margin: 0; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, #2f9e5b 12%, var(--surface-card)); color: var(--ink); font-weight: 600; }
+  .dg-stack { display: grid; gap: 10px; }
+  .dg-card { display: grid; gap: 2px; text-align: left; padding: 11px 15px; border-radius: 12px; border: 1px solid var(--border); box-shadow: inset 3px 0 0 var(--c); background: var(--surface-card); color: var(--ink); font: inherit; line-height: 1.5; cursor: pointer; }
+  .dg-card b { font-size: .76rem; color: var(--c); }
+  .dg-wrong { animation: dg-shake .35s; border-color: var(--danger) !important; }
+  @keyframes dg-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+  @media (prefers-reduced-motion: reduce) { .dg-wrong { animation: none; } }
+</style>

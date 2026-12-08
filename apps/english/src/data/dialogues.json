@@ -1,0 +1,549 @@
+{
+  "_note": "Dialogues for /dialogues (engine: packages/learn/src/dialogues/engine.js, page: @icanspeak/learn Dialogues.astro). Written for icanspeak English, British English. Keys follow the upstream format: themen = topics, rollen = roles (id, rolle = role name, g = gender f/m for the voice pitch, namen = names that fit), niveaus = levels A1-B2 each with slots / kombis / zeilen. Line: s = speaker, t = text or list of variants, tMehr = text with 3+ speakers, ab/bis = only from / up to this many speakers. {slot}, {slot#2} = 2nd value of the pool, {kombi.x}, {name.A}; [word] = the gap in the Gaps mode (first per line).",
+  "themen": [
+    {
+      "id": "cafe",
+      "titel": "At the café",
+      "emoji": "☕",
+      "rollen": [
+        { "id": "A", "rolle": "customer", "g": "f", "namen": ["Mia", "Leila", "Anna", "Priya"] },
+        { "id": "B", "rolle": "server", "g": "m", "namen": ["Tom", "Daniel", "Marco"] },
+        { "id": "C", "rolle": "friend", "g": "m", "namen": ["Sam", "Ahmed", "Jack", "Tomasz"] },
+        { "id": "D", "rolle": "friend", "g": "f", "namen": ["Sara", "Olga", "Nina", "Grace"] }
+      ],
+      "niveaus": {
+        "A1": {
+          "slots": {
+            "drink": ["coffee", "tea", "cappuccino", "latte", "hot chocolate"],
+            "cake": ["apple cake", "cheesecake", "chocolate cake", "carrot cake"]
+          },
+          "kombis": [
+            { "price": "£7.40", "round": "£8" },
+            { "price": "£11.60", "round": "£12" },
+            { "price": "£9.20", "round": "£10" }
+          ],
+          "zeilen": [
+            { "s": "B", "t": ["Hello! What can I get you?", "Hi there! What would you like to drink?", "Good morning! What would you like?"] },
+            { "s": "A", "t": ["I'd like a [{drink}], please.", "A [{drink}], please."] },
+            { "s": "C", "ab": 3, "t": ["And a [{drink#2}] for me.", "I'll have a [{drink#2}], please."] },
+            { "s": "D", "ab": 4, "t": ["The same for me, please.", "Just a glass of [water] for me, please."] },
+            { "s": "B", "t": "Sure. Would you like something to eat?" },
+            { "s": "A", "t": ["What do you [recommend]?", "What cakes do you [have] today?"] },
+            { "s": "B", "t": ["The {cake} is very [good] today.", "We have [fresh] {cake} today."] },
+            { "s": "A", "t": "OK, I'll [have] a piece of {cake}, then." },
+            { "s": "C", "ab": 3, "t": ["Nothing for me, thanks. I'm not [hungry].", "A piece for me too, please."] },
+            { "s": "D", "ab": 4, "t": "I'd like something [small]. Do you have croissants?" },
+            { "s": "B", "ab": 4, "t": "Yes, of course. Coming right up." },
+            { "s": "B", "bis": 3, "t": ["Coming right up.", "Of course, just a moment."] },
+            { "s": "A", "t": "Excuse me, can I [pay], please?", "tMehr": "Excuse me, can we [pay], please?" },
+            { "s": "B", "ab": 3, "t": "Together or [separately]?" },
+            { "s": "A", "ab": 3, "t": ["[Separately], please.", "[Together], please. It's my treat."] },
+            { "s": "B", "t": "That's {kombi.price}, [please]." },
+            { "s": "A", "t": ["Here's {kombi.round}. Keep the [change].", "Here you are, {kombi.round}. Keep the [change]."] },
+            { "s": "B", "t": ["Thank you! Have a nice [day].", "Thanks very much! See you [soon]."] }
+          ]
+        },
+        "A2": {
+          "slots": {
+            "drink": ["latte", "pot of tea", "lemonade", "smoothie"],
+            "food": ["chicken sandwich", "vegetable lasagne", "tuna salad", "jacket potato"]
+          },
+          "kombis": [
+            { "price": "£18.50" },
+            { "price": "£23.80" },
+            { "price": "£16.90" }
+          ],
+          "zeilen": [
+            { "s": "A", "t": ["Excuse me, is this table [free]?", "Hello, is the table by the [window] free?"] },
+            { "s": "B", "t": "Yes, of course. Here's the [menu]." },
+            { "s": "A", "t": "Thanks. What's the [soup] of the day?" },
+            { "s": "B", "t": ["It's tomato soup. It comes with [bread].", "It's carrot and ginger. It comes with fresh [bread]."] },
+            { "s": "C", "ab": 3, "t": "Is there any [meat] in it? I'm a vegetarian." },
+            { "s": "B", "ab": 3, "t": "No, it's [completely] vegetarian." },
+            { "s": "A", "t": ["I'll [try] the {food}, please.", "Could I [have] the {food}, please?"] },
+            { "s": "D", "ab": 4, "t": "And I'll have the {food#2}, but without [onions], please." },
+            { "s": "B", "t": "Of course. And to [drink]?" },
+            { "s": "A", "t": "A {drink}, please. Not too [cold], if possible." },
+            { "s": "B", "t": "No problem. It'll be about ten [minutes]." },
+            { "s": "A", "t": "Sorry, but this isn't what I [ordered]. I asked for the {food}." },
+            { "s": "B", "t": "Oh, I'm so sorry! I'll [change] it right away." },
+            { "s": "A", "t": "Thanks. And could I have some more [water]?", "tMehr": "Thanks. And could we have some more [water]?" },
+            { "s": "B", "t": "Here you are. Is everything [all right] now?" },
+            { "s": "A", "t": ["Yes, it's [delicious], thanks.", "Yes, perfect. It [tastes] great."] },
+            { "s": "A", "t": "Could I have the [bill], please?", "tMehr": "Could we have the [bill], please?" },
+            { "s": "B", "t": "Of course. That's {kombi.price} [altogether]." },
+            { "s": "A", "t": "Can I pay by [card]?" },
+            { "s": "B", "t": "Yes, just tap your card [here]." },
+            { "s": "C", "ab": 3, "t": "I'll leave the [tip]." },
+            { "s": "A", "t": ["Thanks, and have a good [afternoon]!", "Thank you, it was [lovely]!"] }
+          ]
+        },
+        "B1": {
+          "slots": {
+            "dish": ["mushroom risotto", "fish of the day", "vegetable curry", "steak pie"],
+            "dessert": ["sticky toffee pudding", "lemon tart", "apple crumble"]
+          },
+          "kombis": [
+            { "price": "£34.60", "round": "£38" },
+            { "price": "£41.20", "round": "£45" }
+          ],
+          "zeilen": [
+            { "s": "B", "t": "Good evening. Do you have a [reservation]?" },
+            { "s": "A", "t": "Yes, I [booked] a table for half past seven, under the name {name.A}.", "tMehr": "Yes, we [booked] a table for half past seven, under the name {name.A}." },
+            { "s": "B", "t": "Ah yes, here it is. Would you like to sit inside or out on the [terrace]?" },
+            { "s": "A", "t": ["Inside, please. It's getting a bit [chilly].", "The terrace would be lovely, if it isn't too [windy]."] },
+            { "s": "B", "t": "Certainly. Can I get you something to drink while you [decide]?" },
+            { "s": "A", "t": "Just some tap water for now, [thanks]." },
+            { "s": "C", "ab": 3, "t": "Could I see the wine [list], please?" },
+            { "s": "A", "t": "What would you [recommend] from the menu?" },
+            { "s": "B", "t": "The {dish} is very [popular]. It's made fresh every day." },
+            { "s": "A", "t": "That sounds good. Does it contain any [nuts]? I'm allergic." },
+            { "s": "B", "t": "Let me [check] with the kitchen... No, it's completely nut-free." },
+            { "s": "D", "ab": 4, "t": "I can't decide between the {dish} and the {dish#2}. Which one is more [filling]?" },
+            { "s": "B", "ab": 4, "t": "I'd go for the {dish#2}. The portions are quite [generous]." },
+            { "s": "A", "t": "Great, I'll [go] for the {dish}, then." },
+            { "s": "B", "t": "How was [everything]?" },
+            { "s": "A", "t": ["It was absolutely [delicious], thank you.", "Really good, although the {dish} was a bit too [salty] for me."] },
+            { "s": "B", "t": "Would you like to see the dessert [menu]?" },
+            { "s": "A", "t": ["I'm quite [full], but the {dessert} sounds tempting.", "Why not? I've heard the {dessert} here is [amazing]."] },
+            { "s": "C", "ab": 3, "t": "Shall we [share] one? Then we can have two spoons." },
+            { "s": "A", "t": "Could I have the bill, please? Is service [included]?", "tMehr": "Could we have the bill, please? Is service [included]?" },
+            { "s": "B", "t": "No, it isn't. That's {kombi.price} in [total]." },
+            { "s": "C", "ab": 3, "t": "Shall we [split] it?" },
+            { "s": "A", "ab": 3, "t": ["No, put your money [away]. It's my treat tonight.", "Yes, let's split it [equally]."] },
+            { "s": "A", "t": "Here's {kombi.round}. Keep the [rest]." },
+            { "s": "B", "t": "That's very [kind] of you. Have a lovely evening!" }
+          ]
+        },
+        "B2": {
+          "slots": {
+            "drink": ["cappuccino", "peppermint tea", "hot chocolate"]
+          },
+          "kombis": [
+            { "price": "£42.60", "round": "£45" },
+            { "price": "£38.20", "round": "£40" }
+          ],
+          "zeilen": [
+            { "s": "A", "t": "Sorry to bother you, but I've been waiting for over twenty minutes for my [order].", "tMehr": "Sorry to bother you, but we've been waiting for over twenty minutes for our [order]." },
+            { "s": "B", "t": "I'm really sorry about that. We're short-staffed today because two colleagues have called in [sick]." },
+            { "s": "A", "t": "These things happen. But it would have been nice if someone had [let] me know.", "tMehr": "These things happen. But it would have been nice if someone had [let] us know." },
+            { "s": "B", "t": "You're absolutely [right]. I'll go and see how the kitchen is getting on." },
+            { "s": "C", "ab": 3, "t": "While you're there, could you check whether my {drink} was actually [ordered]?" },
+            { "s": "B", "t": "Here's your food. As an apology, dessert is on the [house] today." },
+            { "s": "A", "t": "That's a nice [gesture], thank you." },
+            { "s": "D", "ab": 4, "t": "Er, this isn't what I ordered. I asked for the soup without [cream], because I can't have dairy." },
+            { "s": "B", "ab": 4, "t": "Oh no, that's my mistake. I'll have a new one [made] for you straight away." },
+            { "s": "A", "t": "I'm afraid my food is only [lukewarm] now. Could you have it heated up?" },
+            { "s": "B", "t": "Of course. I'll bring it [back] in two minutes." },
+            { "s": "A", "t": "Could I have the [bill], please?", "tMehr": "Could we have the [bill], please?" },
+            { "s": "B", "t": "Here you are. That [comes] to {kombi.price} altogether." },
+            { "s": "A", "t": "Hang on, there are two desserts on here. You said dessert was on the [house]." },
+            { "s": "B", "t": "You're right, that was put through by [mistake]. I'll correct it straight away." },
+            { "s": "C", "ab": 3, "t": "And we never got the water, so that shouldn't be on the [bill] either." },
+            { "s": "B", "ab": 3, "t": "True, I'll take that [off] as well. Sorry for the mix-up." },
+            { "s": "A", "t": "Never mind, I can see it's very busy today. Let's call it {kombi.round}, [including] the tip.", "tMehr": "Never mind, we can see it's very busy today. Let's call it {kombi.round}, [including] the tip." },
+            { "s": "B", "t": "Thank you for your [patience]. I hope you'll give us another chance." },
+            { "s": "A", "t": ["Definitely. The food was [excellent], after all.", "Of course. A day like this can [happen] to anyone."] }
+          ]
+        }
+      }
+    },
+    {
+      "id": "doctor",
+      "titel": "At the doctor's",
+      "emoji": "🩺",
+      "rollen": [
+        { "id": "A", "rolle": "patient", "g": "m", "namen": ["Ahmed", "David", "Luca", "Marek"] },
+        { "id": "B", "rolle": "doctor", "g": "f", "namen": ["Dr Patel", "Dr Evans", "Dr Okafor"] },
+        { "id": "C", "rolle": "partner", "g": "f", "namen": ["Emma", "Sofia", "Hannah", "Aisha"] },
+        { "id": "D", "rolle": "receptionist", "g": "m", "namen": ["Ben", "Oliver", "Raj"] }
+      ],
+      "niveaus": {
+        "A1": {
+          "slots": {
+            "part": ["head", "stomach", "back", "ear", "throat"]
+          },
+          "zeilen": [
+            { "s": "D", "ab": 4, "t": "Good morning. Do you have an [appointment]?" },
+            { "s": "A", "ab": 4, "t": "Yes, at ten o'clock. My [name] is {name.A}." },
+            { "s": "D", "ab": 4, "t": "Thank you. Please take a [seat]." },
+            { "s": "B", "t": ["Hello, come [in]. What's the problem?", "Good morning. How can I [help] you?"] },
+            { "s": "A", "t": ["I don't feel [well].", "I feel [ill]."] },
+            { "s": "B", "t": "What [hurts]?" },
+            { "s": "A", "t": "My {part} hurts. And I'm very [tired]." },
+            { "s": "C", "ab": 3, "t": "He has a [temperature] too. Thirty-eight degrees." },
+            { "s": "B", "t": "Since [when]?" },
+            { "s": "A", "t": ["Since [yesterday].", "Since [Monday]."] },
+            { "s": "B", "t": "OK. Open your mouth, [please]. Say 'aah'." },
+            { "s": "B", "t": "You have a [cold]. It's not serious." },
+            { "s": "A", "t": "Do I need [medicine]?" },
+            { "s": "B", "t": "Yes. Take one tablet three times a [day]." },
+            { "s": "C", "ab": 3, "t": "Can he go to [work]?" },
+            { "s": "B", "ab": 3, "t": "No, he should stay at [home] for two days." },
+            { "s": "B", "bis": 2, "t": "Drink lots of [water] and stay in bed." },
+            { "s": "A", "t": "Thank you, [doctor]." },
+            { "s": "B", "t": "You're welcome. Get well [soon]!" },
+            { "s": "D", "ab": 4, "t": "Here's your [prescription]. Goodbye!" }
+          ]
+        },
+        "A2": {
+          "kombis": [
+            { "days": "three days", "temp": "38.5" },
+            { "days": "four days", "temp": "39" },
+            { "days": "two days", "temp": "38" }
+          ],
+          "zeilen": [
+            { "s": "D", "ab": 4, "t": "Hello. Are you [registered] with us?" },
+            { "s": "A", "ab": 4, "t": "Yes, I am. I have an appointment at quarter [past] nine." },
+            { "s": "D", "ab": 4, "t": "Fine. The doctor will [call] you in a moment." },
+            { "s": "B", "t": "Hello, {name.A}. Please sit [down]. What seems to be the problem?" },
+            { "s": "A", "t": "I've had a sore [throat] for {kombi.days}, and now I've got a cough as well." },
+            { "s": "B", "t": "Have you got a [temperature]?" },
+            { "s": "A", "t": ["Yes, this morning it was {kombi.temp} [degrees].", "I think so. I [feel] hot and cold all the time."] },
+            { "s": "C", "ab": 3, "t": "He hasn't [slept] well either. He coughs all night." },
+            { "s": "B", "t": "Are you taking any [medicine] at the moment?" },
+            { "s": "A", "t": "Only some [painkillers] from the chemist's." },
+            { "s": "B", "t": "OK, let me [listen] to your chest. Breathe in deeply... and out." },
+            { "s": "B", "t": "Your lungs are [fine]. It's a throat infection." },
+            { "s": "A", "t": "Do I need [antibiotics]?" },
+            { "s": "B", "t": "No, I don't think so. It's probably a [virus]." },
+            { "s": "B", "t": "Drink plenty of hot drinks and get lots of [rest]." },
+            { "s": "A", "t": "Can I go to work [tomorrow]?" },
+            { "s": "B", "t": ["Better not. Stay at home until the end of the [week].", "I'd [wait] until your temperature is normal again."] },
+            { "s": "C", "ab": 3, "t": "Should he come [back] if it doesn't get better?" },
+            { "s": "B", "ab": 3, "t": "Yes, if it isn't better in a [week], come back and see me." },
+            { "s": "A", "t": "Could I have a sick [note] for work, please?" },
+            { "s": "B", "t": "Of course. Here you [are]." },
+            { "s": "D", "ab": 4, "t": "Would you like to make another [appointment]?" },
+            { "s": "A", "t": ["No thanks, I hope I won't [need] one.", "Thank you very [much]."] }
+          ]
+        },
+        "B1": {
+          "kombis": [
+            { "weeks": "two weeks", "sport": "football" },
+            { "weeks": "ten days", "sport": "tennis" },
+            { "weeks": "a week", "sport": "basketball" }
+          ],
+          "zeilen": [
+            { "s": "D", "ab": 4, "t": "Hello. I'm afraid the doctor's running about twenty minutes [late] this morning." },
+            { "s": "A", "ab": 4, "t": "That's OK. I'll [wait]." },
+            { "s": "B", "t": "Sorry to keep you waiting. What [brings] you here today?" },
+            { "s": "A", "t": "I [hurt] my knee playing {kombi.sport} about {kombi.weeks} ago, and it still isn't better." },
+            { "s": "B", "t": "Can you describe the [pain]? Is it sharp, or more of a dull ache?" },
+            { "s": "A", "t": "It's [sharp] when I go downstairs, and it's a bit swollen in the evenings." },
+            { "s": "C", "ab": 3, "t": "He's been [limping] for days, but he didn't want to come." },
+            { "s": "B", "t": "Did you [notice] any swelling straight after the injury?" },
+            { "s": "A", "t": "Yes, I put [ice] on it, and it went down a bit." },
+            { "s": "B", "t": "Let me have a look. Tell me if this [hurts]." },
+            { "s": "A", "t": "Ouch! Yes, [there]." },
+            { "s": "B", "t": "I don't think anything's broken, but you may have [strained] a ligament." },
+            { "s": "A", "t": "Will I need an [X-ray]?" },
+            { "s": "B", "t": ["I'd like to send you for a [scan], just to be sure.", "Not at the moment. Let's see how it [develops] first."] },
+            { "s": "C", "ab": 3, "t": "How long will it take to [heal]?" },
+            { "s": "B", "ab": 3, "t": "Usually four to six weeks, if he takes it [easy]." },
+            { "s": "B", "t": "Until then, no {kombi.sport}, I'm [afraid]." },
+            { "s": "A", "t": "But I was [planning] to start training again next week!" },
+            { "s": "B", "t": "I understand, but if you don't [rest] it now, it could get worse." },
+            { "s": "B", "t": "I'll also [refer] you to a physiotherapist. They'll show you some exercises." },
+            { "s": "A", "t": "Should I take anything for the [pain]?" },
+            { "s": "B", "t": "Ibuprofen should help with the pain and the [swelling]." },
+            { "s": "D", "ab": 4, "t": "The physiotherapist can see you next Tuesday. Does that [suit] you?" },
+            { "s": "A", "t": ["Yes, that's [perfect], thanks.", "Is there anything [earlier]? I'd like to start as soon as possible."] }
+          ]
+        },
+        "B2": {
+          "kombis": [
+            { "months": "three months", "job": "a new job" },
+            { "months": "several months", "job": "a new role at work" }
+          ],
+          "zeilen": [
+            { "s": "D", "ab": 4, "t": "I've [squeezed] you in between two appointments, so it may be a bit tight." },
+            { "s": "A", "ab": 4, "t": "Thank you, I really [appreciate] it." },
+            { "s": "B", "t": "So, what can I do for you? You mentioned on the phone that you've been having trouble [sleeping]." },
+            { "s": "A", "t": "Yes. For about {kombi.months}, I've been waking up at four, and I just can't get back to [sleep]." },
+            { "s": "B", "t": "Has anything changed in your life [recently]?" },
+            { "s": "A", "t": "Well, I started {kombi.job}, and to be honest, I've been under a lot of [pressure]." },
+            { "s": "C", "ab": 3, "t": "He [brings] work home every evening. He's on his laptop until midnight." },
+            { "s": "B", "t": "That certainly won't [help]. Screens late at night can affect the quality of your sleep." },
+            { "s": "A", "t": "I know, but I can't afford to fall [behind]." },
+            { "s": "B", "t": "I understand. Have you [noticed] any other symptoms, like headaches or a racing heart?" },
+            { "s": "A", "t": "Now that you [mention] it, I do get palpitations sometimes." },
+            { "s": "B", "t": "I'd like to do a few blood tests to [rule] out anything physical, like a thyroid problem." },
+            { "s": "A", "t": "Would sleeping pills be an [option]? I just need a proper night's sleep." },
+            { "s": "B", "t": "I'd rather not [prescribe] them straight away. They can be habit-forming, and they don't tackle the cause." },
+            { "s": "C", "ab": 3, "t": "Wouldn't it make more sense to talk to his manager about his [workload]?" },
+            { "s": "A", "ab": 3, "t": "I suppose you're [right], but it's easier said than done." },
+            { "s": "B", "t": "There's also a free online course for sleep problems. A lot of patients find it really [useful]." },
+            { "s": "A", "t": "That sounds [worth] a try." },
+            { "s": "B", "t": "And if things haven't [improved] in a month, we'll look at other options." },
+            { "s": "D", "ab": 4, "t": "I've booked your blood test for Thursday morning. Please don't eat anything [beforehand]." },
+            { "s": "A", "t": ["Thanks for taking the [time], doctor.", "Thank you. I feel [better] just for having talked about it."] }
+          ]
+        }
+      }
+    },
+    {
+      "id": "flat",
+      "titel": "Viewing a flat",
+      "emoji": "🏠",
+      "rollen": [
+        { "id": "A", "rolle": "flat-hunter", "g": "f", "namen": ["Julia", "Mei", "Chloe", "Fatima"] },
+        { "id": "B", "rolle": "landlord", "g": "m", "namen": ["Mr Brown", "Mr Collins", "Mr Hughes"] },
+        { "id": "C", "rolle": "partner", "g": "m", "namen": ["James", "Kofi", "Leo", "Ravi"] },
+        { "id": "D", "rolle": "current tenant", "g": "f", "namen": ["Lucy", "Zoe", "Elena", "Amira"] }
+      ],
+      "niveaus": {
+        "A1": {
+          "kombis": [
+            { "rent": "£850", "rooms": "two" },
+            { "rent": "£950", "rooms": "three" },
+            { "rent": "£780", "rooms": "two" }
+          ],
+          "zeilen": [
+            { "s": "B", "t": "Hello! [Come] in, please." },
+            { "s": "A", "t": "Hello. Thank you. Oh, it's very [nice]!" },
+            { "s": "B", "t": "This is the [living room]." },
+            { "s": "A", "t": "It's very big and [bright]." },
+            { "s": "C", "ab": 3, "t": "Where is the [kitchen]?" },
+            { "s": "B", "t": "The kitchen is [here]. It's new." },
+            { "s": "A", "t": "How many [rooms] are there?" },
+            { "s": "B", "t": "There are {kombi.rooms} [bedrooms]." },
+            { "s": "D", "ab": 4, "t": "Hi, I'm {name.D}. I [live] here now." },
+            { "s": "A", "ab": 4, "t": "Hi! Why are you [moving]?" },
+            { "s": "D", "ab": 4, "t": "I have a new job in another [city]." },
+            { "s": "A", "t": "Is there a [balcony]?" },
+            { "s": "B", "t": ["Yes, there's a small [balcony].", "No, but there's a [garden]."] },
+            { "s": "A", "t": "How much is the [rent]?" },
+            { "s": "B", "t": "It's {kombi.rent} a [month]." },
+            { "s": "C", "ab": 3, "t": "Are [bills] included?" },
+            { "s": "B", "ab": 3, "t": "No, bills are [extra]." },
+            { "s": "A", "t": "When is the flat [free]?" },
+            { "s": "B", "t": ["From the first of [May].", "From next [month]."] },
+            { "s": "A", "t": "Great. I [like] it very much.", "tMehr": "Great. We [like] it very much." },
+            { "s": "B", "t": "Good. Here's my phone [number]." }
+          ]
+        },
+        "A2": {
+          "kombis": [
+            { "rent": "£1,100", "deposit": "£1,500", "floor": "third" },
+            { "rent": "£980", "deposit": "£1,200", "floor": "second" }
+          ],
+          "zeilen": [
+            { "s": "B", "t": "Hi, you must be {name.A}. Did you find the place [easily]?" },
+            { "s": "A", "t": "Yes, the bus stop is just round the [corner]." },
+            { "s": "B", "t": "Great. The flat's on the {kombi.floor} floor. I'm afraid there's no [lift]." },
+            { "s": "A", "t": "That's OK. I [need] the exercise!" },
+            { "s": "B", "t": "So, this is the living room. It gets the sun all [afternoon]." },
+            { "s": "A", "t": "It's really [lovely]. Is the furniture included?" },
+            { "s": "B", "t": "Yes, the sofa and the table [stay] here." },
+            { "s": "C", "ab": 3, "t": "And the [washing machine]? Is that included too?" },
+            { "s": "B", "ab": 3, "t": "Yes, it's only two years [old]." },
+            { "s": "D", "ab": 4, "t": "The neighbours are really [friendly], by the way." },
+            { "s": "A", "ab": 4, "t": "Oh, that's good to [know]. Is it noisy at night?" },
+            { "s": "D", "ab": 4, "t": "Not at all. It's a very [quiet] street." },
+            { "s": "A", "t": "Can I see the [bathroom]?" },
+            { "s": "B", "t": "Of course. It's [next] to the bedroom." },
+            { "s": "A", "t": "Is there a [shower], or only a bath?" },
+            { "s": "B", "t": "There's a bath with a shower [over] it." },
+            { "s": "A", "t": "What about the rent? Is it {kombi.rent} a month [including] bills?" },
+            { "s": "B", "t": "No, that's without bills. And there's a [deposit] of {kombi.deposit}." },
+            { "s": "C", "ab": 3, "t": "Are [pets] allowed? We have a cat." },
+            { "s": "B", "ab": 3, "t": ["A cat is [fine].", "Sorry, no pets. It's in the [contract]."] },
+            { "s": "A", "t": "When could I move [in]?", "tMehr": "When could we move [in]?" },
+            { "s": "B", "t": "From the fifteenth, if you [want]." },
+            { "s": "A", "t": "Can I [think] about it and call you tomorrow?", "tMehr": "Can we [think] about it and call you tomorrow?" },
+            { "s": "B", "t": ["Sure, but don't wait too [long]. Lots of people are interested.", "Of course. Take your [time]."] }
+          ]
+        },
+        "B1": {
+          "kombis": [
+            { "rent": "£1,250", "notice": "Two months", "year": "2019" },
+            { "rent": "£1,180", "notice": "One month", "year": "2021" }
+          ],
+          "zeilen": [
+            { "s": "B", "t": "Thanks for coming. As I said in the advert, the flat's [available] from next month." },
+            { "s": "A", "t": "Great. Could you tell me a bit about the [area]?" },
+            { "s": "B", "t": "It's very [convenient]. The station's five minutes away, and there's a supermarket opposite." },
+            { "s": "A", "t": "And how is the flat [heated]?" },
+            { "s": "B", "t": "There's gas central heating. The boiler was [replaced] in {kombi.year}." },
+            { "s": "C", "ab": 3, "t": "How [high] are the bills, roughly?" },
+            { "s": "B", "ab": 3, "t": "In winter, around a hundred and fifty pounds a month. It depends on how much you [use]." },
+            { "s": "A", "t": "I noticed some [damp] in the corner of the bedroom. Is that a problem?" },
+            { "s": "B", "t": "Ah, yes. That's from a leak last winter. It's been [fixed], but the wall still needs repainting." },
+            { "s": "D", "ab": 4, "t": "Honestly, it's only [noticeable] if you don't open the windows enough." },
+            { "s": "A", "ab": 4, "t": "Good to know. How long have you [lived] here?" },
+            { "s": "D", "ab": 4, "t": "Three years. I'm only [leaving] because I'm moving in with my boyfriend." },
+            { "s": "A", "t": "What's the [notice] period?" },
+            { "s": "B", "t": "{kombi.notice}, and the [minimum] contract is a year." },
+            { "s": "A", "t": "Would it be possible to [paint] the walls a different colour?" },
+            { "s": "B", "t": ["As long as you paint them white again when you [leave].", "I'd [prefer] you didn't, to be honest."] },
+            { "s": "C", "ab": 3, "t": "Is there anywhere to [park]?" },
+            { "s": "B", "ab": 3, "t": "You can apply for a [permit] from the council." },
+            { "s": "A", "t": "The rent is {kombi.rent} a month, is that [right]?" },
+            { "s": "B", "t": "Yes, and I'd need a [reference] from your current landlord or employer." },
+            { "s": "A", "t": "That's no [problem]. What happens next?" },
+            { "s": "B", "t": "If you're interested, fill in this [application] form and send it back by Friday." },
+            { "s": "A", "t": ["I'm definitely [interested]. I'll send it tonight.", "Thanks. I've got another viewing tomorrow, so I'll [let] you know."], "tMehr": ["We're definitely [interested]. We'll send it tonight.", "Thanks. We've got another viewing tomorrow, so we'll [let] you know."] }
+          ]
+        },
+        "B2": {
+          "kombis": [
+            { "rent": "£1,450", "offer": "£1,380" },
+            { "rent": "£1,600", "offer": "£1,520" }
+          ],
+          "zeilen": [
+            { "s": "A", "t": "I have to say, I really like the flat, but there are a couple of things I'd like to [discuss].", "tMehr": "We have to say, we really like the flat, but there are a couple of things we'd like to [discuss]." },
+            { "s": "B", "t": "Of course. Go [ahead]." },
+            { "s": "A", "t": "First of all, the kitchen appliances look quite [dated]. Is there any chance they'll be replaced?" },
+            { "s": "B", "t": "The oven is on my list, but I can't [promise] anything about the fridge." },
+            { "s": "A", "t": "And the windows don't close [properly]. In winter that'll make the heating bills shoot up." },
+            { "s": "B", "t": "Fair [point]. I'll get someone to look at them before you move in." },
+            { "s": "C", "ab": 3, "t": "Would you put that in [writing]? Just so there's no misunderstanding later." },
+            { "s": "B", "ab": 3, "t": "That's a reasonable [request]. I'll add it to the contract." },
+            { "s": "D", "ab": 4, "t": "If I may say something: he's always been quick to [sort] things out." },
+            { "s": "A", "ab": 4, "t": "That's [reassuring] to hear, thank you." },
+            { "s": "A", "t": "Then there's the rent. Given the work that still needs doing, {kombi.rent} seems a bit [steep]." },
+            { "s": "B", "t": "It's in line with other flats in the [area], to be honest." },
+            { "s": "A", "t": "I understand. But would you [consider] {kombi.offer} if I signed a two-year contract?", "tMehr": "We understand. But would you [consider] {kombi.offer} if we signed a two-year contract?" },
+            { "s": "B", "t": "Hmm. A longer contract would [give] me some security." },
+            { "s": "B", "t": "Let's say {kombi.offer} for the first year, and then we [review] it." },
+            { "s": "A", "t": "That sounds like a fair [compromise]." },
+            { "s": "C", "ab": 3, "t": "One last thing: would we be allowed to [sublet] a room if one of us had to work abroad for a while?" },
+            { "s": "B", "ab": 3, "t": "Only with my written [permission], but I wouldn't rule it out." },
+            { "s": "B", "t": "I'll have the contract [drawn] up and email it to you by Monday." },
+            { "s": "A", "t": ["Perfect. I look forward to [hearing] from you.", "Great. Then I think we've got a [deal]."] }
+          ]
+        }
+      }
+    },
+    {
+      "id": "weekend",
+      "titel": "Planning the weekend",
+      "emoji": "🎉",
+      "rollen": [
+        { "id": "A", "rolle": "friend", "g": "f", "namen": ["Sophie", "Yasmin", "Kate", "Ines"] },
+        { "id": "B", "rolle": "friend", "g": "m", "namen": ["Josh", "Omar", "Ryan", "Mateo"] },
+        { "id": "C", "rolle": "friend", "g": "f", "namen": ["Lily", "Hana", "Megan", "Rosa"] },
+        { "id": "D", "rolle": "friend", "g": "m", "namen": ["Will", "Ali", "Finn", "Diego"] }
+      ],
+      "niveaus": {
+        "A1": {
+          "slots": {
+            "activity": ["go to the cinema", "go swimming", "play tennis", "go to the park"],
+            "day": ["Saturday", "Sunday"]
+          },
+          "kombis": [
+            { "time": "three o'clock", "place": "at the station" },
+            { "time": "ten o'clock", "place": "in front of the café" },
+            { "time": "two o'clock", "place": "at the bus stop" }
+          ],
+          "zeilen": [
+            { "s": "A", "t": "Hi {name.B}! What are you [doing] at the weekend?", "tMehr": "Hi, everyone! What are you [doing] at the weekend?" },
+            { "s": "B", "t": ["I don't [know] yet. Why?", "[Nothing] special. Why?"] },
+            { "s": "A", "t": "Do you [want] to {activity} on {day}?" },
+            { "s": "B", "t": ["Yes, [good] idea!", "Sounds [great]!"] },
+            { "s": "C", "ab": 3, "t": "Can I come [too]?" },
+            { "s": "A", "ab": 3, "t": "Of [course]!" },
+            { "s": "D", "ab": 4, "t": "I'm [busy] on {day}. What about {day#2}?" },
+            { "s": "A", "ab": 4, "t": "OK, {day#2} is [fine] too." },
+            { "s": "B", "t": "What [time]?" },
+            { "s": "A", "t": "At {kombi.time}. Is that OK [for] you?" },
+            { "s": "B", "t": "Yes, [perfect]." },
+            { "s": "B", "t": "Where do we [meet]?" },
+            { "s": "A", "t": "Let's meet {kombi.place}. [See] you then!" },
+            { "s": "B", "t": "Great. I'll [text] you later." },
+            { "s": "A", "t": "OK. [Bye]!" }
+          ]
+        },
+        "A2": {
+          "slots": {
+            "plan": ["a picnic in the park", "a bike ride along the river", "a walk in the hills"]
+          },
+          "kombis": [
+            { "price": "£12", "time": "half past seven" },
+            { "price": "£9.50", "time": "eight o'clock" }
+          ],
+          "zeilen": [
+            { "s": "A", "t": "Have you got any [plans] for Saturday?", "tMehr": "Have you got any [plans] for Saturday, you lot?" },
+            { "s": "B", "t": "Not really. I have to [clean] my flat in the morning, but I'm free after that." },
+            { "s": "A", "t": "How about {plan}? The weather's going to be [sunny]." },
+            { "s": "B", "t": "That sounds [lovely]! What shall I bring?" },
+            { "s": "A", "t": "Could you bring some [drinks]? I'll make sandwiches." },
+            { "s": "C", "ab": 3, "t": "I can bake a [cake]!" },
+            { "s": "D", "ab": 4, "t": "And I've got a big [blanket] we can sit on." },
+            { "s": "B", "t": "What [time] shall we meet?" },
+            { "s": "A", "t": "Is twelve too [early]?" },
+            { "s": "B", "t": "No, twelve is [fine]." },
+            { "s": "B", "t": "And what about the [evening]? There's a new film on at the cinema." },
+            { "s": "A", "t": "Oh, I've [heard] it's really good. When does it start?" },
+            { "s": "B", "t": "At {kombi.time}. The tickets are {kombi.price} [each]." },
+            { "s": "C", "ab": 3, "t": "That's a bit [expensive]. Is there a student discount?" },
+            { "s": "B", "ab": 3, "t": "Only on [weekdays], I'm afraid." },
+            { "s": "A", "t": "Shall I [book] the tickets online?" },
+            { "s": "B", "t": "Yes, please. And what if it [rains] on Saturday?" },
+            { "s": "A", "t": "Then we'll just stay at my place and [cook] together." },
+            { "s": "B", "t": "[Deal]! See you on Saturday." }
+          ]
+        },
+        "B1": {
+          "kombis": [
+            { "city": "Brighton", "train": "an hour" },
+            { "city": "Oxford", "train": "an hour and a half" },
+            { "city": "York", "train": "two hours" }
+          ],
+          "zeilen": [
+            { "s": "A", "t": "I was [thinking] we could go away somewhere next weekend. What do you think?" },
+            { "s": "B", "t": "Good idea! I could do with a [break]. Where did you have in mind?" },
+            { "s": "A", "t": "What about {kombi.city}? It's only {kombi.train} by [train]." },
+            { "s": "B", "t": "I've never been there. What is there to [do]?" },
+            { "s": "A", "t": "Loads! There's a great [market] on Saturdays, and some really nice cafés." },
+            { "s": "C", "ab": 3, "t": "I'd be up for that, as long as it isn't too [expensive]." },
+            { "s": "A", "ab": 3, "t": "If we book [early], the train tickets are quite cheap." },
+            { "s": "D", "ab": 4, "t": "I can't come on Saturday because of work, but I could [join] you on Sunday." },
+            { "s": "A", "ab": 4, "t": "That works. We'll [meet] you at the station." },
+            { "s": "B", "t": "Should we stay the night or just go for the [day]?" },
+            { "s": "A", "t": "Let's stay one night. Then we won't be in a [rush]." },
+            { "s": "B", "t": "OK. I'll look for a hotel or a B&B [tonight]." },
+            { "s": "A", "t": "Great. Have you checked the weather [forecast]?" },
+            { "s": "B", "t": "It's supposed to be [cloudy], but it shouldn't rain." },
+            { "s": "C", "ab": 3, "t": "I'll bring an umbrella, just in [case]." },
+            { "s": "A", "t": "Shall we get the early train, around [eight]?" },
+            { "s": "B", "t": ["That's a bit early for a Saturday. Can we [make] it ten?", "Fine by me. I'm an early [bird] anyway."] },
+            { "s": "A", "t": "Right, I'll [book] the tickets and send you the details." },
+            { "s": "B", "t": "Perfect. I'm really looking [forward] to it!" }
+          ]
+        },
+        "B2": {
+          "slots": {
+            "friend": ["Alex", "Jordan", "Charlie"]
+          },
+          "kombis": [
+            { "budget": "£150", "cottage": "£480" },
+            { "budget": "£120", "cottage": "£420" }
+          ],
+          "zeilen": [
+            { "s": "A", "t": "So, have you had any more thoughts about {friend}'s birthday [weekend]?" },
+            { "s": "B", "t": "I have, actually. What would you say to renting a [cottage] in the Lake District?" },
+            { "s": "A", "t": "It sounds amazing, but I'm a bit [worried] about the cost." },
+            { "s": "B", "t": "The whole cottage is {kombi.cottage} for two nights, so if we [split] it six ways, it's not too bad." },
+            { "s": "A", "t": "That's true, but don't forget travel and [food] on top." },
+            { "s": "C", "ab": 3, "t": "Not everyone can afford that, to be [honest]. Some of us are still students." },
+            { "s": "B", "t": "Fair [enough]. What would you suggest, then?" },
+            { "s": "A", "t": "We could set a [budget] of {kombi.budget} per person, including everything." },
+            { "s": "B", "t": "That seems a bit [tight], but I suppose it's doable if we cook for ourselves." },
+            { "s": "D", "ab": 4, "t": "Couldn't we just book a nice restaurant instead? It'd be much less [hassle]." },
+            { "s": "A", "ab": 4, "t": "I see your [point], but {friend} has always wanted a weekend away with everyone." },
+            { "s": "B", "t": "What if we [compromise] and go for one night instead of two?" },
+            { "s": "A", "t": "That would [bring] the cost down a lot." },
+            { "s": "C", "ab": 3, "t": "And we could [share] lifts instead of everyone taking the train." },
+            { "s": "B", "t": "I'll [look] into cars. My brother might lend me his." },
+            { "s": "A", "t": "Should we tell {friend}, or keep it a [surprise]?" },
+            { "s": "B", "t": ["Definitely a surprise! I'll [ask] their partner to keep the weekend free.", "I'd [rather] tell them. Not everyone likes surprises."] },
+            { "s": "A", "t": "OK, let's [vote] on it in the group chat tonight." },
+            { "s": "B", "t": ["Sounds like a [plan].", "Agreed. And let's [stick] to the budget this time!"] }
+          ]
+        }
+      }
+    }
+  ]
+}
