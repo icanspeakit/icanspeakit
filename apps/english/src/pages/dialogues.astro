@@ -1,0 +1,15 @@
+---
+// /dialogues (prototype, noindex, not in the menu): everyday dialogues with options – topic,
+// level, speakers, mode, shuffle, class test, print, share. The engine is @icanspeak/learn
+// (components/Dialogues.astro, dialogues/engine.js, dialogues/classTest.js); this course only
+// keeps its dialogues (src/data/dialogues.json, written for icanspeak English) and the dlg.* UI
+// strings. Port of deutschacademy /dialoge (5b1992e6, 23adacc7, 5af0abc9).
+import Layout from "../layouts/Layout.astro";
+import SiteNav from "../components/SiteNav.astro";
+import Dialogues from "@icanspeak/learn/components/Dialogues.astro";
+import data from "../data/dialogues.json";
+---
+<Layout title="Dialogues – prototype – icanspeak English" description="Everyday English dialogues: choose a topic, a level, the speakers and a mode, then read, role-play, fill the gaps or put the lines in order." noindex>
+  <SiteNav />
+  <Dialogues data={data} path="/dialogues" />
+</Layout>

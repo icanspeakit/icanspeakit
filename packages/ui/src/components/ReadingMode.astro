@@ -1,0 +1,72 @@
+---
+// Reading mode: only the page's main text, without the site nav, footer, side rails, dock and
+// floating helpers (port of deutschacademy Lesemodus.astro, f1fb1c29). For long knowledge
+// pages; first on the culture and "<country> from the inside" topic pages.
+//
+// How it hides the rest without knowing the layout: on switching on, every ancestor of the
+// page's <main> gets data-readmode-path; CSS then hides each sibling off that path, so the
+// chrome disappears whatever it is called, also things appended to <body> later (mascot
+// tray, toasts). Inside <main>, extras that are not reading text carry data-readmode-skip.
+// ?read=1 opens a page straight in it; Esc or the floating button leaves it.
+---
+<button type="button" class="readmode-btn" data-readmode-on title="Show only the text, without menus and bars" data-i18n-attr="title:readmode.title">
+  <span aria-hidden="true">📖</span> <span data-i18n="readmode.on">Reading mode</span>
+</button>
+<button type="button" class="readmode-off-btn" data-readmode-off hidden>
+  <span aria-hidden="true">✕</span> <span data-i18n="readmode.off">Exit reading mode</span>
+</button>
+
+<style is:global>
+  .readmode-btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px;
+    border: 1px solid var(--border-strong); background: var(--surface-card); color: var(--ink);
+    font: 600 .875rem var(--font-body); cursor: pointer;
+  }
+  .readmode-btn:hover { border-color: var(--brand-blue); }
+  .readmode-off-btn {
+    position: fixed; top: 12px; right: 12px; z-index: 1000; display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border-strong);
+    background: var(--surface-card); color: var(--ink); font: 600 .875rem var(--font-body); cursor: pointer;
+    box-shadow: 0 2px 10px rgb(0 0 0 / .12); opacity: .85;
+  }
+  .readmode-off-btn:hover, .readmode-off-btn:focus-visible { opacity: 1; }
+  .readmode-off-btn[hidden] { display: none; }
+
+  :root[data-readmode] [data-readmode-path] > :not([data-readmode-path]):not([data-readmode-target]):not(script):not(style),
+  :root[data-readmode] [data-readmode-skip],
+  :root[data-readmode] .readmode-btn { display: none !important; }
+  :root[data-readmode] [data-readmode-path] { padding: 0 !important; margin: 0 !important; display: block !important; }
+  :root[data-readmode] [data-readmode-target] {
+    max-width: 42rem !important; margin: 0 auto !important; padding: 56px 16px 64px !important;
+    font-size: 1.0625rem; line-height: 1.7;
+  }
+  @media print { .readmode-btn, .readmode-off-btn { display: none !important; } }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const off = document.querySelector<HTMLButtonElement>("[data-readmode-off]");
+
+  function setReading(on: boolean) {
+    const main = document.querySelector("main");
+    if (!main) return;
+    // Keep the reader where they were: the block at the top of the view stays there.
+    const anchor = document.elementFromPoint(innerWidth / 2, 90)?.closest("li, section, p, h2, h3");
+    document.querySelectorAll("[data-readmode-path]").forEach((el) => el.removeAttribute("data-readmode-path"));
+    main.toggleAttribute("data-readmode-target", on);
+    if (on) for (let el = main.parentElement; el && el !== root; el = el.parentElement) el.setAttribute("data-readmode-path", "");
+    // The exit button must stay visible: it moves into <main> while reading.
+    if (off) { if (on) main.prepend(off); off.hidden = !on; }
+    root.toggleAttribute("data-readmode", on);
+    const url = new URL(location.href);
+    if (on) url.searchParams.set("read", "1"); else url.searchParams.delete("read");
+    history.replaceState(history.state, "", url);
+    if (anchor && main.contains(anchor) && scrollY > 200) anchor.scrollIntoView({ block: "start" });
+    else if (on) window.scrollTo({ top: 0 });
+  }
+
+  document.querySelectorAll("[data-readmode-on]").forEach((b) => b.addEventListener("click", () => setReading(true)));
+  off?.addEventListener("click", () => setReading(false));
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && root.hasAttribute("data-readmode")) setReading(false); });
+  if (new URLSearchParams(location.search).get("read") === "1") setReading(true);
+</script>

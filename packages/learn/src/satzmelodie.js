@@ -296,6 +296,43 @@ export function melodyChart(ref, you) {
   </svg>`;
 }
 
+// ---- the intonation page: playback tempo --------------------------------------------------------
+
+const SLOW = 0.7;
+const TEMPO_KEY = "da-satzmelodie-tempo";
+
+/**
+ * Normal / 🐢 Slow for every play button of the intonation page (components/MelodyTempo.astro),
+ * remembered on this device. Slow = 70 % with the pitch kept, so the melody stays the same.
+ * `shell` gets .sm-slow, which marks every play button with the turtle.
+ * The page asks rate() for its browser voice and pauses, and calls apply() before a recording.
+ */
+export function initMelodyTempo({ audio, shell }) {
+  let tempo = 1;
+  try { if (localStorage.getItem(TEMPO_KEY) === String(SLOW)) tempo = SLOW; } catch {}
+  const seg = shell?.querySelector("[data-tempo-seg]");
+  const paint = () => {
+    seg?.querySelectorAll("[data-tempo]").forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.tempo) === tempo)));
+    shell?.classList.toggle("sm-slow", tempo < 1);
+  };
+  // defaultPlaybackRate too: loading the next src resets playbackRate to it.
+  const apply = () => {
+    audio.preservesPitch = true;
+    audio.defaultPlaybackRate = tempo;
+    audio.playbackRate = tempo;
+  };
+  paint();
+  seg?.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tempo]");
+    if (!b) return;
+    tempo = Number(b.dataset.tempo);
+    try { localStorage.setItem(TEMPO_KEY, String(tempo)); } catch {}
+    paint();
+    apply(); // a sentence that is playing switches at once
+  });
+  return { rate: () => tempo, apply };
+}
+
 // ---- the intonation page: the same analysis for its own lines ----------------------------------
 
 /** Reference contour of any recording, by URL, computed once per visit. */

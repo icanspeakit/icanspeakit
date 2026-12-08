@@ -1,0 +1,11 @@
+---
+// Normal / 🐢 Slow switch of the intonation page, for every play button on it. Behaviour:
+// initMelodyTempo() in ../satzmelodie.js; styles: ../styles/satzmelodie.css.
+---
+<div class="sm-tempo" role="group" aria-labelledby="sm-tempo-label">
+  <span class="sm-tempo-label" id="sm-tempo-label" data-i18n="satzmelodie.tempo.label">Speed</span>
+  <div class="sm-tempo-seg" data-tempo-seg>
+    <button type="button" data-tempo="1" aria-pressed="true" data-i18n="satzmelodie.tempo.normal">Normal</button>
+    <button type="button" data-tempo="0.7" aria-pressed="false"><span aria-hidden="true">🐢 </span><span data-i18n="satzmelodie.tempo.slow">Slow</span></button>
+  </div>
+</div>

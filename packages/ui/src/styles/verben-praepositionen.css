@@ -26,6 +26,11 @@
 .vp-flow-step--prep { border-color: var(--blue-300); background: var(--blue-50); font-weight: var(--fw-bold); color: var(--brand-blue-dark); }
 .vp-flow-arrow { color: var(--muted-soft); display: inline-flex; font-size: 1.05em; }
 .vp-flow-pair { display: inline-flex; align-items: center; gap: 10px; }
+/* Doesn't fit on one line (@icanspeak/learn flowStack.js): one step per line, arrows in a column. */
+.vp-flow.is-stacked { display: grid; grid-template-columns: auto auto; justify-content: start; justify-items: start; column-gap: 10px; row-gap: 10px; }
+.vp-flow.is-stacked .vp-flow-pair { display: contents; }
+.vp-flow.is-stacked .vp-flow-step { grid-column: 2; }
+.vp-flow.is-stacked .vp-flow-arrow { grid-column: 1; }
 
 .vp-example { font-size: 1.1875rem; line-height: 1.8; margin: 0 0 16px; }
 .vp-example .vp-verb { font-weight: var(--fw-bold); color: var(--accent-dark); }
@@ -278,6 +283,8 @@ html:not([data-mascots="off"]) .vp-ex-tip > .vp-ex-hint::before {
   cursor: pointer; border: 1px solid var(--border-strong); background: var(--surface-card); color: var(--ink);
 }
 .vp-match-btn strong { margin-right: 6px; }
+/* A card that is only a sign (@icanspeak/learn grammarWorkspace.js symbolOr): shown large. */
+.vp-match-sym { font-size: 1.75rem; line-height: 1; font-weight: 700; vertical-align: middle; letter-spacing: .08em; }
 .vp-match-btn.is-selected { border-color: var(--brand-blue); box-shadow: 0 0 0 1px var(--brand-blue) inset; }
 .vp-match-btn.is-solved { border-color: var(--success-border); background: var(--success-soft); color: var(--success); cursor: default; }
 .vp-match-btn:disabled { cursor: default; }
@@ -650,6 +657,20 @@ html:not([data-mascots="off"]) .vp-ex-tip > .vp-ex-hint::before {
 .vp-brief-chips .wa-chip:hover { background: color-mix(in srgb, var(--pos) 18%, transparent); }
 /* The phone has the hero's h1 straight above the box. */
 @media (max-width: 1000px) { .vp-brief-name { display: none; } }
+/* Folded (@icanspeak/learn briefMini.js): one line, label and topic, a chevron to open it again. */
+@media (min-width: 1001px) {
+  .vp-brief.is-mini { display: flex; align-items: baseline; gap: 12px; padding: 10px 18px; cursor: pointer; }
+  .vp-brief.is-mini > :not(.vp-brief-label, .vp-brief-name) { display: none !important; }
+  .vp-brief.is-mini .vp-brief-label { margin: 0; }
+  .vp-brief.is-mini .vp-brief-name { margin: 0; font-size: 1rem; }
+  .vp-brief.is-mini::after {
+    content: ""; align-self: center; margin-left: auto; width: .5rem; height: .5rem;
+    border-right: 2px solid var(--brand-blue-dark, #0d1a4a); border-bottom: 2px solid var(--brand-blue-dark, #0d1a4a);
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .vp-brief.is-mini:hover { background: color-mix(in srgb, var(--brand-blue, #172a6e) 11%, var(--surface-card, #fff)); }
+  .vp-brief.is-mini:focus-visible { outline: 2px solid var(--brand-blue, #172a6e); outline-offset: 2px; }
+}
 /* With the rule open beside it, the box would say the same thing twice. */
 @media (min-width: 1001px) { .vp-page:not([data-rule="hidden"]) .vp-brief { display: none; } }
 .vp-ex-toolbar .vp-section-title { margin-top: 0; font-weight: var(--fw-regular); }

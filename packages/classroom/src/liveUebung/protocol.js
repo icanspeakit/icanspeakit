@@ -188,3 +188,25 @@ export function auswertung(phones, totals, pick = null, titles = []) {
   const handedIn = students.filter((s) => s.ab).length;
   return { count: phones.length, handedIn, right, answered, possible, students, exercises, mistakes };
 }
+
+// ── Test mode ──────────────────────────────────────────────────────────────────────────
+// The teacher turns a round into a short test: the first checked answer per item counts and
+// cannot be changed, the phones show no right/wrong until the end, and a timer runs. The test
+// travels in the host's presence and in "hallo": { on, min, endsAt, show }.
+//   endsAt: when the time is up (ms since epoch, the teacher's clock); null = not started yet.
+//   show:   after the end, each phone sees its own result.
+export const TEST_MINUTES = [1, 3, 5, 10, 15, 20, 30];
+
+/** A test setting from an untrusted payload → a clean one ({ on: false } for anything odd). */
+export function testOf(raw) {
+  if (!raw || typeof raw !== "object" || raw.on !== true) return { on: false };
+  const min = Number.isInteger(raw.min) && raw.min > 0 && raw.min <= 120 ? raw.min : 5;
+  const endsAt = Number.isFinite(raw.endsAt) && raw.endsAt > 0 ? raw.endsAt : null;
+  return { on: true, min, endsAt, show: raw.show !== false };
+}
+
+/** Milliseconds → "9:05". */
+export function clock(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}

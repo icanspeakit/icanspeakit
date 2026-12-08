@@ -4,7 +4,7 @@ Erzeugt von `pnpm check:inhalte` (scripts/check-inhalte.mjs). Nicht von Hand bea
 
 | Offen | Anzahl |
 |---|---|
-| Fehler | 1 |
+| Fehler | 0 |
 | Warnungen | 102 |
 | Hinweise | 44 |
 | geschlossen (erledigt, kein Fehler, doppelt) | 0 |
@@ -19,7 +19,6 @@ Erzeugt von `pnpm check:inhalte` (scripts/check-inhalte.mjs). Nicht von Hand bea
 | `hinweis.verraet-loesung` | 5 |
 | `aktualitaet.ohne-stand` | 3 |
 | `doppelt.frage` | 2 |
-| `struktur.match-doppelt` | 1 |
 | `niveau.satzlaenge` | 1 |
 
 ## Nach Datei
@@ -102,11 +101,7 @@ Erzeugt von `pnpm check:inhalte` (scripts/check-inhalte.mjs). Nicht von Hand bea
 
 - `g:funktionen-von-werden/2` · raten.nur-zwei-antworten: Nur 2 mögliche Antworten (told / said) für 7 Zeilen: Raten trifft jede zweite.
 
-### src/data/grammatik/genitiv.json (4)
-
-**Fehler** (1)
-
-- `g:genitiv/4` · struktur.match-doppelt: Zwei Paare haben dieselbe linke oder rechte Seite.
+### src/data/grammatik/genitiv.json (3)
 
 **Warnung** (2)
 

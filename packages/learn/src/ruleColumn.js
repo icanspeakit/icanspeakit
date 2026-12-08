@@ -256,7 +256,7 @@ export function mountRuleColumn(page, {
     // would leave it framing nothing.
     if (compact) requestAnimationFrame(() => intro.play());
     else intro.play();
-  }
+  } else if (withIntro && seen) intro.rest(); // tour seen on an earlier visit: the mascot comes back to the bar
 
   /* ── The nudge ───────────────────────────────────────────────────────────────────
      The pivot is a 40px sliver at the edge of the screen, and a learner who never saw

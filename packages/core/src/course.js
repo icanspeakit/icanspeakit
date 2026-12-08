@@ -39,6 +39,8 @@
  * @typedef {object} CourseFeatures
  * @property {boolean} [autoUiLang]    i18n getLang(): with no stored choice, use `data-lang-auto` (set by
  *                                     Layout.astro from the browser language or courseLang). Spanish, French.
+ *                                     Also brings the one-time "Show this page in English instead?" row
+ *                                     (@icanspeak/ui LanguageBack.astro) on a first visit shown in another language.
  * @property {boolean} [reviewBanner]  i18n applyLang(): show the "needs a native speaker's review" note
  *                                     (src/lib/reviewBanner.js). Spanish, French.
  * @property {boolean} [i18nAttrVars]  i18n: [data-i18n-attr] strings get the element's data-i18n-vars, not

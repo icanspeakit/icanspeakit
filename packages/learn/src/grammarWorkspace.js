@@ -52,6 +52,10 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+// A match card that is only a sign („.“ „?“ „¿“ „«“) would be a speck at body size: show it
+// large (port of deutschacademy 98e03881; .vp-match-sym in verben-praepositionen.css).
+const symbolOr = (a) => (/^[^\p{L}\p{N}]{1,5}$/u.test(String(a).replace(/\s/g, "")) ? `<span class="vp-match-sym">${escapeHtml(a)}</span>` : markedHtml(a));
+
 function modelAnswer(answer) {
   return Array.isArray(answer) ? answer.join(" / ") : answer;
 }
@@ -342,7 +346,7 @@ function mountMatch(root, ex, notify) {
         // Waiting for a right-hand pick: the open answers say so.
         const ready = state.selectedLeft != null && !solved;
         const hint = ready && rightIdx === state.selectedLeft && (state.misses[rightIdx] ?? 0) >= 2;
-        return `<button type="button" class="vp-match-btn ${solved ? "is-solved" : ""} ${wrong ? "is-wrong" : ""} ${ready ? "is-ready" : ""} ${hint ? "is-hint" : ""}" data-right="${rightIdx}" ${solved ? "disabled" : ""} style="animation:${anim}"><strong>${String.fromCharCode(65 + pos)}</strong>${markedHtml(ex.pairs[rightIdx].a)}${tag}</button>`;
+        return `<button type="button" class="vp-match-btn ${solved ? "is-solved" : ""} ${wrong ? "is-wrong" : ""} ${ready ? "is-ready" : ""} ${hint ? "is-hint" : ""}" data-right="${rightIdx}" ${solved ? "disabled" : ""} style="animation:${anim}"><strong>${String.fromCharCode(65 + pos)}</strong>${symbolOr(ex.pairs[rightIdx].a)}${tag}</button>`;
       })
       .join("");
     const done = state.solved.length === ex.pairs.length;

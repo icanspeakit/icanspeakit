@@ -43,6 +43,7 @@
 import { getLang, loadDict, onLangChange } from "virtual:icanspeak/app/lib/i18n.js";
 import { mascotSvg, MASCOT_LABELS } from "@icanspeak/ui/mascots.js";
 import { mascotsEnabled } from "@icanspeak/ui/mascotPrefs.js";
+import { track } from "@icanspeak/core/track.js";
 
 const CURSOR_SVG =
   '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">' +
@@ -129,6 +130,12 @@ export function createRuleIntro({
   let entered = [];
 
   const at = (ms, fn) => timers.push(setTimeout(fn, ms));
+  // Others on the page wait for the tour (the "In short" box folds away after it,
+  // briefMini.js): <html data-rule-tour> while it runs, and "da:rule-tour" on start and end.
+  const signal = (on, how) => {
+    document.documentElement.toggleAttribute("data-rule-tour", on);
+    window.dispatchEvent(new CustomEvent("da:rule-tour", { detail: { on, how } }));
+  };
 
   const withMascot = !!mascot && mascotsEnabled();
 
@@ -335,21 +342,147 @@ export function createRuleIntro({
     return t - t0;
   }
 
+  /* The mascot never just vanishes (upstream, 2026-11-27). A tap beside the tour ends it in a
+     blink, and with it the figure that was showing the learner round. So when the tour
+     ends — cancelled or played out — the mascot jumps in an arc to a small button: in the
+     page's topic bar when it has one (TopicBar's data-mascot-dock), in the corner otherwise.
+     One tap and it shows the tour again. */
+  const MINI = 52;
+  let mini = null;
+  const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /** Where the mascot is on screen right now: the hello figure, the coach card's figure,
+   *  or — between beats — nowhere in particular, the middle of the screen. */
+  function mascotRect() {
+    const el = overlay?.querySelector(".ri-hello-fig svg") ??
+      (coach?.classList.contains("is-on") ? coach.querySelector(".ri-coach-mascot svg") : null);
+    const r = el?.getBoundingClientRect();
+    if (r && r.width) return r;
+    const s = 96;
+    return { left: innerWidth / 2 - s / 2, top: innerHeight / 2 - s / 2, width: s, height: s };
+  }
+
+  /* Where the parked mascot sits (upstream, 2026-11-28). On a folded topic bar its dock is
+     hidden, so in his first days he rides on the bar's tab, where he can be seen: the day
+     of the tour and the next two days the learner comes back (days, not page loads: five
+     topics in one evening would use them up in an hour). After that the folded bar is his
+     tray: he is in it, seen only when the learner opens the bar. Tapping him (he shows the
+     tour again) counts as wanting him, and the three days start over. The key keeps the
+     upstream "da-…" prefix like the site's other first-visit keys. */
+  const DAYS_KEY = "da-regi-seen-days";
+  const TAB_DAYS = 3;
+  const today = () => new Date().toISOString().slice(0, 10);
+  function tabDays() {
+    let days = [];
+    try { days = JSON.parse(localStorage.getItem(DAYS_KEY) || "[]"); } catch {}
+    if (!Array.isArray(days)) days = [];
+    if (!days.includes(today())) {
+      days.push(today());
+      try { localStorage.setItem(DAYS_KEY, JSON.stringify(days.slice(-(TAB_DAYS + 1)))); } catch {}
+    }
+    return days.length;
+  }
+  const onTab = () => tabDays() <= TAB_DAYS;
+  /** How many visit days he has had (read only, for tracking). */
+  function tabDaysSeen() {
+    try { const d = JSON.parse(localStorage.getItem(DAYS_KEY) || "[]"); return Array.isArray(d) ? d.length : 0; } catch { return 0; }
+  }
+  let shownSent = false;
+  /** tab = on the folded bar's tab; bar = in the open bar; tray = in the folded bar, out of
+   *  sight (after his first days); corner = a page without a topic bar. */
+  function whereNow() {
+    const host = mini?.parentElement;
+    if (host?.hasAttribute("data-mascot-dock-tab")) return "tab";
+    if (host?.hasAttribute("data-mascot-dock")) return host.closest(".is-folded") ? "tray" : "bar";
+    return "corner";
+  }
+
+  function park(from, { quiet = false } = {}) {
+    if (!withMascot || !document.body) return;
+    // In the page's top bar when it has a place for him (TopicBar's data-mascot-dock, shown
+    // and laid out), in the corner otherwise. A folded bar hides that dock: then the tab
+    // in his first days, the hidden bar (his tray) after.
+    const place = onTab() ? "tab" : "tray";
+    const tab = place === "tab" ? document.querySelector("[data-topic-bar].is-folded [data-mascot-dock-tab]") : null;
+    const dock = tab ?? document.querySelector("[data-mascot-dock]");
+    if (!mini) {
+      mini = document.createElement("button");
+      mini.type = "button";
+      mini.className = "ri-mini";
+      mini.innerHTML = mascotSvg({ name: mascot, expr: "happy", view: "three", size: MINI - 8, label: "" });
+      mini.addEventListener("click", (e) => {
+        e.stopPropagation();
+        // Does anyone use him after the tour? Tap rate per place = taps / tour_mini_shown.
+        track("tour_mini_tap", { mascot, place: whereNow(), day: tabDaysSeen(), path: location.pathname });
+        try { localStorage.removeItem(DAYS_KEY); } catch {}
+        play();
+      });
+      if (dock) {
+        dock.hidden = false;
+        mini.classList.add("is-shown", "ri-mini--dock"); // laid out, so the dock has a width
+        if (dock === tab) mini.classList.add("ri-mini--tab");
+        dock.appendChild(mini);
+        if (!dock.getBoundingClientRect().width) {
+          dock.hidden = true;
+          mini.classList.remove("ri-mini--dock", "ri-mini--tab");
+          document.body.appendChild(mini);
+        }
+      } else document.body.appendChild(mini);
+    }
+    mini.dataset.place = place;
+    if (!shownSent) {
+      shownSent = true;
+      // place: tab = seen on the folded bar's tab; tray = in the bar, seen only when it is open.
+      track("tour_mini_shown", { mascot, place: whereNow(), day: tabDaysSeen(), path: location.pathname });
+    }
+    if (mini.parentElement === dock) dock.hidden = false;
+    const label = say("intro.hello.text");
+    mini.setAttribute("aria-label", label);
+    mini.title = label;
+    mini.classList.add("is-shown");
+    if (quiet) return;
+    const hop = () => { mini.classList.remove("is-hopping"); void mini.offsetWidth; mini.classList.add("is-hopping"); };
+    if (calm() || !from || !mini.animate) return hop();
+    const to = mini.getBoundingClientRect();
+    const ghost = document.createElement("span");
+    ghost.className = "ri-mini-ghost";
+    ghost.innerHTML = mascotSvg({ name: mascot, expr: "happy", view: "three", size: 96, label: "" });
+    const size = Math.max(48, Math.min(132, from.width));
+    Object.assign(ghost.style, { left: `${from.left + from.width / 2 - size / 2}px`, top: `${from.top + from.height / 2 - size / 2}px`, width: `${size}px`, height: `${size}px` });
+    document.body.appendChild(ghost);
+    mini.style.visibility = "hidden";
+    const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+    const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+    const k = (to.width - 8) / size;
+    const done = () => { ghost.remove(); if (mini) { mini.style.visibility = ""; hop(); } };
+    ghost.animate([
+      { transform: "translate(0, 0) scale(1)", offset: 0 },
+      { transform: "translate(0, 10px) scale(1.06, .9)", offset: 0.16 },
+      { transform: `translate(${dx * 0.45}px, ${Math.min(dy, 0) - 90}px) scale(${(1 + k) / 2}) rotate(-14deg)`, offset: 0.55 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${k}) rotate(-4deg)`, offset: 1 },
+    ], { duration: 850, easing: "cubic-bezier(.45, 0, .4, 1)", fill: "both" }).finished.then(done, done);
+  }
+
   function cancel() {
     if (!running) return;
     running = false;
+    const from = withMascot ? mascotRect() : null;
     clearTimers();
     listen(false);
     removeOverlay();
+    park(from);
     leaveBeats();
     ruleBtn?.removeAttribute("data-peek");
     pivot?.removeAttribute("data-peek");
     setRule(restHidden);
+    signal(false, "cancel");
   }
 
   function finish() {
     running = false;
     listen(false);
+    park(null); // the overlay is long gone: the mini just appears and hops
+    signal(false, "done");
   }
 
   function run() {
@@ -544,7 +677,8 @@ export function createRuleIntro({
      follows is someone showing you round, not the page doing things on its own. Then it
      shrinks away, and the same figure is the one speaking from every coach card after.
      Only with the mascots on: without one there is nobody to say hello. */
-  const HELLO_MS = 3100;
+  const HELLO_MS = 4000;
+  const WALK_MS = 1300;
   function hello() {
     buildOverlay();
     // The scrim with nothing lit: the hole parked, zero-size, behind the card.
@@ -566,6 +700,18 @@ export function createRuleIntro({
     requestAnimationFrame(() => {
       overlay?.classList.add("is-on");
       card.classList.add("is-on");
+      // He trots in from the right edge of the screen, a run of small hops, and stops in
+      // the middle with a little bounce; then he waves and the bubble opens.
+      const fig = card.querySelector(".ri-hello-fig");
+      if (calm() || !fig.animate) { card.classList.add("is-here"); return; }
+      const r = fig.getBoundingClientRect();
+      const from = innerWidth - r.left + 20;
+      card.classList.add("is-walking");
+      fig.animate([{ transform: `translateX(${from}px)` }, { transform: "translateX(0)" }],
+        { duration: WALK_MS, easing: "cubic-bezier(.25, .1, .35, 1)", fill: "both" }).finished.then(() => {
+        card.classList.remove("is-walking");
+        card.classList.add("is-here");
+      }, () => {});
     });
     at(HELLO_MS - 450, () => card.classList.add("is-leaving"));
     at(HELLO_MS, () => card.remove());
@@ -574,7 +720,10 @@ export function createRuleIntro({
   function play() {
     cancel();
     if (!ruleEl || !ruleBtn) return;
+    mini?.classList.remove("is-shown", "is-hopping");
+    if (mini?.parentElement?.hasAttribute("data-mascot-dock")) mini.parentElement.hidden = true;
     running = true;
+    signal(true);
     startW = window.innerWidth;
     listen(true);
     const tour = () => {
@@ -586,5 +735,20 @@ export function createRuleIntro({
     else tour();
   }
 
-  return { play, cancel, get running() { return running; } };
+  /** A later visit, the tour long seen: the mascot comes back to his place by himself,
+   *  a few seconds after the page settled, with a hop, as long as he rides on the tab.
+   *  In his tray (after his first days) he is just there: no entrance, nothing moving. */
+  function rest({ delay = 4000 } = {}) {
+    // Only where a topic bar gives him a place: a page without one would get a floating
+    // corner button on every visit, which is exactly the clutter this is meant to avoid.
+    if (!withMascot || mini || !document.querySelector("[data-mascot-dock]")) return;
+    if (!onTab()) return park(null, { quiet: true });
+    const go = () => { if (!running && !mini) park(null); };
+    setTimeout(() => {
+      if (document.visibilityState === "visible") go();
+      else document.addEventListener("visibilitychange", go, { once: true });
+    }, calm() ? 0 : delay);
+  }
+
+  return { play, cancel, rest, get running() { return running; } };
 }

@@ -91,7 +91,41 @@
   cursor: pointer;
 }
 
+/* The mascot, minimised: after the card closes it lives here, small, and opens the help
+   again (mascotHelp.js, minimize). Bottom right, clear of the demo dock (bottom left). */
+/*rtl:begin:ignore*/
+.mhelp-mini {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  z-index: 999;
+  width: 52px;
+  height: 52px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-card);
+  box-shadow: 0 6px 18px rgb(15 20 28 / 0.18);
+  cursor: pointer;
+  display: none;
+}
+.mhelp-mini.is-shown { display: grid; place-items: center; }
+.mhelp-mini svg { width: 100%; height: 100%; display: block; }
+.mhelp-mini:focus-visible { outline: 3px solid var(--brand-blue); outline-offset: 3px; }
+.mhelp-mini:hover svg { transform: translateY(-2px) rotate(-3deg); transition: transform 0.2s ease; }
+.mhelp-mini.is-hopping { animation: mhelp-mini-hop 0.7s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes mhelp-mini-hop {
+  0% { transform: translateY(0) scale(1); }
+  20% { transform: translateY(2px) scale(1.08, 0.9); }
+  50% { transform: translateY(-18px) scale(0.95, 1.06) rotate(-8deg); }
+  80% { transform: translateY(0) scale(1.05, 0.95); }
+  100% { transform: translateY(0) scale(1); }
+}
+.mhelp-ghost { position: fixed; z-index: 1001; pointer-events: none; }
+/*rtl:end:ignore*/
+@media print { .mhelp-mini { display: none !important; } }
+
 @media (prefers-reduced-motion: reduce) {
-  .section-mascot.is-hopping .section-mascot-fig, .mhelp { animation: none; }
+  .section-mascot.is-hopping .section-mascot-fig, .mhelp, .mhelp-mini.is-hopping { animation: none; }
   .section-mascot.is-helpful:hover .section-mascot-fig { transform: none; }
 }

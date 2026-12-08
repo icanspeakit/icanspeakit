@@ -1,0 +1,356 @@
+{
+  "_note": "Reading analysis (prototype, port of deutschacademy /textanalyse): texts written for icanspeak English, each level its own text on the same topic. Format and checks: packages/learn/src/reading/engine.js (checkData). absaetze = paragraphs, sentences one by one so one can be tapped. Questions easy -> hard: rf (loesung r/f/n, n = not in the text, from B1 only), mc (loesung = the wording of one option), offen (passt = possibilities, each a list of word starts that must all occur; muster = model answer). beleg = part of exactly one sentence (or a list). dialog = speech bubbles; ueben = link to the same situation on /dialogues. Keys are the upstream ones on purpose.",
+  "niveaus": ["A1", "A2", "B1", "B2", "C1"],
+  "bereiche": [
+    { "id": "everyday", "name": "Everyday life" },
+    { "id": "work", "name": "Work" },
+    { "id": "dialogue", "name": "Dialogues" }
+  ],
+  "themen": [
+    {
+      "id": "home",
+      "titel": "Home",
+      "emoji": "🏠",
+      "bereich": "everyday",
+      "niveaus": {
+        "A1": {
+          "textsorte": "Email",
+          "titel": "My new flat",
+          "absaetze": [
+            { "s": ["Hi Sophie,"] },
+            { "s": ["I've got a new flat!", "It's on Mill Road, near the park.", "There are two bedrooms, a kitchen and a bathroom.", "The living room is big and bright.", "The kitchen is small, but it's new."] },
+            { "s": ["The rent is £750 a month.", "That's not cheap, but the bus stops right outside.", "I only need fifteen minutes to get to work."] },
+            { "s": ["I'm having a small party on Saturday.", "Can you come?", "It starts at seven o'clock.", "Please don't bring any food, I've got lots!"] },
+            { "s": ["Love,", "Hannah"] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "Hannah has a new flat.", "loesung": "r", "beleg": "I've got a new flat" },
+            { "typ": "rf", "aussage": "The kitchen is big.", "loesung": "f", "beleg": "The kitchen is small", "erklaerung": "The living room is big. The kitchen is small." },
+            { "typ": "rf", "aussage": "Hannah goes to work by bus.", "loesung": "r", "beleg": ["the bus stops right outside", "fifteen minutes to get to work"] },
+            { "typ": "mc", "frage": "How much is the rent?", "optionen": ["£750 a month", "£15 a month", "£7 a week"], "loesung": "£750 a month", "beleg": "£750" },
+            { "typ": "mc", "frage": "When is the party?", "optionen": ["On Saturday at seven", "On Sunday at seven", "On Saturday at fifteen"], "loesung": "On Saturday at seven", "beleg": ["party on Saturday", "It starts at seven"] },
+            { "typ": "offen", "frage": "What should Sophie not bring to the party?", "passt": [["food"]], "muster": "Food. Hannah has got lots.", "beleg": "don't bring any food" }
+          ]
+        },
+        "A2": {
+          "textsorte": "Notice in the hallway",
+          "titel": "Dear neighbours",
+          "absaetze": [
+            { "s": ["Dear neighbours,"] },
+            { "s": ["My name is Tom and I live in flat 4 on the second floor.", "Next Friday my band is playing a concert in town.", "We need to practise before the concert, so we are going to play music in my flat on Wednesday and Thursday evening."] },
+            { "s": ["We will start at six and finish at nine at the latest.", "I know it will be loud, and I'm sorry about that.", "If you have small children who go to bed early, please knock on my door.", "Then we can play more quietly or go to my friend's garage instead."] },
+            { "s": ["To say thank you, I'd like to invite you all to the concert.", "I've put free tickets in your letterboxes."] },
+            { "s": ["Best wishes,", "Tom (flat 4)"] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "Tom lives on the ground floor.", "loesung": "f", "beleg": "flat 4 on the second floor" },
+            { "typ": "rf", "aussage": "The band is going to practise on two evenings.", "loesung": "r", "beleg": "on Wednesday and Thursday evening" },
+            { "typ": "rf", "aussage": "The music will go on after ten o'clock.", "loesung": "f", "beleg": "finish at nine at the latest" },
+            { "typ": "mc", "frage": "Why is Tom writing the notice?", "optionen": ["He wants to say sorry for the noise before it happens.", "He wants to sell tickets for his concert.", "He is angry because his neighbours are loud."], "loesung": "He wants to say sorry for the noise before it happens.", "beleg": "I'm sorry about that" },
+            { "typ": "mc", "frage": "What can parents of small children do?", "optionen": ["Knock on Tom's door", "Call the police", "Go to the garage"], "loesung": "Knock on Tom's door", "beleg": "please knock on my door" },
+            { "typ": "offen", "frage": "What has Tom put in the letterboxes?", "passt": [["ticket"]], "muster": "Free tickets for the concert.", "beleg": "free tickets" }
+          ]
+        },
+        "B1": {
+          "textsorte": "Blog post",
+          "titel": "Six months in the city",
+          "absaetze": [
+            { "s": ["When I moved from a small village to Manchester last spring, everyone told me I would hate it.", "Too noisy, too expensive, too many people, they said.", "Six months later, I can say they were only partly right."] },
+            { "s": ["Finding a flat was the hardest part.", "I looked at eleven places in three weeks, and most of them were either too dark or far too expensive.", "In the end I found a room in a shared house with three other people.", "My room is tiny, but the house has a garden, which I never expected in the city."] },
+            { "s": ["The thing I didn't expect was how lonely I would feel at first.", "In my village I knew everyone, but here nobody said hello on the stairs.", "That changed when I joined a running club.", "Now I meet the same people every Tuesday and Sunday, and two of them have become real friends."] },
+            { "s": ["Yes, the city is loud, and I still miss the quiet nights.", "But I've learned that a place feels like home when you know a few people there, not when you know every street."] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "The writer used to live in a village.", "loesung": "r", "beleg": "moved from a small village" },
+            { "typ": "rf", "aussage": "The writer lives alone in a flat.", "loesung": "f", "beleg": "a room in a shared house", "erklaerung": "The writer shares a house with three other people." },
+            { "typ": "rf", "aussage": "The writer works in a shop in Manchester.", "loesung": "n", "erklaerung": "The text doesn't say what job the writer does." },
+            { "typ": "mc", "frage": "What surprised the writer about the house?", "optionen": ["It has a garden.", "It is very quiet.", "The rent is low."], "loesung": "It has a garden.", "beleg": "the house has a garden" },
+            { "typ": "mc", "frage": "Why did the writer feel lonely at first?", "optionen": ["Nobody said hello to the writer.", "Her housemates were never at home.", "She had to work every weekend."], "loesung": "Nobody said hello to the writer.", "beleg": "nobody said hello on the stairs" },
+            { "typ": "mc", "frage": "What is the main message of the post?", "optionen": ["People make a place feel like home.", "Life in the city is better than in a village.", "Shared houses are cheaper than flats."], "loesung": "People make a place feel like home.", "beleg": "a place feels like home when you know a few people" },
+            { "typ": "offen", "frage": "What helped the writer to make friends?", "passt": [["running", "club"], ["club"], ["running"]], "muster": "The writer joined a running club.", "beleg": "joined a running club" }
+          ]
+        },
+        "B2": {
+          "textsorte": "Magazine article",
+          "titel": "Why more adults are sharing a home",
+          "absaetze": [
+            { "s": ["Flat-sharing used to be something people did as students and left behind as soon as they could.", "Today, it is increasingly common to meet people in their thirties and forties who still share a kitchen with people they are not related to."] },
+            { "s": ["The obvious reason is money.", "In many cities, renting a one-bedroom flat alone takes up such a large part of a salary that sharing is the only realistic option.", "But for some sharers, cost is only part of the story."] },
+            { "s": ["Priya, a 38-year-old nurse, could afford a small flat of her own, but chooses not to.", "\"I work night shifts, and coming home to an empty flat felt strange,\" she explains.", "\"Here there's always someone to have a cup of tea with, even at six in the morning.\""] },
+            { "s": ["Not everyone is so positive.", "Daniel, who has lived in shared houses for twelve years, says the hardest thing is the lack of control.", "\"You can't choose when your housemates move out, and every new person changes the atmosphere.", "I've had wonderful housemates and some I'd rather forget.\""] },
+            { "s": ["What both agree on is that clear rules help.", "A cleaning rota, a shared list for the shopping and an honest conversation before problems grow can make the difference between a house that works and one that doesn't."] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "In the past, people usually stopped sharing a flat after their student years.", "loesung": "r", "beleg": "left behind as soon as they could" },
+            { "typ": "rf", "aussage": "Priya shares a house because she cannot pay for a flat of her own.", "loesung": "f", "beleg": "could afford a small flat of her own", "erklaerung": "She could afford it, but she likes having people around." },
+            { "typ": "rf", "aussage": "Daniel is planning to move into a flat of his own.", "loesung": "n", "erklaerung": "The text says nothing about Daniel's plans." },
+            { "typ": "mc", "frage": "Why does Priya like living with other people?", "optionen": ["She has company when she comes home from work.", "Her housemates cook for her.", "She can share the cost of a car."], "loesung": "She has company when she comes home from work.", "beleg": "always someone to have a cup of tea with" },
+            { "typ": "mc", "frage": "What does Daniel find most difficult?", "optionen": ["He cannot decide who he lives with.", "The house is never clean.", "His rent goes up every year."], "loesung": "He cannot decide who he lives with.", "beleg": "the hardest thing is the lack of control" },
+            { "typ": "mc", "frage": "Which word best describes the writer's attitude?", "optionen": ["Balanced", "Enthusiastic", "Critical"], "loesung": "Balanced", "erklaerung": "The article shows a positive and a less positive view and gives practical advice." },
+            { "typ": "offen", "frage": "Name one thing that, according to the article, helps a shared house to work.", "passt": [["rota"], ["clean"], ["list"], ["shopping"], ["conversation"], ["talk"], ["rule"]], "muster": "A cleaning rota (or a shared shopping list, or talking honestly before problems grow).", "beleg": "A cleaning rota" }
+          ]
+        },
+        "C1": {
+          "textsorte": "Opinion column",
+          "titel": "The quiet cost of moving on",
+          "absaetze": [
+            { "s": ["We tend to talk about moving house as a purely practical matter: a better kitchen, a shorter commute, a spare room for when the baby arrives.", "Estate agents encourage this view, and so, to be fair, do most of us when we explain our decisions to friends."] },
+            { "s": ["Yet anyone who has moved more than a couple of times knows there is something the floor plan never shows.", "The neighbour who took in your parcels, the café owner who started making your coffee before you ordered, the short cut through the churchyard: none of these come with the keys."] },
+            { "s": ["I am not arguing that people should stay put.", "Staying in a place that no longer fits can be its own kind of trap, and for many renters the choice is simply not theirs to make.", "My point is narrower: we underestimate what we are giving up, largely because it was never written down anywhere."] },
+            { "s": ["Perhaps the answer is not to move less, but to move more consciously.", "Before signing a new contract, it might be worth asking not only what the new place offers, but what the old one quietly provided, and how long it took to build."] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "According to the writer, people usually explain a move with practical reasons.", "loesung": "r", "beleg": "a purely practical matter" },
+            { "typ": "rf", "aussage": "The writer believes people should avoid moving house.", "loesung": "f", "beleg": "I am not arguing that people should stay put", "erklaerung": "The writer says the opposite: people should just see what they lose." },
+            { "typ": "rf", "aussage": "The writer has recently moved to a new city.", "loesung": "n", "erklaerung": "The column does not say when or where the writer last moved." },
+            { "typ": "mc", "frage": "What does \"the floor plan never shows\" refer to?", "optionen": ["The relationships and habits built up in a neighbourhood", "Problems with the building that appear later", "The real size of the rooms"], "loesung": "The relationships and habits built up in a neighbourhood", "beleg": "something the floor plan never shows" },
+            { "typ": "mc", "frage": "Why, according to the writer, do we underestimate what we lose?", "optionen": ["Because it was never recorded anywhere", "Because estate agents hide it", "Because we move too quickly"], "loesung": "Because it was never recorded anywhere", "beleg": "it was never written down anywhere" },
+            { "typ": "mc", "frage": "What does the writer admit about renters?", "optionen": ["Often they cannot decide for themselves whether to move.", "They move more often than they need to.", "They care less about their neighbours."], "loesung": "Often they cannot decide for themselves whether to move.", "beleg": "the choice is simply not theirs to make" },
+            { "typ": "offen", "frage": "What does the writer suggest people do before signing a new contract?", "passt": [["old", "place"], ["old", "one"], ["what", "lose"], ["what", "provided"], ["conscious"]], "muster": "Think about what the old place gave them, and how long it took to build, not only about what the new place offers.", "beleg": "what the old one quietly provided" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "free-time",
+      "titel": "Free time",
+      "emoji": "🎨",
+      "bereich": "everyday",
+      "niveaus": {
+        "A1": {
+          "textsorte": "Profile on a language-exchange app",
+          "titel": "About me",
+          "absaetze": [
+            { "s": ["Hello! I'm Luca and I'm 24.", "I'm from Italy, but now I live in Leeds.", "I'm a student and I study music."] },
+            { "s": ["In my free time I play the guitar.", "I also like cooking, especially pasta, of course!", "I don't like football, but I love tennis.", "I play tennis every Sunday morning."] },
+            { "s": ["I want to speak better English.", "I can help you with Italian.", "We can meet for a coffee in the city centre."] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "Luca lives in Italy.", "loesung": "f", "beleg": "now I live in Leeds" },
+            { "typ": "rf", "aussage": "Luca is a student.", "loesung": "r", "beleg": "I'm a student" },
+            { "typ": "rf", "aussage": "Luca likes football.", "loesung": "f", "beleg": "I don't like football" },
+            { "typ": "mc", "frage": "When does Luca play tennis?", "optionen": ["On Sunday morning", "On Saturday evening", "Every day"], "loesung": "On Sunday morning", "beleg": "every Sunday morning" },
+            { "typ": "mc", "frage": "What can Luca help with?", "optionen": ["Italian", "Guitar lessons", "Cooking"], "loesung": "Italian", "beleg": "help you with Italian" },
+            { "typ": "offen", "frage": "What does Luca study?", "passt": [["music"]], "muster": "Music.", "beleg": "I study music" }
+          ]
+        },
+        "A2": {
+          "textsorte": "Leaflet",
+          "titel": "Summer courses at Riverside Community Centre",
+          "absaetze": [
+            { "kopf": "Pottery for beginners", "s": ["Learn to make cups and bowls with your own hands.", "Mondays, 6.30–8.30 pm, eight weeks.", "All materials are included in the price."] },
+            { "kopf": "Walking club", "s": ["We meet at the main entrance every Saturday at 9 am and walk for about two hours.", "The walks are free, but please wear good shoes."] },
+            { "kopf": "Conversation café", "s": ["Practise your English in a relaxed group, with tea and biscuits.", "Wednesdays, 10–11.30 am.", "Children are welcome: there is a play corner in the same room."] },
+            { "s": ["Book your place at the reception desk or on our website.", "Courses start in the first week of June."] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "You have to bring your own materials to the pottery course.", "loesung": "f", "beleg": "All materials are included" },
+            { "typ": "rf", "aussage": "The walking club costs nothing.", "loesung": "r", "beleg": "The walks are free" },
+            { "typ": "rf", "aussage": "You can bring your children to the conversation café.", "loesung": "r", "beleg": "Children are welcome" },
+            { "typ": "mc", "frage": "When does the walking club meet?", "optionen": ["On Saturday morning", "On Monday evening", "On Wednesday morning"], "loesung": "On Saturday morning", "beleg": "every Saturday at 9 am" },
+            { "typ": "mc", "frage": "Which course is good for someone who wants to improve their English?", "optionen": ["Conversation café", "Pottery for beginners", "Walking club"], "loesung": "Conversation café", "beleg": "Practise your English" },
+            { "typ": "offen", "frage": "Where can you book a place? Name one way.", "passt": [["reception"], ["website"], ["online"]], "muster": "At the reception desk or on the website.", "beleg": "at the reception desk" }
+          ]
+        },
+        "B1": {
+          "textsorte": "Forum post",
+          "titel": "Is it too late to learn an instrument?",
+          "absaetze": [
+            { "s": ["I'm 52 and I've always wanted to play the piano.", "As a child I never had the chance, and later there was always something more important: work, the kids, the house.", "Last month my daughter gave me a keyboard for my birthday, and now I'm wondering if I'm being silly."] },
+            { "s": ["I've started with a free app, which is fun, but I'm not sure I'm doing things the right way.", "My fingers feel slow, and after twenty minutes my back hurts.", "A friend says I should find a teacher, but lessons near me cost £35 an hour, which is more than I want to spend every week."] },
+            { "s": ["Has anyone here started an instrument later in life?", "How long did it take before you could play a simple song?", "And is it worth paying for lessons, or can you really learn from videos?"] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "The writer had piano lessons as a child.", "loesung": "f", "beleg": "As a child I never had the chance" },
+            { "typ": "rf", "aussage": "The keyboard was a present.", "loesung": "r", "beleg": "my daughter gave me a keyboard" },
+            { "typ": "rf", "aussage": "The writer's daughter plays the piano well.", "loesung": "n", "erklaerung": "The text doesn't say whether the daughter plays." },
+            { "typ": "mc", "frage": "What problem does the writer mention?", "optionen": ["Playing hurts the writer's back after a short time.", "The app is too expensive.", "Her neighbours complain about the noise."], "loesung": "Playing hurts the writer's back after a short time.", "beleg": "after twenty minutes my back hurts" },
+            { "typ": "mc", "frage": "Why hasn't the writer found a teacher yet?", "optionen": ["The lessons cost more than the writer wants to pay.", "There are no teachers near her.", "A friend said it was a bad idea."], "loesung": "The lessons cost more than the writer wants to pay.", "beleg": "more than I want to spend every week" },
+            { "typ": "mc", "frage": "What does the writer want from the forum?", "optionen": ["Advice and experiences from other people", "A cheap second-hand piano", "The name of a good app"], "loesung": "Advice and experiences from other people", "beleg": "Has anyone here started an instrument later in life?" },
+            { "typ": "offen", "frage": "Why didn't the writer learn the piano when she was younger? Name one reason.", "passt": [["work"], ["kid"], ["child"], ["house"], ["chance"]], "muster": "There was always something more important, like work, the kids or the house.", "beleg": "there was always something more important" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "work",
+      "titel": "Work",
+      "emoji": "💼",
+      "bereich": "work",
+      "niveaus": {
+        "A1": {
+          "textsorte": "Text message",
+          "titel": "My first day",
+          "absaetze": [
+            { "s": ["Hi Mum!", "Today was my first day at the hotel.", "I work at the reception desk.", "My boss is called Mrs Clarke.", "She's very nice."] },
+            { "s": ["I start at eight in the morning and finish at four.", "At twelve I have lunch with Jack.", "He works in the kitchen."] },
+            { "s": ["I'm tired, but I'm happy.", "I'll call you tomorrow evening.", "Amira x"] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "Amira works in a hotel.", "loesung": "r", "beleg": "first day at the hotel" },
+            { "typ": "rf", "aussage": "Amira's boss is not nice.", "loesung": "f", "beleg": "She's very nice" },
+            { "typ": "rf", "aussage": "Amira finishes work at four.", "loesung": "r", "beleg": "finish at four" },
+            { "typ": "mc", "frage": "Where does Jack work?", "optionen": ["In the kitchen", "At the reception desk", "In a shop"], "loesung": "In the kitchen", "beleg": "He works in the kitchen" },
+            { "typ": "mc", "frage": "How does Amira feel?", "optionen": ["Tired but happy", "Sad and tired", "Bored"], "loesung": "Tired but happy", "beleg": "I'm tired, but I'm happy" },
+            { "typ": "offen", "frage": "When will Amira call her mum?", "passt": [["tomorrow"]], "muster": "Tomorrow evening.", "beleg": "call you tomorrow evening" }
+          ]
+        },
+        "A2": {
+          "textsorte": "Email",
+          "titel": "Change to the team meeting",
+          "absaetze": [
+            { "s": ["Dear all,"] },
+            { "s": ["Please note that this week's team meeting will not be on Thursday.", "Because several of you are at the trade fair in Birmingham, we will meet on Friday at 10 am instead.", "The meeting will be in room 2.14, not in the usual room, because the projector there is broken."] },
+            { "s": ["We will talk about the new holiday plan and the summer party.", "If you have ideas for the party, please send them to Ben before Wednesday.", "Coffee and sandwiches will be provided."] },
+            { "s": ["If you can't come, please let me know.", "Kind regards,", "Rachel Moore", "Office Manager"] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "The meeting is on Thursday as usual.", "loesung": "f", "beleg": "will not be on Thursday" },
+            { "typ": "rf", "aussage": "Some colleagues are at a trade fair.", "loesung": "r", "beleg": "at the trade fair in Birmingham" },
+            { "typ": "rf", "aussage": "There will be food at the meeting.", "loesung": "r", "beleg": "Coffee and sandwiches will be provided" },
+            { "typ": "mc", "frage": "Why is the meeting in a different room?", "optionen": ["The projector in the usual room is broken.", "The usual room is too small.", "The usual room is booked for a party."], "loesung": "The projector in the usual room is broken.", "beleg": "the projector there is broken" },
+            { "typ": "mc", "frage": "Who should colleagues send their party ideas to?", "optionen": ["Ben", "Rachel", "The manager in Birmingham"], "loesung": "Ben", "beleg": "send them to Ben" },
+            { "typ": "offen", "frage": "What should you do if you can't come to the meeting?", "passt": [["tell"], ["let", "know"], ["write"], ["email"], ["inform"]], "muster": "Tell Rachel (let her know).", "beleg": "please let me know" }
+          ]
+        },
+        "B1": {
+          "textsorte": "Job advert",
+          "titel": "Part-time assistant for a bike shop",
+          "absaetze": [
+            { "s": ["Pedal & Co. is a small, independent bike shop in the centre of Bristol.", "We sell new and second-hand bikes and repair around forty bikes a week."] },
+            { "kopf": "Your job", "s": ["You will help customers in the shop, answer the phone and take bookings for repairs.", "On busy days you will also help in the workshop with simple jobs like fixing tyres.", "You don't need to be a mechanic: we will train you."] },
+            { "kopf": "What we are looking for", "s": ["You are friendly, reliable and good with people.", "You can work on Saturdays, as this is our busiest day.", "A driving licence is useful but not essential."] },
+            { "kopf": "What we offer", "s": ["20 hours a week, a staff discount on everything in the shop and a free bike service every year.", "To apply, send a short email to jobs@pedalandco.example telling us why you'd like to work with us.", "No CV needed at this stage."] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "The shop only sells new bikes.", "loesung": "f", "beleg": "We sell new and second-hand bikes" },
+            { "typ": "rf", "aussage": "You need experience as a bike mechanic.", "loesung": "f", "beleg": "You don't need to be a mechanic" },
+            { "typ": "rf", "aussage": "The shop is open on Sundays.", "loesung": "n", "erklaerung": "The advert mentions Saturdays, but says nothing about Sundays." },
+            { "typ": "mc", "frage": "Which day is the shop busiest?", "optionen": ["Saturday", "Friday", "Monday"], "loesung": "Saturday", "beleg": "this is our busiest day" },
+            { "typ": "mc", "frage": "What does the shop say about a driving licence?", "optionen": ["It helps, but you don't need one.", "You must have one.", "It is not useful at all."], "loesung": "It helps, but you don't need one.", "beleg": "useful but not essential" },
+            { "typ": "mc", "frage": "How do you apply?", "optionen": ["By sending a short email", "By sending a CV", "By visiting the shop"], "loesung": "By sending a short email", "beleg": "send a short email" },
+            { "typ": "offen", "frage": "Name one thing the shop offers its staff, apart from the pay.", "passt": [["discount"], ["service"]], "muster": "A staff discount on everything in the shop, or a free bike service every year.", "beleg": "a staff discount" }
+          ]
+        },
+        "B2": {
+          "textsorte": "Report",
+          "titel": "Our four-day week: a first look back",
+          "absaetze": [
+            { "s": ["Six months ago, our design agency decided to try a four-day week.", "Everyone kept the same salary, but the office closed on Fridays.", "This report summarises what our team of fourteen has noticed so far."] },
+            { "kopf": "What went well", "s": ["Almost everyone says they feel more rested.", "Sick days have gone down, and two people who were planning to leave have decided to stay.", "Meetings have become shorter, because we simply don't have time for long ones any more."] },
+            { "kopf": "What was difficult", "s": ["Not all clients were happy at first.", "Some expected answers on Fridays, and we had to explain the new arrangement several times.", "We now have one person on call every Friday for urgent questions, and this person takes another day off instead."] },
+            { "kopf": "Next steps", "s": ["The team has voted to continue for another six months.", "In the spring we will ask our clients for feedback, and we will look again at whether the on-call system is fair to everyone."] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "The staff earn less since the change.", "loesung": "f", "beleg": "Everyone kept the same salary" },
+            { "typ": "rf", "aussage": "Some people who wanted to leave the company have changed their minds.", "loesung": "r", "beleg": "have decided to stay" },
+            { "typ": "rf", "aussage": "The agency has won more clients since the change.", "loesung": "n", "erklaerung": "The report says nothing about new clients." },
+            { "typ": "mc", "frage": "Why have meetings become shorter?", "optionen": ["There is less time for them.", "The manager has banned long meetings.", "Fewer people come to them."], "loesung": "There is less time for them.", "beleg": "don't have time for long ones" },
+            { "typ": "mc", "frage": "How does the agency deal with urgent client questions on Fridays?", "optionen": ["One person is available and gets another day off.", "The manager answers them herself.", "They answer them on Monday."], "loesung": "One person is available and gets another day off.", "beleg": "one person on call every Friday" },
+            { "typ": "mc", "frage": "What is the tone of the report?", "optionen": ["Mostly positive, but honest about problems", "Completely enthusiastic", "Disappointed"], "loesung": "Mostly positive, but honest about problems", "erklaerung": "It lists what went well and what was difficult, and plans to keep checking." },
+            { "typ": "offen", "frage": "What will the agency do in the spring?", "passt": [["client", "feedback"], ["ask", "client"], ["feedback"]], "muster": "Ask the clients for feedback and check whether the on-call system is fair.", "beleg": "ask our clients for feedback" }
+          ]
+        },
+        "C1": {
+          "textsorte": "Essay",
+          "titel": "The myth of the perfect work–life balance",
+          "absaetze": [
+            { "s": ["The phrase \"work–life balance\" suggests a pair of scales: work on one side, life on the other, and a perfect point at which the two are level.", "It is an appealing image, but it rests on an odd assumption, namely that work is something other than life."] },
+            { "s": ["For many people, of course, the distinction is real and necessary.", "Someone doing exhausting shifts for low pay has every reason to guard the hours that belong to them, and no amount of talk about \"meaningful work\" changes that.", "For others, though, the boundary is far less clear: a teacher marking essays on a Sunday may resent it one week and find it oddly satisfying the next."] },
+            { "s": ["The problem with the scales metaphor is that it turns a shifting, personal question into a target that can be met or missed.", "If we fail to reach the perfect balance, we feel we have done something wrong, which adds guilt to tiredness."] },
+            { "s": ["A more useful question might be whether we have enough control over our time to change things when they stop working.", "Balance, in that sense, is less a state to be achieved than a habit of regularly checking in with ourselves, and adjusting."] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "The writer thinks the phrase \"work–life balance\" contains a strange idea.", "loesung": "r", "beleg": "it rests on an odd assumption" },
+            { "typ": "rf", "aussage": "The writer claims that the distinction between work and life is never useful.", "loesung": "f", "beleg": "the distinction is real and necessary", "erklaerung": "For many people, especially in hard, low-paid jobs, the distinction matters." },
+            { "typ": "rf", "aussage": "The writer works as a teacher.", "loesung": "n", "erklaerung": "The teacher is an example, not the writer." },
+            { "typ": "mc", "frage": "What is the purpose of the example of the teacher?", "optionen": ["To show that people's feelings about work can change from week to week", "To criticise teachers for working at weekends", "To prove that teachers have the best balance"], "loesung": "To show that people's feelings about work can change from week to week", "beleg": "resent it one week and find it oddly satisfying the next" },
+            { "typ": "mc", "frage": "According to the writer, what is the negative effect of the scales image?", "optionen": ["People feel guilty when they don't reach the ideal.", "People work more hours.", "People stop taking holidays."], "loesung": "People feel guilty when they don't reach the ideal.", "beleg": "adds guilt to tiredness" },
+            { "typ": "mc", "frage": "Which statement best sums up the writer's view?", "optionen": ["Balance is an ongoing process, not a fixed goal.", "Work and life should be kept completely separate.", "Most people already have a good balance."], "loesung": "Balance is an ongoing process, not a fixed goal.", "beleg": "less a state to be achieved than a habit" },
+            { "typ": "offen", "frage": "What question does the writer suggest asking instead?", "passt": [["control", "time"], ["control"]], "muster": "Whether we have enough control over our time to change things when they stop working.", "beleg": "enough control over our time" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "cafe-dialogue",
+      "titel": "At the café",
+      "emoji": "☕",
+      "bereich": "dialogue",
+      "niveaus": {
+        "A1": {
+          "textsorte": "Dialogue",
+          "titel": "Two coffees, please",
+          "dialog": true,
+          "ueben": { "href": "/dialogues?topic=cafe&level=A1", "text": "Practise this situation as a dialogue" },
+          "absaetze": [
+            { "kopf": "Server", "s": ["Hello! What would you like?"] },
+            { "kopf": "Mia", "s": ["Hi. Two coffees, please.", "One with milk and one black."] },
+            { "kopf": "Server", "s": ["Small or large?"] },
+            { "kopf": "Mia", "s": ["Small, please.", "And a piece of chocolate cake."] },
+            { "kopf": "Server", "s": ["Sorry, we haven't got any chocolate cake today.", "We've got apple cake."] },
+            { "kopf": "Mia", "s": ["OK, apple cake, then."] },
+            { "kopf": "Server", "s": ["That's £8.40, please."] },
+            { "kopf": "Mia", "s": ["Can I pay by card?"] },
+            { "kopf": "Server", "s": ["Yes, of course."] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "Mia orders two coffees.", "loesung": "r", "beleg": "Two coffees, please" },
+            { "typ": "rf", "aussage": "Both coffees are with milk.", "loesung": "f", "beleg": "One with milk and one black" },
+            { "typ": "rf", "aussage": "Mia can pay by card.", "loesung": "r", "beleg": "Yes, of course" },
+            { "typ": "mc", "frage": "Which size does Mia want?", "optionen": ["Small", "Large", "Medium"], "loesung": "Small", "beleg": "Small, please" },
+            { "typ": "mc", "frage": "How much does Mia pay?", "optionen": ["£8.40", "£4.80", "£8.00"], "loesung": "£8.40", "beleg": "£8.40" },
+            { "typ": "offen", "frage": "Which cake does Mia get?", "passt": [["apple"]], "muster": "Apple cake.", "beleg": "OK, apple cake" }
+          ]
+        },
+        "A2": {
+          "textsorte": "Dialogue",
+          "titel": "That's not what I ordered",
+          "dialog": true,
+          "ueben": { "href": "/dialogues?topic=cafe&level=A2", "text": "Practise this situation as a dialogue" },
+          "absaetze": [
+            { "kopf": "Leila", "s": ["Excuse me, I think there's a mistake.", "I ordered the vegetable soup, but this is tomato soup."] },
+            { "kopf": "Server", "s": ["Oh, I'm so sorry!", "I'll change it straight away."] },
+            { "kopf": "Leila", "s": ["Thank you.", "Is the vegetable soup very spicy?", "I can't eat spicy food."] },
+            { "kopf": "Server", "s": ["No, not at all.", "But it's got a little cream in it.", "Is that OK?"] },
+            { "kopf": "Leila", "s": ["Yes, that's fine."] },
+            { "kopf": "Server", "s": ["Here you are.", "And because of the mistake, your drink is free today."] },
+            { "kopf": "Leila", "s": ["Oh, that's very kind.", "Thanks a lot!"] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "Leila got the wrong soup.", "loesung": "r", "beleg": "but this is tomato soup" },
+            { "typ": "rf", "aussage": "Leila likes spicy food.", "loesung": "f", "beleg": "I can't eat spicy food" },
+            { "typ": "rf", "aussage": "The vegetable soup has cream in it.", "loesung": "r", "beleg": "a little cream in it" },
+            { "typ": "mc", "frage": "Which soup did Leila order?", "optionen": ["Vegetable soup", "Tomato soup", "Chicken soup"], "loesung": "Vegetable soup", "beleg": "I ordered the vegetable soup" },
+            { "typ": "mc", "frage": "How does the server react to the mistake?", "optionen": ["The server says sorry and changes it quickly.", "The server says it is the right soup.", "The server asks Leila to wait for an hour."], "loesung": "The server says sorry and changes it quickly.", "beleg": "change it straight away" },
+            { "typ": "offen", "frage": "What does Leila get for free?", "passt": [["drink"]], "muster": "Her drink.", "beleg": "your drink is free today" }
+          ]
+        },
+        "B1": {
+          "textsorte": "Dialogue",
+          "titel": "Splitting the bill",
+          "dialog": true,
+          "ueben": { "href": "/dialogues?topic=cafe&level=B1", "text": "Practise this situation as a dialogue" },
+          "absaetze": [
+            { "kopf": "Sam", "s": ["Shall we ask for the bill?", "I need to be at the station by nine."] },
+            { "kopf": "Grace", "s": ["Sure.", "Do you want to split it fifty-fifty, or pay for what we each had?"] },
+            { "kopf": "Sam", "s": ["Let's pay separately.", "You had the fish and a dessert, and I only had a salad."] },
+            { "kopf": "Grace", "s": ["Fair enough.", "But let me pay for the drinks, since you paid for the cinema tickets last week."] },
+            { "kopf": "Sam", "s": ["Are you sure?", "That's really nice of you."] },
+            { "kopf": "Grace", "s": ["Of course.", "Oh, and should we leave a tip?", "The service was great."] },
+            { "kopf": "Sam", "s": ["Definitely.", "I haven't got any cash, though, so I'll add it when I pay by card."] }
+          ],
+          "fragen": [
+            { "typ": "rf", "aussage": "Sam has to leave soon.", "loesung": "r", "beleg": "at the station by nine" },
+            { "typ": "rf", "aussage": "They decide to split the bill fifty-fifty.", "loesung": "f", "beleg": "Let's pay separately" },
+            { "typ": "rf", "aussage": "Grace and Sam are colleagues.", "loesung": "n", "erklaerung": "The dialogue doesn't say how they know each other." },
+            { "typ": "mc", "frage": "What did Sam eat?", "optionen": ["A salad", "The fish", "A dessert"], "loesung": "A salad", "beleg": "I only had a salad" },
+            { "typ": "mc", "frage": "Why does Grace pay for the drinks?", "optionen": ["Sam paid for the cinema last week.", "It's Sam's birthday.", "Sam has forgotten his card."], "loesung": "Sam paid for the cinema last week.", "beleg": "you paid for the cinema tickets last week" },
+            { "typ": "mc", "frage": "How will Sam give the tip?", "optionen": ["He'll add it to his card payment.", "He'll leave cash on the table.", "He won't leave a tip."], "loesung": "He'll add it to his card payment.", "beleg": "I'll add it when I pay by card" },
+            { "typ": "offen", "frage": "Why do they want to leave a tip?", "passt": [["service"], ["great"], ["good"]], "muster": "Because the service was great.", "beleg": "The service was great" }
+          ]
+        }
+      }
+    }
+  ]
+}

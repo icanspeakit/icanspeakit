@@ -12,7 +12,7 @@ import { setWaiting } from "@icanspeak/ui/notReady.js";
 import { topicPath } from "virtual:icanspeak/app/lib/routes.js";
 import { withBase } from "virtual:icanspeak/app/lib/paths.js";
 import { animalName } from "virtual:icanspeak/app/lib/liveQuiz/names.js";
-import { channelName, cleanName, makeId, openOf, PIN_RE, pickOf, summarize, totalOf, wrongOf } from "./protocol.js";
+import { channelName, cleanName, clock, makeId, openOf, PIN_RE, pickOf, summarize, testOf, totalOf, wrongOf } from "./protocol.js";
 import "@icanspeak/ui/styles/live-uebung.css";
 
 const NAME_KEY = "da-lu-name";
@@ -47,9 +47,11 @@ export function joinLiveUebung(data, topic, pin) {
     if (added.length) newExercises(added);
   }
   // The teacher added an exercise during the round: say so on the phone, and a phone that had
-  // handed in is open again, so the new one counts and the ✓ comes back with the next hand-in.
+  // handed in is open again (outside a test), so the new one counts and the ✓ comes back with the
+  // next hand-in. A test that was handed in stays handed in.
   let neuBox = null;
   function newExercises(added) {
+    if (test.on && handedIn) return;
     if (handedIn) {
       handedIn = false;
       try { sessionStorage.removeItem(AB_KEY); } catch {}
@@ -91,6 +93,68 @@ export function joinLiveUebung(data, topic, pin) {
   const AB_KEY = `${ANS_KEY}:ab`;
   let handedIn = get(AB_KEY, sessionStorage) === "1";
   const totals = exercises.map(totalOf);
+
+  // ── Test mode (protocol.js): set by the teacher, read from presence and "hallo". ──
+  // While on: before the start the exercises are hidden; then the first check of an item is
+  // final, no right/wrong shows (CSS: body.lu-test), no "Try again"/"Reset"; at 0:00 or after
+  // handing in everything is locked (body.lu-test-zu). At the end, with `show`, the colours come
+  // back (the exercises have them all along, only hidden).
+  let test = { on: false };
+  let revealed = false;
+  let finishing = false; // checkAll() at the end: its own clicks and answers still count
+  const finish = () => { finishing = true; try { checkAll(); } finally { finishing = false; } };
+  const timeUp = () => !!(test.on && test.endsAt && Date.now() >= test.endsAt);
+  const locked = () => test.on && (handedIn || timeUp() || state === "ende");
+  const waitCard = document.createElement("section");
+  waitCard.className = "lu-test-warte";
+  function drawWait() {
+    waitCard.innerHTML = `<span class="lu-test-warte-i" aria-hidden="true">⏱</span><b>${t("lu.x.waitH", "Starting soon")}</b>
+    <p>${t("lu.x.waitP", "Your teacher is about to start a short test. Then each answer counts the first time you press “Check” and can't be changed afterwards. You'll see whether it was right at the end.")}</p>`;
+    // The quiet note that replaces the verdict on a checked exercise (CSS content).
+    document.body.style.setProperty("--lu-saved", JSON.stringify(t("lu.x.saved", "✓ Saved – can't be changed")));
+  }
+  drawWait();
+  document.querySelector(".vp-ex-grid")?.before(waitCard);
+  let testTick = 0;
+  function applyTest(raw) {
+    const next = testOf(raw);
+    if (state === "ende") return;
+    test = next;
+    const b = document.body.classList;
+    b.toggle("lu-test", test.on && !revealed);
+    b.toggle("lu-test-wait", test.on && !test.endsAt);
+    b.toggle("lu-test-zu", locked());
+    clearInterval(testTick);
+    if (test.on && test.endsAt) testTick = setInterval(onTick, 500);
+    drawBar();
+    drawCheck();
+  }
+  function onTick() {
+    const el = bar.querySelector("[data-lu-clock]");
+    const ms = test.endsAt - Date.now();
+    if (el) { el.textContent = clock(ms); el.classList.toggle("is-last", ms < 60000); }
+    if (ms < 120000 && !wasUrgent) drawCheck();
+    if (ms <= 0) {
+      clearInterval(testTick);
+      // Time is up: whatever is chosen but not checked is checked now and handed in.
+      if (!handedIn) { finish(); handedIn = true; put(AB_KEY, "1", sessionStorage); setTimeout(sendNow, 300); }
+      document.body.classList.add("lu-test-zu");
+      drawBar();
+      drawCheck();
+    }
+  }
+  // In the test: no "Try again", "Reset", "Show the answer"; once locked, no taps at all.
+  document.addEventListener("click", (e) => {
+    if (!test.on || finishing) return;
+    if (!e.target.closest?.("[data-ex-index]")) return;
+    if (locked() || e.target.closest(".vp-link-btn, [data-reset], [data-show]")) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
+  document.addEventListener("keydown", (e) => {
+    if (locked() && e.target.closest?.("[data-ex-index]") && e.key !== "Tab") { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
 
   const bar = document.createElement("div");
   bar.className = "lu-bar";
@@ -165,15 +229,19 @@ export function joinLiveUebung(data, topic, pin) {
     const open = openOf(sum, totals, shown, pending);
     const waiting = Object.values(pending).some(Boolean);
     const right = shown.reduce((n, i) => n + Math.min(sum[i]?.[0] ?? 0, totals[i]), 0);
-    foot.hidden = state === "ende";
+    foot.hidden = state === "ende" && !test.on;
     foot.classList.toggle("lu-submit--ab", handedIn);
     foot.querySelector("[data-lu-foot-h]").textContent = handedIn ? t("lu.s.foot.done", "✓ Handed in") : t("lu.s.foot.ready", "Finished?");
-    foot.querySelector("[data-lu-foot-p]").textContent = handedIn
-      ? t("lu.s.foot.result", "{right} of {total} correct. You can still improve your answers – your teacher will see it.", { right, total })
-      : t("lu.s.foot.count", "{done} of {total} tasks answered.", { done: total - open, total });
+    foot.querySelector("[data-lu-foot-p]").textContent = test.on
+      ? handedIn
+        ? `${timeUp() && !revealed ? `${t("lu.x.timeUp", "Time's up.")} ` : ""}${revealed ? t("lu.x.footRes", "{right} of {total} correct.", { right, total }) : t("lu.x.footWait", "You'll see your result when your teacher ends the test.")}`
+        : t("lu.x.footCount", "{done} of {total} tasks answered. Once you hand in, you can't change anything.", { done: total - open, total })
+      : handedIn
+        ? t("lu.s.foot.result", "{right} of {total} correct. You can still improve your answers – your teacher will see it.", { right, total })
+        : t("lu.s.foot.count", "{done} of {total} tasks answered.", { done: total - open, total });
     const btn = foot.querySelector("[data-lu-handin]");
-    btn.hidden = handedIn && !waiting;
-    btn.textContent = handedIn ? t("lu.s.checkAll", "Check everything") : t("lu.s.handin", "Check everything and hand in");
+    btn.hidden = (handedIn && !waiting) || (test.on && (handedIn || !test.endsAt));
+    btn.textContent = handedIn ? t("lu.s.checkAll", "Check everything") : test.on ? t("lu.x.handin", "Hand in the test") : t("lu.s.handin", "Check everything and hand in");
     return open;
   }
 
@@ -181,11 +249,18 @@ export function joinLiveUebung(data, topic, pin) {
     return new Promise((resolve) => {
       const sheet = document.createElement("div");
       sheet.className = "lu-ask";
+      const head = test.on
+        ? n === 0 ? t("lu.x.askH", "Hand in the test?")
+          : n === 1 ? t("lu.x.askH1", "Hand in the test? 1 task still open") : t("lu.x.askHN", "Hand in the test? {n} tasks still open", { n })
+        : n === 1 ? t("lu.s.open1", "1 task still open") : t("lu.s.openN", "{n} tasks still open", { n });
+      const note = test.on
+        ? n ? t("lu.x.askNoteOpen", "After that you can't change anything. Open tasks count as “not answered”.") : t("lu.x.askNote", "After that you can't change anything.")
+        : t("lu.s.openNote", "Open tasks don't count as wrong. In exercises you have started, you'll see the answers afterwards.");
       sheet.innerHTML = `<div class="lu-ask-card" role="dialog" aria-modal="true">
-          <h2>${n === 1 ? t("lu.s.open1", "1 task still open") : t("lu.s.openN", "{n} tasks still open", { n })}</h2>
-          <p class="lu-ask-note">${t("lu.s.openNote", "Open tasks don't count as wrong. In exercises you have started, you'll see the answers afterwards.")}</p>
-          <button type="button" class="lu-btn lu-btn--main" data-lu-more>${t("lu.s.more", "Keep practising")}</button>
-          <button type="button" class="lu-btn" data-lu-anyway>${t("lu.s.anyway", "Hand in anyway")}</button>
+          <h2>${head}</h2>
+          <p class="lu-ask-note">${note}</p>
+          <button type="button" class="lu-btn lu-btn--main" data-lu-more>${test.on ? t("lu.x.back", "Back to the test") : t("lu.s.more", "Keep practising")}</button>
+          <button type="button" class="lu-btn" data-lu-anyway>${test.on ? t("lu.x.final", "Hand in for good") : t("lu.s.anyway", "Hand in anyway")}</button>
         </div>`;
       document.body.append(sheet);
       const done = (v) => { sheet.remove(); resolve(v); };
@@ -199,18 +274,21 @@ export function joinLiveUebung(data, topic, pin) {
     const pending = pendingNow();
     const shown = shownIdx();
     const open = openOf(summarize(answers), totals, shown, pending);
-    if (open && !handedIn && !(await askOpen(open))) {
+    if (test.on && (handedIn || locked())) return;
+    // In a test, handing in is always confirmed: nothing can be changed afterwards.
+    if ((open || test.on) && !handedIn && !(await askOpen(open))) {
       // Back to the first exercise with something open.
       const sum = summarize(answers);
       const first = shown.find((i) => (sum[i]?.[1] ?? 0) + (pending[i] ?? 0) < totals[i]);
       if (first != null) document.getElementById(`uebung-${first + 1}`)?.scrollIntoView({ block: "start" });
       return;
     }
-    checkAll();
+    if (test.on) finish(); else checkAll();
     handedIn = true;
     put(AB_KEY, "1", sessionStorage);
+    if (test.on) document.body.classList.add("lu-test-zu");
     // After checkAll's answers have come in (they arrive as events).
-    setTimeout(sendNow, 0);
+    setTimeout(sendNow, test.on ? 300 : 0);
     sendNow();
     drawBar();
     drawCheck();
@@ -218,6 +296,10 @@ export function joinLiveUebung(data, topic, pin) {
   foot.querySelector("[data-lu-handin]").addEventListener("click", handIn);
 
   let checkFrame = 0;
+  let wasUrgent = false;
+  const phone = matchMedia("(max-width: 760px)");
+  phone.addEventListener?.("change", () => drawCheck());
+  checkBtn.addEventListener("animationend", () => checkBtn.classList.remove("lu-hop"));
   function drawCheck() {
     cancelAnimationFrame(checkFrame);
     checkFrame = requestAnimationFrame(() => {
@@ -227,10 +309,22 @@ export function joinLiveUebung(data, topic, pin) {
       const inView = r && r.top >= 72 && r.bottom <= bar.getBoundingClientRect().top;
       checkTarget = b && !inView ? b : null;
       // Nothing open: the bar's job is the hand-in, which checks whatever is still waiting.
-      barHandsIn = !handedIn && !open && state !== "ende";
+      // In a running test on a phone it is there from the first answer on, with the count
+      // ("Hand in · 7/12"): whoever skips a hard task must still reach it before the time is up.
+      const shown = shownIdx();
+      const total = shown.reduce((n, i) => n + totals[i], 0);
+      const testRun = test.on && !!test.endsAt && !timeUp() && state === "live" && !handedIn;
+      const testBar = testRun && phone.matches && total - open > 0;
+      barHandsIn = testBar || (!handedIn && !open && state !== "ende" && !(test.on && !test.endsAt) && !locked());
       checkBtn.hidden = !barHandsIn && !checkTarget;
       bar.classList.toggle("lu-bar--check", !checkBtn.hidden);
-      if (barHandsIn) checkBtn.textContent = t("lu.s.handinShort", "Hand in");
+      // Quiet until the last two minutes, then filled and one hop.
+      const urgent = testBar && test.endsAt - Date.now() < 120000;
+      checkBtn.classList.toggle("lu-btn--main", !testBar || urgent);
+      if (urgent && !wasUrgent) { checkBtn.classList.remove("lu-hop"); void checkBtn.offsetWidth; checkBtn.classList.add("lu-hop"); }
+      wasUrgent = urgent;
+      if (testBar) checkBtn.textContent = `${t("lu.s.handinShort", "Hand in")} · ${total - open}/${total}`;
+      else if (barHandsIn) checkBtn.textContent = t("lu.s.handinShort", "Hand in");
       else if (checkTarget) checkBtn.textContent = checkTarget.textContent.trim();
     });
   }
@@ -264,6 +358,12 @@ export function joinLiveUebung(data, topic, pin) {
     const done = mine.length;
     const right = mine.filter(([, ok]) => ok).length;
     const total = exercises.reduce((n, ex, i) => n + (picked(i) ? totalOf(ex) : 0), 0);
+    bar.classList.toggle("lu-bar--test", test.on);
+    if (state === "ende" && test.on) {
+      bar.innerHTML = `<span class="lu-bar-t"><b>${t("lu.x.ended", "Test over.")}</b> ${revealed ? t("lu.x.endedRes", "{right} of {total} correct – green and red now show your answers.", { right, total }) : t("lu.x.endedHidden", "Your teacher has the results.")}</span>`;
+      if (revealed) bar.append(resButton());
+      return;
+    }
     if (state === "ende") {
       bar.innerHTML = `<span class="lu-bar-t">${t("lu.s.ended", "The live round has ended. You can keep practising here.")}</span>`;
       bar.append(resButton(), checkBtn);
@@ -272,17 +372,20 @@ export function joinLiveUebung(data, topic, pin) {
     const where = away
       ? `<a class="lu-btn lu-btn--main" href="${esc(topicHref(away.topic, pin))}">${t("lu.s.follow", "Go along: {title}", { title: esc(away.title) })}</a>`
       : "";
-    const status = state === "live"
-      ? t("lu.s.status", "{right} correct · {done}/{total}", { right, done: Math.min(done, total), total })
-      : t("lu.s.wait", "Waiting for the teacher …");
+    const ms = test.on && test.endsAt ? test.endsAt - Date.now() : 0;
+    const status = state !== "live"
+      ? t("lu.s.wait", "Waiting for the teacher …")
+      : !test.on
+        ? t("lu.s.status", "{right} correct · {done}/{total}", { right, done: Math.min(done, total), total })
+        : !test.endsAt ? t("lu.x.statusWait", "Test · starting soon") : t("lu.x.status", "Test · {done}/{total} answered", { done: Math.min(done, total), total });
     bar.innerHTML = `
-      <span class="lu-live${state === "live" ? "" : " lu-live--wait"}" aria-hidden="true"></span>
+      ${test.on && test.endsAt ? `<span class="lu-bar-clock${ms < 60000 ? " is-last" : ""}" data-lu-clock>${clock(ms)}</span>` : `<span class="lu-live${state === "live" ? "" : " lu-live--wait"}" aria-hidden="true"></span>`}
       <span class="lu-bar-t"><b>${handedIn ? "✓ " : ""}${esc(name)}</b> · ${status}</span>
       ${where}
       <button type="button" class="lu-bar-name" data-lu-rename>${t("lu.s.rename", "Change name")}</button>`;
     bar.querySelector("[data-lu-rename]").addEventListener("click", () => ask(true));
     bar.querySelector("[data-lu-rename]").before(checkBtn);
-    if (handedIn) bar.querySelector("[data-lu-rename]").before(resButton());
+    if (handedIn && !test.on) bar.querySelector("[data-lu-rename]").before(resButton());
   }
 
   // The name, once (kept for the next live round on this phone).
@@ -374,20 +477,30 @@ export function joinLiveUebung(data, topic, pin) {
     const host = newestHost();
     if (host) {
       follow(String(host.topic), String(host.title ?? ""));
-      if (!away) applyPick(host.ex);
+      if (!away) { applyPick(host.ex); applyTest(host.test); }
     } else if (payload?.topic === topic) {
       applyPick(payload?.ex); // presence not in yet; its sync settles where the class is
+      applyTest(payload?.test);
     }
     drawBar();
     send();
   });
   // "End" pressed: what is chosen but not checked still counts for the results.
   ch.on("broadcast", { event: "abschluss" }, () => {
-    checkAll();
+    if (test.on) { if (!handedIn) finish(); } else checkAll();
     sendNow();
   });
-  ch.on("broadcast", { event: "ende" }, () => {
+  ch.on("broadcast", { event: "ende" }, ({ payload }) => {
     endedAt = newestHost()?.at ?? null;
+    const ended = testOf(payload?.test);
+    if (test.on || ended.on) {
+      clearInterval(testTick);
+      test = { ...(ended.on ? ended : test), on: true };
+      revealed = test.show;
+      document.body.classList.remove("lu-test-wait");
+      document.body.classList.toggle("lu-test", !revealed);
+      document.body.classList.add("lu-test-zu", "lu-test-ende");
+    }
     state = "ende";
     drawBar();
     drawCheck();
@@ -398,7 +511,7 @@ export function joinLiveUebung(data, topic, pin) {
     const host = newestHost();
     state = host ? "live" : "warten";
     if (host) follow(String(host.topic), String(host.title ?? ""));
-    if (host && !away) applyPick(host.ex);
+    if (host && !away) { applyPick(host.ex); applyTest(host.test); }
     drawBar();
     if (back) { drawCheck(); send(); }
   });
@@ -416,6 +529,8 @@ export function joinLiveUebung(data, topic, pin) {
     // "Check" with a gap left empty: still open for the teacher, not a wrong answer.
     if (d.given === "") return;
     const key = `${d.ex}/${d.item}`;
+    // Test mode: the first checked answer counts; nothing after the end.
+    if (test.on && (key in answers || (locked() && !finishing) || revealed)) return;
     answers[key] = !!d.ok;
     put(ANS_KEY, JSON.stringify(answers), sessionStorage);
     if (d.ok) delete wrong[key];
@@ -427,14 +542,14 @@ export function joinLiveUebung(data, topic, pin) {
 
   drawBar();
   drawCheck();
-  onUiText(() => { drawBar(); drawCheck(); });
+  onUiText(() => { drawWait(); drawBar(); drawCheck(); });
   // After the dictionary: the name sheet is the first thing a learner reads.
   if (!name) loadDict(getLang()).catch(() => {}).then(() => { if (!name) ask(); });
   // 🧪 Simulation: this phone is a bot that works through the exercises (simBot.js). Upstream's
   // harness steps it through window.__daSimBot from a frame; a top-level tab steps itself.
   if (sim) {
     import("./simBot.js").then(({ makeBot }) => {
-      const bot = makeBot(data, () => ({ name, locked: false }));
+      const bot = makeBot(data, () => ({ name, locked: locked() || (test.on && !test.endsAt) }));
       window.__daSimBot = bot;
       if (window.top === window) setInterval(() => { try { bot(); } catch (err) { console.warn("[sim bot]", err); } }, 2500);
     });
