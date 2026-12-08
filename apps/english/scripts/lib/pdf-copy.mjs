@@ -25,6 +25,13 @@ export const COURSE = {
 /** The footer line of every page but the cover: where the reader finds the matching page. */
 export const footerLine = (path) => `${COURSE.site}${path} · © ${COURSE.name}`;
 
+/** The block beside the QR code at the foot of every page (pdf-brand.mjs). */
+export const ONLINE = {
+  line: "Practise online with instant feedback:",
+  // Where a PDF with no matching page of its own leads.
+  fallbackPath: "/placement-test",
+};
+
 export const GRAMMAR = {
   title: (range) => `${COURSE.subject} grammar ${range}`,
   runningHead: (range) => `${COURSE.name.toUpperCase()} · GRAMMAR ${range}`,
@@ -62,8 +69,6 @@ export const GRAMMAR = {
   solutionsLead: "The answers to every exercise, chapter by chapter. Try first, then check.",
   onlineTitle: "Practise online",
   online: "More exercises for this chapter, and your phone checks your answers right away. Free, no account.",
-  // utm_medium of the chapter links, so analytics can tell a book visit from others.
-  utmMedium: "grammar",
 };
 
 export const REFERENCE = {
