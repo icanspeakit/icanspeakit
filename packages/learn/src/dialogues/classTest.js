@@ -10,15 +10,20 @@
 //
 //   Teacher:  const kt = openClassTest(ctx); kt.show(); kt.update()  (dialogue changed)
 //   Phone:    const s = joinClassTest(pin, ctx); s.send(answers, done)
+//
+// The reading analysis (components/ReadingAnalysis.astro, port-textanalyse) uses it too, like
+// upstream: ctx.channel "ta" (own room, channel ta:<PIN>), info().note / info().legend for its
+// own texts, and answers as { r, b } where b = evidence found (true/false/null, shown as B).
 import QRCode from "qrcode";
 import { createBrowserSupabase } from "virtual:icanspeak/app/lib/supabase/browser.js";
 import { t } from "virtual:icanspeak/app/lib/uiText.js";
 import { makeId, makePin } from "@icanspeak/core/live/protocol.js";
 import { setWaiting } from "@icanspeak/ui/notReady.js";
 import "@icanspeak/ui/styles/live-uebung.css";
+import "./classTest.css";
 
 export const PIN_RE = /^[1-9][0-9]{5}$/;
-const channel = (pin) => `dlg:${pin}`;
+const channel = (pin, kind = "dlg") => `${kind}:${pin}`;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const cleanName = (raw) => String(raw ?? "").replace(/\s+/g, " ").trim().slice(0, 24);
 export function clock(ms) {
@@ -49,12 +54,14 @@ export function testOf(raw) {
     show: x.show !== false,
   };
 }
-const answersOf = (raw, n) => (Array.isArray(raw) ? raw.slice(0, n).map((a) => (a && typeof a === "object" ? { r: a.r === true } : null)) : []);
+const evidenceFlag = (b) => (b === true ? true : b === false ? false : null);
+const answersOf = (raw, n) => (Array.isArray(raw) ? raw.slice(0, n).map((a) => (a && typeof a === "object" ? { r: a.r === true, b: evidenceFlag(a.b) } : null)) : []);
 
 // ------------------------------------------------------------------------------- Teacher ----
 /**
- * @param {{ info: () => { topic: string, level: string, title: string, questions: string[], extra?: object },
- *           link: (pin: string) => string }} ctx
+ * @param {{ info: () => { topic: string, level: string, title: string, questions: string[], extra?: object,
+ *                          note?: string, legend?: string },
+ *           link: (pin: string) => string, channel?: string }} ctx
  */
 export function openClassTest(ctx) {
   let open = null;
@@ -100,7 +107,7 @@ export function openClassTest(ctx) {
             <div class="lu-test-body">
               <div class="lu-test-min" role="radiogroup" aria-label="${esc(t("dlg.kt.time", "Time"))}" data-kt-min></div>
               <label class="dlg-kt-check"><input type="checkbox" data-kt-show checked /> ${esc(t("dlg.kt.showEnd", "Show the score and the answers on the phones at the end"))}</label>
-              <p class="dlg-kt-hint">${esc(t("dlg.kt.note", "Every phone gets exactly this dialogue (same names and lines) in the Gaps mode. They see the answers only after the end."))}</p>
+              <p class="dlg-kt-hint" data-kt-note></p>
             </div>
           </section>
           <div class="lu-table-wrap" data-kt-board></div>
@@ -118,6 +125,7 @@ export function openClassTest(ctx) {
     function head() {
       const i = ctx.info();
       $("[data-kt-title]").textContent = `${i.level} · ${i.title}`;
+      $("[data-kt-note]").textContent = i.note ?? t("dlg.kt.note", "Every phone gets exactly this dialogue (same names and lines) in the Gaps mode. They see the answers only after the end.");
       const link = linkOf();
       $("[data-kt-url]").innerHTML = esc(link.replace(/^https?:\/\//, "")).replace("?", "<wbr>?");
       QRCode.toString(link, { type: "svg", margin: 1, errorCorrectionLevel: "M" }).then((svg) => { $("[data-kt-qr]").innerHTML = svg; }).catch(() => {});
@@ -158,7 +166,8 @@ export function openClassTest(ctx) {
           const a = p.a[k];
           if (!a) return `<td class="lu-cell lu-cell--leer"><span class="lu-cell-n">·</span></td>`;
           const visible = test.on || test.over;
-          return `<td class="lu-cell ${a.r ? "lu-cell--gut" : "lu-cell--schwach"}" title="${esc(a.r ? right : wrong)}"><span class="lu-cell-n">${visible ? (a.r ? "✓" : "✗") : "·"}</span></td>`;
+          const ev = a.b === true ? "<sup>B</sup>" : "";
+          return `<td class="lu-cell ${a.r ? "lu-cell--gut" : "lu-cell--schwach"}" title="${esc(a.r ? right : wrong)}"><span class="lu-cell-n">${visible ? (a.r ? "✓" : "✗") : "·"}${ev}</span></td>`;
         }).join("");
         const r = p.a.filter((a) => a?.r).length;
         return `<tr class="${online.has(id) ? "" : "dlg-kt-gone"}"><th scope="row">${esc(p.name)}${p.done ? ` <small class="lu-ab">✓ ${esc(t("dlg.kt.submitted", "submitted"))}</small>` : ""}</th>${cells}<td class="lu-sum"><b>${r}</b>/${n}</td></tr>`;
@@ -171,12 +180,12 @@ export function openClassTest(ctx) {
       }).join("");
       $("[data-kt-board]").innerHTML = `<table class="lu-table"><thead><tr><th scope="col">${esc(t("dlg.kt.name", "Name"))}</th>${headRow}<th scope="col">${esc(t("dlg.kt.points", "Points"))}</th></tr></thead>
         <tbody>${body}</tbody><tfoot><tr><th scope="row">${esc(t("dlg.kt.correct", "Correct"))}</th>${rate}<td></td></tr></tfoot></table>
-        <p class="lu-legend">${esc(t("dlg.kt.legend", "Columns = gaps (point at a number to see the line). The last row shows which gap the class finds hardest: good for going over it together."))}</p>`;
+        <p class="lu-legend">${esc(i.legend ?? t("dlg.kt.legend", "Columns = gaps (point at a number to see the line). The last row shows which gap the class finds hardest: good for going over it together."))}</p>`;
     }
 
     // ---- channel -----------------------------------------------------------------------
     const supabase = createBrowserSupabase();
-    const ch = supabase.channel(channel(pin), { config: { broadcast: { self: false }, presence: { key: "host" } } });
+    const ch = supabase.channel(channel(pin, ctx.channel), { config: { broadcast: { self: false }, presence: { key: "host" } } });
     const hostState = () => { const i = ctx.info(); return { ...(i.extra ?? {}), topic: i.topic, level: i.level, title: i.title, test, at: Date.now() }; };
     const send = () => { ch.track(hostState())?.catch?.(() => {}); ch.send({ type: "broadcast", event: "hello", payload: hostState() })?.catch?.(() => {}); };
     ch.on("broadcast", { event: "state" }, ({ payload: p }) => {
@@ -269,7 +278,7 @@ export function openClassTest(ctx) {
 // --------------------------------------------------------------------------------- Phone ----
 /**
  * @param {string} pin
- * @param {{ heading: string, differs: (h: object) => boolean, follow: (h: object) => void, onName?: (name: string) => void,
+ * @param {{ heading: string, differs: (h: object) => boolean, follow: (h: object) => void, onName?: (name: string) => void, channel?: string,
  *           onHost: (h: object) => void, onStart: (h: object) => void, onEnd: (h: object) => void }} ctx
  */
 export function joinClassTest(pin, ctx) {
@@ -332,7 +341,7 @@ export function joinClassTest(pin, ctx) {
     if (!name) { name = await askName(); remember(); }
     ctx.onName?.(name);
     const supabase = createBrowserSupabase();
-    ch = supabase.channel(channel(pin), { config: { broadcast: { self: false }, presence: { key: id } } });
+    ch = supabase.channel(channel(pin, ctx.channel), { config: { broadcast: { self: false }, presence: { key: id } } });
     ch.on("broadcast", { event: "hello" }, ({ payload }) => host(payload));
     ch.on("broadcast", { event: "end" }, ({ payload }) => host(payload));
     ch.on("presence", { event: "sync" }, () => host(ch.presenceState().host?.[0]));
@@ -341,9 +350,9 @@ export function joinClassTest(pin, ctx) {
 
   return {
     get name() { return name; },
-    /** @param {Array<boolean | null>} answers  per gap: right, wrong or not yet */
+    /** @param {Array<boolean | { r: boolean, b?: boolean | null } | null>} answers  per question: right, wrong or not yet (with evidence) */
     send(answers, done) {
-      last = { a: answers.map((a) => (a == null ? null : { r: a === true })), done: !!done };
+      last = { a: answers.map((a) => (a == null ? null : typeof a === "object" ? { r: a.r === true, b: evidenceFlag(a.b) } : { r: a === true })), done: !!done };
       state();
     },
   };

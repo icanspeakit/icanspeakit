@@ -1,0 +1,760 @@
+---
+// Reading analysis (prototype; port of deutschacademy /textanalyse afb2c39e, cc565339, 5af0abc9):
+// reading texts with questions that can only be answered from the text. Pick a topic and a level
+// (A1–C1); every level has its own text on the same topic. What sets it apart from plain reading:
+// the step "Where does it say so?" – after the answer you tap the sentence in the text that shows
+// it. Questions easy → hard: True/False (from B1 with "Not in the text"), choice, own answer.
+// Tools on top: class test with QR (dialogues/classTest.js, own channel ta:<PIN>), print as a
+// worksheet with answers on a second page, share. No AI: all from the course's data
+// (src/data/reading-analysis.json, checked by reading/engine.js checkData()).
+// State in the URL (?topic&level[&evidence=0][&test=PIN]).
+//
+// Not ported from upstream (see reports/port-textanalyse.md): the exam tasks (Goethe/telc style),
+// the care (Pflege) texts, the left rail (TaRail; the topic chooser stays visible at every width).
+//
+// The page (apps/<course>/src/pages/<slug>.astro) wraps this in Layout + SiteNav and passes its
+// data and its own path. UI text: ta.* keys in public/i18n/*.json.
+import course from "virtual:icanspeak/course";
+import { withBase } from "virtual:icanspeak/app/lib/paths.js";
+
+interface Props {
+  /** The course's texts: { niveaus, bereiche, themen } (see reading/engine.js). */
+  data: { niveaus?: string[]; bereiche?: { id: string; name: string }[]; themen: any[] };
+  /** This page's path without the base, e.g. "/reading-analysis". */
+  path: string;
+}
+const { data, path } = Astro.props;
+// Links inside the data ("ueben": practise as a dialogue) are course paths: add the base here.
+const themen = data.themen.map((th) => ({
+  ...th,
+  niveaus: Object.fromEntries(Object.entries(th.niveaus).map(([lv, st]: [string, any]) => [lv, st.ueben ? { ...st, ueben: { ...st.ueben, href: withBase(st.ueben.href) } } : st])),
+}));
+const payload = { niveaus: data.niveaus, bereiche: data.bereiche ?? [], themen };
+---
+<main class="ta vp-page" data-ta-path={withBase(path)} data-ta-lang={course.code}>
+  <header class="ta-head">
+    <div class="ta-head-t">
+      <p class="ta-tag" data-i18n="ta.tag">Prototype</p>
+      <h1 data-i18n="ta.title">Reading analysis</h1>
+      <p class="ta-sub" data-i18n="ta.lead">Read the text. Answer the questions only with what the text says, and show where it says it.</p>
+    </div>
+    <div class="ta-tools" role="group" aria-label="Tools" data-i18n-attr="aria-label:ta.tools">
+      <button type="button" class="ta-pill ta-pill--test" id="ta-classtest"><span aria-hidden="true">▣</span> <span data-i18n="ta.classTest">Class test</span></button>
+      <button type="button" class="ta-pill" id="ta-print"><span aria-hidden="true">🖨</span> <span data-i18n="ta.print">Print</span></button>
+      <button type="button" class="ta-pill" id="ta-share"><span aria-hidden="true">↗</span> <span data-ta-share-t data-i18n="ta.share">Share</span></button>
+    </div>
+  </header>
+
+  <div class="ta-pick">
+    <details class="ta-field ta-topicpick" id="ta-topicpick">
+      <summary><span class="ta-label" data-i18n="ta.topic">Topic</span><span class="ta-topicpick-now" id="ta-topic-now"></span><span class="ta-topicpick-k" data-i18n="ta.change">Change</span></summary>
+      <div class="ta-topicpick-list" id="ta-topicpick-list"></div>
+    </details>
+    <div class="ta-field">
+      <span class="ta-label" data-i18n="ta.level">Level</span>
+      <div class="ta-seg" id="ta-level" role="radiogroup" aria-label="Level" data-i18n-attr="aria-label:ta.level"></div>
+    </div>
+    <div class="ta-field ta-field--switch">
+      <label class="ta-switch">
+        <input type="checkbox" id="ta-evidence" checked />
+        <span class="ta-switch-track" aria-hidden="true"></span>
+        <span><b data-i18n="ta.evidence">Find the evidence</b><small data-i18n="ta.evidenceHint">After each answer, tap the sentence in the text</small></span>
+      </label>
+    </div>
+  </div>
+
+  <div class="ta-stage" id="ta-stage">
+    <article class="ta-text" id="ta-text" aria-label="Text" data-i18n-attr="aria-label:ta.text" lang={course.code}></article>
+    <aside class="ta-panel" id="ta-panel" aria-live="polite"></aside>
+  </div>
+</main>
+
+<script type="application/json" id="ta-data" set:html={JSON.stringify(payload)} />
+
+<script>
+  import { LEVELS, LETTERS, evidenceOf, isRight, questionText, readingMinutes, sentencesOf, shuffled, tfIds, wantsEvidence, wordCount } from "../reading/engine.js";
+  import { setWaiting, waitAttrs } from "@icanspeak/ui/notReady.js";
+  import { onUiText, t } from "virtual:icanspeak/app/lib/uiText.js";
+
+  type Para = { kopf?: string; s: string[] };
+  type Question =
+    | { typ: "rf"; aussage: string; loesung: "r" | "f" | "n"; beleg?: string | string[]; erklaerung?: string }
+    | { typ: "mc"; frage: string; optionen: string[]; loesung: string; beleg?: string | string[]; erklaerung?: string }
+    | { typ: "offen"; frage: string; passt: string[][]; muster: string; beleg?: string | string[]; erklaerung?: string };
+  type Stage = { textsorte: string; titel: string; absaetze: Para[]; fragen: Question[]; rf?: number; dialog?: boolean; ueben?: { href: string; text: string } };
+  type Topic = { id: string; titel: string; emoji: string; bereich: string; niveaus: Record<string, Stage> };
+  type Answer = { pick: string; right: boolean; sentence: number | null; evOk: boolean | null; self?: boolean };
+
+  const root = document.querySelector<HTMLElement>("[data-ta-path]")!;
+  const PATH = root.dataset.taPath!;
+  const DATA = JSON.parse(document.getElementById("ta-data")!.textContent || "{}");
+  const LV: string[] = DATA.niveaus?.length ? DATA.niveaus : LEVELS;
+  const TOPICS: Topic[] = DATA.themen;
+  const AREAS: { id: string; name: string }[] = DATA.bereiche;
+  const tfLabel = (id: string) => ({ r: t("ta.tf.r", "True"), f: t("ta.tf.f", "False"), n: t("ta.tf.n", "Not in the text") })[id] ?? id;
+
+  const esc = (s: string) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+  // ---- state --------------------------------------------------------------------------------
+  const q = new URLSearchParams(location.search);
+  const st = {
+    topic: TOPICS.find((x) => x.id === q.get("topic"))?.id ?? TOPICS[0].id,
+    level: LV.includes(q.get("level") || "") ? q.get("level")! : "",
+    evidence: q.get("evidence") !== "0",
+  };
+  const PIN = /^[1-9][0-9]{5}$/.test(q.get("test") || "") ? q.get("test")! : null;
+  // Class test on the phone: wait → run → sent → over (answers shown if the teacher allows it)
+  const test = { on: !!PIN, phase: "wait" as "wait" | "run" | "sent" | "over", endsAt: null as number | null, show: true };
+  const revealed = () => !test.on || (test.phase === "over" && test.show);
+  let nr = 0;
+  let step: "question" | "evidence" | "done" = "question";
+  let pick = "";
+  let answers: Answer[] = [];
+  let optionOrder: string[][] = [];
+  let pupil: any = null;
+  let teacher: { show(): void; update(): void } | null = null;
+
+  const topicNow = () => TOPICS.find((x) => x.id === st.topic)!;
+  const stage = () => topicNow().niveaus[st.level];
+  const sentences = () => sentencesOf(stage());
+  const evidence = (f: Question) => evidenceOf(stage(), f);
+  const linkFor = (extra: Record<string, string> = {}) => {
+    const p = new URLSearchParams({ topic: st.topic, level: st.level, ...extra });
+    if (!st.evidence) p.set("evidence", "0");
+    return `${PATH}?${p}`;
+  };
+  const writeUrl = () => history.replaceState(null, "", linkFor(PIN ? { test: PIN } : {}));
+  const areaName = (id: string) => t(`ta.area.${id}`, AREAS.find((a) => a.id === id)?.name ?? id);
+
+  // ---- choice on top ------------------------------------------------------------------------
+  const $ = (id: string) => document.getElementById(id)!;
+  const elLevel = $("ta-level");
+  const elEvidence = $("ta-evidence") as HTMLInputElement;
+  const elText = $("ta-text");
+  const elPanel = $("ta-panel");
+  const elStage = $("ta-stage");
+  const elTopicPick = $("ta-topicpick") as HTMLDetailsElement;
+
+  function drawChoice() {
+    const x = topicNow();
+    elLevel.innerHTML = LV.map((n) => {
+      const there = !!x.niveaus[n];
+      return `<button type="button" role="radio" aria-checked="${n === st.level}" data-id="${n}"${waitAttrs(there ? "" : t("ta.levelMissing", "There is no text on “{topic}” at {level} yet.", { topic: x.titel, level: n }))}>${n}</button>`;
+    }).join("");
+    elEvidence.checked = st.evidence;
+    $("ta-topic-now").textContent = `${x.emoji} ${x.titel}`;
+    const areaIds = [...AREAS.map((a) => a.id), ...TOPICS.map((y) => y.bereich)].filter((id, i, all) => all.indexOf(id) === i);
+    $("ta-topicpick-list").innerHTML = areaIds.map((id) => {
+      const list = TOPICS.filter((y) => y.bereich === id);
+      if (!list.length) return "";
+      return `<div class="ta-tp-area"><p class="ta-tp-name">${esc(areaName(id))}</p><div class="ta-tp-chips">${list.map((y) =>
+        `<button type="button" class="ta-tp-chip" aria-pressed="${y.id === st.topic}" data-go="${esc(y.id)}"><span aria-hidden="true">${y.emoji}</span> ${esc(y.titel)} <small>${LV.filter((n) => y.niveaus[n]).join(" · ")}</small></button>`).join("")}</div></div>`;
+    }).join("");
+  }
+  function go(topic: string, level?: string) {
+    st.topic = topic;
+    if (level) st.level = level;
+    restart(true);
+  }
+  $("ta-topicpick-list").addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-go]");
+    if (!b) return;
+    elTopicPick.open = false;
+    go(b.dataset.go!);
+  });
+  elLevel.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-id]");
+    if (!b || b.getAttribute("aria-disabled") === "true" || b.dataset.id === st.level) return;
+    st.level = b.dataset.id!;
+    restart();
+  });
+  elEvidence.addEventListener("change", () => {
+    st.evidence = elEvidence.checked;
+    writeUrl();
+    if (step === "evidence") { step = "question"; markText(); }
+    drawPanel();
+    teacher?.update();
+  });
+
+  // ---- tools: share, print, class test ------------------------------------------------------
+  $("ta-share").addEventListener("click", async (e) => {
+    const btn = e.currentTarget as HTMLButtonElement;
+    const url = location.origin + linkFor();
+    const label = btn.querySelector<HTMLElement>("[data-ta-share-t]")!;
+    if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+      try { await navigator.share({ title: t("ta.shareTitle", "Reading analysis: {title} ({level})", { title: stage().titel, level: st.level }), url }); } catch {}
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      label.textContent = t("ta.copied", "Link copied");
+      setTimeout(() => (label.textContent = t("ta.share", "Share")), 1600);
+    } catch { setWaiting(btn, t("ta.copyFail", "Copying doesn't work here. Take the address from the browser bar.")); }
+  });
+
+  const classTestInfo = () => ({
+    topic: st.topic, level: st.level, title: stage().titel,
+    questions: stage().fragen.map(questionText),
+    extra: { evidence: st.evidence },
+    note: st.evidence
+      ? t("ta.kt.withEv", "With evidence: after each answer the class taps the sentence in the text. (Switch “Find the evidence” on the page.)")
+      : t("ta.kt.noEv", "Without evidence: answers only. (Switch “Find the evidence” on the page.)"),
+    legend: t("ta.kt.legend", "Columns = questions (point at a number to see it). The last row shows which question the class finds hardest: good for going over it together.")
+      + (st.evidence ? " " + t("ta.kt.legendEv", "B = evidence found in the text.") : ""),
+  });
+  $("ta-classtest").addEventListener("click", async () => {
+    if (!teacher) {
+      const { openClassTest } = await import("../dialogues/classTest.js");
+      teacher = openClassTest({ channel: "ta", link: (pin: string) => linkFor({ test: pin }), info: classTestInfo });
+    }
+    teacher!.show();
+  });
+
+  // Print: a worksheet (text, questions, answers on their own page) right under <body>; when
+  // printing only that shows (Ctrl+P too).
+  function buildSheet() {
+    document.getElementById("ta-sheet")?.remove();
+    const s = stage(), x = topicNow();
+    const box = (l: string) => `<span class="tb-box"></span>${esc(l)}`;
+    const task = st.evidence
+      ? t("ta.pr.task", "Read the text. Answer the questions only with what the text says. Underline the sentence that shows the answer and write the number of the question next to it.")
+      : t("ta.pr.taskNoEv", "Read the text. Answer the questions only with what the text says.");
+    const paras = s.absaetze.map((a) => `${a.kopf ? `<p class="tb-speaker">${esc(a.kopf)}</p>` : ""}<p>${a.s.map(esc).join(" ")}</p>`).join("");
+    const qs = s.fragen.map((f, i) => {
+      let k = "";
+      if (f.typ === "rf") k = `<div class="tb-pick">${tfIds(s, st.level).map((id) => `<span>${box(tfLabel(id))}</span>`).join("")}</div>`;
+      else if (f.typ === "mc") k = `<ol class="tb-mc">${optionOrder[i].map((o, j) => `<li>${box(`${LETTERS[j]}) ${o}`)}</li>`).join("")}</ol>`;
+      else k = `<div class="tb-line"></div><div class="tb-line"></div>`;
+      return `<li><p class="tb-q">${esc(questionText(f))}</p>${k}</li>`;
+    }).join("");
+    const keys = s.fragen.map((f, i) => {
+      const l = f.typ === "rf" ? tfLabel(f.loesung) : f.typ === "mc" ? `${LETTERS[optionOrder[i].indexOf(f.loesung)]}) ${f.loesung}` : f.muster;
+      const b = evidence(f).map((k) => `“${esc(sentences()[k])}”`).join(" ");
+      return `<li><b>${esc(l)}</b>${b ? `<br><span class="tb-ev">${esc(t("ta.pr.evidence", "Evidence"))}: ${b}</span>` : ""}${f.erklaerung ? `<br><span class="tb-expl">${esc(f.erklaerung)}</span>` : ""}</li>`;
+    }).join("");
+    const el = document.createElement("div");
+    el.id = "ta-sheet";
+    el.lang = root.dataset.taLang || "en";
+    el.innerHTML = `
+      <section class="tb-page">
+        <header class="tb-head"><div><p class="tb-eyebrow">${esc(t("ta.title", "Reading analysis"))} · ${esc(x.titel)} · ${st.level}</p><h1>${esc(s.titel)}</h1></div>
+          <p class="tb-name">${esc(t("ta.pr.name", "Name"))}: ____________________ &nbsp; ${esc(t("ta.pr.date", "Date"))}: __________</p></header>
+        <p class="tb-task">${esc(task)}</p>
+        <div class="tb-text"><p class="tb-type">${esc(s.textsorte)}</p>${paras}</div>
+        <h2>${esc(t("ta.pr.questions", "Questions"))}</h2>
+        <ol class="tb-qs">${qs}</ol>
+      </section>
+      <section class="tb-page tb-key">
+        <header class="tb-head"><div><p class="tb-eyebrow">${esc(t("ta.pr.answers", "Answers"))} · ${esc(x.titel)} · ${st.level}</p><h1>${esc(s.titel)}</h1></div></header>
+        <ol class="tb-qs">${keys}</ol>
+        <p class="tb-foot">${esc(location.host + PATH)}</p>
+      </section>`;
+    document.body.append(el);
+  }
+  addEventListener("beforeprint", () => { buildSheet(); document.documentElement.classList.add("ta-printing"); });
+  addEventListener("afterprint", () => document.documentElement.classList.remove("ta-printing"));
+  $("ta-print").addEventListener("click", () => { buildSheet(); document.documentElement.classList.add("ta-printing"); print(); });
+
+  // ---- text ---------------------------------------------------------------------------------
+  function drawText() {
+    const s = stage();
+    const words = wordCount(s);
+    let i = 0;
+    const first = s.absaetze[0]?.kopf;
+    const paras = s.dialog ? s.absaetze.map((a) => {
+      const p = a.s.map((x) => `<span class="ta-sent" data-i="${i++}">${esc(x)}</span>`).join(" ");
+      return `<div class="ta-row${a.kopf === first ? "" : " ta-row--right"}"><span class="ta-who">${esc(a.kopf ?? "")}</span><p class="ta-bubble">${p}</p></div>`;
+    }).join("") : s.absaetze.map((a) => {
+      const head = a.kopf ? `<p class="ta-speaker">${esc(a.kopf)}</p>` : "";
+      const p = a.s.map((x) => `<span class="ta-sent" data-i="${i++}">${esc(x)}</span>`).join(" ");
+      return `<div class="ta-para${a.kopf ? " ta-para--head" : ""}">${head}<p>${p}</p></div>`;
+    }).join("");
+    elText.innerHTML = `
+      <p class="ta-meta"><span class="ta-badge">${st.level}</span>${esc(t("ta.meta", "{type} · {words} words · about {min} min", { type: s.textsorte, words, min: readingMinutes(s, st.level) }))}</p>
+      <h2>${esc(s.titel)}</h2>
+      <div class="ta-paras${s.dialog ? " ta-paras--dialog" : ""}">${paras}</div>
+      ${s.ueben && !test.on ? `<a class="ta-practise" href="${esc(s.ueben.href)}"><span class="ta-practise-ic" aria-hidden="true">🎭</span><span><b>${esc(t("ta.practise", s.ueben.text))}</b><small>${esc(t("ta.practiseHint", "On the Dialogues page: role-play, gaps or putting the lines in order"))}</small></span></a>` : ""}`;
+  }
+  function markText() {
+    const els = elText.querySelectorAll<HTMLElement>(".ta-sent");
+    const a = answers[nr];
+    const f = stage().fragen[nr];
+    const show = step === "question" && a && revealed() ? evidence(f) : [];
+    els.forEach((s) => {
+      const i = Number(s.dataset.i);
+      s.classList.toggle("ta-sent--tap", step === "evidence");
+      s.classList.toggle("ta-sent--ok", show.includes(i));
+      s.classList.toggle("ta-sent--miss", !!a && revealed() && step === "question" && a.sentence === i && !show.includes(i));
+      s.classList.toggle("ta-sent--mine", !!a && !revealed() && step === "question" && a.sentence === i);
+      if (step === "evidence") { s.tabIndex = 0; s.setAttribute("role", "button"); }
+      else { s.removeAttribute("tabindex"); s.removeAttribute("role"); }
+    });
+    elText.classList.toggle("ta-text--tapping", step === "evidence");
+    elText.classList.toggle("ta-text--closed", test.on && test.phase === "wait");
+  }
+  const sentenceTapped = (i: number) => { if (step === "evidence") judge(i); };
+  elText.addEventListener("click", (e) => {
+    const s = (e.target as HTMLElement).closest<HTMLElement>(".ta-sent");
+    if (s) sentenceTapped(Number(s.dataset.i));
+  });
+  elText.addEventListener("keydown", (e) => {
+    const s = (e.target as HTMLElement).closest<HTMLElement>(".ta-sent");
+    if (s && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); sentenceTapped(Number(s.dataset.i)); }
+  });
+
+  // ---- judging ------------------------------------------------------------------------------
+  const locked = () => test.on && test.phase !== "run";
+  const sendTest = (done: boolean) => pupil?.send(answers.map((a) => (a ? { r: a.right, b: a.evOk } : null)), done);
+
+  function picked(w: string) {
+    if (locked()) return;
+    const f = stage().fragen[nr];
+    pick = w;
+    if (wantsEvidence(f, w, st.evidence)) { step = "evidence"; drawPanel(); markText(); showEvidenceHint(); return; }
+    judge(null);
+  }
+  function judge(sentence: number | null) {
+    const f = stage().fragen[nr];
+    const ev = evidence(f);
+    answers[nr] = { pick, right: isRight(f, pick), sentence, evOk: wantsEvidence(f, pick, st.evidence) ? sentence !== null && ev.includes(sentence) : null };
+    step = "question";
+    if (test.on) {
+      // In the test no feedback: save, report, on to the next open question.
+      sendTest(false);
+      const n = stage().fragen.length;
+      const next = [...Array(n).keys()].map((k) => (nr + 1 + k) % n).find((k) => !answers[k]);
+      if (next !== undefined) { nr = next; pick = ""; }
+      else step = "done";
+      drawPanel();
+      markText();
+      return;
+    }
+    drawPanel();
+    markText();
+    if (ev.length) bringIntoView(elText.querySelector<HTMLElement>(`.ta-sent[data-i="${ev[0]}"]`));
+  }
+
+  const panelAtBottom = () => elStage.clientWidth < 760;
+  function bringIntoView(el: HTMLElement | null) {
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const free = panelAtBottom() ? elPanel.getBoundingClientRect().top : innerHeight;
+    if (r.top < 70 || r.bottom > free - 10) {
+      const to = scrollY + r.top - Math.max(80, (free - r.height) / 2);
+      scrollTo({ top: Math.max(0, to), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    }
+  }
+  function showEvidenceHint() {
+    const box = elText.querySelector<HTMLElement>(".ta-paras");
+    const r = box?.getBoundingClientRect();
+    if (r && (r.bottom < 80 || r.top > innerHeight * 0.5)) bringIntoView(box!.querySelector(".ta-sent"));
+  }
+
+  // ---- panel --------------------------------------------------------------------------------
+  function testBar() {
+    if (!test.on) return "";
+    const clock = test.phase === "run" && test.endsAt ? `<span class="ta-tb-clock" data-ta-clock></span>` : "";
+    const what = {
+      wait: t("ta.test.ph.wait", "waiting for the start"), run: t("ta.test.ph.run", "running"),
+      sent: t("ta.test.ph.sent", "submitted"), over: t("ta.test.ph.over", "finished"),
+    }[test.phase];
+    return `<div class="ta-testbar"><span class="lu-live${test.phase === "run" ? "" : " lu-live--wait"}" aria-hidden="true"></span><b>${esc(t("ta.classTest", "Class test"))}</b><span>${esc(pupil?.name ?? "")} · ${esc(what)}</span>${clock}</div>`;
+  }
+  function dots() {
+    const qs = stage().fragen;
+    const clickable = test.on && test.phase === "run";
+    return `<ol class="ta-dots" aria-label="${esc(t("ta.progress", "Progress"))}">${qs.map((_, i) => {
+      const a = answers[i];
+      const k = a ? (revealed() ? (a.right ? "ok" : "no") : "in") : i === nr && step !== "done" ? "now" : "";
+      const inner = clickable ? `<button type="button" data-to="${i}" aria-label="${esc(t("ta.qN", "Question {n}", { n: i + 1 }))}"></button>` : "";
+      return `<li class="ta-dot ${k ? `ta-dot--${k}` : ""}">${inner}</li>`;
+    }).join("")}</ol>`;
+  }
+  function drawPanel() {
+    if (test.on && test.phase === "wait") {
+      elPanel.innerHTML = `${testBar()}<div class="ta-wait"><p class="ta-big">${esc(t("ta.test.soon", "Starting soon"))}</p><p>${esc(t("ta.test.soonText", "Your teacher starts the test. Then the text and the questions appear."))}</p></div>`;
+      return;
+    }
+    if (test.on && (test.phase === "sent" || (test.phase === "over" && !test.show))) {
+      const n = answers.filter(Boolean).length;
+      const over = test.phase === "over";
+      elPanel.innerHTML = `${testBar()}<div class="ta-wait"><p class="ta-big">${esc(over ? t("ta.test.over", "Test finished") : t("ta.test.sent", "Submitted ✓"))}</p><p>${esc(t("ta.test.answered", "{n} of {total} questions answered.", { n, total: stage().fragen.length }))} ${esc(over ? t("ta.test.overText", "Your teacher will go through the answers with you.") : t("ta.test.sentText", "Wait until your teacher ends the test."))}</p></div>`;
+      return;
+    }
+    if (step === "done") return test.on && !revealed() ? drawSubmit() : drawResult();
+    const qs = stage().fragen;
+    const f = qs[nr];
+    const a = answers[nr];
+    const feedback = !!a && revealed();
+    const free = !feedback && !locked();
+    const before = a && !revealed() ? a.pick : "";
+    const kind = f.typ === "rf" ? t("ta.ask.rf", "Is it true?") : f.typ === "mc" ? t("ta.ask.mc", "Choose the right answer.") : t("ta.ask.open", "Answer briefly in your own words.");
+    const writeFirst = t("ta.writeFirst", "Write an answer first.");
+    let body = "";
+    if (f.typ === "offen") {
+      const value = feedback ? a!.pick : step === "evidence" ? pick : pick || before;
+      const ro = !free || step === "evidence";
+      body = `<form class="ta-open" id="ta-open">
+        <input type="text" id="ta-input" autocomplete="off" autocapitalize="sentences" lang="${esc(root.dataset.taLang || "en")}" placeholder="${esc(t("ta.placeholder", "Your answer …"))}" value="${esc(value)}"${ro ? " readonly" : ""} />
+        ${ro ? "" : `<button type="submit" class="ta-btn" id="ta-check"${waitAttrs(value.trim() ? "" : writeFirst, "#ta-input")}>${esc(test.on ? t("ta.save", "Save") : t("ta.check", "Check"))}</button>`}
+      </form>`;
+      if (!pick && before) pick = before;
+    } else {
+      const opts = f.typ === "rf" ? tfIds(stage(), st.level).map((id) => [id, tfLabel(id)]) : optionOrder[nr].map((o, j) => [o, `${LETTERS[j]}) ${o}`]);
+      body = `<div class="ta-opts${f.typ === "rf" ? " ta-opts--tf" : ""}"${f.typ === "mc" ? ` lang="${esc(root.dataset.taLang || "en")}"` : ""}>${opts.map(([id, label]) => {
+        let k = "";
+        if (feedback) k = id === f.loesung ? "ta-opt--ok" : id === a!.pick ? "ta-opt--no" : "ta-opt--quiet";
+        else if ((step === "evidence" && id === pick) || (step !== "evidence" && id === before)) k = "ta-opt--picked";
+        return `<button type="button" class="ta-opt ${k}" data-w="${esc(id)}"${free ? "" : " disabled"}>${esc(label)}</button>`;
+      }).join("")}</div>`;
+    }
+
+    let foot = "";
+    if (step === "evidence") {
+      foot = `<div class="ta-ev-hint"><p><b>${esc(t("ta.where", "Where does it say so?"))}</b> ${esc(t("ta.whereHint", "Tap the sentence in the text that shows your answer."))}</p>
+        <button type="button" class="ta-link-btn" id="ta-none">${esc(t("ta.noSentence", "I can't find a sentence"))}</button></div>`;
+    } else if (feedback) {
+      const ev = evidence(f);
+      const z: string[] = [];
+      z.push(a!.right ? `<p class="ta-verdict ta-verdict--ok">${esc(a!.self ? t("ta.rightSelf", "✓ Correct (you confirmed it)") : t("ta.right", "✓ Correct"))}</p>` : `<p class="ta-verdict ta-verdict--no">${esc(t("ta.wrong", "✗ Not quite"))}</p>`);
+      if (f.typ === "offen") z.push(`<p class="ta-model"><span>${esc(t("ta.model", "Model answer"))}</span><span lang="${esc(root.dataset.taLang || "en")}">${esc(f.muster)}</span></p>`);
+      if (f.typ === "rf" && !a!.right) z.push(`<p>${esc(t("ta.correctIs", "The right answer is:"))} <b>${esc(tfLabel(f.loesung))}</b></p>`);
+      const marked = `<mark>${esc(t("ta.evMarkedWord", "marked green"))}</mark>`;
+      if (a!.evOk === true) z.push(`<p class="ta-ev-verdict ta-ev-verdict--ok">${esc(t("ta.evOk", "✓ Evidence found: this is exactly the sentence that shows it."))}</p>`);
+      else if (a!.evOk === false) z.push(`<p class="ta-ev-verdict">${esc(a!.sentence === null ? t("ta.evNone", "No sentence chosen.") : t("ta.evWrong", "That's not the sentence."))} ${esc(t("ta.evMarked", "The evidence is {marked} in the text.")).replace("{marked}", marked)}</p>`);
+      else if (ev.length) z.push(`<p class="ta-ev-verdict">${esc(t("ta.evHere", "Here it says so: {marked} in the text.")).replace("{marked}", marked)}</p>`);
+      if (f.erklaerung) z.push(`<p class="ta-expl" lang="${esc(root.dataset.taLang || "en")}">${esc(f.erklaerung)}</p>`);
+      const self = f.typ === "offen" && !a!.right && !test.on ? `<button type="button" class="ta-btn ta-btn--quiet" id="ta-self">${esc(t("ta.selfOk", "My answer is right after all"))}</button>` : "";
+      const last = nr === qs.length - 1;
+      foot = `<div class="ta-back">${z.join("")}</div><div class="ta-btns">${self}<button type="button" class="ta-btn" id="ta-next">${esc(last ? t("ta.result", "See the result") : t("ta.next", "Next question"))}</button></div>`;
+    } else if (test.on && answers.filter(Boolean).length) {
+      foot = `<div class="ta-btns"><button type="button" class="ta-btn ta-btn--quiet" id="ta-submit">${esc(t("ta.test.submitN", "Submit · {n}/{total}", { n: answers.filter(Boolean).length, total: qs.length }))}</button></div>`;
+    }
+
+    elPanel.innerHTML = `${testBar()}
+      <div class="ta-panel-head"><span class="ta-count">${esc(t("ta.qOf", "Question {n} of {total}", { n: nr + 1, total: qs.length }))}</span>${dots()}</div>
+      <p class="ta-kind">${esc(kind)}</p>
+      <p class="ta-q" lang="${esc(root.dataset.taLang || "en")}">${esc(questionText(f))}</p>
+      ${body}
+      ${foot}`;
+    wire();
+  }
+  function wire() {
+    const qs = stage().fragen;
+    elPanel.querySelectorAll<HTMLButtonElement>(".ta-opt:not([disabled])").forEach((b) => b.addEventListener("click", () => picked(b.dataset.w!)));
+    const inp = elPanel.querySelector<HTMLInputElement>("#ta-input");
+    const check = elPanel.querySelector<HTMLButtonElement>("#ta-check");
+    if (inp && check) {
+      inp.addEventListener("input", () => { pick = inp.value; setWaiting(check, pick.trim() ? "" : t("ta.writeFirst", "Write an answer first."), "#ta-input"); });
+      elPanel.querySelector("#ta-open")!.addEventListener("submit", (e) => { e.preventDefault(); if (pick.trim()) picked(pick.trim()); });
+    }
+    elPanel.querySelector("#ta-none")?.addEventListener("click", () => judge(null));
+    elPanel.querySelector("#ta-self")?.addEventListener("click", () => { answers[nr].right = true; answers[nr].self = true; drawPanel(); });
+    elPanel.querySelector("#ta-next")?.addEventListener("click", () => {
+      if (nr < qs.length - 1) { nr++; pick = ""; step = "question"; } else step = "done";
+      drawPanel();
+      markText();
+      if (panelAtBottom()) elPanel.scrollTop = 0;
+    });
+    elPanel.querySelector("#ta-submit")?.addEventListener("click", () => { step = "done"; drawPanel(); markText(); });
+    elPanel.querySelectorAll<HTMLButtonElement>("[data-to]").forEach((b) => b.addEventListener("click", () => { nr = Number(b.dataset.to); pick = ""; step = "question"; drawPanel(); markText(); }));
+  }
+
+  function drawSubmit() {
+    const qs = stage().fragen;
+    const n = answers.filter(Boolean).length;
+    const open = qs.length - n;
+    elPanel.innerHTML = `${testBar()}
+      <div class="ta-panel-head"><span class="ta-count">${esc(t("ta.test.answeredHead", "{n} of {total} answered", { n, total: qs.length }))}</span>${dots()}</div>
+      <p class="ta-big">${esc(open ? (open === 1 ? t("ta.test.left1", "1 question left") : t("ta.test.leftN", "{n} questions left", { n: open })) : t("ta.test.allDone", "All questions answered"))}</p>
+      <p class="ta-expl">${esc(t("ta.test.change", "Tap a dot above to change an answer. After submitting you can't change anything."))}</p>
+      <div class="ta-btns ta-btns--col">
+        <button type="button" class="ta-btn" id="ta-final">${esc(t("ta.test.final", "Submit for good"))}</button>
+        ${open ? `<button type="button" class="ta-btn ta-btn--quiet" id="ta-firstopen">${esc(t("ta.test.firstOpen", "Go to the first open question"))}</button>` : ""}
+      </div>`;
+    wire();
+    elPanel.querySelector("#ta-final")!.addEventListener("click", () => { test.phase = "sent"; sendTest(true); drawPanel(); markText(); });
+    elPanel.querySelector("#ta-firstopen")?.addEventListener("click", () => { nr = qs.findIndex((_, i) => !answers[i]); step = "question"; drawPanel(); markText(); });
+  }
+
+  function drawResult() {
+    const qs = stage().fragen;
+    const right = answers.filter((a) => a?.right).length;
+    const withEv = answers.filter((a) => a && a.evOk !== null);
+    const evOk = withEv.filter((a) => a.evOk).length;
+    const i = LV.indexOf(st.level);
+    const topic = topicNow();
+    const harder = LV.slice(i + 1).find((n) => topic.niveaus[n]);
+    const easier = LV.slice(0, i).reverse().find((n) => topic.niveaus[n]);
+    const good = right / qs.length >= 0.8;
+    const other = TOPICS.find((x) => x.id !== st.topic && x.bereich === topic.bereich && x.niveaus[st.level]) ?? TOPICS.find((x) => x.id !== st.topic && x.niveaus[st.level]);
+    const list = qs.map((f, k) => {
+      const a = answers[k];
+      return `<li class="${a?.right ? "ok" : "no"}"><span>${a?.right ? "✓" : a ? "✗" : "–"}</span><span lang="${esc(root.dataset.taLang || "en")}">${esc(questionText(f))}</span>${a && a.evOk === false ? ` <small>${esc(t("ta.res.evMissed", "evidence not found"))}</small>` : ""}</li>`;
+    }).join("");
+    const more = test.on ? "" : `
+          ${harder ? `<button type="button" class="ta-btn${good ? "" : " ta-btn--quiet"}" data-level="${harder}">${esc(t("ta.res.harder", "Same topic, harder: {level} →", { level: harder }))}</button>` : ""}
+          ${easier && !good ? `<button type="button" class="ta-btn" data-level="${easier}">${esc(t("ta.res.easier", "← Easier: {level}", { level: easier }))}</button>` : ""}
+          <button type="button" class="ta-btn ta-btn--quiet" id="ta-again">${esc(t("ta.res.again", "Try again"))}</button>
+          ${other ? `<button type="button" class="ta-btn ta-btn--quiet" data-topic="${esc(other.id)}">${other.emoji} ${esc(t("ta.res.other", "Another topic: {topic} {level}", { topic: other.titel, level: st.level }))}</button>` : ""}`;
+    elPanel.innerHTML = `${testBar()}
+      <div class="ta-result">
+        <p class="ta-kind">${esc(t("ta.res.head", "Result · {level} · {topic}", { level: st.level, topic: topic.titel }))}</p>
+        <p class="ta-big">${esc(t("ta.res.score", "{right} of {total} correct", { right, total: qs.length }))}</p>
+        ${withEv.length ? `<p class="ta-small">${esc(t("ta.res.ev", "Evidence: {ok} of {total} found", { ok: evOk, total: withEv.length }))}</p>` : ""}
+        <ol class="ta-list">${list}</ol>
+        <div class="ta-btns ta-btns--col">
+          <button type="button" class="ta-btn${test.on ? "" : " ta-btn--quiet"}" id="ta-solutions">${esc(t("ta.res.solutions", "See the answers in the text"))}</button>
+          ${more}
+        </div>
+      </div>`;
+    elPanel.querySelectorAll<HTMLButtonElement>("[data-level]").forEach((b) => b.addEventListener("click", () => { st.level = b.dataset.level!; restart(true); }));
+    elPanel.querySelectorAll<HTMLButtonElement>("[data-topic]").forEach((b) => b.addEventListener("click", () => go(b.dataset.topic!)));
+    elPanel.querySelector("#ta-again")?.addEventListener("click", () => restart(true));
+    elPanel.querySelector("#ta-solutions")!.addEventListener("click", () => {
+      nr = Math.max(0, qs.findIndex((_, k) => answers[k])); step = "question"; drawPanel(); markText();
+      const b = evidence(qs[nr]); if (b.length) bringIntoView(elText.querySelector<HTMLElement>(`.ta-sent[data-i="${b[0]}"]`));
+    });
+  }
+
+  // ---- start --------------------------------------------------------------------------------
+  function restart(toTop = false) {
+    const x = topicNow();
+    if (!x.niveaus[st.level]) st.level = LV.find((n) => x.niveaus[n])!;
+    nr = 0; pick = ""; step = "question"; answers = [];
+    optionOrder = stage().fragen.map((f) => (f.typ === "mc" ? shuffled(f.optionen) : []));
+    writeUrl();
+    drawChoice();
+    drawText();
+    markText();
+    drawPanel();
+    teacher?.update();
+    if (toTop) document.querySelector(".ta-pick")!.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  restart();
+  // Text built in the script follows the interface language (first load and every switch);
+  // the answers so far stay.
+  onUiText(() => { if (test.phase !== "run") { drawChoice(); drawText(); markText(); drawPanel(); } });
+
+  // ---- class test on the phone --------------------------------------------------------------
+  if (PIN) {
+    document.documentElement.classList.add("ta-in-test");
+    let timer: ReturnType<typeof setInterval> | null = null;
+    const tick = () => {
+      const el = elPanel.querySelector<HTMLElement>("[data-ta-clock]");
+      if (!test.endsAt) return;
+      const rest = test.endsAt - Date.now();
+      const sec = Math.max(0, Math.ceil(rest / 1000));
+      if (el) { el.textContent = `⏱ ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; el.classList.toggle("ta-tb-clock--low", sec <= 60); }
+      if (rest <= 0 && test.phase === "run") { test.phase = "sent"; sendTest(true); step = "question"; drawPanel(); markText(); }
+    };
+    import("../dialogues/classTest.js").then(({ joinClassTest }) => {
+      pupil = joinClassTest(PIN, {
+        channel: "ta",
+        heading: t("ta.kt.heading", "Read and understand"),
+        onName: () => drawPanel(),
+        differs: (h: any) => h.topic !== st.topic || h.level !== st.level,
+        follow: (h: any) => {
+          const p = new URLSearchParams({ topic: String(h.topic), level: String(h.level), test: PIN });
+          if (h.evidence === false) p.set("evidence", "0");
+          location.assign(`${PATH}?${p}`);
+        },
+        onHost: (h: any) => {
+          test.endsAt = h.test.endsAt; test.show = h.test.show;
+          if (typeof h.evidence === "boolean" && h.evidence !== st.evidence && test.phase === "wait") { st.evidence = h.evidence; elEvidence.checked = h.evidence; }
+        },
+        onStart: () => {
+          test.phase = "run";
+          restart();
+          if (timer) clearInterval(timer);
+          timer = setInterval(tick, 1000);
+          tick();
+        },
+        onEnd: () => {
+          if (test.phase === "over") return;
+          if (test.phase === "run") sendTest(true);
+          test.phase = "over";
+          if (timer) clearInterval(timer);
+          step = "done";
+          drawPanel();
+          markText();
+        },
+      });
+      drawPanel();
+    });
+  }
+</script>
+
+<style is:global>
+  .ta { max-width: 1120px; margin: 0 auto; padding: 24px 16px 40px; container-type: inline-size; }
+  .ta-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px 24px; margin-bottom: 18px; }
+  .ta-head-t { max-width: 640px; }
+  .ta-head h1 { margin: 6px 0 6px; font-size: clamp(1.8rem, 6vw, 2.4rem); }
+  .ta-tag { display: inline-block; margin: 0; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--border); color: var(--muted); font-size: .72rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+  .ta-sub { margin: 0; color: var(--muted); line-height: 1.5; }
+  .ta-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .ta-pill { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 6px 14px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface-card); color: var(--ink); font: inherit; font-size: .92rem; font-weight: 600; cursor: pointer; }
+  .ta-pill:hover { border-color: var(--brand-blue); }
+  .ta-pill--test { border-color: color-mix(in srgb, var(--danger) 40%, var(--border)); }
+  .ta-pill--test > span:first-child { color: var(--danger); }
+  @media (max-width: 480px) { .ta-tools { gap: 6px; } .ta-pill { min-height: 38px; padding: 5px 11px; font-size: .86rem; } }
+
+  .ta-pick { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 24px; padding: 14px 16px; margin-bottom: 20px; border: 1px solid var(--border); border-radius: 16px; background: var(--surface-card); scroll-margin-top: 80px; }
+  .ta-field { display: grid; gap: 7px; min-width: 0; }
+  .ta-field--switch { margin-left: auto; }
+  .ta-label { font-size: .74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+  .ta-topicpick { flex: 1 1 100%; }
+  .ta-topicpick summary { display: flex; align-items: center; gap: 10px; cursor: pointer; list-style: none; }
+  .ta-topicpick summary::-webkit-details-marker { display: none; }
+  .ta-topicpick-now { flex: 1; font-weight: 700; }
+  .ta-topicpick-k { padding: 5px 12px; border: 1px solid var(--border); border-radius: 99px; font-size: .85rem; font-weight: 600; }
+  .ta-topicpick[open] .ta-topicpick-k { visibility: hidden; }
+  .ta-topicpick-list { display: grid; gap: 12px; margin-top: 10px; }
+  .ta-tp-name { margin: 0 0 6px; font-weight: 700; }
+  .ta-tp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ta-tp-chip { min-height: 38px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--page-bg); color: var(--ink); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+  .ta-tp-chip small { margin-left: 4px; color: var(--muted); font-weight: 500; font-size: .74rem; }
+  .ta-tp-chip[aria-pressed="true"] { border-color: var(--brand-blue); box-shadow: inset 0 0 0 1px var(--brand-blue); background: color-mix(in srgb, var(--brand-blue) 7%, var(--surface-card)); }
+  .ta-seg { display: inline-flex; gap: 4px; padding: 3px; border-radius: 12px; background: var(--page-bg); border: 1px solid var(--border); }
+  .ta-seg button { min-width: 46px; min-height: 38px; padding: 6px 10px; border: 0; border-radius: 9px; background: transparent; color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+  .ta-seg button[aria-checked="true"] { background: var(--brand-blue); color: #fff; }
+  .ta-seg button[aria-disabled="true"] { opacity: .4; }
+  .ta-switch { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .ta-switch input { position: absolute; opacity: 0; pointer-events: none; }
+  .ta-switch-track { position: relative; flex: none; width: 42px; height: 24px; border-radius: 99px; background: var(--border); transition: background .2s; }
+  .ta-switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / .2); transition: transform .2s; }
+  .ta-switch input:checked + .ta-switch-track { background: var(--brand-blue); }
+  .ta-switch input:checked + .ta-switch-track::after { transform: translateX(18px); }
+  .ta-switch input:focus-visible + .ta-switch-track { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+  .ta-switch span:last-child { display: grid; line-height: 1.3; }
+  .ta-switch small { color: var(--muted); font-size: .8rem; }
+  @media (max-width: 640px) { .ta-field--switch { margin-left: 0; } }
+
+  .ta-stage { display: grid; grid-template-columns: 1fr; gap: 14px; align-items: start; }
+  @container (min-width: 760px) { .ta-stage { grid-template-columns: minmax(0, 1.25fr) minmax(300px, 1fr); gap: 24px; } }
+  .ta-text { padding: 22px 24px 26px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface-card); transition: filter .3s; }
+  .ta-text--closed .ta-paras, .ta-text--closed h2 { filter: blur(6px); user-select: none; pointer-events: none; }
+  .ta-meta { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--muted); font-size: .86rem; }
+  .ta-badge { padding: 2px 8px; border-radius: 7px; background: var(--brand-blue); color: #fff; font-weight: 700; font-size: .78rem; }
+  .ta-text h2 { margin: 0 0 16px; font-size: 1.35rem; line-height: 1.3; }
+  .ta-paras { display: grid; gap: 14px; }
+  .ta-para p { margin: 0; font-size: 1.06rem; line-height: 1.75; color: var(--ink); }
+  .ta-para--head { padding-left: 12px; border-left: 3px solid var(--border); }
+  .ta-para .ta-speaker { font-size: .8rem; font-weight: 700; color: var(--muted); line-height: 1.4; margin-bottom: 2px; }
+  .ta-paras--dialog { gap: 12px; }
+  .ta-row { display: grid; justify-items: start; gap: 3px; max-width: 88%; }
+  .ta-row--right { justify-self: end; justify-items: end; }
+  .ta-who { padding: 0 6px; font-size: .76rem; font-weight: 700; color: var(--brand-blue); }
+  .ta-row--right .ta-who { color: var(--brand-orange, #d9692a); }
+  .ta-bubble { margin: 0; padding: 9px 14px; border-radius: 16px; border: 1px solid var(--border); background: var(--page-bg); box-shadow: inset 3px 0 0 var(--brand-blue); font-size: 1.04rem; line-height: 1.6; }
+  .ta-row--right .ta-bubble { box-shadow: inset -3px 0 0 var(--brand-orange, #d9692a); }
+  .ta-practise { display: flex; align-items: center; gap: 12px; margin-top: 18px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--page-bg); color: var(--ink); text-decoration: none; }
+  .ta-practise:hover { border-color: var(--brand-blue); }
+  .ta-practise-ic { font-size: 1.5rem; }
+  .ta-practise span:last-child { display: grid; line-height: 1.35; }
+  .ta-practise small { color: var(--muted); }
+  .ta-sent { border-radius: 5px; padding: 1px 2px; margin: 0 -2px; transition: background .15s, box-shadow .15s; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .ta-text--tapping { border-color: var(--brand-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-blue) 14%, transparent); }
+  .ta-sent--tap { cursor: pointer; background: color-mix(in srgb, var(--brand-blue) 6%, transparent); }
+  .ta-sent--tap:hover, .ta-sent--tap:focus-visible { background: color-mix(in srgb, var(--brand-blue) 18%, transparent); outline: none; }
+  .ta-sent--ok { background: color-mix(in srgb, var(--success) 18%, transparent); box-shadow: inset 0 -2px 0 var(--success); }
+  .ta-sent--miss { background: color-mix(in srgb, var(--danger) 12%, transparent); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--danger) 60%, transparent); }
+  .ta-sent--mine { box-shadow: inset 0 -2px 0 var(--brand-blue); }
+
+  .ta-panel { position: sticky; top: 84px; padding: 18px 20px 20px; border: 1px solid var(--border); border-radius: 18px; background: var(--surface-card); box-shadow: 0 8px 28px rgb(15 23 42 / .06); }
+  /* Narrow (phone): the question sticks to the bottom, the text above it. */
+  @container (max-width: 759px) {
+    .ta-panel { top: auto; bottom: 0; margin: 0 -16px; max-height: 52vh; overflow-y: auto; border-radius: 18px 18px 0 0; border-bottom: 0; padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); box-shadow: 0 -8px 24px rgb(15 23 42 / .10); }
+    .ta-q { font-size: 1.02rem; margin-bottom: 10px; }
+    .ta-text { padding: 18px 16px 22px; }
+  }
+  .ta-testbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: -4px 0 12px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--danger) 7%, var(--surface-card)); border: 1px solid color-mix(in srgb, var(--danger) 25%, var(--border)); font-size: .86rem; }
+  .ta-testbar span:not(.lu-live) { color: var(--muted); flex: 1; min-width: 0; }
+  .ta-testbar .ta-tb-clock { flex: none; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .ta-testbar .ta-tb-clock--low { color: var(--danger); }
+  .ta-wait { padding: 8px 0 4px; }
+  .ta-wait p { margin: 0 0 6px; line-height: 1.5; }
+  .ta-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+  .ta-count { font-size: .8rem; font-weight: 700; color: var(--muted); }
+  .ta-dots { display: flex; gap: 5px; margin: 0; padding: 0; list-style: none; }
+  .ta-dot { position: relative; width: 9px; height: 9px; border-radius: 50%; background: var(--border); }
+  .ta-dot button { position: absolute; inset: -8px; border: 0; background: none; cursor: pointer; }
+  .ta-dot--now { background: var(--brand-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-blue) 22%, transparent); }
+  .ta-dot--in { background: color-mix(in srgb, var(--brand-blue) 55%, var(--border)); }
+  .ta-dot--ok { background: var(--success); }
+  .ta-dot--no { background: var(--danger); }
+  .ta-kind { margin: 0 0 4px; font-size: .8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .ta-q { margin: 0 0 14px; font-size: 1.1rem; font-weight: 650; line-height: 1.45; }
+  .ta-opts { display: grid; gap: 8px; }
+  .ta-opts--tf { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+  .ta-opt { min-height: 46px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--page-bg); color: var(--ink); font: inherit; font-weight: 600; text-align: left; line-height: 1.35; cursor: pointer; }
+  .ta-opts--tf .ta-opt { text-align: center; }
+  .ta-opt:not([disabled]):hover { border-color: var(--brand-blue); }
+  .ta-opt--picked { border-color: var(--brand-blue); background: color-mix(in srgb, var(--brand-blue) 10%, var(--surface-card)); box-shadow: inset 0 0 0 1px var(--brand-blue); }
+  .ta-opt--ok { border-color: var(--success-border, var(--success)); background: var(--success-soft, color-mix(in srgb, var(--success) 10%, var(--surface-card))); color: var(--success); }
+  .ta-opt--no { border-color: var(--danger-border, var(--danger)); background: var(--danger-soft, color-mix(in srgb, var(--danger) 10%, var(--surface-card))); color: var(--danger); }
+  .ta-opt--quiet { opacity: .5; }
+  .ta-opt[disabled] { cursor: default; }
+  .ta-open { display: flex; gap: 8px; }
+  .ta-open input { flex: 1; min-width: 0; min-height: 46px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 12px; background: var(--page-bg); color: var(--ink); font: inherit; font-size: 1rem; }
+  .ta-open input:focus { outline: 2px solid var(--brand-blue); outline-offset: 1px; }
+  .ta-open input[readonly] { background: var(--surface-card); }
+  .ta-btn { min-height: 46px; padding: 10px 18px; border: 0; border-radius: 12px; background: var(--brand-blue); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .ta-btn--quiet { background: transparent; color: var(--ink); border: 1px solid var(--border); font-weight: 600; }
+  .ta-link-btn { padding: 4px 0; border: 0; background: none; color: var(--muted); font: inherit; font-size: .88rem; text-decoration: underline; cursor: pointer; }
+  .ta-ev-hint { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--brand-blue) 8%, var(--surface-card)); border: 1px dashed color-mix(in srgb, var(--brand-blue) 45%, var(--border)); }
+  .ta-ev-hint p { margin: 0 0 4px; line-height: 1.45; }
+  .ta-back { display: grid; gap: 8px; margin-top: 14px; }
+  .ta-back p { margin: 0; line-height: 1.5; }
+  .ta-verdict { font-weight: 800; }
+  .ta-verdict--ok { color: var(--success); }
+  .ta-verdict--no { color: var(--danger); }
+  .ta-back mark { background: color-mix(in srgb, var(--success) 18%, transparent); color: inherit; padding: 0 3px; border-radius: 4px; }
+  .ta-ev-verdict { font-size: .94rem; }
+  .ta-ev-verdict--ok { color: var(--success); font-weight: 600; }
+  .ta-model { padding: 10px 12px; border-radius: 10px; background: var(--page-bg); }
+  .ta-model span:first-child { display: block; font-size: .74rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+  .ta-expl { color: var(--muted); font-size: .94rem; line-height: 1.5; }
+  .ta-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .ta-btns--col { display: grid; justify-content: stretch; }
+  .ta-big { margin: 2px 0 2px; font-size: 1.5rem; font-weight: 800; }
+  .ta-result .ta-small { margin: 0; color: var(--muted); }
+  .ta-list { display: grid; gap: 6px; margin: 14px 0 0; padding: 0; list-style: none; font-size: .92rem; line-height: 1.4; }
+  .ta-list li { display: grid; grid-template-columns: 18px 1fr; gap: 6px; }
+  .ta-list li.ok > span:first-child { color: var(--success); font-weight: 800; }
+  .ta-list li.no > span:first-child { color: var(--danger); font-weight: 800; }
+  .ta-list small { grid-column: 2; color: var(--muted); }
+
+  /* Class test on the phone: only the text and the questions. */
+  .ta-in-test .ta-tools, .ta-in-test .ta-pick, .ta-in-test .ta-sub { display: none !important; }
+
+  /* ---- print: only the worksheet ---- */
+  #ta-sheet { display: none; }
+  @media print {
+    html.ta-printing body > *:not(#ta-sheet) { display: none !important; }
+    html.ta-printing body { padding: 0 !important; background: #fff !important; }
+    html.ta-printing #ta-sheet { display: block; color: #111; font: 11pt/1.5 Georgia, "Times New Roman", serif; }
+    #ta-sheet .tb-page { padding: 0; }
+    #ta-sheet .tb-key { break-before: page; }
+    #ta-sheet .tb-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; border-bottom: 1.5pt solid #111; padding-bottom: 6pt; margin-bottom: 10pt; }
+    #ta-sheet h1 { margin: 0; font: 700 17pt/1.2 system-ui, sans-serif; }
+    #ta-sheet h2 { margin: 14pt 0 6pt; font: 700 12pt system-ui, sans-serif; }
+    #ta-sheet .tb-eyebrow { margin: 0 0 2pt; font: 600 8.5pt system-ui, sans-serif; text-transform: uppercase; letter-spacing: .05em; color: #555; }
+    #ta-sheet .tb-name { margin: 0; font: 9pt system-ui, sans-serif; white-space: nowrap; }
+    #ta-sheet .tb-task { margin: 0 0 10pt; font-style: italic; }
+    #ta-sheet .tb-text { padding: 8pt 12pt; border: 0.75pt solid #999; border-radius: 4pt; }
+    #ta-sheet .tb-text p { margin: 0 0 6pt; }
+    #ta-sheet .tb-type { font: 600 8.5pt system-ui, sans-serif; color: #555; text-transform: uppercase; letter-spacing: .05em; }
+    #ta-sheet .tb-speaker { margin: 6pt 0 0 !important; font: 700 9pt system-ui, sans-serif; }
+    #ta-sheet .tb-qs { margin: 0; padding-left: 18pt; }
+    #ta-sheet .tb-qs > li { margin-bottom: 9pt; break-inside: avoid; }
+    #ta-sheet .tb-q { margin: 0 0 3pt; font-weight: 600; }
+    #ta-sheet .tb-pick { display: flex; gap: 18pt; }
+    #ta-sheet .tb-mc { margin: 0; padding: 0; list-style: none; }
+    #ta-sheet .tb-box { display: inline-block; width: 9pt; height: 9pt; margin-right: 5pt; border: 0.9pt solid #111; vertical-align: -1pt; }
+    #ta-sheet .tb-line { height: 18pt; border-bottom: 0.6pt solid #888; }
+    #ta-sheet .tb-ev { color: #333; font-size: 9.5pt; }
+    #ta-sheet .tb-expl { color: #555; font-size: 9.5pt; font-style: italic; }
+    #ta-sheet .tb-foot { margin-top: 18pt; color: #777; font: 8pt system-ui, sans-serif; }
+  }
+</style>
