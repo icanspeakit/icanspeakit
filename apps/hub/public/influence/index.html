@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Share icanspeak.it with your followers: free language courses for them, 80 % of what they pay for you, for 24 months. See what your link can earn.">
+<link rel="canonical" href="https://icanspeak.it/influence/">
+<title>Your link, your share · icanspeak.it</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<!-- Creator page at icanspeak.it/influence (indexed since 2026-12-06; admin overview: icanspeak.it/intern/creator-program).
+     Prices and the share mirror packages/core/src/plans.json as of 2026-12-06: change both together.
+     Five languages, picked from the browser, switchable at the top. -->
+<style>
+/* VOICE everyday, warm, plain words for creators from many countries
+   IDEA a payslip preview: your link in, your money out, month by month
+   PICTURE the 24-month payout bars beside a big monthly figure, the funnel above them
+   COLOUR brand: navy ink on white, sun yellow behind the result, coral bars, the four tiles in the steps
+   TYPE Fraunces 900 + Figtree
+   LAYOUT title; controls left + result and bars right; three steps; WhatsApp call */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1534);--ink:light-dark(#172A6E,#eef1ff);--body:light-dark(#38427A,#c9cff0);--mute:light-dark(#566173,#98a1c8);--rule:light-dark(#dfe3ef,#2a3366);--panel:light-dark(#f5f7fc,#161e45);--sunsoft:light-dark(#FFE29A,#3d3410);--coral:#FF6F5E;--sun:#FFC21A;--sky:#6FD6FF;--green:#4CD98B}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(22px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.bar0{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.bar0 img{height:30px;width:auto}
+.dark-only{display:none}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .dark-only{display:inline}:root:not([data-theme=light]) .light-only{display:none}}
+:root[data-theme=dark] .dark-only{display:inline}:root[data-theme=dark] .light-only{display:none}
+.langs{display:flex;gap:4px;flex-wrap:wrap}
+.langs button{min-height:40px;min-width:44px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;font:700 14px Figtree,sans-serif;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:900;color:var(--ink);line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px);margin-top:22px;max-width:20ch}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+.lede{font-size:17px;max-width:62ch;margin:12px 0 0}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;margin-top:26px;align-items:start}
+.ctl{display:grid;gap:18px;background:var(--panel);border-radius:18px;padding:20px}
+.ctl .lab{font-weight:700;color:var(--ink);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ctl .lab b{font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:30px;accent-color:var(--ink);margin:4px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button,.case button{min-height:44px;padding:0 14px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:12px;font:600 15px Figtree,sans-serif;cursor:pointer}
+.chips button[aria-pressed=true],.case button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.case{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+select{width:100%;min-height:46px;margin-top:8px;font:16px Figtree,sans-serif;color:var(--ink);background:var(--bg);border:1.5px solid var(--rule);border-radius:12px;padding:0 12px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.price{font-size:15px;margin:0;background:var(--bg);border-radius:12px;padding:12px 14px;border:1px solid var(--rule)}
+.price.off{border-color:var(--coral)}
+.res{display:grid;gap:16px}
+.big{background:var(--sunsoft);border-radius:18px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:end}
+.big .v{font:900 clamp(38px,5.2vw,60px)/1 Fraunces,Georgia,serif;color:var(--ink);white-space:nowrap}
+.big .s{font:900 clamp(22px,2.4vw,28px)/1.1 Fraunces,Georgia,serif;color:var(--ink);white-space:nowrap}
+.big p{margin:6px 0 0;color:var(--ink);font-size:15px;line-height:1.3}
+.funnel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.funnel div{border-top:4px solid var(--c);padding-top:8px;font-size:14px;line-height:1.3}
+.funnel b{display:block;font:900 26px/1.1 Fraunces,Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.chart{border:1px solid var(--rule);border-radius:18px;padding:16px 16px 10px}
+.chart h3{margin:0 0 10px;font:700 16px Figtree,sans-serif;color:var(--ink)}
+.cols{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:190px;border-bottom:1px solid var(--rule)}
+.cols i{display:block;background:var(--coral);border-radius:3px 3px 0 0;min-height:2px}
+.cols i.y2{background:color-mix(in srgb,var(--coral) 70%,var(--sun))}
+.ax{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;font-size:13px;color:var(--mute);margin-top:4px}
+.ax span{text-align:center;white-space:nowrap;overflow:visible}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.steps li{background:var(--panel);border-radius:18px;padding:20px}
+.steps li::before{content:attr(data-n);display:grid;place-items:center;width:38px;height:38px;border-radius:12px;font:900 18px Fraunces,Georgia,serif;background:var(--t);color:#172A6E;margin-bottom:10px}
+.steps b{color:var(--ink);display:block;margin-bottom:4px;font-size:17px}
+.alt2{background:color-mix(in srgb,var(--sky) 12%,var(--bg))}
+.why{background:#172A6E;color:#fff;padding:clamp(56px,9vw,120px) max(5vw,16px);border-top:6px solid #FFC21A}
+.whyin{max-width:820px;margin:0 auto;display:grid;gap:26px;justify-items:center;text-align:center}
+.why h2{color:#fff;font-size:clamp(34px,5vw,56px);margin:0}
+.whyp{font-size:clamp(18px,2vw,21px);line-height:1.6;color:rgba(255,255,255,.9);margin:0;max-width:62ch}
+.quote{margin:6px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;text-align:left;background:rgba(255,255,255,.08);border-radius:22px;padding:22px 26px;max-width:720px}
+.quote img{width:128px;height:128px;border-radius:50%;object-fit:cover;object-position:50% 40%;border:4px solid #FFC21A}
+.quote blockquote{margin:0}
+.quote p{margin:0;font:700 clamp(19px,2.2vw,24px)/1.35 Fraunces,Georgia,serif;color:#fff}
+.quote figcaption{margin-top:10px;font-size:15px;color:#FFE29A}
+.crew{display:flex;gap:10px;justify-content:center}
+.crew span{width:64px;height:64px;border-radius:16px;display:grid;place-items:center}
+.crew img{width:70%;height:auto}
+.whyspace{height:90vh}
+.why{position:sticky;top:0;min-height:100svh;display:grid;align-items:center}
+.whybar{position:absolute;left:0;right:0;bottom:0;height:6px;background:rgba(255,255,255,.12)}
+.whybar i{display:block;height:100%;background:#FFC21A;transform-origin:0 50%;transform:scaleX(var(--p,0))}
+.why::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(55% 45% at calc(15% + var(--sp,0) * 55%) 25%,rgba(111,214,255,.2),transparent 70%),radial-gradient(40% 40% at calc(85% - var(--sp,0) * 45%) 85%,rgba(255,194,26,.16),transparent 70%)}
+.whyin{position:relative}
+.why [data-at]{opacity:0;transform:scale(.6);transition:opacity .35s ease,transform .55s cubic-bezier(.3,1.6,.5,1)}
+.why .w{display:inline-block;transform:translateY(.45em) scale(.5)}
+.why [data-at].on{opacity:1;transform:none}
+.why .crew span{transform:translateY(calc((1 - var(--sp,0)) * 14px)) scale(.6)}
+.why .crew span.on{transform:translateY(calc((1 - var(--sp,0)) * 14px))}
+.faq{max-width:820px;margin:0 auto}
+.fqfor{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px;font-weight:700;color:var(--ink)}
+.fqfor select{width:auto;max-width:100%;margin:0}
+.faq details{border-top:1px solid var(--rule)}.faq details:last-child{border-bottom:1px solid var(--rule)}
+.faq summary{cursor:pointer;list-style:none;position:relative;padding:16px 40px 16px 0;font:700 17px/1.35 Figtree,sans-serif;color:var(--ink)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:6px;top:10px;font-size:26px;font-weight:600;transition:transform .2s ease}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{margin:0 0 18px;color:var(--body);line-height:1.6}
+.dyn{background:rgba(255,194,26,.3);border-radius:6px;padding:1px 4px;animation:dynin .9s ease}
+@keyframes dynin{from{background:rgba(255,194,26,.85)}}
+@media(prefers-reduced-motion:reduce){.dyn{animation:none}}
+.whynext{position:fixed;z-index:5;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;align-items:flex-end;gap:8px;transform:translate(-50%,24px);opacity:0;pointer-events:none;transition:opacity .4s ease,transform .5s cubic-bezier(.3,1.6,.5,1)}
+.why.go .whynext{opacity:1;transform:translate(-50%,0);transition-delay:.8s}
+.whynext img{width:52px;height:52px;animation:whybob 1.6s ease-in-out infinite}
+.whynext b{position:relative;background:#fff;color:#172A6E;font:800 15px/1.2 Figtree,sans-serif;padding:9px 14px;border-radius:14px;margin-bottom:18px;white-space:nowrap}
+.whynext b::before{content:"";position:absolute;left:-6px;bottom:10px;border:7px solid transparent;border-right-color:#fff;border-left:0}
+.whynext b i{display:inline-block;margin-left:6px;animation:whydrop 1.1s ease-in-out infinite}
+@keyframes whybob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes whydrop{0%,100%{transform:translateY(-2px);opacity:.6}50%{transform:translateY(4px);opacity:1}}
+@media(prefers-reduced-motion:no-preference){.why{padding-bottom:max(clamp(56px,9vw,120px),110px)}}
+@media(prefers-reduced-motion:reduce){.whynext{display:none}.whyspace{display:none}.why{position:static}.whybar{display:none}.why [data-at],.why .w,.why .crew span{opacity:1;transform:none;transition:none}}
+.intro{background:#172A6E;color:#fff;padding:clamp(18px,3vw,36px) max(5vw,16px) clamp(36px,6vw,72px);overflow:hidden}
+.intro .langs button{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
+.intro .langs button[aria-pressed=true]{background:#FFC21A;color:#172A6E;border-color:#FFC21A}
+.ihead{max-width:780px;margin-top:clamp(28px,5vw,60px)}
+.kick{margin:0 0 10px;color:#FFC21A;font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:14px}
+.intro h2{color:#fff;font-size:clamp(34px,5.4vw,64px);margin:0}
+.ip{font-size:clamp(17px,1.8vw,20px);line-height:1.6;color:rgba(255,255,255,.88);margin:16px 0 0;max-width:62ch}
+.mapbox{margin:clamp(20px,3vw,36px) 0 0}
+.map{display:block;width:100%;height:auto}
+.map .land{fill:none;stroke:rgba(255,255,255,.2);stroke-width:3.4;stroke-linecap:round}
+.map .seen{fill:none;stroke:#FFC21A;stroke-width:3.8;stroke-linecap:round}
+.map .arcs path{fill:none;stroke:#6FD6FF;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:arc 7.2s ease-in-out var(--d) infinite both}
+@keyframes arc{0%{stroke-dashoffset:1;opacity:1}35%{stroke-dashoffset:0;opacity:1}75%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+.map .hubs circle{fill:#FF6F5E}
+.map .hubs .ring{fill:none;stroke:#FF6F5E;stroke-width:1.5;transform-box:fill-box;transform-origin:center;animation:ring 2.8s ease-out var(--d) infinite both}
+@keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(3.5);opacity:0}}
+.mapbox figcaption{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;align-items:baseline;margin-top:12px;color:rgba(255,255,255,.85)}
+.stat b{font:900 clamp(30px,4vw,44px)/1 Fraunces,Georgia,serif;color:#FFC21A;margin-right:4px}
+.leg{display:inline-flex;align-items:center;gap:8px;font-size:14px}.leg i{width:10px;height:10px;border-radius:50%;background:#FFC21A}
+.igo{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:center;justify-content:space-between;margin-top:clamp(20px,3vw,32px);border-top:1px solid rgba(255,255,255,.15);padding-top:clamp(18px,2.5vw,26px)}
+.igo p{margin:0;font-size:18px;max-width:52ch}
+.gobtn{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:999px;background:#FFC21A;color:#172A6E;font:700 17px Figtree,sans-serif;text-decoration:none}
+.tip{margin:10px 0 0;font-size:15px;background:var(--sunsoft);color:var(--ink);border-radius:12px;padding:12px 14px}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+@media(prefers-reduced-motion:reduce){.map .arcs path{animation:none;stroke-dashoffset:0;opacity:.5}.map .hubs .ring{display:none}}
+@media(max-width:600px){.quote{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}.quote img{width:96px;height:96px}}
+.cta{background:var(--ink);color:var(--bg)}
+.cta h2{color:var(--bg)}
+.cta .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center}
+.cta p{margin:0;color:color-mix(in srgb,var(--bg) 85%,transparent)}
+.wa{display:inline-flex;align-items:center;gap:10px;min-height:52px;padding:0 22px;border-radius:999px;background:#25D366;color:#0b2e1a;font:700 17px Figtree,sans-serif;text-decoration:none;white-space:nowrap}
+.wa svg{width:24px;height:24px;flex:none}
+.note{font-size:14px;color:var(--mute);margin:14px 0 0;max-width:80ch}
+.film{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:start}
+.fhead{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.fhead img{width:56px;height:56px}
+.fhead h2{margin:0}
+.screen{background:#0b1030;border-radius:20px;padding:10px;box-shadow:0 1px 0 rgba(0,0,0,.05)}
+.screen svg{display:block;width:100%;height:auto}
+.desk{fill:#e6f6ff}
+.prog{height:4px;border-radius:2px;background:rgba(255,255,255,.15);margin:10px 4px 2px;overflow:hidden}
+.prog i{display:block;height:100%;width:100%;background:#FFC21A}
+.run .prog i{animation:fprog 12s linear both}
+@keyframes fprog{from{width:0}}
+.replay{margin-top:10px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);font:700 15px Figtree,sans-serif;cursor:pointer}
+.sc{opacity:0;transition:opacity .35s}
+.film[data-scene="1"] .s1,.film[data-scene="2"] .s2,.film[data-scene="3"] .s3{opacity:1}
+.pop,.pp,.bar,.good,.cur{transform-box:fill-box}
+.pop{transform-origin:center}
+.bar{transform-origin:50% 100%}
+.flash{opacity:0}
+.c1{transform:translate(176px,150px)}
+.pp{transform:translate(var(--x),150px)}
+.run .s1 .post{animation:fup .6s ease-out both}
+@keyframes fup{from{transform:translateY(24px);opacity:0}}
+.run[data-scene="1"] .pop,.run[data-scene="2"] .pop,.run[data-scene="3"] .pop{animation:fpop .45s ease-out both}
+@keyframes fpop{0%{opacity:0;transform:scale(.3)}70%{opacity:1;transform:scale(1.18)}}
+.run[data-scene="1"] .c1{animation:fcur 2.4s .5s ease-in-out both}
+@keyframes fcur{0%{transform:translate(250px,176px)}65%,100%{transform:translate(176px,150px)}80%{transform:translate(176px,150px) scale(.8)}}
+.run[data-scene="1"] .flash{animation:fflash .6s 2.5s both}
+@keyframes fflash{0%{opacity:.45}100%{opacity:0}}
+.run[data-scene="2"] .pp{animation:fwalk 1.7s ease-in-out both}
+@keyframes fwalk{0%{transform:translate(54px,104px);opacity:0}12%{opacity:1}50%{transform:translate(128px,46px)}}
+.run[data-scene="2"] .good{animation:fin .3s 2.4s both}
+@keyframes fin{from{opacity:0}}
+.run[data-scene="2"] .fillbar{animation:fgrow 1s 2.8s ease-out both;transform-box:fill-box;transform-origin:0 50%}
+@keyframes fgrow{from{transform:scaleX(.2)}}
+.run[data-scene="3"] .arr{stroke-dasharray:60;animation:fdash .7s 1.3s ease-out both}
+@keyframes fdash{from{stroke-dashoffset:60}}
+.run[data-scene="3"] .bar{animation:fbar .5s ease-out both}
+@keyframes fbar{from{transform:scaleY(0)}}
+.fsteps{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.fsteps li{background:var(--panel);border-radius:16px;padding:14px 16px 14px 62px;position:relative;opacity:.45;transition:opacity .3s,background .3s}
+.fsteps li::before{content:attr(data-n);position:absolute;left:14px;top:14px;display:grid;place-items:center;width:34px;height:34px;border-radius:10px;font:900 17px Fraunces,Georgia,serif;background:var(--t);color:#172A6E}
+.fsteps b{color:var(--ink);display:block;margin-bottom:2px}
+.film[data-scene="1"] li[data-n="1"],.film[data-scene="2"] li:is([data-n="1"],[data-n="2"]),.film[data-scene="3"] li{opacity:1}
+.film.run[data-scene="1"] li[data-n="1"],.film.run[data-scene="2"] li[data-n="2"],.film.run[data-scene="3"]:not(.done) li[data-n="3"]{background:var(--sunsoft)}
+@media(max-width:860px){.film{grid-template-columns:minmax(0,1fr)}}
+.c2{transform:translate(236px,124px)}
+.flash2{opacity:0}
+.run[data-scene="2"] .c2{animation:fcur2 1.6s 2.2s ease-in-out both}
+@keyframes fcur2{0%{transform:translate(290px,170px)}70%,100%{transform:translate(236px,124px)}85%{transform:translate(236px,124px) scale(.8)}}
+.run[data-scene="2"] .flash2{animation:fflash .6s 3.3s both}
+.run[data-scene="1"] .rec{animation:fblink 1s steps(2,jump-none) infinite}
+@keyframes fblink{50%{opacity:.2}}
+.tbar{transform-box:fill-box;transform-origin:0 50%}
+.run[data-scene="1"] .tbar{animation:fgrow2 3.4s .3s linear both}
+@keyframes fgrow2{from{transform:scaleX(0)}}
+.hf{transform-box:fill-box;transform:translateY(-34px);opacity:.9}
+.run[data-scene="3"] .hf{animation:ffloat 1.4s ease-out both}
+@keyframes ffloat{from{transform:translateY(10px);opacity:0}30%{opacity:1}}
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:28px;margin-top:34px;align-items:start}
+.basics{background:var(--panel);border-radius:18px;padding:18px 20px}
+.basics h3,.week h3{margin:0 0 10px;font:700 18px Figtree,sans-serif;color:var(--ink)}
+.basics ul{margin:0;padding-left:1.1em}
+.basics li{margin-bottom:8px}
+.whead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.whead h3{margin:0}
+.tog{display:flex;gap:6px}
+.tog button{min-height:44px;padding:0 14px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:12px;font:600 15px Figtree,sans-serif;cursor:pointer}
+.tog button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days{display:grid;gap:10px}
+.day{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 16px;border:1px solid var(--rule);border-radius:16px;padding:14px 16px;border-left:6px solid var(--c)}
+.day .dn{font:900 18px/1.2 Fraunces,Georgia,serif;color:var(--ink)}
+.day .fm{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;background:var(--panel);color:var(--ink);border-radius:999px;padding:2px 9px}
+.day b{color:var(--ink);font-size:17px}
+.day p{margin:2px 0 0}
+.day q{display:block;margin-top:6px;color:var(--ink);font-style:italic;quotes:none}
+@media(max-width:860px){.plan{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.day{grid-template-columns:minmax(0,1fr)}}
+.film[data-scene="4"] .s4,.film[data-scene="5"] .s5,.film[data-scene="6"] .s6{opacity:1}
+.fsteps li.lit{opacity:1}
+.film.run:not(.done) .fsteps li.now{background:var(--sunsoft)}
+.fsteps6{gap:8px}
+.fsteps6 li{padding:10px 14px 10px 58px}
+.fsteps6 li::before{top:10px;width:32px;height:32px}
+.typ{opacity:0}
+.run[data-scene="1"] .typ{animation:ftyp .8s .7s both}
+@keyframes ftyp{0%{opacity:0}15%,85%{opacity:1}100%{opacity:0}}
+.run[data-scene="2"] .jarr{stroke-dasharray:90;animation:fdash2 .7s .3s ease-out both}
+@keyframes fdash2{from{stroke-dashoffset:90}}
+.run[data-scene="3"] .jline{stroke-dasharray:260;animation:fdash3 1.6s .2s ease-out both}
+@keyframes fdash3{from{stroke-dashoffset:260}}
+.run[data-scene="3"] .jlive{animation:fblink 1s steps(2,jump-none) infinite}
+.c3{transform:translate(104px,92px)}
+.run[data-scene="5"] .c3{animation:fcur3 1.4s .3s ease-in-out both}
+@keyframes fcur3{0%{transform:translate(290px,170px)}70%,100%{transform:translate(104px,92px)}85%{transform:translate(104px,92px) scale(.8)}}
+.jsel{opacity:1}
+.run[data-scene="5"] .jsel{animation:fin .3s 1.6s both}
+.jcoin{transform-box:fill-box}
+.run[data-scene="6"] .jcoin{animation:fdrop .6s ease-in both}
+@keyframes fdrop{from{transform:translateY(-70px);opacity:0}60%{opacity:1}}
+.jfill{transform-box:fill-box;transform-origin:0 50%}
+.run[data-scene="6"] .jfill{animation:fgrow2 1.3s .7s ease-out both}
+.ctab{display:grid;justify-items:center;gap:6px}
+.num{font-size:14px;color:color-mix(in srgb,var(--bg) 80%,transparent)}
+.nextrow{display:flex;justify-content:center;margin-top:24px}
+@media(prefers-reduced-motion:reduce){.film *{animation:none!important;transition:none!important}}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.big{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.big>div:first-child{grid-column:1/-1}.cta .wrap{grid-template-columns:minmax(0,1fr)}.funnel b{font-size:22px}.cols{height:150px}}
+</style>
+</head>
+<body>
+<section class="intro" aria-labelledby="ih">
+<div class="wrap">
+  <div class="bar0">
+    <a href="/" aria-label="icanspeak.it"><img src="/logos/icanspeak-wordmark-dark.svg" alt="icanspeak!"></a>
+    <div class="langs" id="langs" role="group" aria-label="Language"></div>
+  </div>
+  <div class="ihead">
+    <p class="kick" data-t="iK"></p>
+    <h2 id="ih" data-t="iH"></h2>
+    <p class="ip" data-t="iP"></p>
+  </div>
+  <figure class="mapbox">
+    <!-- Dots: hand-drawn coastlines on a 3° grid. Yellow: within ~3° of a time zone our visitors had in the
+         30 days before 2026-12-06 (PostHog project 344818, bots filtered as in scripts/posthog-stats.mjs;
+         those time zones map to 153 countries). Generated once; arcs and hubs are decoration. -->
+    <svg class="map" viewBox="0 0 720 268" aria-hidden="true" focusable="false"><path class="land" d="M123 3h0M129 3h0M135 3h0M141 3h0M147 3h0M153 3h0M159 3h0M165 3h0M171 3h0M177 3h0M183 3h0M189 3h0M195 3h0M237 3h0M243 3h0M249 3h0M255 3h0M261 3h0M267 3h0M273 3h0M279 3h0M285 3h0M291 3h0M297 3h0M303 3h0M309 3h0M315 3h0M561 3h0M567 3h0M573 3h0M579 3h0M186 9h0M252 9h0M258 9h0M264 9h0M270 9h0M276 9h0M282 9h0M288 9h0M294 9h0M300 9h0M306 9h0M312 9h0M522 9h0M528 9h0M534 9h0M540 9h0M546 9h0M552 9h0M558 9h0M564 9h0M570 9h0M576 9h0M582 9h0M588 9h0M45 15h0M51 15h0M57 15h0M63 15h0M69 15h0M159 15h0M165 15h0M171 15h0M177 15h0M183 15h0M189 15h0M195 15h0M201 15h0M207 15h0M213 15h0M255 15h0M261 15h0M267 15h0M273 15h0M279 15h0M285 15h0M291 15h0M297 15h0M303 15h0M309 15h0M315 15h0M405 15h0M411 15h0M417 15h0M495 15h0M501 15h0M507 15h0M513 15h0M519 15h0M525 15h0M531 15h0M537 15h0M543 15h0M549 15h0M555 15h0M561 15h0M567 15h0M573 15h0M579 15h0M585 15h0M591 15h0M597 15h0M603 15h0M609 15h0M615 15h0M621 15h0M627 15h0M633 15h0M639 15h0M645 15h0M651 15h0M657 15h0M663 15h0M669 15h0M675 15h0M30 21h0M36 21h0M42 21h0M48 21h0M54 21h0M60 21h0M66 21h0M72 21h0M78 21h0M84 21h0M90 21h0M96 21h0M102 21h0M108 21h0M114 21h0M120 21h0M126 21h0M132 21h0M138 21h0M144 21h0M156 21h0M162 21h0M168 21h0M174 21h0M180 21h0M186 21h0M192 21h0M198 21h0M204 21h0M210 21h0M216 21h0M222 21h0M228 21h0M258 21h0M264 21h0M270 21h0M276 21h0M282 21h0M288 21h0M294 21h0M390 21h0M396 21h0M402 21h0M408 21h0M414 21h0M420 21h0M426 21h0M432 21h0M450 21h0M456 21h0M462 21h0M468 21h0M474 21h0M480 21h0M486 21h0M492 21h0M498 21h0M504 21h0M510 21h0M516 21h0M522 21h0M528 21h0M534 21h0M540 21h0M546 21h0M552 21h0M558 21h0M564 21h0M570 21h0M576 21h0M582 21h0M588 21h0M594 21h0M600 21h0M606 21h0M612 21h0M618 21h0M624 21h0M630 21h0M636 21h0M642 21h0M648 21h0M654 21h0M660 21h0M666 21h0M672 21h0M678 21h0M684 21h0M690 21h0M696 21h0M702 21h0M708 21h0M714 21h0M33 27h0M39 27h0M45 27h0M51 27h0M57 27h0M63 27h0M69 27h0M75 27h0M81 27h0M87 27h0M93 27h0M99 27h0M105 27h0M111 27h0M117 27h0M123 27h0M129 27h0M135 27h0M141 27h0M147 27h0M153 27h0M159 27h0M165 27h0M171 27h0M177 27h0M183 27h0M189 27h0M195 27h0M213 27h0M219 27h0M225 27h0M231 27h0M255 27h0M261 27h0M267 27h0M273 27h0M279 27h0M285 27h0M327 27h0M381 27h0M387 27h0M393 27h0M399 27h0M411 27h0M417 27h0M423 27h0M429 27h0M435 27h0M441 27h0M447 27h0M453 27h0M459 27h0M465 27h0M471 27h0M477 27h0M483 27h0M489 27h0M495 27h0M501 27h0M507 27h0M513 27h0M519 27h0M525 27h0M531 27h0M537 27h0M543 27h0M549 27h0M555 27h0M561 27h0M567 27h0M573 27h0M579 27h0M585 27h0M591 27h0M597 27h0M603 27h0M609 27h0M615 27h0M627 27h0M633 27h0M639 27h0M645 27h0M651 27h0M657 27h0M663 27h0M669 27h0M675 27h0M681 27h0M687 27h0M693 27h0M699 27h0M705 27h0M711 27h0M717 27h0M36 33h0M42 33h0M48 33h0M54 33h0M60 33h0M66 33h0M72 33h0M78 33h0M102 33h0M108 33h0M114 33h0M120 33h0M126 33h0M132 33h0M138 33h0M144 33h0M150 33h0M156 33h0M162 33h0M168 33h0M174 33h0M180 33h0M186 33h0M222 33h0M252 33h0M258 33h0M264 33h0M270 33h0M276 33h0M372 33h0M390 33h0M420 33h0M426 33h0M432 33h0M438 33h0M444 33h0M450 33h0M456 33h0M462 33h0M468 33h0M474 33h0M480 33h0M486 33h0M492 33h0M498 33h0M504 33h0M510 33h0M516 33h0M522 33h0M528 33h0M534 33h0M540 33h0M546 33h0M552 33h0M558 33h0M564 33h0M570 33h0M576 33h0M582 33h0M588 33h0M594 33h0M600 33h0M606 33h0M612 33h0M630 33h0M636 33h0M642 33h0M648 33h0M654 33h0M660 33h0M666 33h0M672 33h0M678 33h0M684 33h0M690 33h0M696 33h0M702 33h0M708 33h0M45 39h0M51 39h0M57 39h0M99 39h0M105 39h0M111 39h0M129 39h0M135 39h0M141 39h0M147 39h0M153 39h0M159 39h0M165 39h0M171 39h0M207 39h0M213 39h0M219 39h0M225 39h0M231 39h0M351 39h0M375 39h0M417 39h0M423 39h0M429 39h0M441 39h0M447 39h0M453 39h0M459 39h0M465 39h0M471 39h0M489 39h0M495 39h0M501 39h0M507 39h0M513 39h0M519 39h0M525 39h0M531 39h0M537 39h0M555 39h0M561 39h0M567 39h0M573 39h0M579 39h0M585 39h0M591 39h0M597 39h0M603 39h0M609 39h0M615 39h0M621 39h0M627 39h0M633 39h0M639 39h0M675 39h0M681 39h0M102 45h0M108 45h0M144 45h0M150 45h0M156 45h0M162 45h0M168 45h0M174 45h0M180 45h0M186 45h0M204 45h0M210 45h0M216 45h0M222 45h0M228 45h0M234 45h0M354 45h0M378 45h0M426 45h0M444 45h0M450 45h0M468 45h0M474 45h0M492 45h0M498 45h0M504 45h0M510 45h0M516 45h0M558 45h0M564 45h0M570 45h0M576 45h0M582 45h0M588 45h0M594 45h0M600 45h0M606 45h0M612 45h0M618 45h0M624 45h0M630 45h0M678 45h0M105 51h0M111 51h0M117 51h0M123 51h0M141 51h0M159 51h0M171 51h0M177 51h0M183 51h0M189 51h0M195 51h0M207 51h0M213 51h0M219 51h0M225 51h0M231 51h0M237 51h0M243 51h0M429 51h0M441 51h0M447 51h0M453 51h0M471 51h0M477 51h0M495 51h0M501 51h0M507 51h0M513 51h0M519 51h0M543 51h0M549 51h0M555 51h0M561 51h0M579 51h0M597 51h0M603 51h0M609 51h0M615 51h0M621 51h0M627 51h0M633 51h0M639 51h0M645 51h0M675 51h0M126 57h0M132 57h0M138 57h0M144 57h0M174 57h0M180 57h0M186 57h0M192 57h0M198 57h0M204 57h0M210 57h0M216 57h0M222 57h0M228 57h0M234 57h0M240 57h0M408 57h0M432 57h0M438 57h0M456 57h0M474 57h0M480 57h0M486 57h0M492 57h0M498 57h0M504 57h0M510 57h0M516 57h0M522 57h0M528 57h0M534 57h0M540 57h0M546 57h0M552 57h0M558 57h0M564 57h0M582 57h0M594 57h0M600 57h0M606 57h0M612 57h0M618 57h0M624 57h0M630 57h0M636 57h0M123 63h0M129 63h0M135 63h0M141 63h0M147 63h0M153 63h0M159 63h0M165 63h0M171 63h0M177 63h0M183 63h0M189 63h0M195 63h0M207 63h0M213 63h0M219 63h0M357 63h0M429 63h0M435 63h0M441 63h0M471 63h0M477 63h0M483 63h0M501 63h0M507 63h0M519 63h0M525 63h0M531 63h0M537 63h0M543 63h0M549 63h0M555 63h0M561 63h0M567 63h0M585 63h0M591 63h0M597 63h0M603 63h0M609 63h0M615 63h0M621 63h0M627 63h0M633 63h0M114 69h0M120 69h0M126 69h0M132 69h0M138 69h0M144 69h0M150 69h0M156 69h0M162 69h0M168 69h0M174 69h0M216 69h0M222 69h0M360 69h0M366 69h0M444 69h0M468 69h0M474 69h0M480 69h0M522 69h0M528 69h0M534 69h0M540 69h0M546 69h0M552 69h0M558 69h0M564 69h0M570 69h0M576 69h0M582 69h0M588 69h0M594 69h0M600 69h0M606 69h0M612 69h0M648 69h0M117 75h0M123 75h0M129 75h0M135 75h0M141 75h0M159 75h0M165 75h0M171 75h0M177 75h0M363 75h0M393 75h0M429 75h0M435 75h0M441 75h0M471 75h0M483 75h0M519 75h0M525 75h0M531 75h0M537 75h0M543 75h0M549 75h0M555 75h0M561 75h0M567 75h0M573 75h0M579 75h0M585 75h0M591 75h0M597 75h0M603 75h0M609 75h0M120 81h0M126 81h0M132 81h0M138 81h0M144 81h0M156 81h0M162 81h0M168 81h0M174 81h0M180 81h0M198 81h0M204 81h0M348 81h0M414 81h0M420 81h0M438 81h0M444 81h0M456 81h0M486 81h0M504 81h0M510 81h0M516 81h0M522 81h0M528 81h0M534 81h0M540 81h0M546 81h0M552 81h0M558 81h0M564 81h0M570 81h0M576 81h0M582 81h0M588 81h0M594 81h0M153 87h0M159 87h0M165 87h0M171 87h0M177 87h0M183 87h0M189 87h0M195 87h0M201 87h0M357 87h0M375 87h0M441 87h0M471 87h0M477 87h0M483 87h0M489 87h0M507 87h0M513 87h0M519 87h0M525 87h0M531 87h0M537 87h0M543 87h0M549 87h0M555 87h0M561 87h0M567 87h0M573 87h0M579 87h0M585 87h0M591 87h0M597 87h0M627 87h0M633 87h0M156 93h0M162 93h0M168 93h0M174 93h0M180 93h0M186 93h0M192 93h0M198 93h0M354 93h0M360 93h0M366 93h0M372 93h0M378 93h0M402 93h0M408 93h0M462 93h0M468 93h0M474 93h0M480 93h0M486 93h0M492 93h0M504 93h0M510 93h0M516 93h0M522 93h0M528 93h0M534 93h0M540 93h0M546 93h0M552 93h0M558 93h0M564 93h0M570 93h0M576 93h0M582 93h0M588 93h0M594 93h0M153 99h0M195 99h0M339 99h0M345 99h0M351 99h0M357 99h0M363 99h0M369 99h0M375 99h0M381 99h0M387 99h0M393 99h0M399 99h0M405 99h0M411 99h0M435 99h0M441 99h0M447 99h0M477 99h0M483 99h0M489 99h0M495 99h0M501 99h0M507 99h0M513 99h0M519 99h0M543 99h0M549 99h0M555 99h0M561 99h0M567 99h0M573 99h0M579 99h0M585 99h0M591 99h0M597 99h0M336 105h0M342 105h0M348 105h0M354 105h0M360 105h0M366 105h0M372 105h0M378 105h0M384 105h0M390 105h0M396 105h0M402 105h0M408 105h0M414 105h0M420 105h0M426 105h0M438 105h0M444 105h0M486 105h0M504 105h0M510 105h0M516 105h0M522 105h0M552 105h0M558 105h0M564 105h0M570 105h0M576 105h0M582 105h0M588 105h0M594 105h0M165 111h0M333 111h0M339 111h0M345 111h0M351 111h0M357 111h0M363 111h0M369 111h0M375 111h0M381 111h0M387 111h0M393 111h0M399 111h0M405 111h0M411 111h0M417 111h0M423 111h0M429 111h0M441 111h0M447 111h0M459 111h0M501 111h0M507 111h0M513 111h0M519 111h0M525 111h0M549 111h0M555 111h0M561 111h0M567 111h0M573 111h0M579 111h0M585 111h0M180 117h0M336 117h0M342 117h0M348 117h0M354 117h0M360 117h0M366 117h0M372 117h0M378 117h0M384 117h0M390 117h0M396 117h0M402 117h0M408 117h0M414 117h0M420 117h0M426 117h0M432 117h0M444 117h0M450 117h0M456 117h0M462 117h0M468 117h0M474 117h0M510 117h0M516 117h0M522 117h0M528 117h0M558 117h0M564 117h0M570 117h0M171 123h0M339 123h0M345 123h0M351 123h0M357 123h0M369 123h0M375 123h0M381 123h0M387 123h0M393 123h0M399 123h0M405 123h0M411 123h0M417 123h0M435 123h0M447 123h0M453 123h0M459 123h0M465 123h0M507 123h0M513 123h0M519 123h0M567 123h0M573 123h0M336 129h0M372 129h0M378 129h0M384 129h0M402 129h0M408 129h0M414 129h0M432 129h0M438 129h0M510 129h0M516 129h0M213 135h0M219 135h0M225 135h0M351 135h0M369 135h0M375 135h0M381 135h0M399 135h0M405 135h0M411 135h0M417 135h0M423 135h0M429 135h0M459 135h0M513 135h0M216 141h0M222 141h0M228 141h0M234 141h0M378 141h0M384 141h0M390 141h0M402 141h0M408 141h0M414 141h0M420 141h0M426 141h0M444 141h0M450 141h0M456 141h0M558 141h0M606 141h0M612 141h0M219 147h0M225 147h0M231 147h0M345 147h0M387 147h0M405 147h0M411 147h0M417 147h0M423 147h0M429 147h0M435 147h0M441 147h0M555 147h0M591 147h0M597 147h0M204 153h0M216 153h0M222 153h0M228 153h0M246 153h0M252 153h0M258 153h0M390 153h0M402 153h0M408 153h0M414 153h0M438 153h0M444 153h0M588 153h0M594 153h0M207 159h0M213 159h0M219 159h0M225 159h0M231 159h0M249 159h0M255 159h0M399 159h0M405 159h0M411 159h0M441 159h0M561 159h0M585 159h0M591 159h0M627 159h0M633 159h0M210 165h0M216 165h0M222 165h0M228 165h0M246 165h0M252 165h0M258 165h0M270 165h0M276 165h0M402 165h0M408 165h0M426 165h0M432 165h0M636 165h0M648 165h0M201 171h0M207 171h0M213 171h0M219 171h0M225 171h0M231 171h0M237 171h0M243 171h0M249 171h0M255 171h0M261 171h0M267 171h0M273 171h0M279 171h0M285 171h0M393 171h0M399 171h0M405 171h0M411 171h0M417 171h0M423 171h0M429 171h0M585 171h0M639 171h0M645 171h0M651 171h0M216 177h0M222 177h0M228 177h0M234 177h0M240 177h0M246 177h0M252 177h0M258 177h0M264 177h0M270 177h0M276 177h0M396 177h0M402 177h0M408 177h0M426 177h0M432 177h0M438 177h0M213 183h0M219 183h0M231 183h0M237 183h0M243 183h0M249 183h0M255 183h0M261 183h0M267 183h0M273 183h0M387 183h0M393 183h0M399 183h0M405 183h0M423 183h0M435 183h0M459 183h0M621 183h0M627 183h0M645 183h0M216 189h0M234 189h0M240 189h0M246 189h0M252 189h0M258 189h0M264 189h0M270 189h0M276 189h0M384 189h0M390 189h0M396 189h0M402 189h0M408 189h0M450 189h0M612 189h0M618 189h0M624 189h0M630 189h0M636 189h0M648 189h0M231 195h0M237 195h0M243 195h0M249 195h0M255 195h0M261 195h0M267 195h0M273 195h0M279 195h0M387 195h0M393 195h0M399 195h0M405 195h0M411 195h0M429 195h0M603 195h0M609 195h0M615 195h0M621 195h0M627 195h0M633 195h0M639 195h0M645 195h0M651 195h0M222 201h0M234 201h0M240 201h0M252 201h0M258 201h0M276 201h0M390 201h0M396 201h0M402 201h0M408 201h0M414 201h0M420 201h0M426 201h0M450 201h0M456 201h0M588 201h0M594 201h0M600 201h0M606 201h0M612 201h0M618 201h0M624 201h0M630 201h0M636 201h0M642 201h0M648 201h0M654 201h0M660 201h0M219 207h0M237 207h0M255 207h0M261 207h0M393 207h0M399 207h0M405 207h0M591 207h0M597 207h0M603 207h0M609 207h0M615 207h0M621 207h0M627 207h0M633 207h0M639 207h0M645 207h0M651 207h0M657 207h0M222 213h0M240 213h0M246 213h0M252 213h0M258 213h0M396 213h0M402 213h0M408 213h0M594 213h0M600 213h0M606 213h0M612 213h0M618 213h0M624 213h0M630 213h0M636 213h0M642 213h0M648 213h0M654 213h0M249 219h0M255 219h0M399 219h0M405 219h0M411 219h0M417 219h0M603 219h0M609 219h0M615 219h0M621 219h0M627 219h0M633 219h0M639 219h0M645 219h0M651 219h0M657 219h0M234 225h0M402 225h0M600 225h0M630 225h0M636 225h0M642 225h0M648 225h0M654 225h0M219 231h0M225 231h0M231 231h0M237 231h0M645 231h0M651 231h0M657 231h0M216 237h0M222 237h0M228 237h0M225 243h0M699 243h0M705 243h0M213 255h0M219 255h0M216 261h0M222 261h0"/><path class="seen" d="M150 21h0M315 27h0M321 27h0M621 27h0M84 33h0M90 33h0M96 33h0M378 33h0M384 33h0M408 33h0M414 33h0M618 33h0M624 33h0M93 39h0M117 39h0M123 39h0M387 39h0M393 39h0M411 39h0M435 39h0M477 39h0M483 39h0M543 39h0M549 39h0M114 45h0M120 45h0M126 45h0M132 45h0M138 45h0M402 45h0M408 45h0M414 45h0M420 45h0M432 45h0M438 45h0M456 45h0M462 45h0M480 45h0M486 45h0M522 45h0M528 45h0M534 45h0M540 45h0M546 45h0M552 45h0M129 51h0M135 51h0M147 51h0M153 51h0M165 51h0M345 51h0M357 51h0M363 51h0M375 51h0M381 51h0M387 51h0M393 51h0M399 51h0M405 51h0M411 51h0M417 51h0M423 51h0M435 51h0M459 51h0M465 51h0M483 51h0M489 51h0M525 51h0M531 51h0M537 51h0M567 51h0M573 51h0M585 51h0M591 51h0M114 57h0M120 57h0M150 57h0M156 57h0M162 57h0M168 57h0M360 57h0M366 57h0M372 57h0M378 57h0M384 57h0M390 57h0M396 57h0M402 57h0M414 57h0M420 57h0M426 57h0M444 57h0M450 57h0M462 57h0M468 57h0M570 57h0M576 57h0M588 57h0M117 63h0M201 63h0M225 63h0M231 63h0M237 63h0M363 63h0M369 63h0M375 63h0M381 63h0M387 63h0M393 63h0M399 63h0M405 63h0M411 63h0M417 63h0M423 63h0M447 63h0M453 63h0M489 63h0M495 63h0M513 63h0M573 63h0M579 63h0M180 69h0M186 69h0M192 69h0M198 69h0M204 69h0M210 69h0M384 69h0M396 69h0M402 69h0M408 69h0M414 69h0M450 69h0M486 69h0M492 69h0M498 69h0M504 69h0M510 69h0M516 69h0M618 69h0M624 69h0M147 75h0M153 75h0M183 75h0M189 75h0M195 75h0M201 75h0M207 75h0M213 75h0M345 75h0M351 75h0M357 75h0M387 75h0M399 75h0M405 75h0M417 75h0M423 75h0M447 75h0M453 75h0M477 75h0M489 75h0M495 75h0M501 75h0M507 75h0M513 75h0M615 75h0M150 81h0M186 81h0M192 81h0M342 81h0M354 81h0M426 81h0M432 81h0M450 81h0M468 81h0M474 81h0M480 81h0M492 81h0M498 81h0M612 81h0M618 81h0M636 81h0M123 87h0M129 87h0M135 87h0M141 87h0M147 87h0M351 87h0M363 87h0M369 87h0M435 87h0M447 87h0M453 87h0M459 87h0M465 87h0M495 87h0M501 87h0M132 93h0M138 93h0M144 93h0M150 93h0M342 93h0M348 93h0M384 93h0M390 93h0M432 93h0M438 93h0M444 93h0M450 93h0M456 93h0M498 93h0M600 93h0M141 99h0M147 99h0M159 99h0M165 99h0M417 99h0M423 99h0M453 99h0M465 99h0M471 99h0M525 99h0M531 99h0M537 99h0M144 105h0M150 105h0M156 105h0M162 105h0M198 105h0M450 105h0M456 105h0M462 105h0M480 105h0M492 105h0M498 105h0M528 105h0M534 105h0M540 105h0M546 105h0M153 111h0M159 111h0M195 111h0M201 111h0M453 111h0M465 111h0M471 111h0M477 111h0M531 111h0M537 111h0M543 111h0M156 117h0M162 117h0M168 117h0M216 117h0M330 117h0M552 117h0M177 123h0M183 123h0M333 123h0M363 123h0M423 123h0M429 123h0M549 123h0M555 123h0M561 123h0M603 123h0M186 129h0M192 129h0M330 129h0M342 129h0M348 129h0M354 129h0M360 129h0M366 129h0M390 129h0M396 129h0M420 129h0M426 129h0M450 129h0M558 129h0M564 129h0M570 129h0M576 129h0M189 135h0M195 135h0M231 135h0M333 135h0M339 135h0M345 135h0M357 135h0M363 135h0M387 135h0M393 135h0M435 135h0M441 135h0M447 135h0M453 135h0M567 135h0M573 135h0M210 141h0M240 141h0M336 141h0M342 141h0M348 141h0M354 141h0M360 141h0M366 141h0M372 141h0M396 141h0M432 141h0M438 141h0M522 141h0M207 147h0M213 147h0M237 147h0M243 147h0M249 147h0M255 147h0M375 147h0M381 147h0M393 147h0M399 147h0M447 147h0M453 147h0M210 153h0M234 153h0M240 153h0M384 153h0M396 153h0M420 153h0M426 153h0M432 153h0M450 153h0M558 153h0M564 153h0M582 153h0M201 159h0M237 159h0M243 159h0M261 159h0M267 159h0M381 159h0M387 159h0M393 159h0M417 159h0M423 159h0M429 159h0M435 159h0M567 159h0M204 165h0M234 165h0M240 165h0M264 165h0M282 165h0M384 165h0M390 165h0M396 165h0M414 165h0M420 165h0M438 165h0M570 165h0M600 165h0M642 165h0M387 171h0M435 171h0M579 171h0M204 177h0M210 177h0M282 177h0M390 177h0M414 177h0M420 177h0M225 183h0M279 183h0M411 183h0M417 183h0M429 183h0M222 189h0M228 189h0M414 189h0M420 189h0M426 189h0M432 189h0M456 189h0M225 195h0M417 195h0M423 195h0M453 195h0M228 201h0M246 201h0M264 201h0M270 201h0M225 207h0M231 207h0M243 207h0M249 207h0M411 207h0M417 207h0M423 207h0M663 207h0M228 213h0M234 213h0M414 213h0M420 213h0M660 213h0M666 213h0M219 219h0M225 219h0M231 219h0M237 219h0M243 219h0M591 219h0M597 219h0M663 219h0M216 225h0M222 225h0M228 225h0M240 225h0M246 225h0M594 225h0M660 225h0M243 231h0M711 231h0M213 243h0M219 243h0M216 249h0M222 249h0"/><g class="arcs"><path pathLength="1" style="--d:0.0s" d="M212 75Q299 25 385 72"/><path pathLength="1" style="--d:0.6s" d="M267 203Q317 140 367 143"/><path pathLength="1" style="--d:1.2s" d="M514 99Q450 49 385 72"/><path pathLength="1" style="--d:1.8s" d="M162 117Q258 41 353 75"/><path pathLength="1" style="--d:2.4s" d="M574 168Q544 108 514 99"/><path pathLength="1" style="--d:3.0s" d="M212 147Q283 67 353 75"/><path pathLength="1" style="--d:3.6s" d="M434 159Q428 110 422 96"/><path pathLength="1" style="--d:4.2s" d="M639 85Q577 57 514 99"/><path pathLength="1" style="--d:4.8s" d="M367 143Q393 84 418 74"/><path pathLength="1" style="--d:5.4s" d="M662 224Q618 167 574 168"/><path pathLength="1" style="--d:6.0s" d="M267 203Q310 96 353 75"/><path pathLength="1" style="--d:6.6s" d="M422 96Q468 72 514 99"/></g><g class="hubs"><circle class="ring" style="--d:0.00s" cx="385" cy="72" r="4"/><circle cx="385" cy="72" r="3.2"/><circle class="ring" style="--d:0.37s" cx="267" cy="203" r="4"/><circle cx="267" cy="203" r="3.2"/><circle class="ring" style="--d:0.74s" cx="422" cy="96" r="4"/><circle cx="422" cy="96" r="3.2"/><circle class="ring" style="--d:1.11s" cx="514" cy="99" r="4"/><circle cx="514" cy="99" r="3.2"/><circle class="ring" style="--d:1.48s" cx="418" cy="74" r="4"/><circle cx="418" cy="74" r="3.2"/><circle class="ring" style="--d:1.85s" cx="367" cy="143" r="4"/><circle cx="367" cy="143" r="3.2"/><circle class="ring" style="--d:2.22s" cx="212" cy="75" r="4"/><circle cx="212" cy="75" r="3.2"/><circle class="ring" style="--d:2.59s" cx="162" cy="117" r="4"/><circle cx="162" cy="117" r="3.2"/><circle class="ring" style="--d:0.16s" cx="574" cy="168" r="4"/><circle cx="574" cy="168" r="3.2"/><circle class="ring" style="--d:0.53s" cx="353" cy="75" r="4"/><circle cx="353" cy="75" r="3.2"/><circle class="ring" style="--d:0.90s" cx="639" cy="85" r="4"/><circle cx="639" cy="85" r="3.2"/><circle class="ring" style="--d:1.27s" cx="212" cy="147" r="4"/><circle cx="212" cy="147" r="3.2"/><circle class="ring" style="--d:1.64s" cx="434" cy="159" r="4"/><circle cx="434" cy="159" r="3.2"/><circle class="ring" style="--d:2.01s" cx="662" cy="224" r="4"/><circle cx="662" cy="224" r="3.2"/></g></svg>
+    <figcaption><span class="stat"><b>150+</b> <span data-t="iStat"></span></span><span class="leg"><i></i><span data-t="iDot"></span></span></figcaption>
+  </figure>
+  <div class="igo"><p data-t="iCta"></p><a class="gobtn" href="#calc"><span data-t="iGo"></span>&nbsp;↓</a></div>
+</div>
+</section>
+
+<section class="band" id="calc">
+<div class="wrap">
+  <h1 data-t="title">What your link can earn you</h1>
+  <p class="lede" data-t="lede"></p>
+
+  <div class="main">
+    <div class="ctl">
+      <div>
+        <div class="lab"><span data-t="visits"></span><b id="vv"></b></div>
+        <input type="range" id="vr" min="250" max="20000" step="250" aria-labelledby="vv">
+        <div class="chips" id="vchips"></div>
+      </div>
+      <div>
+        <label class="lab" for="cty"><span data-t="where"></span></label>
+        <select id="cty"></select>
+      </div>
+      <p class="price" id="price"></p>
+      <div id="abwrap">
+        <div class="lab"><span data-t="abroad"></span></div>
+        <div class="chips" id="abchips" role="group"></div>
+        <p class="tip" id="abtip" hidden></p>
+      </div>
+      <div>
+        <div class="lab"><span data-t="howwell"></span></div>
+        <div class="case" id="case" role="group"></div>
+      </div>
+    </div>
+
+    <div class="res">
+      <div class="big">
+        <div><div class="v" id="m12"></div><p data-t="permonth"></p></div>
+        <div><div class="s" id="y1"></div><p data-t="first12"></p></div>
+        <div><div class="s" id="y2"></div><p data-t="over24"></p></div>
+      </div>
+      <div class="funnel">
+        <div style="--c:var(--sky)"><b id="f1"></b><span data-t="f1"></span></div>
+        <div style="--c:var(--green)"><b id="f2"></b><span data-t="f2"></span></div>
+        <div style="--c:var(--coral)"><b id="f3"></b><span data-t="f3"></span></div>
+      </div>
+      <div class="chart">
+        <h3 data-t="chart"></h3>
+        <div class="cols" id="cols" role="img"></div>
+        <div class="ax" id="ax"></div>
+      </div>
+    </div>
+  </div>
+  <p class="note" id="note"></p>
+</div>
+</section>
+
+<div class="whywrap" id="whywrap"><section class="why" id="why" aria-labelledby="whyh">
+<div class="whyin">
+  <h2 id="whyh" data-split="whyH" data-a="0" data-b=".14"></h2>
+  <p class="whyp" data-split="whyP" data-a=".1" data-b=".55"></p>
+  <figure class="quote" data-at=".5">
+    <img src="/influence/edgar.webp" alt="Edgar Kretschmann" width="128" height="128">
+    <blockquote><p data-split="quote" data-a=".58" data-b=".85"></p><figcaption data-at=".86">Edgar Kretschmann, <span data-t="founder"></span></figcaption></blockquote>
+  </figure>
+  <div class="crew" aria-hidden="true"><span style="background:#FFC21A"><img src="/mascots/bruno.svg" alt="" width="64" height="64"></span><span style="background:#6FD6FF"><img src="/mascots/regi.svg" alt="" width="64" height="64"></span><span style="background:#FF6F5E"><img src="/mascots/quaki.svg" alt="" width="64" height="64"></span><span style="background:#4CD98B"><img src="/mascots/hamsti.svg" alt="" width="64" height="64"></span></div>
+</div>
+<div class="whynext" aria-hidden="true"><img src="/mascots/bruno.svg" alt="" width="52" height="52"><b><span data-t="whyMore"></span><i>↓</i></b></div>
+<div class="whybar" aria-hidden="true"><i></i></div>
+</section><div class="whyspace" aria-hidden="true"></div></div>
+
+<section class="band" style="padding-top:clamp(22px,3.5vw,48px)">
+<div class="wrap">
+  <div class="fhead"><img src="/mascots/bruno.svg" alt="" width="56" height="56"><h2 data-t="how"></h2></div>
+  <div class="film" data-scene="3">
+    <div>
+      <div class="screen" aria-hidden="true"><svg viewBox="0 0 320 180" role="presentation">
+<rect class="desk" width="320" height="180" rx="14"/>
+<g class="sc s1">
+ <rect x="114" y="6" width="92" height="168" rx="12" fill="#172A6E"/>
+ <g class="post"><rect x="120" y="14" width="80" height="152" rx="6" fill="#fff"/>
+  <circle cx="131" cy="26" r="5" fill="#FF6F5E"/><rect x="140" y="23.5" width="32" height="5" rx="2.5" fill="#dfe3ef"/>
+  <rect x="126" y="36" width="68" height="62" rx="6" fill="#6FD6FF"/>
+  <circle cx="160" cy="67" r="16" fill="#FFC21A"/><circle cx="154.5" cy="65" r="2" fill="#172A6E"/><circle cx="165.5" cy="65" r="2" fill="#172A6E"/><path d="M154 72q6 5 12 0" fill="none" stroke="#172A6E" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M131 110c-3-3-6 0-4 3l4 4 4-4c2-3-1-6-4-3z" fill="none" stroke="#172A6E" stroke-width="1.4"/>
+  <path class="pop" style="animation-delay:1.1s" d="M131 110c-3-3-6 0-4 3l4 4 4-4c2-3-1-6-4-3z" fill="#FF6F5E"/>
+  <rect x="126" y="122" width="56" height="5" rx="2.5" fill="#dfe3ef"/><rect x="126" y="131" width="40" height="5" rx="2.5" fill="#dfe3ef"/>
+  <rect x="130" y="143" width="60" height="16" rx="8" fill="#FFC21A"/>
+  <path d="M140 151h3m-5-2.5h-1a2.5 2.5 0 0 0 0 5h1m7-5h1a2.5 2.5 0 0 1 0 5h-1" fill="none" stroke="#172A6E" stroke-width="1.5" stroke-linecap="round"/>
+  <rect x="152" y="149" width="30" height="4" rx="2" fill="#172A6E" opacity=".55"/>
+  <rect class="flash" x="130" y="143" width="60" height="16" rx="8" fill="#172A6E"/>
+ </g>
+ <path class="cur c1" d="M0 0v14l4-3.5 3 6.5 2.5-1.2-3-6.3H12z" fill="#172A6E" stroke="#fff"/>
+</g>
+<g class="sc s2">
+ <rect x="26" y="40" width="54" height="98" rx="9" fill="#172A6E"/><rect x="30" y="46" width="46" height="86" rx="4" fill="#fff"/>
+ <rect x="34" y="52" width="38" height="34" rx="4" fill="#6FD6FF"/><rect x="36" y="114" width="34" height="11" rx="5.5" fill="#FFC21A"/>
+ <rect x="176" y="28" width="122" height="84" rx="6" fill="#172A6E"/><rect x="182" y="34" width="110" height="72" rx="3" fill="#fff"/>
+ <path d="M166 112h142l-8 8H174z" fill="#38427A"/>
+ <rect x="190" y="44" width="42" height="36" rx="4" fill="#6FD6FF"/><path d="M201 64l10-10 10 10z" fill="#FF6F5E"/><rect x="204" y="64" width="14" height="10" fill="#fff"/><rect x="209" y="68" width="4" height="6" fill="#172A6E"/>
+ <rect x="240" y="44" width="44" height="11" rx="5.5" fill="#fff" stroke="#b8c0da"/><rect x="240" y="59" width="44" height="11" rx="5.5" fill="#fff" stroke="#b8c0da"/><rect x="240" y="74" width="44" height="11" rx="5.5" fill="#fff" stroke="#b8c0da"/>
+ <rect class="good" x="240" y="59" width="44" height="11" rx="5.5" fill="#BDEFD2" stroke="#4CD98B"/>
+ <g class="pop" style="animation-delay:2.7s"><circle cx="278" cy="64.5" r="6" fill="#4CD98B"/><path d="M275 64.5l2 2 4-4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <rect x="190" y="88" width="94" height="6" rx="3" fill="#dfe3ef"/><rect class="fillbar" x="190" y="88" width="60" height="6" rx="3" fill="#172A6E"/>
+ <g class="pp" style="--x:200px;animation-delay:0.20s"><circle cx="0" cy="-10" r="4.5" fill="#6FD6FF"/><path d="M-7 4q7-13 14 0z" fill="#6FD6FF"/></g><g class="pp" style="--x:218px;animation-delay:0.55s"><circle cx="0" cy="-10" r="4.5" fill="#FF6F5E"/><path d="M-7 4q7-13 14 0z" fill="#FF6F5E"/></g><g class="pp" style="--x:236px;animation-delay:0.90s"><circle cx="0" cy="-10" r="4.5" fill="#4CD98B"/><path d="M-7 4q7-13 14 0z" fill="#4CD98B"/></g><g class="pp" style="--x:254px;animation-delay:1.25s"><circle cx="0" cy="-10" r="4.5" fill="#FFC21A"/><path d="M-7 4q7-13 14 0z" fill="#FFC21A"/></g><g class="pp" style="--x:272px;animation-delay:1.60s"><circle cx="0" cy="-10" r="4.5" fill="#9fb0ff"/><path d="M-7 4q7-13 14 0z" fill="#9fb0ff"/></g>
+</g>
+<g class="sc s3">
+ <rect x="28" y="30" width="96" height="120" rx="10" fill="#fff" stroke="#dfe3ef"/>
+ <circle cx="76" cy="62" r="17" fill="#4CD98B"/><circle cx="70.5" cy="60" r="2" fill="#172A6E"/><circle cx="81.5" cy="60" r="2" fill="#172A6E"/><path d="M70 67q6 5 12 0" fill="none" stroke="#172A6E" stroke-width="1.6" stroke-linecap="round"/>
+ <rect x="52" y="88" width="48" height="5" rx="2.5" fill="#dfe3ef"/>
+ <g class="pop" style="animation-delay:.3s"><rect x="54" y="102" width="44" height="28" rx="4" fill="#172A6E"/><rect x="54" y="108" width="44" height="5" fill="#FFC21A"/><rect x="59" y="120" width="16" height="4" rx="2" fill="#fff" opacity=".7"/></g>
+ <path class="pop" style="animation-delay:1s" d="M93 40l3 6 6.6.9-4.8 4.6 1.2 6.5-6-3.2-6 3.2 1.2-6.5-4.8-4.6 6.6-.9z" fill="#FFC21A" stroke="#c99400" stroke-linejoin="round"/>
+ <path class="arr" d="M130 90h34m-7-6 7 6-7 6" fill="none" stroke="#172A6E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M176 146h122" stroke="#b8c0da" stroke-width="2"/>
+ <rect class="bar" style="animation-delay:1.80s" x="182" y="130" width="13" height="16" rx="3" fill="#FF6F5E"/><rect class="bar" style="animation-delay:2.02s" x="201" y="122" width="13" height="24" rx="3" fill="#FF6F5E"/><rect class="bar" style="animation-delay:2.24s" x="220" y="114" width="13" height="32" rx="3" fill="#FF6F5E"/><rect class="bar" style="animation-delay:2.46s" x="239" y="104" width="13" height="42" rx="3" fill="#FF6F5E"/><rect class="bar" style="animation-delay:2.68s" x="258" y="94" width="13" height="52" rx="3" fill="#ff8f4f"/><rect class="bar" style="animation-delay:2.90s" x="277" y="82" width="13" height="64" rx="3" fill="#ff8f4f"/>
+ <g class="pop" style="animation-delay:3.2s"><circle cx="276" cy="48" r="16" fill="#FFC21A" stroke="#c99400" stroke-width="2"/><text x="276" y="54" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="18" fill="#172A6E">€</text></g>
+ <g class="pop" style="animation-delay:3.45s" fill="#FFC21A"><circle cx="252" cy="34" r="2.5"/><circle cx="298" cy="40" r="2.5"/><circle cx="292" cy="70" r="2"/></g>
+</g>
+</svg><div class="prog"><i></i></div></div>
+      <button type="button" class="replay" data-t="replay"></button>
+    </div>
+    <ol class="fsteps">
+      <li data-n="1" style="--t:var(--sun)"><b data-t="s1h"></b><span data-t="s1"></span></li>
+      <li data-n="2" style="--t:var(--sky)"><b data-t="s2h"></b><span data-t="s2"></span></li>
+      <li data-n="3" style="--t:var(--green)"><b data-t="s3h"></b><span data-t="s3"></span></li>
+    </ol>
+  </div>
+</div>
+</section>
+
+<section class="band alt2">
+<div class="wrap">
+  <div class="fhead"><img src="/mascots/quaki.svg" alt="" width="56" height="56"><h2 data-t="planH"></h2></div>
+  <p class="lede" data-t="planL" style="margin:0 0 22px"></p>
+  <div class="film" data-scene="3">
+    <div>
+      <div class="screen" aria-hidden="true"><svg viewBox="0 0 320 180" role="presentation">
+<rect class="desk" width="320" height="180" rx="14"/>
+<g class="sc s1">
+ <g transform="rotate(-8 75 90)"><rect x="38" y="40" width="74" height="98" rx="4" fill="#fff" stroke="#dfe3ef"/><rect x="46" y="50" width="40" height="6" rx="3" fill="#172A6E"/><rect x="46" y="64" width="56" height="4" rx="2" fill="#dfe3ef"/><rect x="46" y="74" width="48" height="4" rx="2" fill="#dfe3ef"/><rect x="46" y="84" width="58" height="4" rx="2" fill="#dfe3ef"/><rect x="46" y="94" width="44" height="4" rx="2" fill="#dfe3ef"/><rect x="46" y="104" width="52" height="4" rx="2" fill="#dfe3ef"/><rect x="46" y="114" width="36" height="4" rx="2" fill="#dfe3ef"/><path d="M50 124l6 6 10-12" fill="none" stroke="#4CD98B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <rect x="168" y="12" width="88" height="160" rx="12" fill="#172A6E"/><rect x="174" y="20" width="76" height="144" rx="6" fill="#2a3366"/>
+ <g transform="rotate(-8 212 92)"><rect x="190" y="62" width="44" height="58" rx="3" fill="#fff"/><rect x="195" y="68" width="24" height="4" rx="2" fill="#172A6E"/><rect x="195" y="76" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/><rect x="195" y="82" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/><rect x="195" y="88" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/><rect x="195" y="94" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/><rect x="195" y="100" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/></g>
+ <circle class="rec" cx="184" cy="30" r="4.5" fill="#FF6F5E"/>
+ <rect x="182" y="152" width="60" height="4" rx="2" fill="rgba(255,255,255,.25)"/><rect class="tbar" x="182" y="152" width="60" height="4" rx="2" fill="#FFC21A"/>
+</g>
+<g class="sc s2">
+ <rect x="116" y="8" width="88" height="164" rx="12" fill="#172A6E"/><rect x="122" y="16" width="76" height="148" rx="6" fill="#2a3366"/>
+ <g transform="rotate(-8 160 92)"><rect x="138" y="62" width="44" height="58" rx="3" fill="#fff"/><rect x="143" y="68" width="24" height="4" rx="2" fill="#172A6E"/><rect x="143" y="76" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/><rect x="143" y="82" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/><rect x="143" y="88" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/><rect x="143" y="94" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/><rect x="143" y="100" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/></g>
+ <g class="pop" style="animation-delay:.5s"><rect x="128" y="26" width="64" height="16" rx="5" fill="#fff"/><rect x="134" y="32" width="44" height="4" rx="2" fill="#172A6E"/></g>
+ <g class="pop" style="animation-delay:1.3s"><rect x="134" y="128" width="52" height="15" rx="7.5" fill="#FFC21A"/><path d="M143 135.5h3m-5-2.5h-1a2.5 2.5 0 0 0 0 5h1m7-5h1a2.5 2.5 0 0 1 0 5h-1" fill="none" stroke="#172A6E" stroke-width="1.5" stroke-linecap="round"/><rect x="155" y="133.5" width="24" height="4" rx="2" fill="#172A6E" opacity=".55"/></g>
+ <g class="pop" style="animation-delay:2s"><circle cx="232" cy="120" r="14" fill="#4CD98B"/><path d="M232 128v-15m-6 6 6-6 6 6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>
+ <circle class="flash2" cx="232" cy="120" r="14" fill="#172A6E"/>
+ <path class="cur c2" d="M0 0v14l4-3.5 3 6.5 2.5-1.2-3-6.3H12z" fill="#172A6E" stroke="#fff"/>
+</g>
+<g class="sc s3">
+ <rect x="40" y="8" width="88" height="164" rx="12" fill="#172A6E"/><rect x="46" y="16" width="76" height="148" rx="6" fill="#2a3366"/>
+ <g transform="rotate(-8 84 92)"><rect x="62" y="62" width="44" height="58" rx="3" fill="#fff"/><rect x="67" y="68" width="24" height="4" rx="2" fill="#172A6E"/><rect x="67" y="76" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/><rect x="67" y="82" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/><rect x="67" y="88" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/><rect x="67" y="94" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/><rect x="67" y="100" width="32" height="2.5" rx="1.2" fill="#dfe3ef"/></g>
+ <rect x="58" y="128" width="52" height="15" rx="7.5" fill="#FFC21A"/>
+ <path class="hf" style="animation-delay:0.2s" d="M108 100c-3-3-6 0-4 3l4 4 4-4c2-3-1-6-4-3z" fill="#FF6F5E"/><path class="hf" style="animation-delay:0.7s" d="M116 100c-3-3-6 0-4 3l4 4 4-4c2-3-1-6-4-3z" fill="#FF6F5E"/><path class="hf" style="animation-delay:1.2s" d="M104 100c-3-3-6 0-4 3l4 4 4-4c2-3-1-6-4-3z" fill="#FF6F5E"/><path class="hf" style="animation-delay:1.7s" d="M114 100c-3-3-6 0-4 3l4 4 4-4c2-3-1-6-4-3z" fill="#FF6F5E"/>
+ <path class="arr" d="M138 120q40-30 70-6m-8-6 8 6-8 4" fill="none" stroke="#FFC21A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="212" y="58" width="90" height="62" rx="6" fill="#172A6E"/><rect x="217" y="63" width="80" height="52" rx="3" fill="#fff"/>
+ <path d="M204 120h106l-6 6H210z" fill="#38427A"/>
+ <rect x="224" y="70" width="30" height="26" rx="4" fill="#6FD6FF"/><circle cx="239" cy="83" r="8" fill="#FFC21A"/>
+ <rect x="260" y="72" width="30" height="5" rx="2.5" fill="#172A6E"/><rect x="260" y="82" width="24" height="4" rx="2" fill="#dfe3ef"/><rect x="224" y="102" width="66" height="5" rx="2.5" fill="#dfe3ef"/>
+ <g class="pop" style="animation-delay:2.00s"><circle cx="226" cy="142" r="4.5" fill="#6FD6FF"/><path d="M219 156q7-13 14 0z" fill="#6FD6FF"/></g><g class="pop" style="animation-delay:2.35s"><circle cx="244" cy="142" r="4.5" fill="#FF6F5E"/><path d="M237 156q7-13 14 0z" fill="#FF6F5E"/></g><g class="pop" style="animation-delay:2.70s"><circle cx="262" cy="142" r="4.5" fill="#4CD98B"/><path d="M255 156q7-13 14 0z" fill="#4CD98B"/></g><g class="pop" style="animation-delay:3.05s"><circle cx="280" cy="142" r="4.5" fill="#FFC21A"/><path d="M273 156q7-13 14 0z" fill="#FFC21A"/></g>
+</g>
+</svg><div class="prog"><i></i></div></div>
+      <button type="button" class="replay" data-t="replay"></button>
+    </div>
+    <ol class="fsteps">
+      <li data-n="1" style="--t:var(--coral)"><b data-t="p1h"></b><span data-t="p1"></span></li>
+      <li data-n="2" style="--t:var(--sun)"><b data-t="p2h"></b><span data-t="p2"></span></li>
+      <li data-n="3" style="--t:var(--sky)"><b data-t="p3h"></b><span data-t="p3"></span></li>
+    </ol>
+  </div>
+  <div class="plan">
+    <div class="basics"><h3 data-t="basicsH"></h3><ul id="basics"></ul></div>
+    <div class="week">
+      <div class="whead"><h3 data-t="weekH"></h3><div class="tog" id="tog" role="group"></div></div>
+      <div class="days" id="days"></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<section class="band cta">
+<div class="wrap">
+  <div><h2 data-t="join"></h2><p data-t="joinp"></p></div>
+  <div class="ctab"><a class="wa" data-next href="https://wa.me/4915784928200" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/><path fill="#25D366" d="M17.3 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a7.6 7.6 0 0 1-3.7-3.3c-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5l-.9-2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 1.8.8 2.5.8 3.4.7.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3Z"/></svg><span data-t="next"></span></a><span class="num">WhatsApp +49 1578 4928200</span></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <div class="fhead"><img src="/mascots/hamsti.svg" alt="" width="56" height="56"><h2 data-t="jH"></h2></div>
+  <div class="film" data-scene="6" data-scenes="6" data-dur="3000">
+    <div>
+      <div class="screen" aria-hidden="true"><svg viewBox="0 0 320 180" role="presentation">
+<rect class="desk" width="320" height="180" rx="14"/>
+<g class="sc s1">
+ <rect x="116" y="8" width="88" height="164" rx="12" fill="#172A6E"/><rect x="122" y="16" width="76" height="148" rx="6" fill="#ecf5e8"/>
+ <rect x="122" y="16" width="76" height="20" rx="6" fill="#25D366"/><circle cx="134" cy="26" r="6" fill="#FFC21A"/><rect x="144" y="23.5" width="34" height="5" rx="2.5" fill="#fff"/>
+ <g class="pop" style="animation-delay:.2s"><rect x="148" y="46" width="44" height="18" rx="6" fill="#d9fdd3"/><rect x="153" y="53" width="32" height="4" rx="2" fill="#2e7d4f"/></g>
+ <g class="typ"><rect x="128" y="74" width="30" height="14" rx="6" fill="#fff"/><circle cx="136" cy="81" r="2" fill="#98a1c8"/><circle cx="143" cy="81" r="2" fill="#98a1c8"/><circle cx="150" cy="81" r="2" fill="#98a1c8"/></g>
+ <g class="pop" style="animation-delay:1.6s"><rect x="128" y="74" width="58" height="28" rx="6" fill="#fff"/><rect x="133" y="80" width="46" height="4" rx="2" fill="#172A6E"/><rect x="133" y="89" width="34" height="4" rx="2" fill="#b8c0da"/></g>
+ <g class="pop" style="animation-delay:2.2s"><rect x="128" y="108" width="50" height="14" rx="6" fill="#fff"/><rect x="133" y="113" width="30" height="4" rx="2" fill="#FFC21A"/></g>
+</g>
+<g class="sc s2">
+ <rect x="44" y="30" width="64" height="118" rx="10" fill="#172A6E"/><rect x="49" y="37" width="54" height="104" rx="5" fill="#fff"/>
+ <rect x="54" y="43" width="44" height="40" rx="4" fill="#6FD6FF"/><circle cx="76" cy="63" r="10" fill="#FFC21A"/><rect x="58" y="120" width="36" height="11" rx="5.5" fill="#FFC21A"/>
+ <path class="jarr" d="M114 80q50-30 78-24" fill="none" stroke="#172A6E" stroke-width="3" stroke-linecap="round"/>
+ <path class="jarr" style="animation-delay:.7s" d="M114 100q50 30 78 24" fill="none" stroke="#172A6E" stroke-width="3" stroke-linecap="round"/>
+ <circle cx="218" cy="56" r="22" fill="#FF6F5E"/><circle cx="218" cy="50" r="7" fill="#fff"/><path d="M206 68q12-16 24 0z" fill="#fff"/>
+ <circle cx="218" cy="124" r="22" fill="#172A6E"/><text x="218" y="133" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="26" fill="#FFC21A">i</text>
+ <g class="pop" style="animation-delay:1.2s"><circle cx="236" cy="40" r="8" fill="#4CD98B"/><path d="M232 40l3 3 5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+ <g class="pop" style="animation-delay:1.9s"><circle cx="236" cy="108" r="8" fill="#4CD98B"/><path d="M232 108l3 3 5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></g>
+</g>
+<g class="sc s3">
+ <rect x="36" y="18" width="248" height="144" rx="10" fill="#fff" stroke="#dfe3ef"/>
+ <circle class="jlive" cx="50" cy="32" r="4" fill="#FF6F5E"/><rect x="60" y="29" width="50" height="6" rx="3" fill="#172A6E"/>
+ <path d="M50 110h220" stroke="#dfe3ef"/><path class="jline" d="M50 104 L90 96 L130 98 L170 80 L210 70 L250 50 L270 44" fill="none" stroke="#FF6F5E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="60" y="122" width="30" height="30" rx="4" fill="#FF6F5E" opacity=".9"/><rect class="bar" style="animation-delay:1.2s" x="96" y="138" width="10" height="14" rx="2" fill="#FFC21A"/><rect x="130" y="122" width="30" height="30" rx="4" fill="#172A6E" opacity=".9"/><rect class="bar" style="animation-delay:1.5s" x="166" y="130" width="10" height="22" rx="2" fill="#FFC21A"/><rect x="200" y="122" width="30" height="30" rx="4" fill="#FF6F5E" opacity=".9"/><rect class="bar" style="animation-delay:1.8s" x="236" y="122" width="10" height="30" rx="2" fill="#FFC21A"/>
+</g>
+<g class="sc s4">
+ <rect x="66" y="18" width="188" height="144" rx="10" fill="#fff" stroke="#dfe3ef"/>
+ <circle cx="88" cy="40" r="11" fill="#4CD98B"/><rect x="106" y="33" width="70" height="5" rx="2.5" fill="#172A6E"/><rect x="106" y="43" width="46" height="4" rx="2" fill="#dfe3ef"/><g class="pop" style="animation-delay:0.3s"><path d="M210 29l3 6 6.6.9-4.8 4.6 1.2 6.5-6-3.2-6 3.2 1.2-6.5-4.8-4.6 6.6-.9z" fill="#FFC21A" stroke="#c99400" stroke-linejoin="round"/></g><g class="pop" style="animation-delay:0.5s"><rect x="226" y="33" width="20" height="14" rx="7" fill="#4CD98B"/><text x="236" y="44" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="10" fill="#fff">€</text></g><circle cx="88" cy="84" r="11" fill="#6FD6FF"/><rect x="106" y="77" width="70" height="5" rx="2.5" fill="#172A6E"/><rect x="106" y="87" width="46" height="4" rx="2" fill="#dfe3ef"/><g class="pop" style="animation-delay:0.9s"><path d="M210 73l3 6 6.6.9-4.8 4.6 1.2 6.5-6-3.2-6 3.2 1.2-6.5-4.8-4.6 6.6-.9z" fill="#FFC21A" stroke="#c99400" stroke-linejoin="round"/></g><g class="pop" style="animation-delay:1.1s"><rect x="226" y="77" width="20" height="14" rx="7" fill="#4CD98B"/><text x="236" y="88" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="10" fill="#fff">€</text></g><circle cx="88" cy="128" r="11" fill="#FFC21A"/><rect x="106" y="121" width="70" height="5" rx="2.5" fill="#172A6E"/><rect x="106" y="131" width="46" height="4" rx="2" fill="#dfe3ef"/><g class="pop" style="animation-delay:1.5s"><path d="M210 117l3 6 6.6.9-4.8 4.6 1.2 6.5-6-3.2-6 3.2 1.2-6.5-4.8-4.6 6.6-.9z" fill="#FFC21A" stroke="#c99400" stroke-linejoin="round"/></g><g class="pop" style="animation-delay:1.7s"><rect x="226" y="121" width="20" height="14" rx="7" fill="#4CD98B"/><text x="236" y="132" text-anchor="middle" font-family="Figtree,sans-serif" font-weight="700" font-size="10" fill="#fff">€</text></g>
+</g>
+<g class="sc s5">
+ <rect class="jopt" x="52" y="36" width="100" height="104" rx="12" fill="#fff" stroke="#dfe3ef" stroke-width="2"/>
+ <path d="M72 76l30-16 30 16z" fill="#172A6E"/><rect x="76" y="80" width="6" height="30" fill="#172A6E"/><rect x="90" y="80" width="6" height="30" fill="#172A6E"/><rect x="104" y="80" width="6" height="30" fill="#172A6E"/><rect x="118" y="80" width="6" height="30" fill="#172A6E"/><rect x="72" y="112" width="60" height="6" fill="#172A6E"/>
+ <rect x="168" y="36" width="100" height="104" rx="12" fill="#fff" stroke="#dfe3ef" stroke-width="2"/>
+ <rect x="190" y="68" width="56" height="40" rx="8" fill="#6FD6FF"/><rect x="224" y="80" width="22" height="16" rx="5" fill="#172A6E"/><circle cx="232" cy="88" r="3" fill="#FFC21A"/>
+ <rect class="jsel" x="52" y="36" width="100" height="104" rx="12" fill="none" stroke="#4CD98B" stroke-width="4"/>
+ <g class="pop" style="animation-delay:1.9s"><circle cx="148" cy="40" r="10" fill="#4CD98B"/><path d="M143 40l3.5 3.5 6-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></g>
+ <path class="cur c3" d="M0 0v14l4-3.5 3 6.5 2.5-1.2-3-6.3H12z" fill="#172A6E" stroke="#fff"/>
+</g>
+<g class="sc s6">
+ <g class="jcoin" style="animation-delay:0.2s"><circle cx="144" cy="76" r="11" fill="#FFC21A" stroke="#c99400" stroke-width="2"/><text x="144" y="81" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="13" fill="#172A6E">€</text></g><g class="jcoin" style="animation-delay:0.6s"><circle cx="160" cy="76" r="11" fill="#FFC21A" stroke="#c99400" stroke-width="2"/><text x="160" y="81" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="13" fill="#172A6E">€</text></g><g class="jcoin" style="animation-delay:1.0s"><circle cx="176" cy="76" r="11" fill="#FFC21A" stroke="#c99400" stroke-width="2"/><text x="176" y="81" text-anchor="middle" font-family="Fraunces,Georgia,serif" font-weight="900" font-size="13" fill="#172A6E">€</text></g>
+ <rect x="112" y="84" width="96" height="58" rx="10" fill="#172A6E"/><rect x="176" y="100" width="36" height="24" rx="7" fill="#FFC21A"/><circle cx="188" cy="112" r="4" fill="#172A6E"/>
+ <rect x="80" y="154" width="160" height="8" rx="4" fill="#dfe3ef"/><rect class="jfill" x="80" y="154" width="160" height="8" rx="4" fill="#4CD98B"/>
+ <g class="pop" style="animation-delay:2s"><circle cx="250" cy="158" r="9" fill="#4CD98B"/><path d="M245.5 158l3 3 5.5-5.5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>
+ <g class="pop" style="animation-delay:2.2s" fill="#FFC21A"><circle cx="100" cy="70" r="3"/><circle cx="226" cy="60" r="3"/><circle cx="214" cy="88" r="2"/><circle cx="96" cy="100" r="2"/></g>
+</g>
+</svg><div class="prog"><i></i></div></div>
+      <button type="button" class="replay" data-t="replay"></button>
+    </div>
+    <ol class="fsteps fsteps6">
+      <li data-n="1" style="--t:var(--sun)"><b data-t="n1h"></b><span data-t="n1"></span></li>
+      <li data-n="2" style="--t:var(--sky)"><b data-t="n2h"></b><span data-t="n2"></span></li>
+      <li data-n="3" style="--t:var(--coral)"><b data-t="n3h"></b><span data-t="n3"></span></li>
+      <li data-n="4" style="--t:var(--green)"><b data-t="n4h"></b><span data-t="n4"></span></li>
+      <li data-n="5" style="--t:var(--sun)"><b data-t="n5h"></b><span data-t="n5"></span></li>
+      <li data-n="6" style="--t:var(--sky)"><b data-t="n6h"></b><span data-t="n6"></span></li>
+    </ol>
+  </div>
+  <div class="nextrow"><a class="wa" data-next href="https://wa.me/4915784928200" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/><path fill="#25D366" d="M17.3 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a7.6 7.6 0 0 1-3.7-3.3c-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5l-.9-2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 1.8.8 2.5.8 3.4.7.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3Z"/></svg><span data-t="next"></span></a></div>
+</div>
+</section>
+
+<section class="band" id="faq">
+<div class="wrap faq">
+  <div class="fhead"><img src="/mascots/regi.svg" alt="" width="56" height="56"><h2 data-t="faqH"></h2></div>
+  <label class="fqfor"><span data-t="faqFor"></span><select id="fcty"></select></label>
+  <div id="faqs"></div>
+</div>
+</section>
+
+<script>
+{
+// Mirrors packages/core/src/plans.json (2026-12-06).
+const G={
+  A:{m:7.99,y:59,e:29,c:['AT','AU','BE','CA','CH','DE','DK','FI','FR','GB','HK','IE','IL','IS','JP','LI','LU','MC','NL','NO','NZ','QA','AE','KW','BH','SE','SG','US','GF']},
+  B:{m:5.99,y:44,e:22,c:['CL','CR','CY','CZ','EE','ES','GR','HR','HU','IT','KR','LT','LV','MT','OM','PA','PL','PT','SA','SI','SK','TW','UY']},
+  C:{m:3.99,y:29,e:15,c:['AL','AM','AR','AZ','BA','BG','BR','CN','CO','DO','EC','GE','KZ','MD','ME','MK','MX','MY','PE','RO','RS','TH','TR','UA','ZA']},
+  D:{m:2.49,y:17,e:9,c:['BD','BO','DZ','EG','ET','GH','GT','HN','ID','IN','JO','KE','KG','KH','LA','LK','MA','MM','MN','NG','NI','NP','PH','PK','PY','SN','SV','TJ','TN','TZ','UG','UZ','VE','VN','ZM','ZW','AF','AO','CD','CG','CI','GN','HT','IQ','LB','MG','MR','MZ','RW','SD','SO','TG','YE']}};
+const NONE=['BY','CU','IR','KP','RU','SY'];
+// Where icanspeak.it visitors came from, last 14 days before 2026-12-06 (share of all visitors).
+const MIXW={A:.185,B:.217,C:.235,D:.326};
+const SHARE=.8,MONTHS=24,fee=p=>p*(1-.015)-.25,cut=p=>SHARE*fee(p);
+const CASES={careful:{a:.04,p:.03,ch:.15},good:{a:.06,p:.04,ch:.12},great:{a:.10,p:.05,ch:.10}};
+const PLAN={m:.5,y:.3,e:.2},RENEW=.6;
+
+const T={
+en:{faqH:"Questions creators ask",faqFor:"Answers for",faqOn:"Where you live{cp}, Premium costs {pm} a month, so your share is {sm} a month for every learner who pays.",faqOff:"Premium isn’t sold where you live{cp} yet: followers there learn for free but bring no share for now. Followers in other countries count as usual.",faqMix:"Prices go from 2.49 € to 7.99 € a month, depending on the country.",faq:[["How does my link know who came from me?", "You get your own link. When someone opens it, their device remembers it for 30 days. If they create a free account in that time, they count as yours, even if they sign up days later. You see every visit, signup and payment in your live numbers."], ["Is there a joining fee or any hidden cost?", "No. Joining is free, with no registration fee and nothing to buy. You get 80 % of what your learners pay; the only thing taken off first is the payment provider’s fee for their payment."], ["Do I have to post a minimum amount?", "No. Post as often as suits you. The plan above suggests three posts a week to start, because regular posts bring more people, but nobody counts."], ["Can I reach learners in other countries too?", "Yes, anywhere in the world. Each learner pays the price of the country they live in. {loc}"], ["How do I get paid?", "By bank transfer or PayPal, whichever works best where you live{cp}. Edgar sets it up with you when you join."], ["How does the 50 € minimum work?", "Your share adds up month by month. Every three months we pay out everything you have, as long as it is 50 € or more. If it is less, nothing is lost: it carries over to the next payout."], ["How are the 24 months counted?", "Separately for every learner, starting with their first payment. Someone who first pays in March 2027 earns you a share until March 2029. Every new learner starts their own 24 months."], ["What happens if a learner gets a refund?", "Refunded money doesn’t count. If the refund comes before your payout, it simply drops out; if your share was already paid, it is taken off your next payout."], ["Do I get Premium and material to post?", "Yes. You get Premium free while you’re in the program, ready-made clips, graphics and worksheets to post, and if you like we turn one of your posts into exercises."]],iK:"Languages connect the world",iH:"The world is learning each other’s languages",iP:"Languages have always decided who could talk to whom: in trade, in diplomacy, in making peace. Today anyone, anywhere can learn one for free. Every new language opens a door to another culture, and every open door makes the world a little more peaceful.",iStat:"countries our learners came from in the last 30 days",iDot:"learners in the last 30 days",iCta:"You can carry this further: share it with your followers, and earn while you do it.",iGo:"See what your link can earn",abroad:"Followers in other countries",abT0:"Followers rarely live in just one country. A creator in India, for example, often reaches people in the Gulf, the UK or the US too, and each learner pays the price of where they live. With 25 % of your followers abroad, this becomes {m} a month after one year (instead of {b}).",abT:"Includes {a} of followers abroad, counted like our learners worldwide today. Your audience mixes across continents, so your money can grow beyond the prices of your own country.",quote:"I want to give every person a voice, in every language. When we understand each other, we can grow together as one human race.",founder:"founder of icanspeak.it",gateWait:"Take a moment to read · {n}",gateGo:"Show me what I can earn",next:"What’s the next step?",waNext:"Hi Edgar, what’s the next step?",jH:"Your way in, step by step",n1h:"Talk to Edgar",n1:"One WhatsApp message. He explains everything and sets up your link.",n2h:"Post it",n2:"On your own channel, and if you like on icanspeak’s channels too: Edgar gives you access.",n3h:"Watch them come in",n3:"Live numbers: how many people came through each post, from your channel and from icanspeak’s.",n4h:"See who subscribes",n4:"Every learner from your link who starts Premium or buys an exam pack shows up for you.",n5h:"Choose how you get paid",n5:"Bank transfer or PayPal, whatever works where you live.",n6h:"Cash in",n6:"Every three months, as soon as you have 50 € or more.",whyH:"Why we do this",whyMore:"Keep scrolling",whyP:"Languages are how people meet. When someone learns your language, they start to understand your jokes, your food and the way you see things. We want to bring the world closer, one learner at a time, and take it to the next level together. Every person you bring is one more bridge between two cultures.",planH:"Your first weeks: a simple plan",planL:"No experience needed. Pick three posts a week or one every day, film with your phone, and end every post with your link.",p1h:"Film 15 seconds",p1:"Your phone is enough: record the screen, or the worksheet on your desk. No face needed. But if you show yours, that’s a superpower: with so much AI-made content around, a real face earns trust.",p2h:"Add one line and your link",p2:"One sentence on screen, then a link sticker or “link in bio”.",p3h:"Post and let them come",p3:"Likes come in, and everyone who taps your link counts for you.",basicsH:"Before you start",b:["Put your icanspeak link in your bio, and as a link sticker in every story.","Film upright with your phone. Screen recordings work great.","Post at the same time each day, so people know when to expect you.","Put text on screen: most people watch without sound.","End every post with one thing to do: “Link in bio” or “Comment PDF”.","Answer every comment in the first hour."],weekH:"Your week",t3:"3 times a week",t7:"Every day",days:[["My language week","Reel, 15–30 s","Screen-record the lesson you did today and show your progress bar.","“Week 3 of learning a new language for free. This is what I did today.” Link in bio."],["One word a day","Story","Show one vocabulary card from the course, say the word out loud and add a quiz sticker.","“Do you know what this word means? Answer in the quiz.”"],["Try this with me","Reel, 20–30 s","Play one of the games or quizzes on screen and show your score at the end.","“I got 8 out of 10. Can you beat me? Free game, link in bio.”"],["My mistake of the week","Carousel, 3–5 slides","The rule that tripped you up: your wrong sentence, the right one and the short explanation from the course.","“I said this wrong for years. Save this so you don’t.”"],["Free worksheet Friday","Reel or carousel","Show a PDF worksheet from the course, on screen or printed and filled in with your pen.","“A free worksheet for your weekend. Comment PDF and I’ll send you the link.”"],["Tongue twister challenge","Reel, 10–20 s","Try a tongue twister from the course, mistakes and all. Laughing is part of it.","“Your turn! Tag a friend who can’t say this.”"],["Sunday check-in","Story","Your progress this week and one goal for next week. Add a poll sticker.","“5 lessons this week. Next week: the past tense. Who’s in?”"]],replay:'↻ Watch again',title:'What your link can earn you',lede:'You share icanspeak.it with your followers. Learning stays free for them. When someone who came through your link buys Premium or an exam pack, you get 80 % of what they pay (after payment fees), for 24 months.',visits:'People who open your link, per month',where:'Where most of your followers live',mixed:'Many different countries',other:'Another country',howwell:'How well it goes',careful:'Careful',good:'Good',great:'Great',permonth:'a month for you, after one year',first12:'in your first 12 months',over24:'over 24 months',f1:'open your link',f2:'make a free account',f3:'start paying',chart:'Your money, month by month',m:'M',price:'In {c}, Premium costs {pm} a month or {py} a year. Your share per learner: {sm} a month, or {sy} a year.',priceMix:'Prices follow what people can pay where they live, from 2.49 € to 7.99 € a month. This uses the mix of countries our learners come from today.',off:'Premium is not sold in {c} yet, so followers there learn for free but bring no share. Followers in other countries count as usual.',note:'An example, not a promise. It assumes {a} % of visitors make an account and {p} % of those pay, and that the same number of people open your link every month. Paid plans start soon; until then your link already counts everyone who signs up.',how:'How it works',s1h:'You get your own link',s1:'For the course your followers want: English, Spanish, French, Portuguese or Italian. If you like, we also make exercises from one of your posts.',s2h:'Your followers learn for free',s2:'Share it your way: a story, a reel, a link in bio. Your link is remembered for 30 days, so people who sign up later still count for you.',s3h:'When they pay, you get paid',s3:'80 % of what each of your learners pays, for 24 months. Paid every three months from 50 €, by bank transfer or PayPal.',join:'Want to join the team?',joinp:'Send us one WhatsApp message with your channel and the language you post about.',wa:"Hi Edgar, I'd like to join icanspeak.it as a creator. My channel: "},
+es:{faqH:"Preguntas que hacen los creadores",faqFor:"Respuestas para",faqOn:"Donde vives{cp}, Premium cuesta {pm} al mes, así que tu parte es {sm} al mes por cada estudiante que paga.",faqOff:"Premium aún no se vende donde vives{cp}: allí tus seguidores aprenden gratis, pero de momento no generan parte. Los seguidores de otros países cuentan como siempre.",faqMix:"Los precios van de 2,49 € a 7,99 € al mes, según el país.",faq:[["¿Cómo sabe mi enlace quién viene de mí?", "Recibes tu propio enlace. Cuando alguien lo abre, su dispositivo lo recuerda durante 30 días. Si crea una cuenta gratis en ese tiempo, cuenta como tuyo, aunque se registre días después. Ves cada visita, registro y pago en tus números en directo."], ["¿Hay cuota de entrada o algún coste oculto?", "No. Unirte es gratis: sin cuota de registro y sin nada que comprar. Recibes el 80 % de lo que pagan tus estudiantes; lo único que se descuenta antes es la comisión del proveedor de pago."], ["¿Tengo que publicar un mínimo?", "No. Publica tan a menudo como te venga bien. El plan de arriba propone tres publicaciones por semana para empezar, porque publicar con regularidad trae más gente, pero nadie lleva la cuenta."], ["¿Puedo llegar también a estudiantes de otros países?", "Sí, en cualquier parte del mundo. Cada estudiante paga el precio del país donde vive. {loc}"], ["¿Cómo me pagáis?", "Por transferencia bancaria o PayPal, lo que mejor funcione donde vives{cp}. Edgar lo configura contigo cuando te unes."], ["¿Cómo funciona el mínimo de 50 €?", "Tu parte se va sumando mes a mes. Cada tres meses te pagamos todo lo acumulado, siempre que sean 50 € o más. Si es menos, no se pierde nada: pasa al siguiente pago."], ["¿Cómo se cuentan los 24 meses?", "Por separado para cada estudiante, desde su primer pago. Alguien que paga por primera vez en marzo de 2027 te da parte hasta marzo de 2029. Cada nuevo estudiante empieza sus propios 24 meses."], ["¿Qué pasa si un estudiante pide un reembolso?", "El dinero reembolsado no cuenta. Si el reembolso llega antes de tu pago, simplemente no se suma; si tu parte ya se pagó, se descuenta del siguiente pago."], ["¿Recibo Premium y material para publicar?", "Sí. Tienes Premium gratis mientras estés en el programa, vídeos, gráficos y fichas listos para publicar, y si quieres convertimos una de tus publicaciones en ejercicios."]],iK:"Los idiomas unen el mundo",iH:"El mundo está aprendiendo los idiomas de los demás",iP:"Los idiomas siempre han decidido quién podía hablar con quién: en el comercio, en la diplomacia, al hacer la paz. Hoy cualquiera, desde cualquier lugar, puede aprender uno gratis. Cada idioma nuevo abre una puerta a otra cultura, y cada puerta abierta hace el mundo un poco más pacífico.",iStat:"países de los que vinieron nuestros alumnos en los últimos 30 días",iDot:"alumnos en los últimos 30 días",iCta:"Tú puedes llevarlo más lejos: compártelo con tus seguidores y gana dinero mientras lo haces.",iGo:"Mira lo que puede ganar tu enlace",abroad:"Seguidores en otros países",abT0:"Los seguidores casi nunca viven en un solo país. Un creador de la India, por ejemplo, también llega a gente en el Golfo, el Reino Unido o EE. UU., y cada alumno paga el precio de donde vive. Con un 25 % de tus seguidores en el extranjero, esto sube a {m} al mes después de un año (en vez de {b}).",abT:"Incluye un {a} de seguidores en el extranjero, contados como nuestros alumnos de todo el mundo hoy. Tu público se mezcla entre continentes, así que tu dinero puede crecer más allá de los precios de tu país.",quote:"Quiero dar voz a cada persona, en cada idioma. Cuando nos entendemos, podemos crecer juntos como humanidad.",founder:"fundador de icanspeak.it",gateWait:"Tómate un momento para leer · {n}",gateGo:"Muéstrame lo que puedo ganar",next:"¿Cuál es el siguiente paso?",waNext:"Hola Edgar, ¿cuál es el siguiente paso?",jH:"Tu camino, paso a paso",n1h:"Habla con Edgar",n1:"Un mensaje de WhatsApp. Te lo explica todo y prepara tu enlace.",n2h:"Publícalo",n2:"En tu propio canal y, si quieres, también en los canales de icanspeak: Edgar te da acceso.",n3h:"Mira cómo llegan",n3:"Números en directo: cuánta gente llegó por cada publicación, desde tu canal y desde el de icanspeak.",n4h:"Mira quién se suscribe",n4:"Cada alumno de tu enlace que empieza Premium o compra un paquete de examen aparece para ti.",n5h:"Elige cómo cobrar",n5:"Transferencia bancaria o PayPal, lo que funcione donde vives.",n6h:"Cobra",n6:"Cada tres meses, en cuanto tengas 50 € o más.",whyH:"Por qué lo hacemos",whyMore:"Sigue bajando",whyP:"Los idiomas son la forma en que la gente se encuentra. Cuando alguien aprende tu idioma, empieza a entender tus bromas, tu comida y tu forma de ver las cosas. Queremos acercar el mundo, alumno a alumno, y llevarlo juntos al siguiente nivel. Cada persona que traes es un puente más entre dos culturas.",planH:"Tus primeras semanas: un plan sencillo",planL:"No hace falta experiencia. Elige tres publicaciones a la semana o una cada día, graba con tu móvil y termina siempre con tu enlace.",p1h:"Graba 15 segundos",p1:"Basta con tu móvil: graba la pantalla o la ficha sobre tu mesa. No hace falta salir en cámara, pero si sales, es un superpoder: con tanto contenido hecho por IA, una cara real genera confianza.",p2h:"Añade una frase y tu enlace",p2:"Una frase en pantalla y luego un sticker de enlace o “enlace en la bio”.",p3h:"Publica y deja que lleguen",p3:"Llegan los “me gusta”, y cada persona que toca tu enlace cuenta para ti.",basicsH:"Antes de empezar",b:["Pon tu enlace de icanspeak en tu bio y como sticker de enlace en cada historia.","Graba en vertical con tu móvil. Las grabaciones de pantalla funcionan muy bien.","Publica cada día a la misma hora, así la gente sabe cuándo esperarte.","Pon texto en pantalla: la mayoría ve los vídeos sin sonido.","Termina cada publicación con una sola acción: “Enlace en la bio” o “Comenta PDF”.","Responde a todos los comentarios en la primera hora."],weekH:"Tu semana",t3:"3 veces por semana",t7:"Cada día",days:[["Mi semana de idiomas","Reel, 15–30 s","Graba la pantalla con la lección de hoy y enseña tu barra de progreso.","“Semana 3 aprendiendo un idioma gratis. Esto es lo que hice hoy.” Enlace en la bio."],["Una palabra al día","Historia","Enseña una tarjeta de vocabulario del curso, di la palabra en voz alta y añade un sticker de quiz.","“¿Sabes qué significa esta palabra? Responde en el quiz.”"],["Prueba esto conmigo","Reel, 20–30 s","Juega a uno de los juegos o quizzes en pantalla y enseña tu puntuación al final.","“He sacado 8 de 10. ¿Me superas? Juego gratis, enlace en la bio.”"],["Mi error de la semana","Carrusel, 3–5 imágenes","La regla que te costó: tu frase mal, la correcta y la explicación corta del curso.","“Lo dije mal durante años. Guárdalo para que no te pase.”"],["Viernes de ficha gratis","Reel o carrusel","Enseña una ficha PDF del curso, en pantalla o impresa y rellenada con tu boli.","“Una ficha gratis para el finde. Comenta PDF y te mando el enlace.”"],["Reto de trabalenguas","Reel, 10–20 s","Intenta un trabalenguas del curso, con errores y todo. Reírse es parte del juego.","“¡Te toca! Etiqueta a alguien que no pueda decirlo.”"],["Repaso del domingo","Historia","Tu progreso de la semana y una meta para la próxima. Añade un sticker de encuesta.","“5 lecciones esta semana. La próxima: el pasado. ¿Quién se apunta?”"]],replay:'↻ Ver otra vez',title:'Lo que tu enlace puede darte',lede:'Compartes icanspeak.it con tus seguidores. Aprender sigue siendo gratis para ellos. Cuando alguien que llegó por tu enlace compra Premium o un paquete de examen, recibes el 80 % de lo que paga (después de comisiones de pago), durante 24 meses.',visits:'Personas que abren tu enlace, al mes',where:'Dónde viven la mayoría de tus seguidores',mixed:'Muchos países distintos',other:'Otro país',howwell:'Cómo va',careful:'Prudente',good:'Bien',great:'Muy bien',permonth:'al mes para ti, después de un año',first12:'en tus primeros 12 meses',over24:'en 24 meses',f1:'abren tu enlace',f2:'crean una cuenta gratis',f3:'empiezan a pagar',chart:'Tu dinero, mes a mes',m:'M',price:'En {c}, Premium cuesta {pm} al mes o {py} al año. Tu parte por alumno: {sm} al mes, o {sy} al año.',priceMix:'Los precios siguen lo que la gente puede pagar donde vive, de 2,49 € a 7,99 € al mes. Aquí usamos la mezcla de países de nuestros alumnos de hoy.',off:'Premium aún no se vende en {c}: tus seguidores de allí aprenden gratis, pero no generan tu parte. Los de otros países cuentan como siempre.',note:'Un ejemplo, no una promesa. Supone que el {a} % de las visitas crea una cuenta y el {p} % de ellas paga, y que cada mes abre tu enlace el mismo número de personas. Los planes de pago llegan pronto; hasta entonces tu enlace ya cuenta a todos los que se registran.',how:'Cómo funciona',s1h:'Recibes tu propio enlace',s1:'Para el curso que quieren tus seguidores: inglés, español, francés, portugués o italiano. Si quieres, también hacemos ejercicios a partir de una de tus publicaciones.',s2h:'Tus seguidores aprenden gratis',s2:'Compártelo a tu manera: una historia, un reel, el enlace en tu bio. Tu enlace se recuerda 30 días, así que quien se registra más tarde también cuenta para ti.',s3h:'Cuando pagan, cobras tú',s3:'El 80 % de lo que paga cada uno de tus alumnos, durante 24 meses. Pagos cada tres meses a partir de 50 €, por transferencia o PayPal.',join:'¿Quieres unirte al equipo?',joinp:'Envíanos un mensaje de WhatsApp con tu canal y el idioma del que hablas.',wa:'Hola Edgar, me gustaría unirme a icanspeak.it como creador/a. Mi canal: '},
+fr:{faqH:"Les questions des créateurs",faqFor:"Réponses pour",faqOn:"Là où tu vis{cp}, Premium coûte {pm} par mois : ta part est de {sm} par mois et par apprenant payant.",faqOff:"Premium n’est pas encore vendu là où tu vis{cp} : tes abonnés y apprennent gratuitement, mais ne te rapportent rien pour l’instant. Ceux des autres pays comptent normalement.",faqMix:"Les prix vont de 2,49 € à 7,99 € par mois, selon le pays.",faq:[["Comment mon lien sait-il qui vient de moi ?", "Tu reçois ton propre lien. Quand quelqu’un l’ouvre, son appareil s’en souvient pendant 30 jours. S’il crée un compte gratuit pendant ce temps, il compte pour toi, même s’il s’inscrit quelques jours plus tard. Tu vois chaque visite, inscription et paiement dans tes chiffres en direct."], ["Y a-t-il des frais d’inscription ou des coûts cachés ?", "Non. Rejoindre est gratuit : pas de frais d’inscription, rien à acheter. Tu reçois 80 % de ce que paient tes apprenants ; seuls les frais du prestataire de paiement sont déduits avant."], ["Dois-je publier un minimum ?", "Non. Publie aussi souvent que tu veux. Le plan plus haut propose trois publications par semaine pour commencer, parce que la régularité amène plus de monde, mais personne ne compte."], ["Puis-je toucher des apprenants dans d’autres pays ?", "Oui, partout dans le monde. Chaque apprenant paie le prix du pays où il vit. {loc}"], ["Comment suis-je payé ?", "Par virement bancaire ou PayPal, selon ce qui marche le mieux là où tu vis{cp}. Edgar le met en place avec toi quand tu nous rejoins."], ["Comment fonctionne le minimum de 50 € ?", "Ta part s’additionne mois après mois. Tous les trois mois, on te verse tout ce que tu as, dès que c’est 50 € ou plus. Si c’est moins, rien n’est perdu : ça passe au versement suivant."], ["Comment sont comptés les 24 mois ?", "Séparément pour chaque apprenant, à partir de son premier paiement. Quelqu’un qui paie pour la première fois en mars 2027 te rapporte une part jusqu’en mars 2029. Chaque nouvel apprenant démarre ses propres 24 mois."], ["Que se passe-t-il si un apprenant est remboursé ?", "L’argent remboursé ne compte pas. Si le remboursement arrive avant ton versement, il est simplement retiré ; si ta part a déjà été versée, elle est déduite du versement suivant."], ["Est-ce que je reçois Premium et du matériel à publier ?", "Oui. Tu as Premium gratuit tant que tu fais partie du programme, des vidéos, visuels et fiches prêts à publier, et si tu veux, on transforme une de tes publications en exercices."]],iK:"Les langues relient le monde",iH:"Le monde apprend les langues des autres",iP:"Les langues ont toujours décidé qui pouvait parler à qui : dans le commerce, dans la diplomatie, pour faire la paix. Aujourd’hui, n’importe qui, n’importe où, peut en apprendre une gratuitement. Chaque nouvelle langue ouvre une porte vers une autre culture, et chaque porte ouverte rend le monde un peu plus paisible.",iStat:"pays d’où venaient nos apprenants ces 30 derniers jours",iDot:"apprenants ces 30 derniers jours",iCta:"Tu peux aller plus loin : partage-le avec tes abonnés et gagne de l’argent en le faisant.",iGo:"Voir ce que ton lien peut rapporter",abroad:"Abonnés dans d’autres pays",abT0:"Les abonnés vivent rarement dans un seul pays. Un créateur en Inde, par exemple, touche aussi des gens dans le Golfe, au Royaume-Uni ou aux États-Unis, et chaque apprenant paie le prix de là où il vit. Avec 25 % de tes abonnés à l’étranger, cela passe à {m} par mois après un an (au lieu de {b}).",abT:"Inclut {a} d’abonnés à l’étranger, comptés comme nos apprenants du monde entier aujourd’hui. Ton public se mélange entre continents, donc ton argent peut dépasser les prix de ton propre pays.",quote:"Je veux donner une voix à chaque personne, dans chaque langue. Quand on se comprend, on peut grandir ensemble, comme une seule humanité.",founder:"fondateur d’icanspeak.it",gateWait:"Prends un moment pour lire · {n}",gateGo:"Montre-moi ce que je peux gagner",next:"Quelle est la prochaine étape ?",waNext:"Salut Edgar, quelle est la prochaine étape ?",jH:"Ton parcours, étape par étape",n1h:"Parle à Edgar",n1:"Un message WhatsApp. Il t’explique tout et prépare ton lien.",n2h:"Publie",n2:"Sur ta propre chaîne et, si tu veux, aussi sur les comptes d’icanspeak : Edgar te donne l’accès.",n3h:"Regarde-les arriver",n3:"Les chiffres en direct : combien de personnes sont venues par chaque post, depuis ta chaîne et celle d’icanspeak.",n4h:"Vois qui s’abonne",n4:"Chaque apprenant venu par ton lien qui prend Premium ou un pack examen apparaît pour toi.",n5h:"Choisis comment être payé·e",n5:"Virement bancaire ou PayPal, ce qui marche là où tu vis.",n6h:"Encaisse",n6:"Tous les trois mois, dès que tu as 50 € ou plus.",whyH:"Pourquoi on fait ça",whyMore:"Continue à défiler",whyP:"Les langues, c’est comme ça que les gens se rencontrent. Quand quelqu’un apprend ta langue, il commence à comprendre tes blagues, ta cuisine et ta façon de voir les choses. On veut rapprocher le monde, un apprenant à la fois, et l’emmener ensemble au niveau supérieur. Chaque personne que tu amènes, c’est un pont de plus entre deux cultures.",planH:"Tes premières semaines : un plan simple",planL:"Aucune expérience nécessaire. Choisis trois posts par semaine ou un par jour, filme avec ton téléphone et termine toujours par ton lien.",p1h:"Filme 15 secondes",p1:"Ton téléphone suffit : enregistre l’écran, ou la fiche posée sur ton bureau. Pas besoin de montrer ton visage. Mais si tu le montres, c’est un superpouvoir : avec tout ce contenu généré par l’IA, un vrai visage inspire confiance.",p2h:"Ajoute une phrase et ton lien",p2:"Une phrase à l’écran, puis un sticker lien ou « lien en bio ».",p3h:"Publie et laisse-les venir",p3:"Les likes arrivent, et chaque personne qui touche ton lien compte pour toi.",basicsH:"Avant de commencer",b:["Mets ton lien icanspeak dans ta bio, et en sticker lien dans chaque story.","Filme à la verticale avec ton téléphone. Les enregistrements d’écran marchent très bien.","Publie chaque jour à la même heure : les gens savent quand t’attendre.","Mets du texte à l’écran : la plupart regardent sans le son.","Termine chaque post par une seule action : « Lien en bio » ou « Commente PDF ».","Réponds à tous les commentaires dans la première heure."],weekH:"Ta semaine",t3:"3 fois par semaine",t7:"Tous les jours",days:[["Ma semaine de langue","Reel, 15–30 s","Enregistre l’écran avec la leçon du jour et montre ta barre de progression.","« Semaine 3 à apprendre une langue gratuitement. Voilà ce que j’ai fait aujourd’hui. » Lien en bio."],["Un mot par jour","Story","Montre une carte de vocabulaire du cours, dis le mot à voix haute et ajoute un sticker quiz.","« Tu sais ce que veut dire ce mot ? Réponds dans le quiz. »"],["Essaie avec moi","Reel, 20–30 s","Joue à un des jeux ou quiz à l’écran et montre ton score à la fin.","« J’ai eu 8 sur 10. Tu fais mieux ? Jeu gratuit, lien en bio. »"],["Mon erreur de la semaine","Carrousel, 3–5 images","La règle qui t’a piégé·e : ta phrase fausse, la bonne et la courte explication du cours.","« Je l’ai mal dit pendant des années. Enregistre ça pour éviter l’erreur. »"],["Vendredi fiche gratuite","Reel ou carrousel","Montre une fiche PDF du cours, à l’écran ou imprimée et remplie au stylo.","« Une fiche gratuite pour ton week-end. Commente PDF et je t’envoie le lien. »"],["Défi virelangue","Reel, 10–20 s","Essaie un virelangue du cours, avec les erreurs. Rire fait partie du jeu.","« À toi ! Tague quelqu’un qui n’y arrive pas. »"],["Bilan du dimanche","Story","Tes progrès de la semaine et un objectif pour la suivante. Ajoute un sticker sondage.","« 5 leçons cette semaine. La prochaine : le passé. Qui me suit ? »"]],replay:'↻ Revoir',title:'Ce que ton lien peut te rapporter',lede:"Tu partages icanspeak.it avec tes abonnés. Apprendre reste gratuit pour eux. Quand quelqu'un venu par ton lien achète Premium ou un pack examen, tu touches 80 % de ce qu'il paie (après frais de paiement), pendant 24 mois.",visits:'Personnes qui ouvrent ton lien, par mois',where:'Où vit la plupart de tes abonnés',mixed:'Beaucoup de pays différents',other:'Un autre pays',howwell:'Si ça marche…',careful:'Prudent',good:'Bien',great:'Très bien',permonth:'par mois pour toi, après un an',first12:'sur tes 12 premiers mois',over24:'sur 24 mois',f1:'ouvrent ton lien',f2:'créent un compte gratuit',f3:'commencent à payer',chart:'Ton argent, mois par mois',m:'M',price:'{c} : Premium coûte {pm} par mois ou {py} par an. Ta part par apprenant : {sm} par mois, ou {sy} par an.',priceMix:"Les prix suivent ce que les gens peuvent payer là où ils vivent, de 2,49 € à 7,99 € par mois. On utilise ici le mélange de pays de nos apprenants d'aujourd'hui.",off:"{c} : Premium n'y est pas encore vendu. Tes abonnés là-bas apprennent gratuitement mais ne rapportent pas de part. Ceux des autres pays comptent normalement.",note:"Un exemple, pas une promesse. On suppose que {a} % des visiteurs créent un compte et que {p} % d'entre eux paient, et que le même nombre de personnes ouvre ton lien chaque mois. Les offres payantes arrivent bientôt ; d'ici là, ton lien compte déjà toutes les inscriptions.",how:'Comment ça marche',s1h:'Tu reçois ton propre lien',s1:"Pour le cours que veulent tes abonnés : anglais, espagnol, français, portugais ou italien. Si tu veux, on crée aussi des exercices à partir d'un de tes posts.",s2h:'Tes abonnés apprennent gratuitement',s2:"Partage-le à ta façon : une story, un reel, le lien en bio. Ton lien est gardé en mémoire 30 jours : ceux qui s'inscrivent plus tard comptent aussi pour toi.",s3h:'Quand ils paient, tu es payé·e',s3:'80 % de ce que paie chacun de tes apprenants, pendant 24 mois. Versement tous les trois mois dès 50 €, par virement ou PayPal.',join:"Tu veux rejoindre l'équipe ?",joinp:'Envoie-nous un message WhatsApp avec ta chaîne et la langue dont tu parles.',wa:'Bonjour Edgar, je voudrais rejoindre icanspeak.it comme créateur/créatrice. Ma chaîne : '},
+pt:{faqH:"Perguntas dos criadores",faqFor:"Respostas para",faqOn:"Onde vives{cp}, o Premium custa {pm} por mês, por isso a tua parte é {sm} por mês por cada aluno que paga.",faqOff:"O Premium ainda não é vendido onde vives{cp}: aí os teus seguidores aprendem grátis, mas por agora não te rendem nada. Os seguidores de outros países contam normalmente.",faqMix:"Os preços vão de 2,49 € a 7,99 € por mês, conforme o país.",faq:[["Como é que o meu link sabe quem veio de mim?", "Recebes o teu próprio link. Quando alguém o abre, o dispositivo dessa pessoa lembra-se dele durante 30 dias. Se criar uma conta grátis nesse tempo, conta como teu, mesmo que se registe dias depois. Vês cada visita, registo e pagamento nos teus números em direto."], ["Há taxa de adesão ou algum custo escondido?", "Não. Aderir é grátis: sem taxa de inscrição e sem nada para comprar. Recebes 80 % do que os teus alunos pagam; só a taxa do serviço de pagamento é descontada antes."], ["Tenho de publicar um mínimo?", "Não. Publica quando te der jeito. O plano acima sugere três publicações por semana para começar, porque publicar com regularidade traz mais pessoas, mas ninguém conta."], ["Posso chegar a alunos de outros países?", "Sim, em qualquer parte do mundo. Cada aluno paga o preço do país onde vive. {loc}"], ["Como é que recebo?", "Por transferência bancária ou PayPal, o que funcionar melhor onde vives{cp}. O Edgar trata disso contigo quando entras."], ["Como funciona o mínimo de 50 €?", "A tua parte vai-se somando mês a mês. A cada três meses pagamos-te tudo o que tens, desde que sejam 50 € ou mais. Se for menos, nada se perde: passa para o pagamento seguinte."], ["Como são contados os 24 meses?", "Separadamente para cada aluno, a partir do primeiro pagamento dele. Alguém que paga pela primeira vez em março de 2027 rende-te uma parte até março de 2029. Cada novo aluno começa os seus próprios 24 meses."], ["E se um aluno pedir reembolso?", "O dinheiro reembolsado não conta. Se o reembolso chegar antes do teu pagamento, simplesmente sai da conta; se a tua parte já foi paga, é descontada do pagamento seguinte."], ["Recebo o Premium e material para publicar?", "Sim. Tens o Premium grátis enquanto estiveres no programa, vídeos, imagens e fichas prontos a publicar e, se quiseres, transformamos uma das tuas publicações em exercícios."]],iK:"As línguas unem o mundo",iH:"O mundo está a aprender as línguas uns dos outros",iP:"As línguas sempre decidiram quem podia falar com quem: no comércio, na diplomacia, na construção da paz. Hoje qualquer pessoa, em qualquer lugar, pode aprender uma de graça. Cada língua nova abre uma porta para outra cultura, e cada porta aberta torna o mundo um pouco mais pacífico.",iStat:"países de onde vieram os nossos alunos nos últimos 30 dias",iDot:"alunos nos últimos 30 dias",iCta:"Tu podes levar isto mais longe: partilha com os teus seguidores e ganha dinheiro enquanto o fazes.",iGo:"Vê quanto o teu link pode render",abroad:"Seguidores noutros países",abT0:"Os seguidores raramente vivem num só país. Um criador na Índia, por exemplo, também chega a pessoas no Golfo, no Reino Unido ou nos EUA, e cada aluno paga o preço do sítio onde vive. Com 25 % dos teus seguidores no estrangeiro, isto passa a {m} por mês após um ano (em vez de {b}).",abT:"Inclui {a} de seguidores no estrangeiro, contados como os nossos alunos de todo o mundo hoje. O teu público mistura-se entre continentes, por isso o teu dinheiro pode crescer para lá dos preços do teu país.",quote:"Quero dar voz a todas as pessoas, em todas as línguas. Quando nos entendemos, podemos crescer juntos como humanidade.",founder:"fundador do icanspeak.it",gateWait:"Tira um momento para ler · {n}",gateGo:"Mostra-me quanto posso ganhar",next:"Qual é o próximo passo?",waNext:"Olá Edgar, qual é o próximo passo?",jH:"O teu caminho, passo a passo",n1h:"Fala com o Edgar",n1:"Uma mensagem no WhatsApp. Ele explica tudo e prepara o teu link.",n2h:"Publica",n2:"No teu canal e, se quiseres, também nos canais do icanspeak: o Edgar dá-te acesso.",n3h:"Vê-os a chegar",n3:"Números em direto: quantas pessoas vieram por cada publicação, do teu canal e do icanspeak.",n4h:"Vê quem subscreve",n4:"Cada aluno do teu link que começa o Premium ou compra um pacote de exame aparece para ti.",n5h:"Escolhe como recebes",n5:"Transferência bancária ou PayPal, o que funcionar onde vives.",n6h:"Recebe",n6:"A cada três meses, assim que tiveres 50 € ou mais.",whyH:"Porque fazemos isto",whyMore:"Continua a deslizar",whyP:"As línguas são a forma como as pessoas se encontram. Quando alguém aprende a tua língua, começa a perceber as tuas piadas, a tua comida e a tua forma de ver as coisas. Queremos aproximar o mundo, um aluno de cada vez, e levá-lo juntos ao próximo nível. Cada pessoa que trazes é mais uma ponte entre duas culturas.",planH:"As tuas primeiras semanas: um plano simples",planL:"Não precisas de experiência. Escolhe três publicações por semana ou uma por dia, grava com o telemóvel e acaba sempre com o teu link.",p1h:"Grava 15 segundos",p1:"O telemóvel chega: grava o ecrã, ou a ficha em cima da mesa. Não precisas de aparecer. Mas se apareceres, é um superpoder: com tanto conteúdo gerado por IA, uma cara real inspira confiança.",p2h:"Junta uma frase e o teu link",p2:"Uma frase no ecrã e depois um sticker de link ou “link na bio”.",p3h:"Publica e deixa-os chegar",p3:"Os gostos chegam, e cada pessoa que toca no teu link conta para ti.",basicsH:"Antes de começar",b:["Põe o teu link do icanspeak na bio e como sticker de link em cada story.","Grava na vertical com o telemóvel. Gravações de ecrã funcionam muito bem.","Publica todos os dias à mesma hora, para as pessoas saberem quando esperar.","Põe texto no ecrã: a maioria vê sem som.","Acaba cada publicação com uma só ação: “Link na bio” ou “Comenta PDF”.","Responde a todos os comentários na primeira hora."],weekH:"A tua semana",t3:"3 vezes por semana",t7:"Todos os dias",days:[["A minha semana de línguas","Reel, 15–30 s","Grava o ecrã com a lição de hoje e mostra a tua barra de progresso.","“Semana 3 a aprender uma língua de graça. Foi isto que fiz hoje.” Link na bio."],["Uma palavra por dia","Story","Mostra um cartão de vocabulário do curso, diz a palavra em voz alta e junta um sticker de quiz.","“Sabes o que quer dizer esta palavra? Responde no quiz.”"],["Experimenta comigo","Reel, 20–30 s","Joga um dos jogos ou quizzes no ecrã e mostra a tua pontuação no fim.","“Tive 8 em 10. Consegues mais? Jogo grátis, link na bio.”"],["O meu erro da semana","Carrossel, 3–5 imagens","A regra que te enganou: a tua frase errada, a certa e a explicação curta do curso.","“Disse isto mal durante anos. Guarda para não te acontecer.”"],["Sexta da ficha grátis","Reel ou carrossel","Mostra uma ficha PDF do curso, no ecrã ou impressa e preenchida à mão.","“Uma ficha grátis para o fim de semana. Comenta PDF e mando-te o link.”"],["Desafio trava-línguas","Reel, 10–20 s","Tenta um trava-línguas do curso, com erros e tudo. Rir faz parte.","“Agora tu! Identifica um amigo que não consegue dizer isto.”"],["Balanço de domingo","Story","O teu progresso da semana e um objetivo para a próxima. Junta um sticker de sondagem.","“5 lições esta semana. Na próxima: o passado. Quem alinha?”"]],replay:'↻ Ver outra vez',title:'O que o teu link pode render',lede:'Partilhas o icanspeak.it com os teus seguidores. Aprender continua grátis para eles. Quando alguém que chegou pelo teu link compra o Premium ou um pacote de exame, recebes 80 % do que paga (depois das taxas de pagamento), durante 24 meses.',visits:'Pessoas que abrem o teu link, por mês',where:'Onde vive a maioria dos teus seguidores',mixed:'Muitos países diferentes',other:'Outro país',howwell:'Como corre',careful:'Prudente',good:'Bem',great:'Muito bem',permonth:'por mês para ti, depois de um ano',first12:'nos primeiros 12 meses',over24:'em 24 meses',f1:'abrem o teu link',f2:'criam uma conta grátis',f3:'começam a pagar',chart:'O teu dinheiro, mês a mês',m:'M',price:'Em {c}, o Premium custa {pm} por mês ou {py} por ano. A tua parte por aluno: {sm} por mês, ou {sy} por ano.',priceMix:'Os preços acompanham o que as pessoas podem pagar onde vivem, de 2,49 € a 7,99 € por mês. Aqui usamos a mistura de países dos nossos alunos de hoje.',off:'O Premium ainda não é vendido em {c}: os teus seguidores de lá aprendem grátis, mas não geram a tua parte. Os de outros países contam como sempre.',note:'Um exemplo, não uma promessa. Supõe que {a} % das visitas criam conta e {p} % dessas pagam, e que todos os meses o mesmo número de pessoas abre o teu link. Os planos pagos chegam em breve; até lá, o teu link já conta todos os que se registam.',how:'Como funciona',s1h:'Recebes o teu próprio link',s1:'Para o curso que os teus seguidores querem: inglês, espanhol, francês, português ou italiano. Se quiseres, também fazemos exercícios a partir de uma das tuas publicações.',s2h:'Os teus seguidores aprendem grátis',s2:'Partilha à tua maneira: um story, um reel, o link na bio. O teu link fica guardado 30 dias, por isso quem se regista mais tarde também conta para ti.',s3h:'Quando eles pagam, tu recebes',s3:'80 % do que cada um dos teus alunos paga, durante 24 meses. Pagamento a cada três meses a partir de 50 €, por transferência ou PayPal.',join:'Queres entrar na equipa?',joinp:'Manda-nos uma mensagem no WhatsApp com o teu canal e a língua de que falas.',wa:'Olá Edgar, gostava de entrar no icanspeak.it como criador/a. O meu canal: '},
+it:{faqH:"Le domande dei creator",faqFor:"Risposte per",faqOn:"Dove vivi{cp}, Premium costa {pm} al mese, quindi la tua quota è {sm} al mese per ogni studente pagante.",faqOff:"Premium non è ancora in vendita dove vivi{cp}: lì i tuoi follower imparano gratis, ma per ora non ti fruttano nulla. I follower negli altri paesi contano come sempre.",faqMix:"I prezzi vanno da 2,49 € a 7,99 € al mese, a seconda del paese.",faq:[["Come fa il mio link a sapere chi arriva da me?", "Ricevi il tuo link personale. Quando qualcuno lo apre, il suo dispositivo lo ricorda per 30 giorni. Se in quel periodo crea un account gratuito, conta come tuo, anche se si iscrive qualche giorno dopo. Vedi ogni visita, iscrizione e pagamento nei tuoi numeri in tempo reale."], ["C’è una quota d’iscrizione o qualche costo nascosto?", "No. Entrare è gratis: nessuna quota d’iscrizione, niente da comprare. Ricevi l’80 % di quello che pagano i tuoi studenti; prima si toglie solo la commissione del servizio di pagamento."], ["Devo pubblicare un minimo?", "No. Pubblica quanto ti va. Il piano qui sopra suggerisce tre post a settimana per iniziare, perché la costanza porta più persone, ma nessuno tiene il conto."], ["Posso raggiungere studenti anche in altri paesi?", "Sì, in tutto il mondo. Ogni studente paga il prezzo del paese in cui vive. {loc}"], ["Come vengo pagato?", "Con bonifico bancario o PayPal, quello che funziona meglio dove vivi{cp}. Edgar lo imposta con te quando entri."], ["Come funziona il minimo di 50 €?", "La tua quota si somma mese dopo mese. Ogni tre mesi ti paghiamo tutto quello che hai, se sono almeno 50 €. Se è meno, non perdi nulla: passa al pagamento successivo."], ["Come si contano i 24 mesi?", "Separatamente per ogni studente, dal suo primo pagamento. Chi paga per la prima volta a marzo 2027 ti frutta una quota fino a marzo 2029. Ogni nuovo studente fa partire i suoi 24 mesi."], ["Cosa succede se uno studente chiede un rimborso?", "I soldi rimborsati non contano. Se il rimborso arriva prima del tuo pagamento, semplicemente non viene sommato; se la tua quota è già stata pagata, viene tolta dal pagamento successivo."], ["Ricevo Premium e materiale da pubblicare?", "Sì. Hai Premium gratis finché sei nel programma, video, grafiche e schede pronti da pubblicare e, se vuoi, trasformiamo uno dei tuoi post in esercizi."]],iK:"Le lingue uniscono il mondo",iH:"Il mondo sta imparando le lingue degli altri",iP:"Le lingue hanno sempre deciso chi poteva parlare con chi: nel commercio, nella diplomazia, nel fare la pace. Oggi chiunque, ovunque, può impararne una gratis. Ogni nuova lingua apre una porta su un’altra cultura, e ogni porta aperta rende il mondo un po’ più pacifico.",iStat:"paesi da cui sono arrivati i nostri studenti negli ultimi 30 giorni",iDot:"studenti negli ultimi 30 giorni",iCta:"Puoi portarlo più lontano: condividilo con i tuoi follower e guadagna mentre lo fai.",iGo:"Scopri quanto può farti guadagnare il tuo link",abroad:"Follower in altri paesi",abT0:"I follower vivono raramente in un solo paese. Un creator in India, per esempio, raggiunge anche persone nel Golfo, nel Regno Unito o negli USA, e ogni studente paga il prezzo del posto in cui vive. Con il 25 % dei tuoi follower all’estero, diventa {m} al mese dopo un anno (invece di {b}).",abT:"Include il {a} di follower all’estero, contati come i nostri studenti nel mondo oggi. Il tuo pubblico si mescola tra continenti, quindi i tuoi guadagni possono crescere oltre i prezzi del tuo paese.",quote:"Voglio dare voce a ogni persona, in ogni lingua. Quando ci capiamo, possiamo crescere insieme come un’unica umanità.",founder:"fondatore di icanspeak.it",gateWait:"Prenditi un momento per leggere · {n}",gateGo:"Mostrami quanto posso guadagnare",next:"Qual è il prossimo passo?",waNext:"Ciao Edgar, qual è il prossimo passo?",jH:"Il tuo percorso, passo dopo passo",n1h:"Parla con Edgar",n1:"Un messaggio WhatsApp. Ti spiega tutto e prepara il tuo link.",n2h:"Pubblica",n2:"Sul tuo canale e, se vuoi, anche sui canali di icanspeak: Edgar ti dà l’accesso.",n3h:"Guardali arrivare",n3:"Numeri in diretta: quante persone sono arrivate da ogni post, dal tuo canale e da quello di icanspeak.",n4h:"Vedi chi si abbona",n4:"Ogni studente arrivato dal tuo link che attiva Premium o compra un pacchetto esame compare per te.",n5h:"Scegli come essere pagato",n5:"Bonifico o PayPal, quello che funziona dove vivi.",n6h:"Incassa",n6:"Ogni tre mesi, appena hai 50 € o più.",whyH:"Perché lo facciamo",whyMore:"Continua a scorrere",whyP:"Le lingue sono il modo in cui le persone si incontrano. Quando qualcuno impara la tua lingua, inizia a capire le tue battute, il tuo cibo e il tuo modo di vedere le cose. Vogliamo avvicinare il mondo, uno studente alla volta, e portarlo insieme al livello successivo. Ogni persona che porti è un ponte in più tra due culture.",planH:"Le tue prime settimane: un piano semplice",planL:"Non serve esperienza. Scegli tre post a settimana o uno al giorno, gira con il telefono e chiudi sempre con il tuo link.",p1h:"Gira 15 secondi",p1:"Basta il telefono: registra lo schermo, o la scheda sulla scrivania. Non serve mostrare la faccia. Ma se la mostri, è un superpotere: con tanti contenuti generati dall’IA, un volto vero ispira fiducia.",p2h:"Aggiungi una frase e il tuo link",p2:"Una frase sullo schermo, poi uno sticker link o “link in bio”.",p3h:"Pubblica e lasciali arrivare",p3:"Arrivano i like, e chi tocca il tuo link conta per te.",basicsH:"Prima di iniziare",b:["Metti il tuo link icanspeak nella bio e come sticker link in ogni storia.","Gira in verticale con il telefono. Le registrazioni dello schermo funzionano benissimo.","Pubblica ogni giorno alla stessa ora, così le persone sanno quando aspettarti.","Metti testo sullo schermo: quasi tutti guardano senza audio.","Chiudi ogni post con una sola azione: “Link in bio” o “Commenta PDF”.","Rispondi a tutti i commenti nella prima ora."],weekH:"La tua settimana",t3:"3 volte a settimana",t7:"Ogni giorno",days:[["La mia settimana di lingue","Reel, 15–30 s","Registra lo schermo con la lezione di oggi e mostra la tua barra dei progressi.","“Settimana 3 a imparare una lingua gratis. Ecco cosa ho fatto oggi.” Link in bio."],["Una parola al giorno","Storia","Mostra una carta di vocabolario del corso, di’ la parola ad alta voce e aggiungi uno sticker quiz.","“Sai cosa vuol dire questa parola? Rispondi nel quiz.”"],["Prova con me","Reel, 20–30 s","Gioca a uno dei giochi o quiz sullo schermo e mostra il punteggio alla fine.","“Ho fatto 8 su 10. Riesci a battermi? Gioco gratis, link in bio.”"],["Il mio errore della settimana","Carosello, 3–5 slide","La regola che ti ha fregato: la frase sbagliata, quella giusta e la spiegazione breve del corso.","“L’ho detto male per anni. Salvalo così non succede a te.”"],["Venerdì scheda gratis","Reel o carosello","Mostra una scheda PDF del corso, sullo schermo o stampata e compilata a penna.","“Una scheda gratis per il weekend. Commenta PDF e ti mando il link.”"],["Sfida scioglilingua","Reel, 10–20 s","Prova uno scioglilingua del corso, errori compresi. Ridere fa parte del gioco.","“Tocca a te! Tagga un amico che non riesce a dirlo.”"],["Il punto della domenica","Storia","I tuoi progressi della settimana e un obiettivo per la prossima. Aggiungi uno sticker sondaggio.","“5 lezioni questa settimana. La prossima: il passato. Chi ci sta?”"]],replay:'↻ Guarda di nuovo',title:'Quanto può farti guadagnare il tuo link',lede:'Condividi icanspeak.it con i tuoi follower. Per loro imparare resta gratis. Quando qualcuno arrivato dal tuo link compra Premium o un pacchetto esame, ricevi l’80 % di quello che paga (al netto delle commissioni), per 24 mesi.',visits:'Persone che aprono il tuo link, al mese',where:'Dove vive la maggior parte dei tuoi follower',mixed:'Molti paesi diversi',other:'Un altro paese',howwell:'Come va',careful:'Prudente',good:'Bene',great:'Molto bene',permonth:'al mese per te, dopo un anno',first12:'nei primi 12 mesi',over24:'in 24 mesi',f1:'aprono il tuo link',f2:'creano un account gratis',f3:'iniziano a pagare',chart:'I tuoi soldi, mese per mese',m:'M',price:'In {c}, Premium costa {pm} al mese o {py} all’anno. La tua parte per studente: {sm} al mese, o {sy} all’anno.',priceMix:'I prezzi seguono quello che le persone possono pagare dove vivono, da 2,49 € a 7,99 € al mese. Qui usiamo il mix di paesi dei nostri studenti di oggi.',off:'Premium non è ancora in vendita in {c}: i tuoi follower lì imparano gratis ma non generano la tua parte. Quelli di altri paesi contano come sempre.',note:'Un esempio, non una promessa. Supponiamo che il {a} % delle visite crei un account e che il {p} % di questi paghi, e che ogni mese lo stesso numero di persone apra il tuo link. I piani a pagamento arrivano presto; fino ad allora il tuo link conta già tutte le iscrizioni.',how:'Come funziona',s1h:'Ricevi il tuo link',s1:'Per il corso che vogliono i tuoi follower: inglese, spagnolo, francese, portoghese o italiano. Se vuoi, creiamo anche esercizi da uno dei tuoi post.',s2h:'I tuoi follower imparano gratis',s2:'Condividilo come vuoi: una storia, un reel, il link in bio. Il tuo link viene ricordato per 30 giorni, quindi chi si iscrive dopo conta comunque per te.',s3h:'Quando pagano, guadagni tu',s3:'L’80 % di quello che paga ciascuno dei tuoi studenti, per 24 mesi. Pagamenti ogni tre mesi da 50 €, con bonifico o PayPal.',join:'Vuoi entrare nel team?',joinp:'Mandaci un messaggio WhatsApp con il tuo canale e la lingua di cui parli.',wa:'Ciao Edgar, vorrei entrare in icanspeak.it come creator. Il mio canale: '}};
+const LANGS=['en','es','fr','pt','it'];
+const $=id=>document.getElementById(id);
+const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';
+const st={lang:LANGS.includes(nav.slice(0,2))?nav.slice(0,2):'en',v:2000,cty:'',cs:'good',freq:3,ab:0};
+try{const s=JSON.parse(localStorage.getItem('isk-creator-calc')||'null');if(s)Object.assign(st,s)}catch(e){}
+if(!st.cty){const r=(nav.split('-')[1]||'').toUpperCase();st.cty=/^[A-Z]{2}$/.test(r)?r:'mix'}
+const groupOf=c=>{if(c==='mix')return 'mix';if(NONE.includes(c))return 'none';for(const k in G)if(G[k].c.includes(c))return k;return 'C'};
+const tx=k=>T[st.lang][k]??T.en[k];
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+const money=(n,d=0)=>new Intl.NumberFormat(st.lang,{style:'currency',currency:'EUR',minimumFractionDigits:d,maximumFractionDigits:d}).format(n);
+const intn=n=>new Intl.NumberFormat(st.lang,{maximumFractionDigits:n<10?1:0}).format(n);
+const cname=c=>{try{return new Intl.DisplayNames([st.lang],{type:'region'}).of(c)||c}catch(e){return c}};
+
+function shares(g){
+  if(g==='none')return {m:0,y:0,e:0,pay:0};
+  if(g==='mix'){const r={m:0,y:0,e:0};for(const k in MIXW)for(const p of ['m','y','e'])r[p]+=MIXW[k]*cut(G[k][p]);
+    const w=Object.values(MIXW).reduce((a,b)=>a+b,0);for(const p in r)r[p]/=w;return {...r,pay:w}}
+  return {m:cut(G[g].m),y:cut(G[g].y),e:cut(G[g].e),pay:1};
+}
+// Followers abroad: that part of the audience pays like our learners worldwide today (MIXW).
+function blend(g){
+  const b=shares(g);if(g==='mix'||!st.ab)return b;
+  const m=shares('mix'),a=st.ab/100,pay=(1-a)*b.pay+a*m.pay,r={pay};
+  for(const p of ['m','y','e'])r[p]=pay?((1-a)*b.pay*b[p]+a*m.pay*m[p])/pay:0;
+  return r;
+}
+function sim(){
+  const c=CASES[st.cs],sh=blend(groupOf(st.cty));
+  const acc=st.v*c.a,np=acc*c.p*sh.pay;let subs=0;const mo=[];
+  for(let m=1;m<=MONTHS;m++){
+    subs=subs*(1-c.ch)+np*PLAN.m;
+    const yr=np*PLAN.y*(m>12?1+RENEW:1);
+    mo.push(subs*sh.m+yr*sh.y+np*PLAN.e*sh.e);
+  }
+  return {acc,np,mo,sh};
+}
+function opts(){
+  const all=[...Object.values(G).flatMap(g=>g.c),...NONE];
+  if(!all.includes(st.cty)&&st.cty!=='mix'&&st.cty!=='other')all.push(st.cty);
+  const list=all.map(c=>[c,cname(c)]).sort((a,b)=>a[1].localeCompare(b[1],st.lang));
+  const o=(v,l)=>{const e=document.createElement('option');e.value=v;e.textContent=l;return e};
+  const s=$('cty');s.replaceChildren(o('mix',tx('mixed')),...list.map(([c,n])=>o(c,n)),o('other',tx('other')));
+  s.value=st.cty;
+}
+function render(){
+  document.documentElement.lang=st.lang;
+  document.querySelectorAll('[data-t]').forEach(el=>{const v=tx(el.dataset.t);if(typeof v==='string')el.textContent=v});
+  splitWhy();
+  document.title=tx('title')+' · icanspeak.it';
+  $('langs').innerHTML=LANGS.map(l=>`<button type="button" data-l="${l}" aria-pressed="${l===st.lang}">${l.toUpperCase()}</button>`).join('');
+  $('vr').value=st.v;$('vv').textContent=intn(st.v);
+  $('vchips').innerHTML=[1000,2000,3000,10000].map(v=>`<button type="button" data-v="${v}" aria-pressed="${v===st.v}">${intn(v)}</button>`).join('');
+  $('case').innerHTML=Object.keys(CASES).map(k=>`<button type="button" data-c="${k}" aria-pressed="${k===st.cs}">${tx(k)}</button>`).join('');
+  $('case').setAttribute('aria-label',tx('howwell'));
+  opts();
+  const g=groupOf(st.cty),r=sim(),pr=$('price');
+  pr.classList.toggle('off',g==='none');
+  if(g==='mix')pr.textContent=tx('priceMix');
+  else if(g==='none')pr.textContent=fill(tx('off'),{c:cname(st.cty)});
+  else{const gg=G[g],tpl=tx('price'),place=st.cty==='other'?(tpl.startsWith('{c}')?tx('other'):tx('other').toLowerCase()):cname(st.cty);
+    pr.textContent=fill(tpl,{c:place,pm:money(gg.m,2),py:money(gg.y),sm:money(cut(gg.m),2),sy:money(cut(gg.y),2)})}
+  {const pc=a=>new Intl.NumberFormat(st.lang,{style:'percent'}).format(a/100);
+   $('abwrap').hidden=g==='mix';
+   $('abchips').innerHTML=[0,10,25,50].map(a=>`<button type="button" data-ab="${a}" aria-pressed="${a===st.ab}">${pc(a)}</button>`).join('');
+   $('abchips').setAttribute('aria-label',tx('abroad'));
+   let tip='';
+   if(g!=='mix'){if(st.ab)tip=fill(tx('abT'),{a:pc(st.ab)});
+     else{st.ab=25;const up=sim().mo[11];st.ab=0;if(up>r.mo[11]*1.02)tip=fill(tx('abT0'),{m:money(up),b:money(r.mo[11])})}}
+   $('abtip').textContent=tip;$('abtip').hidden=!tip}
+  const y1=r.mo.slice(0,12).reduce((a,b)=>a+b,0),y2=r.mo.reduce((a,b)=>a+b,0);
+  $('m12').textContent=money(r.mo[11]);$('y1').textContent=money(y1);$('y2').textContent=money(y2);
+  $('f1').textContent=intn(st.v);$('f2').textContent=intn(r.acc);$('f3').textContent=intn(r.np);
+  const max=Math.max(...r.mo,1);
+  $('cols').innerHTML=r.mo.map((v,i)=>`<i class="${i>=12?'y2':''}" style="height:${v/max*100}%" title="${tx('m')}${i+1}: ${money(v)}"></i>`).join('');
+  $('cols').setAttribute('aria-label',tx('chart')+': '+money(r.mo[0])+' → '+money(r.mo[23]));
+  $('ax').innerHTML=r.mo.map((_,i)=>`<span>${[0,5,11,17,23].includes(i)?tx('m')+(i+1):''}</span>`).join('');
+  const c=CASES[st.cs];
+  $('note').textContent=fill(tx('note'),{a:Math.round(c.a*100),p:Math.round(c.p*100)});
+  document.querySelectorAll('[data-next]').forEach(a=>{a.href='https://wa.me/4915784928200?text='+encodeURIComponent(tx('waNext'))});
+  const DCOL=['var(--coral)','var(--sun)','var(--sky)','var(--green)','var(--coral)','var(--sun)','var(--sky)'];
+  const wd=i=>{try{return new Intl.DateTimeFormat(st.lang,{weekday:'long'}).format(new Date(2026,11,7+i))}catch(e){return ''}};
+  const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  $('basics').innerHTML=tx('b').map(x=>`<li>${esc(x)}</li>`).join('');
+  $('tog').innerHTML=[3,7].map(n=>`<button type="button" data-f="${n}" aria-pressed="${n===st.freq}">${esc(tx('t'+n))}</button>`).join('');
+  $('tog').setAttribute('aria-label',tx('weekH'));
+  const pick=st.freq===3?[0,2,4]:[0,1,2,3,4,5,6];
+  $('days').innerHTML=pick.map(i=>{const [h,fm,w,q]=tx('days')[i];const d=wd(i);return `<div class="day" style="--c:${DCOL[i]}"><div><div class="dn">${esc(d.charAt(0).toUpperCase()+d.slice(1))}</div><span class="fm">${esc(fm)}</span></div><div><b>${esc(h)}</b><p>${esc(w)}</p><q>${esc(q)}</q></div></div>`}).join('');
+  { // FAQ: general questions; the country bits (payment, prices) follow the chosen country, shared with the calculator
+    const g=groupOf(st.cty),gg=G[g],named=st.cty!=='mix'&&st.cty!=='other';
+    const v={cp:named?' ('+cname(st.cty)+')':'',pm:gg?money(gg.m,2):'',sm:gg?money(cut(gg.m),2):''};
+    const loc=fill(g==='none'?tx('faqOff'):(gg&&named)?tx('faqOn'):tx('faqMix'),v);
+    const box=$('faqs'),was=[...box.querySelectorAll('details')].map(e=>e.open);
+    const dyn=t=>`<span class="dyn">${esc(t)}</span>`;
+    box.innerHTML=tx('faq').map(([q,a],i)=>`<details${was[i]?' open':''}><summary>${esc(q)}</summary><p>${esc(a).replace('{loc}',dyn(loc)).replace('{cp}',v.cp?dyn(v.cp.trim()).replace(/^/,' '):'')}</p></details>`).join('');
+    const f=$('fcty');f.replaceChildren(...[...$('cty').options].map(o=>o.cloneNode(true)));f.value=st.cty;
+  }
+  try{localStorage.setItem('isk-creator-calc',JSON.stringify(st))}catch(e){}
+}
+$('tog').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.freq=+b.dataset.f;render()}});
+// "Why we do this": pinned while you scroll through the spacer below it. Words, photo and quote pop in
+// along one progress p = the larger of time (5 s once 60 % is in view) and scroll (through the spacer).
+// Readers who stop get the 5 seconds; fast scrollers pass it in a flick. p only grows.
+const why=$('why'),wrap=$('whywrap'),calmW=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let wp=0,wt0=0,wraf=0,wlive=false;
+why.querySelectorAll('.crew span').forEach((s,i)=>{s.dataset.at=String(.88+i*.03)});
+function applyWhy(){why.querySelectorAll('[data-at]').forEach(e=>{if(calmW||wp>=+e.dataset.at)e.classList.add('on')});why.style.setProperty('--p',calmW?1:wp)}
+function splitWhy(){
+  why.querySelectorAll('[data-split]').forEach(el=>{
+    const ws=tx(el.dataset.split).split(/\s+/),a=+el.dataset.a,b=+el.dataset.b,kids=[];
+    ws.forEach((w,i)=>{const sp=document.createElement('span');sp.className='w';sp.textContent=w;sp.dataset.at=String(a+(b-a)*i/Math.max(1,ws.length-1));if(i)kids.push(' ');kids.push(sp)});
+    el.replaceChildren(...kids);
+  });
+  applyWhy();
+}
+// A tall section still shows its bottom while pinned: stick at (viewport - height) when it is taller.
+const fitW=()=>{why.style.top=Math.min(0,innerHeight-why.offsetHeight)+'px'};
+fitW();addEventListener('resize',fitW);if('ResizeObserver' in window){new ResizeObserver(fitW).observe(why)}
+function tickW(){
+  wraf=0;
+  const T=Math.min(0,innerHeight-why.offsetHeight),travel=wrap.offsetHeight-why.offsetHeight,top=wrap.getBoundingClientRect().top;
+  const sp=travel>0?Math.min(1,Math.max(0,(T-top)/travel)):1;
+  why.style.setProperty('--sp',sp.toFixed(3));
+  why.classList.toggle('go',sp<.97&&top<innerHeight*.25); // Bruno says "keep scrolling" while the section is pinned, so it never feels like the end
+  const np=Math.min(1,Math.max(wp,sp,wt0?(performance.now()-wt0)/5000:0));
+  if(np!==wp){wp=np;applyWhy()}
+  if(wlive)wraf=requestAnimationFrame(tickW);
+}
+if(calmW||!('IntersectionObserver' in window)){wp=1}
+else new IntersectionObserver(es=>{for(const e of es){wlive=e.isIntersecting;if(!wlive)why.classList.remove('go');if(e.intersectionRatio>=.6&&!wt0)wt0=performance.now();if(wlive&&!wraf)wraf=requestAnimationFrame(tickW)}},{threshold:[0,.6]}).observe(why);
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.lang=b.dataset.l;render()}});
+$('vchips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.v=+b.dataset.v;render()}});
+$('case').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.cs=b.dataset.c;render()}});
+$('vr').addEventListener('input',e=>{st.v=+e.target.value;render()});
+$('cty').addEventListener('change',e=>{st.cty=e.target.value;render()});
+$('fcty').addEventListener('change',e=>{st.cty=e.target.value;render()});
+$('abchips').addEventListener('click',e=>{const b=e.target.closest('button');if(b){st.ab=+b.dataset.ab;render()}});
+render();
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.film').forEach(film=>{
+  let tm=[];const N=+(film.dataset.scenes||3),D=+(film.dataset.dur||4000);
+  const lis=[...film.querySelectorAll('.fsteps li')];
+  const show=n=>{film.dataset.scene=String(n);lis.forEach(li=>{const k=+li.dataset.n;li.classList.toggle('lit',k<=n);li.classList.toggle('now',k===n)})};
+  const bar=film.querySelector('.prog i');if(bar)bar.style.animationDuration=(N*D/1000)+'s';
+  const play=()=>{tm.forEach(clearTimeout);film.classList.remove('run','done');show(1);void film.offsetWidth;
+    const d=calm?2500:D;if(!calm)film.classList.add('run');
+    tm=[];for(let k=2;k<=N;k++)tm.push(setTimeout(()=>show(k),(k-1)*d));tm.push(setTimeout(()=>film.classList.add('done'),N*d))};
+  film.querySelector('.replay').addEventListener('click',play);
+  show(N);
+  if(!calm&&'IntersectionObserver' in window){show(1);const seen=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){seen.disconnect();play()}},{threshold:.5});seen.observe(film.querySelector('.screen'))}
+});
+}
+</script>
+</body>
+</html>
