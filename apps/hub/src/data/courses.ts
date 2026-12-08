@@ -53,6 +53,15 @@ export const COURSES: Course[] = [
   },
 ];
 
+// The German group on the start page: external sister sites (own domain, look and mascots).
+// Links carry UTM tags only; no redirects, no extra tracking code.
+export const GERMAN_UTM = 'utm_source=icanspeak&utm_medium=hub&utm_campaign=german-tiles';
+export const GERMAN_SITES = [
+  { id: 'deutschacademy', domain: 'deutschacademy.com' },
+  { id: 'pflegeplace', domain: 'pflegeplace.com' },
+  { id: 'arztdeutsch', domain: 'arztdeutsch.com' },
+].map((s) => ({ ...s, href: `https://${s.domain}/?${GERMAN_UTM}` }));
+
 // Course slugs whose app publishes /<slug>/sitemap.xml and /<slug>/llms.txt (the linguistics
 // section is not a course and has neither yet; add it to SECTIONS_WITH_SITEMAP when it does).
 export const liveCourses = () => COURSES.filter((c) => c.live);
