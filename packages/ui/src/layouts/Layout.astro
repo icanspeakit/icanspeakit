@@ -6,6 +6,7 @@ import ConsentBanner from "virtual:icanspeak/app/components/ConsentBanner.astro"
 import "virtual:icanspeak/app/styles/brand.css";
 import LanguageOffer from "virtual:icanspeak/app/components/LanguageOffer.astro";
 import SiteFooter from "../components/SiteFooter.astro";
+import LanguageBack from "../components/LanguageBack.astro";
 import { footerFor } from "virtual:icanspeak/app/lib/navFooter.js";
 // The paywall kill switch (src/lib/access.js). Only rendered when on, so with it off the
 // HTML is what it was before the paywall existed.
@@ -140,9 +141,23 @@ const AUTO_BLOCK = !AUTO ? "" : `        // No choice yet (2026-11-14): the brow
           if (DIR[auto]) {
             lang = auto;
             document.documentElement.setAttribute("data-lang-auto", auto);
+            // The way back, once (LanguageBack.astro, port of deutschacademy caf0353b): when the
+            // automatic language is not the base and the page is served in the base, the row asks
+            // „Show this page in English instead?" in that language, on this one page view.
+            // Not for automated browsers (checks and screenshots keep today's page).
+            try {
+              back = auto !== "${BASE}" && pageLang === "${BASE}" && !localStorage.getItem("da_lang_offer")
+                && !navigator.webdriver && !/bot|crawl|spider|slurp|lighthouse|headless|preview/i.test(navigator.userAgent);
+            } catch (e) {}
           }
         }
 `;
+// With autoUiLang the first-visit suggestion gives way to the way back (above) on that view.
+const BACK_VAR = AUTO ? "\n        var back = false;" : "";
+const BACK_FIRST = !AUTO ? "" : `if (back) {
+            document.documentElement.setAttribute("data-lang-back", lang);
+            localStorage.setItem("da_lang_offer", "shown");
+          } else `;
 
 // The live-quiz projector handler (inline, see the body), as the exact text Astro's
 // define:vars={{ BASE_PATH }} wrapper wrote: `(function(){const BASE_PATH = "…";\n` + body + `})();`.
@@ -294,7 +309,7 @@ import NavProgress from "virtual:icanspeak/app/components/NavProgress.astro";
         // The page's own language as served (/es/…), before the line below sets the chosen one.
         var pageLang = (document.documentElement.getAttribute("lang") || "${BASE}").split("-")[0];
         var lang = "${BASE}";
-        var saved = null;
+        var saved = null;${BACK_VAR}
         try {
           saved = localStorage.getItem("da_lang");
           if (saved && DIR[saved]) lang = saved;${AUTO_ELSE}
@@ -325,7 +340,7 @@ ${AUTO_BLOCK}        document.documentElement.lang = (${LANG_TAGS})[lang] || lan
             if (code === "fil") code = "tl"; // browsers say fil-PH for Filipino; the site's code is tl
             if (DIR[code]) suggest = code;
           }
-          if (!saved && !localStorage.getItem("da_lang_offer") && suggest && suggest !== lang && suggest !== pageLang) {
+          ${BACK_FIRST}if (!saved && !localStorage.getItem("da_lang_offer") && suggest && suggest !== lang && suggest !== pageLang) {
             document.documentElement.setAttribute("data-lang-offer", suggest);
             localStorage.setItem("da_lang_offer", "shown");
           }
@@ -439,6 +454,7 @@ ${AUTO_BLOCK}        document.documentElement.lang = (${LANG_TAGS})[lang] || lan
     <OldBrowserNote />
     <NavProgress />
     <LanguageOffer />
+    {AUTO && <LanguageBack />}
     <slot />
     {footer !== "none" && <SiteFooter size={footer} paywall={PAYWALL} />}
     {/* A lesson is running (sections.teacherLesson): its bar and clock come along to every
