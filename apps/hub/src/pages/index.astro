@@ -33,6 +33,12 @@ const HERO = [
   { cls: '', bg: 'var(--isk-coral)', a: 'var(--isk-navy)', b: '#fff', mascot: 'quaki' },
   { cls: '', bg: 'var(--isk-green)', a: 'var(--isk-navy)', b: '#fff', mascot: 'hamsti' },
 ];
+// About: this site first, then the German sister sites (same one-liners as their cards).
+const ABOUT_SITES = [
+  { domain: 'icanspeak.it', key: 'about.icanspeak' },
+  ...GERMAN_SITES.map((s) => ({ domain: s.domain, key: `german.meta.${s.id}` })),
+];
+
 // The linguistics band: four tiles in the word-card style (apps/linguistics WordCards.astro).
 const lingTiles = [
   { href: '/linguistics/blog/', title: 'Word stories', tag: 'Magazine', desc: 'Where words came from, told properly.', bg: 'var(--isk-sky)', motif: 'isk-tile--half', a: 'var(--isk-navy)', b: 'var(--isk-yellow)' },
@@ -173,12 +179,25 @@ const lingTiles = [
         </ul>
       </div>
     </section>
+
+    <!-- About: the four sites by name. Plain text on purpose: the German cards above already carry the links. -->
+    <section class="l-about" id="about" aria-labelledby="about-title">
+      <div class="l-wrap">
+        <h2 id="about-title" data-i18n="about.title">{tEn('about.title')}</h2>
+        <p data-i18n="about.body">{tEn('about.body')}</p>
+        <ul>
+          {ABOUT_SITES.map((s) => (
+            <li><strong lang="en">{s.domain}</strong><span data-i18n={s.key}>{tEn(s.key)}</span></li>
+          ))}
+        </ul>
+      </div>
+    </section>
   </main>
 
   <footer class="l-footer">
     <div class="l-wrap">
       <img src="/logos/icanspeak-wordmark-dark.svg" alt="icanspeak!" width="145" height="30" />
-      <nav aria-label={tEn('aria.footer')} data-i18n-aria="aria.footer"><a href="/linguistics/former-site/impressum/">Impressum</a></nav>
+      <nav aria-label={tEn('aria.footer')} data-i18n-aria="aria.footer"><a href="#about" data-i18n="about.title">{tEn('about.title')}</a><a href="/linguistics/former-site/impressum/">Impressum</a></nav>
     </div>
   </footer>
   </div>
