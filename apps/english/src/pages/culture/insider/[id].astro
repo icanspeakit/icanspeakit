@@ -8,6 +8,7 @@ import { itemPath, itemSlug, itemKey } from "../../../lib/routes.js";
 import SiteNav from "../../../components/SiteNav.astro";
 import Icon from "../../../components/Icon.astro";
 import ShareButton from "../../../components/ShareButton.astro";
+import ReadingMode from "@icanspeak/ui/components/ReadingMode.astro";
 import insider from "../../../data/kultur-insider.json";
 import bilder from "../../../data/kultur-bilder.json";
 import { emojiSrc } from "../../../lib/wortBild.js";
@@ -53,9 +54,9 @@ const numHtml = (s: string) => esc(s).replace(NUM, (m) => `<b class="in-num">${m
 >
   <SiteNav active="landeskunde" />
   <main class="practice-main">
-    <div class="ku-topbar">
+    <div class="ku-topbar" data-readmode-skip>
       <a href="/culture/insider" class="vp-back-link" data-i18n="kultur.insider.back">Deutschland von innen</a>
-      <ShareButton title={`${topic.title} – The UK from the inside`} label />
+      <span class="ku-topbar-acts" style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px"><ReadingMode /><ShareButton title={`${topic.title} – The UK from the inside`} label /></span>
     </div>
 
     <article class="ku-topic">
@@ -283,7 +284,7 @@ const numHtml = (s: string) => esc(s).replace(NUM, (m) => `<b class="in-num">${m
 
     {/* A topic that is only a dictionary (frau-mann-woerterbuch) has no quiz. */}
     {topic.quiz && (
-      <section class="ku-block ku-quizblock">
+      <section class="ku-block ku-quizblock" data-readmode-skip>
         <h2 data-i18n="kultur.h2.quiz">Quiz zu diesem Thema</h2>
         <p class="ku-quiz-intro" data-i18n="skills.quizIntro" data-i18n-vars={vars({ n: topic.quiz.length })}>{topic.quiz.length} Fragen. Antworte per Klick — die Erklärung steht danach dabei.</p>
         <div class="quiz-card" id="in-quiz"></div>
@@ -293,7 +294,7 @@ const numHtml = (s: string) => esc(s).replace(NUM, (m) => `<b class="in-num">${m
     {/* A topic can end in a way onward — „Deutschland und das Auto" sends the learner to the
         Führerschein section. The last block on the page, after the quiz. */}
     {topic.cta && (
-      <a class="in-cta" href={topic.cta.href}>
+      <a class="in-cta" data-readmode-skip href={topic.cta.href}>
         <span class="in-cta-txt">
           <b>{topic.cta.title}</b>
           <i>{topic.cta.text}</i>
@@ -302,7 +303,7 @@ const numHtml = (s: string) => esc(s).replace(NUM, (m) => `<b class="in-num">${m
       </a>
     )}
 
-    <nav class="ku-prevnext">
+    <nav class="ku-prevnext" data-readmode-skip>
       {prev ? <a href={itemPath("/culture/insider", prev.id)}>← {prev.title}</a> : <span />}
       {next ? <a href={itemPath("/culture/insider", next.id)}>{next.title} →</a> : <span />}
     </nav>
