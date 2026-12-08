@@ -8,9 +8,10 @@
 // → public/downloads/english-grammar-<level>.pdf and english-grammar-a1-c1-complete.pdf,
 //   with their size and page count in public/downloads/manifest.json (read by /knowledge).
 //
-// Each chapter runs in teaching order: what it is about, a link and QR code to the topic's
-// online exercises, the rule, the sentence pattern, the reference tables, Remember, then the
-// exercises as a worksheet with blank answer lines; the answers go to a key at the back.
+// Each chapter runs in teaching order: what it is about, a link to the topic's online
+// exercises (the QR code at the foot of its pages leads there too), the rule, the sentence
+// pattern, the reference tables, Remember, then the exercises as a worksheet with blank
+// answer lines; the answers go to a key at the back.
 // Only reviewed topics are printed (src/lib/topicStatus.js), like everywhere else.
 //
 // Everything a reader sees that is not course data is in scripts/lib/pdf-copy.mjs, so the
@@ -19,10 +20,9 @@
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import QRCode from "qrcode";
-import { createDoc, plain, MUTED, TEAL, TEAL_DARK, TEAL_SOFT, INK, BORDER, MARGIN } from "./lib/pdf-brand.mjs";
+import { createDoc, onlineUrl, plain, MUTED, TEAL, TEAL_DARK, TEAL_SOFT, INK, BORDER, MARGIN } from "./lib/pdf-brand.mjs";
 import { loadArt } from "./lib/pdf-art.mjs";
-import { COURSE, GRAMMAR as T, footerLine } from "./lib/pdf-copy.mjs";
+import { COURSE, GRAMMAR as T } from "./lib/pdf-copy.mjs";
 import { isReviewed } from "../src/lib/topicStatus.js";
 import { orderOf } from "../src/lib/grammatikOrder.js";
 import { topicPath } from "../src/lib/routes.js";
@@ -125,15 +125,16 @@ function exampleLine(pdf, before, answer, after) {
 // --- One chapter --------------------------------------------------------------
 
 function renderTopic(pdf, topic, { num, withBadge, art, key, online }) {
+  const o = online.get(topic.id);
+  pdf.setOnline(o.path); // before chapter(), which adds the topic's first page
   pdf.chapter(`${num}. ${topic.name}`, withBadge ? topic.level : null);
   const exercises = [];
 
   if (topic.subtitle) pdf.paragraph(plain(topic.subtitle), { color: MUTED, size: 10.5 });
 
-  // The way back to the site, under every chapter heading: the short address and a QR code
-  // on paper, the whole box as a link in a PDF viewer.
-  const o = online.get(topic.id);
-  pdf.tip(`${T.online}\n${o.url}`, { art: o.qr, artW: 46, tone: "online", link: o.href, title: T.onlineTitle });
+  // The way back to the site, under every chapter heading: the short address on paper, the
+  // whole box as a link in a PDF viewer. The QR code is in the footer of the same page.
+  pdf.tip(`${T.online}\n${o.short}`, { tone: "online", link: o.href, title: T.onlineTitle });
 
   if (topic.kind === "quiz") {
     // A quiz-only topic: the rule in one paragraph, three finished models, the rest to do.
@@ -204,15 +205,12 @@ function renderTopic(pdf, topic, { num, withBadge, art, key, online }) {
   return exercises.length;
 }
 
-/** Each topic's page and QR code; the link carries the book's name in utm tags. */
-async function onlineLinks(list, book) {
-  const pairs = await Promise.all(list.map(async (t) => {
-    const url = `${COURSE.site}${topicPath(t.slug ?? t.id)}`;
-    const href = `https://${url}?utm_source=pdf&utm_medium=${T.utmMedium}&utm_campaign=${book}`;
-    const qr = await QRCode.toBuffer(`https://${url}?utm_source=pdf`, { margin: 1, width: 300, color: { dark: "#172A6E", light: "#ffffff" } });
-    return [t.id, { url, href, qr }];
+/** Each topic's page; the link carries the book's name in utm tags. */
+function onlineLinks(list, book) {
+  return new Map(list.map((t) => {
+    const pagePath = topicPath(t.slug ?? t.id);
+    return [t.id, { path: pagePath, ...onlineUrl(pagePath, book, "pdflink") }];
   }));
-  return new Map(pairs);
 }
 
 // --- Front and back matter ----------------------------------------------------
@@ -259,7 +257,7 @@ function contents(pdf, firstPage, entries) {
   const startPage = (first) => {
     doc.switchToPage(page);
     doc.x = MARGIN;
-    doc.y = 60;
+    doc.y = pdf.contentTop;
     if (first) pdf.h2(T.contents);
     rowsOnPage = 0;
   };
@@ -291,11 +289,15 @@ async function buildBook({ level, fileName }) {
   const ordered = LEVELS.flatMap((lv) => list.filter((t) => t.level === lv).sort((a, b) => orderOf(a) - orderOf(b)));
   const range = level ?? RANGE;
   const outPath = path.join(outDir, fileName);
+  const book = fileName.replace(/\.pdf$/, "");
+  // The grammar page of a level, or of the whole course: where every page outside a
+  // chapter leads.
+  const grammarPage = (lv) => (lv ? `/grammar#level-${lv.toLowerCase()}` : "/grammar");
   const pdf = createDoc({
     outPath,
     title: `${COURSE.name} · ${T.title(range)}`,
     runningHead: T.runningHead(range),
-    footerText: footerLine(level ? `/grammar#niveau-${level.toLowerCase()}` : "/grammar"),
+    online: { campaign: book, path: grammarPage(level) },
     unicode: true,
   });
   const tableCount = ordered.reduce((n, t) => n + (t.concept?.reference?.tables?.length ?? 0), 0);
@@ -322,13 +324,16 @@ async function buildBook({ level, fileName }) {
   const nextPage = () => pdf.pageNumber() + 1;
 
   const key = [];
-  const online = await onlineLinks(ordered, fileName.replace(/\.pdf$/, ""));
+  const online = onlineLinks(ordered, book);
   let num = 0;
   for (const lv of LEVELS) {
     const inLevel = ordered.filter((t) => t.level === lv);
     if (!inLevel.length) continue;
     const numbered = inLevel.map((topic) => ({ topic, num: ++num }));
-    if (!level) levelOpener(pdf, lv, numbered, art);
+    if (!level) {
+      pdf.setOnline(grammarPage(lv));
+      levelOpener(pdf, lv, numbered, art);
+    }
     entries.push({ level: lv });
     for (const { topic, num: n } of numbered) {
       entries.push({ title: `${n}. ${topic.name}`, page: nextPage() });
@@ -336,6 +341,7 @@ async function buildBook({ level, fileName }) {
     }
   }
   entries.push({ level: " " }, { title: T.solutions, page: nextPage() });
+  pdf.setOnline(null); // back to the book's own page
   solutions(pdf, key, art);
   contents(pdf, tocFirst, entries);
 
