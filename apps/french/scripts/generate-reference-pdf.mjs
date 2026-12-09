@@ -35,7 +35,7 @@ async function build(file) {
   const pagePath = `/grammaire/${slug}`;
   const name = T.titles?.[slug]?.title ?? data.title;
   const art = await loadArt();
-  const pdf = createDoc({ outPath, title: `${COURSE.name} · ${T.titles?.[slug]?.doc ?? data.title}`, runningHead: T.runningHead(name), footerText: footerLine(pagePath), unicode: true });
+  const pdf = createDoc({ outPath, title: `${COURSE.name} · ${T.titles?.[slug]?.doc ?? data.title}`, runningHead: T.runningHead(name), footerText: footerLine(pagePath), unicode: true, online: { campaign: fileName.replace(/\.pdf$/, ""), path: pagePath } });
   const entries = data.sections.flatMap((s) => s.items.filter((i) => Array.isArray(i)));
 
   pdf.cover({
