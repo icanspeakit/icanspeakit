@@ -14,6 +14,7 @@ import { createWriteStream, mkdirSync, existsSync, readFileSync, writeFileSync, 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { COURSE, ONLINE } from "./pdf-copy.mjs";
+import { shortFor } from "../../../../scripts/lib/short-links.mjs";
 
 const FONT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fonts");
 
@@ -52,12 +53,15 @@ const BOX_PAD = 9;
     placement in the PDF (footer / page2 / end / chapter-<slug>), as utm_content. */
 export function onlineUrl(pagePath, campaign, medium, content = null) {
   const to = pagePath || ONLINE.fallbackPath;
-  const url = new URL(COURSE.siteUrl + to);
+  // Printed and encoded: the short address icanspeak.it/u/<slug> (data/short-links.json), which the
+  // hub redirects (301, tags carried over) to the full page.
+  const { short, url: shortUrl } = shortFor(new URL(COURSE.siteUrl).pathname + to);
+  const url = new URL(shortUrl);
   url.searchParams.set("utm_source", "pdf");
   url.searchParams.set("utm_medium", medium);
   url.searchParams.set("utm_campaign", campaign);
   if (content) url.searchParams.set("utm_content", content);
-  return { short: COURSE.site + to, href: url.href };
+  return { short, href: url.href };
 }
 
 /* The site's mark (brand/kit/logos/icanspeak-mark.svg), the file's own paths placed as
