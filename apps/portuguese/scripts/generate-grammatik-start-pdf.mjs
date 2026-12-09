@@ -97,6 +97,8 @@ async function build(lang) {
     unicode: true,
     script: languageOf(lang)?.script,
     footer: (i, n) => footerDraw(i, n),
+    // QR + line on every page; chapters lead to their topic page, the rest to the grammar overview.
+    online: { campaign: file.replace(/\.pdf$/, ""), path: "/gramatica" },
   });
   const { doc, F, S } = pdf;
   doc.registerFont("Fredoka", FREDOKA_FILE);
@@ -350,7 +352,7 @@ async function build(lang) {
     }
 
     // The address, big: the one thing to remember from this page.
-    const by = doc.page.height - 128;
+    const by = doc.page.height - 150; // clear of the QR block on the cover's foot
     doc.moveTo(MARGIN, by).lineTo(RIGHT, by).strokeColor(TEAL).lineWidth(1.5).stroke();
     doc.fillColor(TEAL_DARK).font(F.bold).fontSize(20).text(SITE, MARGIN, by + 12, { width: W, align: "center", link: `https://${SITE}` });
     let sy = by + 42;
@@ -363,6 +365,7 @@ async function build(lang) {
   /* -------------------------------------------------------- the chapters ---- */
   const exerciseLabel = { done: false };
   function chapter(c, starts) {
+    pdf.setOnline(c.topic ? topicPath(c.topic) : null);
     doc.addPage();
     starts[c.id] = pdf.pageNumber();
     // The badge: chapter, level, priority.
@@ -731,6 +734,7 @@ async function build(lang) {
   const tocPage = pdf.pageNumber();
   about();
   for (const c of base.chapters) chapter(c, starts);
+  pdf.setOnline(null);
   solutions(starts);
   await back(starts);
   contents(tocPage, starts);
