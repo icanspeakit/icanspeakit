@@ -1247,7 +1247,6 @@ html:not([data-mascots="off"]) .vp-ex-tip > .vp-ex-hint::before {
 .vp-pill-opt.is-answer::before { content: "✓ "; }
 /* A row the learner left empty: the solution, neutral, no tick (grammarWorkspace.js stateClass). */
 .vp-pill-opt.is-answer.is-skipped { border-color: var(--muted); background: var(--surface); color: var(--ink); }
-.vp-pill-opt.is-answer.is-skipped::before { content: "→ "; }
 /* Picture answers (choiceArt, e.g. the Euler icons of nutzen-benutzen): icon above the
    word. The icon sits on its own light chip so the sets stay visible on the solid
    chosen/right/wrong colours; the ✓ moves to the word. */
@@ -1258,7 +1257,6 @@ html:not([data-mascots="off"]) .vp-ex-tip > .vp-ex-hint::before {
 .vp-pill-art svg { display: block; width: 84px; height: 50px; }
 .vp-pill-opt--art.is-correct .vp-pill-label::before,
 .vp-pill-opt--art.is-answer .vp-pill-label::before { content: "✓ "; }
-.vp-pill-opt--art.is-skipped .vp-pill-label::before { content: "→ "; }
 @media (max-width: 420px) {
   .vp-pill-opt.vp-pill-opt--art { min-width: 0; flex: 1 1 0; padding: 6px 4px 5px; }
   .vp-pills--art { display: flex; width: 100%; flex-wrap: nowrap; }
