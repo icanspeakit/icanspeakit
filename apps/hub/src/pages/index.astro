@@ -5,6 +5,11 @@ import LogoDrop from '../components/LogoDrop.astro';
 // band and the navy footer. Tiles are CSS (styles/tiles.css) and decoration only: aria-hidden.
 import Brand from '../layouts/Brand.astro';
 import { COURSES, GERMAN_SITES } from '../data/courses';
+
+const siteHref = (id: string) => GERMAN_SITES.find((s) => s.id === id)!;
+const DEUTSCH = siteHref('deutschacademy');
+const PFLEGE = siteHref('pflegeplace');
+const ARZT = siteHref('arztdeutsch');
 import { HUB_LANGS, HUB_TEXT, tEn } from '../data/hubText';
 
 // The course names are written in their own language, whatever the interface language is.
@@ -132,21 +137,16 @@ const lingTiles = [
               )}
             </li>
           ))}
+          <li>
+            <a class="l-course l-course--live" href={DEUTSCH.href}>
+              <span class="l-course__code">DE</span>
+              <span class="l-course__name" lang="de">Deutsch<sup class="l-course__star" aria-hidden="true">*</sup></span>
+              <span class="l-course__meta" data-i18n="german.meta.deutschacademy">{tEn('german.meta.deutschacademy')}</span>
+              <span class="l-course__go" data-i18n="german.go">{tEn('german.go')}</span>
+            </a>
+          </li>
         </ul>
-        <h3 class="l-h3" id="german-title" data-i18n="german.title">{tEn('german.title')}</h3>
-        <ul class="l-courses l-courses--german" aria-labelledby="german-title">
-          {GERMAN_SITES.map((s) => (
-            <li>
-              <a class="l-course l-course--live" href={s.href}>
-                <span class="l-course__tag" data-i18n="german.ext">{tEn('german.ext')}</span>
-                <span class="l-course__code">DE</span>
-                <span class="l-course__name l-course__name--domain" lang="en">{s.domain}</span>
-                <span class="l-course__meta" data-i18n={`german.meta.${s.id}`}>{tEn(`german.meta.${s.id}`)}</span>
-                <span class="l-course__go"><span data-i18n="german.go">{tEn('german.go')}</span> ↗</span>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <p class="l-courses__note" data-i18n="german.note">{tEn('german.note')}</p>
       </div>
     </section>
 
@@ -198,6 +198,7 @@ const lingTiles = [
     <div class="l-wrap">
       <img src="/logos/icanspeak-wordmark-dark.svg" alt="icanspeak!" width="145" height="30" />
       <nav aria-label={tEn('aria.footer')} data-i18n-aria="aria.footer"><a href="#about" data-i18n="about.title">{tEn('about.title')}</a><a href="/linguistics/former-site/impressum/">Impressum</a></nav>
+      <p class="l-footer__work"><span data-i18n="german.work">{tEn('german.work')}</span> <a href={PFLEGE.href}><span data-i18n="german.work.nurse">{tEn('german.work.nurse')}</span> (pflegeplace.com)</a> · <a href={ARZT.href}><span data-i18n="german.work.doc">{tEn('german.work.doc')}</span> (arztdeutsch.com)</a></p>
     </div>
   </footer>
   </div>
