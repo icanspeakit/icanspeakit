@@ -210,7 +210,7 @@ export function mountLehrkraft(root, lk, { qr: qrSvg, handy, zurueck, extra = ""
         <h2 class="bo-h2">${te("bo.k.ended", "The class has ended")}</h2>
         <p class="ws-klein">${te("bo.k.ended.text", "Every phone got \"The game is over\".")}</p>
         <button type="button" class="zr-btn zr-btn--main" data-k-neu>${te("bo.k.new", "Open a new class")}</button>
-        <p><a href="${esc(zurueck.href)}" class="ws-klein">← ${esc(zurueck.text)}</a></p>
+        <p><a href="${esc(zurueck.href)}" class="ws-klein">${esc(zurueck.text)}</a></p>
       </div>`;
     box.querySelector("[data-k-neu]").addEventListener("click", neueKlasse);
   }
@@ -296,7 +296,7 @@ export function mountLehrkraft(root, lk, { qr: qrSvg, handy, zurueck, extra = ""
       ? `<p class="zrp-state zrp-state--lock" role="status">${te("bo.k.offline", "Phones can't join on this site yet: the live connection is not switched on.")}</p>`
       : !verbunden ? `<p class="zrp-state" role="status">${te("bo.connecting", "Connecting …")}</p>` : "";
     box.innerHTML = `
-      <p class="ws-klein"><a href="${esc(zurueck.href)}">← ${esc(zurueck.text)}</a></p>
+      <p class="ws-klein"><a href="${esc(zurueck.href)}">${esc(zurueck.text)}</a></p>
       <h1 class="zr-title">${esc(lk.titel)} <small>${te("bo.k.inRooms", "in breakout rooms")}</small></h1>
       ${netzHinweis}
       <section class="bo-k-oben">

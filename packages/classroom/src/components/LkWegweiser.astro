@@ -225,7 +225,7 @@ const goals = [
           [{ href: quiz ? `${p.quiz}?grammar=g-${quiz.key}` : p.quiz, label: "Start quiz", primary: true, blank: true }]));
         if (l.games) c.push(card(4, "Finish with a game", `Printable, with the ${l.cefr} vocabulary, shuffled anew each time.`, games(l, "bingo")));
         uses = ["arbeitsblaetter", "quiz", ...(l.games ? ["spiele"] : [])];
-        if (st.block! < l.blocks.length) foot = `<span>Next: ${esc(l.blocks[st.block!].thema)}</span><button type="button" class="kc-btn" data-block-next>On to block ${st.block! + 1} →</button>`;
+        if (st.block! < l.blocks.length) foot = `<span>Next: ${esc(l.blocks[st.block!].thema)}</span><button type="button" class="kc-btn" data-block-next>On to block ${st.block! + 1}</button>`;
       } else if (st.ziel === "kurs" && l) {
         sub = `${l.label} · ${l.titel}`;
         c.push(card(1, "Check the level", "The class takes the placement test on their phones. You see who stands where and which topics are not secure yet. Needs a free account.",
@@ -237,7 +237,7 @@ const goals = [
         c.push(card(4, "Set up a class", "Share the code and see who practises between lessons. Needs a free account.",
           [{ href: p.classes, label: "Set up a class", primary: true }]));
         uses = ["tests", "umfragen", "klassen"];
-        foot = `<span>Course ready?</span><button type="button" class="kc-btn" data-goal-switch="stunde">Prepare the first lesson →</button>`;
+        foot = `<span>Course ready?</span><button type="button" class="kc-btn" data-goal-switch="stunde">Prepare the first lesson</button>`;
       } else if (st.ziel === "kennenlernen") {
         sub = "Level not clear yet";
         c.push(card(1, "Start relaxed", "A vocabulary live quiz on the projector: everyone plays on their phone, no sign-up.",
@@ -247,7 +247,7 @@ const goals = [
         c.push(card(3, "Ask what they want", "Anonymously: what does the class want to learn, and at what pace?",
           [{ href: p.surveys, label: "Start a survey", primary: true }]));
         uses = ["quiz", "tests", "umfragen"];
-        foot = `<span>Level known?</span><button type="button" class="kc-btn" data-goal-switch="kurs">Plan the course →</button>`;
+        foot = `<span>Level known?</span><button type="button" class="kc-btn" data-goal-switch="kurs">Plan the course</button>`;
       } else if (st.ziel === "vertretung" && l) {
         sub = `${l.label} · no preparation, no account`;
         c.push(card(1, "Live quiz", `In the quiz, choose “Random mix” and ${l.cefr}: words and grammar of the level, shuffled anew each round.`,

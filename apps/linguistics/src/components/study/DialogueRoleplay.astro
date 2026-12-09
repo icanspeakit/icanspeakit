@@ -21,7 +21,7 @@ const copy = {
     savePhrases: '+ Save goal phrases to your deck',
     playAgain: 'Play again',
     saved: "Saved — they'll show up in your Daily Deck as listening cards.",
-    continue: 'Continue →',
+    continue: 'Continue',
     summary: (correct: number, total: number, goals: number, goalTotal: number) =>
       `${correct} of ${total} choices were the strongest option, and you used ${goals} of ${goalTotal} goal phrases.`,
     source: 'Dialogue Lab',
@@ -33,7 +33,7 @@ const copy = {
     savePhrases: '+ Zielphrasen in dein Deck speichern',
     playAgain: 'Noch einmal spielen',
     saved: 'Gespeichert — sie erscheinen als Hörkarten in deinem Daily Deck.',
-    continue: 'Weiter →',
+    continue: 'Weiter',
     summary: (correct: number, total: number, goals: number, goalTotal: number) =>
       `${correct} von ${total} Antworten waren die stärkste Option, und du hast ${goals} von ${goalTotal} Zielphrasen verwendet.`,
     source: 'Dialogue Lab',
@@ -106,13 +106,13 @@ const localizedScenario = { ...scenario, title: scenario.title[locale], brief: s
     en: {
       summary: (correct: number, total: number, goals: number, goalTotal: number) =>
         `${correct} of ${total} choices were the strongest option, and you used ${goals} of ${goalTotal} goal phrases.`,
-      continue: 'Continue →',
+      continue: 'Continue',
       source: 'Dialogue Lab',
     },
     de: {
       summary: (correct: number, total: number, goals: number, goalTotal: number) =>
         `${correct} von ${total} Antworten waren die stärkste Option, und du hast ${goals} von ${goalTotal} Zielphrasen verwendet.`,
-      continue: 'Weiter →',
+      continue: 'Weiter',
       source: 'Dialogue Lab',
     },
   } as const;

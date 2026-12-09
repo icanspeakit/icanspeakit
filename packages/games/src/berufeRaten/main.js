@@ -330,7 +330,7 @@ export function mountBerufeRaten(root) {
         if (st === "error") {
           offline = true;
           lastHtml = "";
-          view.innerHTML = `<div class="br-bar"><button type="button" class="br-back" data-leave>← ${t("br.back", "Back")}</button></div>
+          view.innerHTML = `<div class="br-bar"><button type="button" class="br-back" data-leave>${t("br.back", "Back")}</button></div>
             <section class="br-card"><p class="br-error" role="alert">${t("br.offline", "Playing together doesn't work on this site yet: phones can't connect to each other. Please try again later.")}</p></section>`;
           view.querySelector("[data-leave]")?.addEventListener("click", leaveBtn);
         } else render();
@@ -447,7 +447,7 @@ export function mountBerufeRaten(root) {
     const where = teacher
       ? `${t("br.class", "Class")} · PIN <b>${esc(pin)}</b>`
       : `PIN ${esc(pin)} · <b>${raum === PLENUM ? t("br.main", "Main session") : t("br.roomN", "Room {n}", { n: raum })}</b>${S.round && raum !== PLENUM ? ` · ${t("br.roundN", "Round {n}", { n: S.round })}` : ""}`;
-    const bar = `<div class="br-bar"><button type="button" class="br-back" data-leave>← ${teacher ? t("br.back", "Back") : t("br.leave", "Leave")}</button><span class="br-where">${where}</span></div>`;
+    const bar = `<div class="br-bar"><button type="button" class="br-back" data-leave>${teacher ? t("br.back", "Back") : t("br.leave", "Leave")}</button><span class="br-where">${where}</span></div>`;
     let html;
     const plenum = raum === PLENUM;
     if (plenum && S.phase === "breakout") html = teacher ? teacherOverviewHtml() : chooseRoomHtml();

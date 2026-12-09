@@ -333,7 +333,7 @@ export async function mountLernstunde(root, data) {
     });
     const doneNow = st === "fertig";
     const btns = doneNow
-      ? `<button type="button" class="lp-btn lp-btn--primary" data-act="weiter">${esc(on)} →</button>`
+      ? `<button type="button" class="lp-btn lp-btn--primary" data-act="weiter">${esc(on)}</button>`
       : goal.kind === "fertig"
         ? `<button type="button" class="lp-btn lp-btn--primary" data-act="fertig">${last ? "Done – finish the lesson" : "Done"}</button>
            <button type="button" class="lp-btn lp-btn--outline" data-act="skip">Skip</button>`

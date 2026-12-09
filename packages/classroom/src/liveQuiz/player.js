@@ -871,10 +871,10 @@ export function mountPlayer(root) {
     recordRound(round).then((saved) => {
       if (!note) return;
       if (saved) {
-        note.innerHTML = `<a href="${withBase(PROGRESS)}?ansicht=quiz">${escapeHtml(t("lq.record.saved", "In „Mein Fortschritt“ gespeichert"))} →</a>`;
+        note.innerHTML = `<a href="${withBase(PROGRESS)}?ansicht=quiz">${escapeHtml(t("lq.record.saved", "In „Mein Fortschritt“ gespeichert"))}</a>`;
         note.hidden = false;
       } else if (solo && !/(?:^|;\s*)sb-[^=]+-auth-token/.test(document.cookie)) {
-        note.innerHTML = `<a href="${NO_BASE ? withBase("/konto") : withBase(ACCOUNT)}">${escapeHtml(t("lq.record.signIn", "Anmelden, dann wird jede Runde in deinem Fortschritt gespeichert"))} →</a>`;
+        note.innerHTML = `<a href="${NO_BASE ? withBase("/konto") : withBase(ACCOUNT)}">${escapeHtml(t("lq.record.signIn", "Anmelden, dann wird jede Runde in deinem Fortschritt gespeichert"))}</a>`;
         note.hidden = false;
       }
     });

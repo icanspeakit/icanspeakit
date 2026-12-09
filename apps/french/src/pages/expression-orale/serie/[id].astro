@@ -93,7 +93,7 @@ const pending = set.items.filter((t) => t.imageNeeded && !t.image).length;
       )}
 
       <nav class="sk-prevnext">
-        {prev ? <a href={itemPath("/expression-orale/serie", prev.id)}>← <span data-i18n={`sprechenSet.${prev.id}.title`}>{prev.title}</span></a> : <span />}
+        {prev ? <a href={itemPath("/expression-orale/serie", prev.id)}><span data-i18n={`sprechenSet.${prev.id}.title`}>{prev.title}</span></a> : <span />}
         {next ? <a href={itemPath("/expression-orale/serie", next.id)}><span data-i18n={`sprechenSet.${next.id}.title`}>{next.title}</span></a> : <span />}
       </nav>
     </article>

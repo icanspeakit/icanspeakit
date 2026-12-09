@@ -29,8 +29,8 @@ export default {
   // LernsetPicker: the work decks beside the professions (keys of src/lib/berufeCore.js) and
   // their "back" links, and the label of the fold tab.
   picker: {
-    special: { key: "IMT", href: "/imt-vocabulary", label: "← IMT driving vocabulary" },
-    business: { key: "BUSINESS", href: "/business-portuguese", label: "← Business Portuguese" },
+    special: { key: "IMT", href: "/imt-vocabulary", label: "IMT driving vocabulary" },
+    business: { key: "BUSINESS", href: "/business-portuguese", label: "Business Portuguese" },
     foldLabel: "Collapse list",
     foldKey: "ap.list.collapse",
   },
