@@ -134,7 +134,8 @@ function renderTopic(pdf, topic, { num, withBadge, art, key, online }) {
 
   // The way back to the site, under every chapter heading: the short address on paper, the
   // whole box as a link in a PDF viewer. The QR code is in the footer of the same page.
-  pdf.tip(`${T.online}\n${o.short}`, { tone: "online", link: o.href, title: T.onlineTitle });
+  // From 40 pages on, a small code too, straight to this chapter's exercises.
+  pdf.tip(`${T.online}\n${o.short}`, { tone: "online", link: o.href, title: T.onlineTitle, qr: pdf.plan.chapterQr ? o.qr : null });
 
   if (topic.kind === "quiz") {
     // A quiz-only topic: the rule in one paragraph, three finished models, the rest to do.
@@ -209,7 +210,8 @@ function renderTopic(pdf, topic, { num, withBadge, art, key, online }) {
 function onlineLinks(list, book) {
   return new Map(list.map((t) => {
     const pagePath = topicPath(t.slug ?? t.id);
-    return [t.id, { path: pagePath, ...onlineUrl(pagePath, book, "pdflink") }];
+    const content = `chapter-${t.slug ?? t.id}`;
+    return [t.id, { path: pagePath, ...onlineUrl(pagePath, book, "pdflink", content), qr: onlineUrl(pagePath, book, "qr", content).href }];
   }));
 }
 
@@ -274,6 +276,8 @@ function contents(pdf, firstPage, entries) {
   const w = pdf.contentWidth();
   const { rows } = tocLayout(pdf, entries);
   let shown = -1;
+  // Where each contents page really ends (they were reserved blank), for the page-2 box.
+  for (const { e, page, y: off } of rows) pdf.setPageEnd(firstPage + page, pdf.contentTop + off + (e.level ? TOC_LEVEL_ROW : TOC_ROW));
   for (const { e, page, y: off } of rows) {
     if (page !== shown) {
       shown = page;
