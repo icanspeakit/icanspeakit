@@ -16,12 +16,11 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import { topicPath } from "../src/lib/routes.js";
-import { createDoc, SITE, plain, MUTED, TEAL, TEAL_DARK, TEAL_SOFT, INK, BORDER, MARGIN } from "./lib/pdf-brand.mjs";
+import { createDoc, SITE, onlineUrl, plain, MUTED, TEAL, TEAL_DARK, TEAL_SOFT, INK, BORDER, MARGIN } from "./lib/pdf-brand.mjs";
 import { isReviewed } from "../src/lib/topicStatus.js";
 import { loadArt } from "./lib/pdf-art.mjs";
 import { langsFor, languageOf } from "../src/lib/languages.js";
 import sharp from "sharp";
-import QRCode from "qrcode";
 import { orderOf } from "../src/lib/grammatikOrder.js";
 import { verbPairsSheetSvg } from "../src/lib/verbPairsArt.js";
 
@@ -526,9 +525,9 @@ function renderTopic(pdf, topic, { num, withBadge, lang = null, art, key, online
   // tapped in a PDF viewer: the whole box. Here and not at the chapter's end, where it fell
   // onto a page of its own whenever the worksheet filled the last one.
   const o = online.get(topic.id);
+  // From 40 pages on, a small code (error level H, mark in the middle), straight to this chapter.
   pdf.tip(`${DE.online}\n${o.url}`, {
-    art: o.qr,
-    artW: 46,
+    qr: pdf.plan.chapterQr ? o.qr : null,
     tone: "online",
     link: o.href,
     title: ui && !ed.rtl ? `${DE.onlineTitle} · ${ui.onlineTitle}` : DE.onlineTitle,
@@ -655,9 +654,10 @@ async function onlineLinks(list, book) {
   const pairs = await Promise.all(list.map(async (t) => {
     // The topic's page under its Italian-course slug (routes.js), not its German data key.
     const url = `${SITE}${topicPath(t.slug ?? t.id)}`;
-    const href = `https://${url}?utm_source=pdf&utm_medium=grammatik&utm_campaign=${book}`;
-    // The code carries only the source: fewer modules, so it still scans at 16 mm.
-    const qr = await QRCode.toBuffer(`https://${url}?utm_source=pdf`, { margin: 1, width: 300, color: { dark: "#0f766e", light: "#ffffff" } });
+    const pagePath = topicPath(t.slug ?? t.id);
+    const content = `chapter-${t.slug ?? t.id}`;
+    const href = onlineUrl(pagePath, book, "pdflink", content).href;
+    const qr = onlineUrl(pagePath, book, "qr", content).href;
     return [t.id, { url, href, qr }];
   }));
   return new Map(pairs);
@@ -768,6 +768,7 @@ function contents(pdf, pageIndex, entries, ui, rtl) {
     doc.moveTo(MARGIN + 8, y + rh - 4).lineTo(MARGIN + w, y + rh - 4).strokeColor(BORDER).lineWidth(0.4).stroke();
     doc.y = y + rh;
   }
+  pdf.setPageEnd(pageIndex, doc.y);
 }
 
 // --- Build one book ---------------------------------------------------------
@@ -791,7 +792,7 @@ async function buildBook({ level, fileName, lang = null }) {
   const outPath = path.join(outDir, fileName);
   // Always the embedded font: it has the arrows the rules are written with, which the
   // built-in Helvetica printed as ">" ("der > den" read as "greater than").
-  const pdf = createDoc({ outPath, runningHead: `ICANSPEAK ITALIAN · ${title.toUpperCase()}${ed ? ` · DEUTSCH–${ed.name.toUpperCase()}` : ""}`, unicode: true, script: lang ? languageOf(lang)?.script : null });
+  const pdf = createDoc({ outPath, runningHead: `ICANSPEAK ITALIAN · ${title.toUpperCase()}${ed ? ` · DEUTSCH–${ed.name.toUpperCase()}` : ""}`, unicode: true, script: lang ? languageOf(lang)?.script : null, online: { campaign: fileName.replace(/\.pdf$/, ""), path: "/grammatica" } });
   const unreviewed = ed && ordered.some((t) => !help.entries[t.id]?.reviewed);
   const ui = lang ? COVER_UI[lang] : null;
   const tableCount = ordered.reduce((n, t) => n + (t.concept?.reference?.tables?.length ?? 0), 0);
