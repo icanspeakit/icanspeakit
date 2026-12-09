@@ -34,7 +34,7 @@ async function build(file) {
   const outPath = path.join(outDir, fileName);
   const pagePath = `/gramatica/${slug}`;
   const art = await loadArt();
-  const pdf = createDoc({ outPath, title: `${COURSE.name} · ${data.title}`, runningHead: T.runningHead(data.title), footerText: footerLine(pagePath), unicode: true });
+  const pdf = createDoc({ outPath, title: `${COURSE.name} · ${data.title}`, runningHead: T.runningHead(data.title), footerText: footerLine(pagePath), unicode: true, online: { campaign: fileName.replace(/\.pdf$/, ""), path: pagePath } });
   const entries = data.sections.flatMap((s) => s.items.filter((i) => Array.isArray(i)));
 
   pdf.cover({

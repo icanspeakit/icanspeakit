@@ -39,7 +39,7 @@ async function build() {
   const fileName = FILES.conjugation;
   const outPath = path.join(outDir, fileName);
   const art = await loadArt();
-  const pdf = createDoc({ outPath, title: `${COURSE.name} · ${T.title}`, runningHead: T.runningHead, footerText: footerLine("/gramatica/verbos"), unicode: true });
+  const pdf = createDoc({ outPath, title: `${COURSE.name} · ${T.title}`, runningHead: T.runningHead, footerText: footerLine("/gramatica/verbos"), unicode: true, online: { campaign: FILES.conjugation.replace(/\.pdf$/, ""), path: "/gramatica/verbos" } });
 
   pdf.cover({
     eyebrow: T.eyebrow,
