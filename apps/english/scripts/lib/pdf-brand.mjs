@@ -41,7 +41,9 @@ export const MARGIN = 56;
 const QR_SIZE = (18 / 25.4) * 72; // 18 mm in points
 const QR_RIGHT = 20; // from the right edge of the page
 const QR_BOTTOM = 17; // from the bottom edge
-const QR_MARGIN_BOTTOM = 73;
+const QR_MARGIN_BOTTOM = 110; // text area ends 12 mm above the footer's divider line (H - 76)
+const QR_RULE_Y = 76; // the divider line above the footer, from the bottom edge
+const QR_TOP_GIVEN = 17; // what the old, shallower footer gave back at the top (73 - MARGIN)
 
 /** The page of the course a PDF leads to: `short` is printed, `href` is encoded and linked.
     `medium` is "qr" for the code and "pdflink" for a tap in a PDF viewer. */
@@ -342,7 +344,7 @@ export function createDoc({ outPath, runningHead, unicode = false, footer = null
   // The online block's deeper bottom margin is given back at the top, to the point.
   const headY = online ? 19 : 28;
   const ruleY = online ? 32 : 44;
-  const contentTop = 60 - (online ? QR_MARGIN_BOTTOM - MARGIN : 0); // where the text starts
+  const contentTop = 60 - (online ? QR_TOP_GIVEN : 0); // where the text starts
   const drawQr = qrPainter(doc);
   let pageCount = 0;
   // Which course page each page leads to (by its index); unlisted pages use `online.path`.
@@ -481,7 +483,7 @@ export function createDoc({ outPath, runningHead, unicode = false, footer = null
       first rows of a table, a hint — so a heading is never left alone at a page foot.
       `icon`: a PNG drawn instead of the teal bar. */
   function h2(text, opts = {}) {
-    ensureSpace(42 + (opts.keep ?? 0));
+    ensureSpace(42 + (opts.keep ?? 30));
     doc.moveDown(0.7);
     const y = doc.y;
     const ix = opts.icon ? 23 : 12;
@@ -500,8 +502,20 @@ export function createDoc({ outPath, runningHead, unicode = false, footer = null
     return doc.heightOfString(S(text), { width: contentWidth(), lineGap: opts.lineGap ?? 2 }) + (opts.paragraphGap ?? 5);
   }
 
+  /** Breaks the page early when a block of text would leave a single line behind at the foot
+      of this page or at the top of the next: at least two lines stay on each side. */
+  function keepLines(text, width, size, lineGap, font) {
+    doc.font(font).fontSize(size);
+    const lh = doc.currentLineHeight(true) + lineGap;
+    const total = Math.max(1, Math.round((doc.heightOfString(text, { width, lineGap }) + lineGap) / lh));
+    const fit = Math.floor((contentBottom() - doc.y + lineGap) / lh);
+    if (total <= fit) return;
+    if (fit < 2 || (total - fit < 2 && total <= 6)) doc.addPage();
+  }
+
   function paragraph(text, opts = {}) {
     if (!text) return;
+    keepLines(S(text), contentWidth(), opts.size || 10.25, opts.lineGap ?? 2, opts.bold ? F.bold : opts.italic ? F.italic : F.regular);
     ensureSpace(16);
     doc.fillColor(opts.color || INK)
       .font(opts.bold ? F.bold : opts.italic ? F.italic : F.regular)
@@ -516,6 +530,7 @@ export function createDoc({ outPath, runningHead, unicode = false, footer = null
 
   function bullet(text, opts = {}) {
     const bw = 12;
+    keepLines(S(text), contentWidth() - bw, opts.size || 10.25, 2, F.regular);
     ensureSpace(16);
     const y = doc.y;
     doc.fillColor(opts.markerColor || TEAL).font(F.bold).fontSize(10.25)
@@ -805,6 +820,31 @@ export function createDoc({ outPath, runningHead, unicode = false, footer = null
     doc.link(right - w, ty - 2, w, size + 5, tap.href);
   }
 
+  /** The footer as one row under a thin divider: © and page number on the left, the practise-
+      online line on the right, then the QR code. Both texts share one size and one baseline and
+      are centred vertically on the code. */
+  function onlineFooter(pagePath, left) {
+    const x = doc.page.width - QR_RIGHT - QR_SIZE;
+    const y = doc.page.height - QR_BOTTOM - QR_SIZE;
+    const tap = onlineUrl(pagePath, online.campaign, 'pdflink');
+    drawQr(onlineUrl(pagePath, online.campaign, 'qr').href, x, y, QR_SIZE);
+    doc.link(x, y, QR_SIZE, QR_SIZE, tap.href);
+    doc.moveTo(MARGIN, doc.page.height - QR_RULE_Y).lineTo(doc.page.width - MARGIN, doc.page.height - QR_RULE_Y)
+      .strokeColor(BORDER).lineWidth(0.75).stroke();
+    const line = S(`${ONLINE.line} ${tap.short}`);
+    const right = x - 9;
+    let size = 8;
+    doc.font(F.regular);
+    const room = right - MARGIN - 14;
+    while (size > 6 && doc.fontSize(size).widthOfString(left) + doc.widthOfString(line) > room) size -= 0.25;
+    doc.fontSize(size);
+    const w = doc.widthOfString(line);
+    const ty = y + QR_SIZE / 2 - doc.currentLineHeight() / 2;
+    doc.fillColor(MUTED).text(S(left), MARGIN, ty, { lineBreak: false });
+    doc.fillColor(INK).text(line, right - w, ty, { lineBreak: false });
+    doc.link(right - w, ty - 2, w, size + 5, tap.href);
+  }
+
   /** Page numbers, written at the end because they need the final page count. */
   function paginate({ skipFirst = true } = {}) {
     const range = doc.bufferedPageRange();
@@ -820,6 +860,11 @@ export function createDoc({ outPath, runningHead, unicode = false, footer = null
       // So the margin is lifted while the number is written, and lineBreak is off.
       const bottom = doc.page.margins.bottom;
       doc.page.margins.bottom = 0;
+      if (online && !footer) {
+        onlineFooter(i in onlinePaths ? onlinePaths[i] : online.path, numbered ? `© ${COURSE.name} · ${i - range.start + 1} / ${range.count}` : `© ${COURSE.name}`);
+        doc.page.margins.bottom = bottom;
+        continue;
+      }
       if (online) onlineBlock(i in onlinePaths ? onlinePaths[i] : online.path, right);
       if (numbered) {
         // Brand line on the left of every numbered page: a page copied out of the book on its
