@@ -5,9 +5,15 @@
 // pdfkit's built-in Helvetica is WinAnsi-encoded, which covers ä ö ü ß € — the whole set the
 // German content needs. No font files to ship, no licence to check.
 import PDFDocument from "pdfkit";
+import QRCode from "qrcode";
 import { createWriteStream, mkdirSync, existsSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { SITE_ORIGIN, BASE_PATH } from "../../src/lib/paths.js";
+
+/** The address the PDFs print ("icanspeak.it/portugues"), from src/lib/paths.js so a base
+ *  change reaches the downloads too. */
+export const SITE = SITE_ORIGIN.replace(/^https?:\/\//, "") + BASE_PATH;
 
 const FONT_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "fonts");
 
@@ -20,6 +26,67 @@ export const MUTED = "#4b5768";
 export const BORDER = "#e7e9ee";
 export const SURFACE = "#f7f8fa";
 export const MARGIN = 56;
+
+/* The "practise online" block at the foot of a page (createDoc's `online`): a QR code in the
+   bottom right corner (18 mm, black on white, quiet zone kept, 6 mm from the paper's edges so
+   home printers do not clip it) and one line with the same address. Its quiet zone reaches
+   higher than the usual bottom margin, so such a document gets a deeper one; the running head
+   and the text under it move up by almost as much. */
+const QR_SIZE = (18 / 25.4) * 72; // 18 mm in points
+const QR_RIGHT = 20; // from the right edge of the page
+const QR_BOTTOM = 17; // from the bottom edge
+const QR_MARGIN_BOTTOM = 110; // text area ends 12 mm above the footer's divider line (H - 76)
+const QR_RULE_Y = 76; // the divider line above the footer, from the bottom edge
+const QR_TOP_GIVEN = 17; // what the deeper bottom margin takes back at the top
+export const ONLINE = {
+  line: "Practise online with instant feedback:",
+  // Where a PDF with no matching page of its own leads: the placement test.
+  fallbackPath: "/teste-de-nivel",
+};
+
+/** The page of the course a PDF leads to: `short` is printed, `href` is encoded and linked.
+    `medium` is "qr" for the code and "pdflink" for a tap in a PDF viewer. */
+export function onlineUrl(pagePath, campaign, medium) {
+  const to = pagePath || ONLINE.fallbackPath;
+  const url = new URL(`https://${SITE}${to}`);
+  url.searchParams.set("utm_source", "pdf");
+  url.searchParams.set("utm_medium", medium);
+  url.searchParams.set("utm_campaign", campaign);
+  return { short: SITE + to, href: url.href };
+}
+
+/* A QR code as vector squares, black on white, with the four-module quiet zone. Each address
+   is written into the file once, as a form that its pages place. */
+function qrPainter(doc) {
+  const forms = new Map();
+  return (text, x, y, size) => {
+    if (!forms.has(text)) {
+      const { modules } = QRCode.create(text, { errorCorrectionLevel: "M" });
+      const n = modules.size;
+      const ops = [`1 g -4 -4 ${n + 8} ${n + 8} re f 0 g`];
+      for (let row = 0; row < n; row++) {
+        for (let col = 0; col < n; col++) {
+          if (!modules.get(row, col)) continue;
+          // One rectangle per run of dark modules, so no hairlines show between neighbours.
+          let end = col + 1;
+          while (end < n && modules.get(row, end)) end++;
+          ops.push(`${col} ${row} ${end - col} 1 re`);
+          col = end - 1;
+        }
+      }
+      ops.push("f");
+      const ref = doc.ref({ Type: "XObject", Subtype: "Form", BBox: [-4, -4, n + 4, n + 4], Resources: {} });
+      ref.end(Buffer.from(ops.join("\n")));
+      forms.set(text, { ref, name: `Qr${forms.size + 1}`, n });
+    }
+    const { ref, name, n } = forms.get(text);
+    doc.page.xobjects[name] = ref;
+    doc.save();
+    doc.transform(size / n, 0, 0, size / n, x, y);
+    doc.addContent(`/${name} Do`);
+    doc.restore();
+  };
+}
 
 /* pdfkit's built-in fonts are WinAnsi-encoded, and a code point outside that repertoire does
    not fail loudly — it draws as whatever byte happens to land there. The site's German is
@@ -114,10 +181,21 @@ export function pdfInfo(title) {
  * @param {object} opts
  * @param {string} opts.outPath   where to write
  * @param {string} opts.runningHead  small caps line at the top of every page but the cover
+ * @param {{campaign: string, path?: string}} [opts.online]  the "practise online" block on
+ *   every page, the cover included: `campaign` names the PDF in the utm tags, `path` is the
+ *   course page it leads to (none: the placement test). setOnline() changes the page for
+ *   the pages added after it.
  */
-export function createDoc({ outPath, runningHead, unicode = false, footer = null, script = null }) {
+export function createDoc({ outPath, runningHead, unicode = false, footer = null, script = null, online = null }) {
   mkdirSync(path.dirname(outPath), { recursive: true });
-  const doc = new PDFDocument({ size: "A4", margin: MARGIN, bufferPages: true, info: pdfInfo(runningHead) });
+  const doc = new PDFDocument({
+    size: "A4",
+    ...(online
+      ? { margins: { top: MARGIN, left: MARGIN, right: MARGIN, bottom: QR_MARGIN_BOTTOM } }
+      : { margin: MARGIN }),
+    bufferPages: true,
+    info: pdfInfo(runningHead),
+  });
 
   // The translated editions carry Arabic, Cyrillic and Turkish ğ ş ı — none of which the
   // built-in WinAnsi fonts can draw. They embed Noto instead (scripts/fonts/README.md);
@@ -261,16 +339,26 @@ export function createDoc({ outPath, runningHead, unicode = false, footer = null
 
   // Drawn on 'pageAdded' rather than per section, so it also lands on pages a table
   // created while it was breaking across a page boundary.
+  // The online block's deeper bottom margin is given back at the top, to the point.
+  const headY = online ? 19 : 28;
+  const ruleY = online ? 32 : 44;
+  const contentTop = 60 - (online ? QR_TOP_GIVEN : 0); // where the text starts
+  const drawQr = qrPainter(doc);
   let pageCount = 0;
+  // Which course page each page leads to (by its index); unlisted pages use `online.path`.
+  const onlinePaths = [];
+  let currentPath = online?.path;
+  const setOnline = (pagePath) => { currentPath = pagePath ?? online?.path; };
   doc.on("pageAdded", () => {
+    onlinePaths[doc.bufferedPageRange().count - 1] = currentPath;
     pageCount += 1;
     if (pageCount === 1) return;
     doc.fillColor(MUTED).font(F.regular).fontSize(8)
-      .text(S(runningHead), MARGIN, 28, { characterSpacing: 0.6 });
-    doc.moveTo(MARGIN, 44).lineTo(doc.page.width - MARGIN, 44)
+      .text(S(runningHead), MARGIN, headY, { characterSpacing: 0.6 });
+    doc.moveTo(MARGIN, ruleY).lineTo(doc.page.width - MARGIN, ruleY)
       .strokeColor(BORDER).lineWidth(0.75).stroke();
     doc.x = MARGIN;
-    doc.y = 60;
+    doc.y = contentTop;
   });
 
   const contentWidth = () => doc.page.width - doc.page.margins.right - MARGIN;
@@ -697,11 +785,32 @@ export function createDoc({ outPath, runningHead, unicode = false, footer = null
   /** The number paginate() will print on the page being drawn (the cover is 1). */
   const pageNumber = () => doc.bufferedPageRange().count;
 
+  /** The footer's practise-online part, on the page switched to: a thin divider, the QR code
+      in the corner and, left of the footer text, one line with the same address. */
+  function onlineBlock(pagePath) {
+    const x = doc.page.width - QR_RIGHT - QR_SIZE;
+    const y = doc.page.height - QR_BOTTOM - QR_SIZE;
+    const tap = onlineUrl(pagePath, online.campaign, "pdflink");
+    drawQr(onlineUrl(pagePath, online.campaign, "qr").href, x, y, QR_SIZE);
+    doc.link(x, y, QR_SIZE, QR_SIZE, tap.href);
+    doc.moveTo(MARGIN, doc.page.height - QR_RULE_Y).lineTo(doc.page.width - MARGIN, doc.page.height - QR_RULE_Y)
+      .strokeColor(BORDER).lineWidth(0.75).stroke();
+    const line = `${ONLINE.line} ${tap.short}`;
+    let size = 8.5;
+    doc.font(F.regular);
+    while (size > 6 && doc.fontSize(size).widthOfString(line) > x - 9 - MARGIN) size -= 0.25;
+    const w = doc.fontSize(size).widthOfString(line);
+    const ty = doc.page.height - 69;
+    doc.fillColor(INK).text(line, MARGIN, ty, { lineBreak: false });
+    doc.link(MARGIN, ty - 2, w, size + 5, tap.href);
+  }
+
   /** Page numbers, written at the end because they need the final page count. */
   function paginate({ skipFirst = true } = {}) {
     const range = doc.bufferedPageRange();
     for (let i = range.start; i < range.start + range.count; i++) {
-      if (skipFirst && i === range.start) continue;
+      const numbered = !(skipFirst && i === range.start);
+      if (!numbered && !online) continue;
       doc.switchToPage(i);
       // The number sits below the bottom margin, and pdfkit treats text there as overflow:
       // it adds a new page for it — one per numbered page, each blank but for the running
@@ -711,18 +820,22 @@ export function createDoc({ outPath, runningHead, unicode = false, footer = null
       doc.page.margins.bottom = 0;
       // Brand line on the left of every numbered page: a page copied out of the book on its
       // own still says where it came from. A book can draw its own (`footer` in createDoc).
+      if (online) onlineBlock(i in onlinePaths ? onlinePaths[i] : online.path);
+      if (!numbered) { doc.page.margins.bottom = bottom; continue; }
+      // Beside the QR code the page number stays clear of it.
+      const right = online ? doc.page.width - QR_RIGHT - QR_SIZE - 9 : doc.page.width - MARGIN;
       if (footer) footer(i - range.start, range.count);
       else doc.fillColor(MUTED).font(F.regular).fontSize(8).text(
         "icanspeak.it/portugues · © icanspeak Portuguese",
         MARGIN,
         doc.page.height - 38,
-        { width: doc.page.width - MARGIN * 2 - 70, align: "left", lineBreak: false }
+        { width: right - MARGIN - 70, align: "left", lineBreak: false }
       );
       doc.fillColor(MUTED).font(F.regular).fontSize(8).text(
         `${i - range.start + 1} / ${range.count}`,
         MARGIN,
         doc.page.height - 38,
-        { width: doc.page.width - MARGIN * 2, align: "right", lineBreak: false }
+        { width: right - MARGIN, align: "right", lineBreak: false }
       );
       doc.page.margins.bottom = bottom;
     }
@@ -758,5 +871,5 @@ export function createDoc({ outPath, runningHead, unicode = false, footer = null
     });
   }
 
-  return { doc, F, S, pic, rtlWrap, rtlDraw, cover, chapter, section, h2, paragraph, paragraphHeight, bullet, callout, translation, table, tableHeight, tip, barChart, pageNumber, ensureSpace, contentWidth, contentBottom, finish };
+  return { doc, F, S, pic, rtlWrap, rtlDraw, cover, chapter, section, h2, paragraph, paragraphHeight, bullet, callout, translation, table, tableHeight, tip, barChart, pageNumber, setOnline, contentTop, ensureSpace, contentWidth, contentBottom, finish };
 }
