@@ -452,6 +452,8 @@ function nextStep(f: { id: string; category: string; level: string }): Next {
       if (scrim) scrim.hidden = false;
       document.body.classList.add("wi-sheet-open");
       sheet.scrollTop = 0;
+      // "And now?" test: the next-step card is there from the moment the sheet opens (and stays after a download).
+      for (const b of bodies) if (!b.hidden) { const n = b.querySelector<HTMLElement>("[data-wi-next]"); if (n) n.hidden = false; }
       // /conocimientos#gramatica-a1 is a link to that file: copy the address, get the same sheet.
       history.replaceState(null, "", `#${id}`);
       sheet.querySelector<HTMLElement>("[data-sheet-close]:not([hidden])")?.focus();
@@ -501,7 +503,7 @@ function nextStep(f: { id: string; category: string; level: string }): Next {
       a.addEventListener("click", () => track("official_link", { id: a.dataset.official, page_lang: document.documentElement.lang }));
     }
     for (const a of Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-next-target]"))) {
-      a.addEventListener("click", () => track("wissen_next_step", { target: a.dataset.nextTarget, file: a.closest<HTMLElement>("[data-sheet-for]")?.dataset.sheetFor, alt: "nextAlt" in a.dataset }));
+      a.addEventListener("click", () => track("wissen_next_step", { target: a.dataset.nextTarget, file: a.closest<HTMLElement>("[data-sheet-for]")?.dataset.sheetFor, alt: "nextAlt" in a.dataset, shown: "on_open" }));
     }
 
     // A link to one file (/conocimientos#vocabulario-b1) opens its sheet.
