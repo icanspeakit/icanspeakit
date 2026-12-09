@@ -32,6 +32,8 @@ export const footerLine = (path) => `${COURSE.site}${path} · © ${COURSE.name}`
 
 /** The block beside the QR code at the foot of every page (pdf-brand.mjs). */
 export const ONLINE = {
+  cta: "Practise this online with instant feedback",
+  sub: "Scan the code with your phone or tap the address. Free, no account.",
   line: "Practise online with instant feedback:",
   // Where a PDF with no matching page of its own leads.
   fallbackPath: "/prueba-de-nivel",
