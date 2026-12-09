@@ -13,11 +13,15 @@
 import { readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
-import { all, LEVELS } from "../src/lib/lexicon.js";
-import { lernsets } from "../src/lib/lernsets.js";
+import { register } from "node:module";
 import { createDoc, MUTED, INK, TEAL_DARK, MARGIN } from "./lib/pdf-brand.mjs";
 import { loadArt } from "./lib/pdf-art.mjs";
 import { COURSE, WORDLIST as T, footerLine } from "./lib/pdf-copy.mjs";
+
+// The engine behind lernsets.js reads the app through Vite virtual modules; resolve them for node.
+register("./lib/virtual-app-hook.mjs", import.meta.url);
+const { all, LEVELS } = await import("../src/lib/lexicon.js");
+const { lernsets } = await import("../src/lib/lernsets.js");
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = path.join(root, "public", "downloads");
@@ -42,7 +46,7 @@ async function build(level) {
   const fileName = `${COURSE.filePrefix}-word-list-${level.toLowerCase()}.pdf`;
   const outPath = path.join(outDir, fileName);
   const art = await loadArt();
-  const pdf = createDoc({ outPath, title: `${COURSE.name} · ${T.title(level)}`, runningHead: T.runningHead(level), footerText: footerLine(`/vocabulary/${level.toLowerCase()}`), unicode: true });
+  const pdf = createDoc({ outPath, title: `${COURSE.name} · ${T.title(level)}`, runningHead: T.runningHead(level), footerText: footerLine(`/vocabulary/${level.toLowerCase()}`), unicode: true, online: { campaign: fileName.replace(/\.pdf$/, ""), path: `/vocabulary/${level.toLowerCase()}` } });
   const listed = sets.map((s) => ({ ...s, items: inLevel.filter((w) => w.unit === s.id) })).filter((s) => s.items.length);
   const count = listed.reduce((n, s) => n + s.items.length, 0);
 

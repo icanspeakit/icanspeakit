@@ -47,7 +47,7 @@ const nationRows = (n) => [
 async function facts({ simple }) {
   const file = simple ? "life-in-the-uk-facts-simple.pdf" : "life-in-the-uk-facts.pdf";
   const art = await loadArt();
-  const pdf = createDoc({ outPath: path.join(outDir, file), title: `${COURSE.name} · ${simple ? T.titleSimple : T.title}`, runningHead: T.runningHead, footerText: footerLine("/life-in-the-uk/facts"), unicode: true });
+  const pdf = createDoc({ outPath: path.join(outDir, file), title: `${COURSE.name} · ${simple ? T.titleSimple : T.title}`, runningHead: T.runningHead, footerText: footerLine("/life-in-the-uk/facts"), unicode: true, online: { campaign: file.replace(/\.pdf$/, ""), path: "/life-in-the-uk/test" } });
   const list = (t) => (simple ? t.factsEasy ?? t.facts : t.facts);
   pdf.cover({
     eyebrow: T.eyebrow,
@@ -86,7 +86,7 @@ async function facts({ simple }) {
 async function nationSheet(n) {
   const file = `life-in-the-uk-${n.id}.pdf`;
   const art = await loadArt();
-  const pdf = createDoc({ outPath: path.join(outDir, file), title: `${COURSE.name} · ${T.titleNation(n.name)}`, runningHead: `${T.runningHead} · ${n.name.toUpperCase()}`, footerText: footerLine("/life-in-the-uk/test"), unicode: true });
+  const pdf = createDoc({ outPath: path.join(outDir, file), title: `${COURSE.name} · ${T.titleNation(n.name)}`, runningHead: `${T.runningHead} · ${n.name.toUpperCase()}`, footerText: footerLine("/life-in-the-uk/test"), unicode: true, online: { campaign: file.replace(/\.pdf$/, ""), path: "/life-in-the-uk/test" } });
   const { doc, F, S } = pdf;
   pdf.cover({
     eyebrow: T.eyebrow,
