@@ -10,6 +10,7 @@ import { createWriteStream, mkdirSync, existsSync, readFileSync, writeFileSync, 
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SITE_ORIGIN, BASE_PATH } from "../../src/lib/paths.js";
+import { shortFor } from "../../../../scripts/lib/short-links.mjs";
 
 /** The address the PDFs print ("icanspeak.it/portugues"), from src/lib/paths.js so a base
  *  change reaches the downloads too. */
@@ -52,12 +53,15 @@ export const ONLINE = {
     placement in the PDF (footer / page2 / end / chapter-<slug>), as utm_content. */
 export function onlineUrl(pagePath, campaign, medium, content = null) {
   const to = pagePath || ONLINE.fallbackPath;
-  const url = new URL(`https://${SITE}${to}`);
+  // Printed and encoded: the short address icanspeak.it/u/<slug> (data/short-links.json), which the
+  // hub redirects (301, tags carried over) to the full page.
+  const { short, url: shortUrl } = shortFor(BASE_PATH + to);
+  const url = new URL(shortUrl);
   url.searchParams.set("utm_source", "pdf");
   url.searchParams.set("utm_medium", medium);
   url.searchParams.set("utm_campaign", campaign);
   if (content) url.searchParams.set("utm_content", content);
-  return { short: SITE + to, href: url.href };
+  return { short, href: url.href };
 }
 
 /* The site's mark (brand/kit/logos/icanspeak-mark.svg), the file's own paths placed as
