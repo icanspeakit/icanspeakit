@@ -244,40 +244,53 @@ function solutions(pdf, key, art) {
   }
 }
 
-const TOC_ROW = 15.5;
-const TOC_ROWS_PER_PAGE = 44;
-const tocPagesFor = (n) => Math.max(1, Math.ceil(n / TOC_ROWS_PER_PAGE));
+const TOC_ROW = 21; // one entry
+const TOC_LEVEL_GAP = 14; // extra air before a level heading (not the first)
+const TOC_LEVEL_ROW = 24; // the level heading itself
+const TOC_HEAD = 34; // the Contents heading on the first page
+
+/** Where each entry falls: page index (0 = first contents page) and y offset from the top of
+    the text area. The same walk reserves the pages and draws them, so they cannot disagree. */
+function tocLayout(pdf, entries) {
+  const avail = pdf.contentBottom() - pdf.contentTop;
+  let page = 0;
+  let y = TOC_HEAD;
+  const rows = [];
+  entries.forEach((e, i) => {
+    const gap = e.level && i > 0 ? TOC_LEVEL_GAP : 0;
+    const h = e.level ? TOC_LEVEL_ROW : TOC_ROW;
+    // A level heading never sits last on a page: it needs its first entry under it.
+    const need = gap + h + (e.level ? TOC_ROW : 0);
+    if (y + need > avail) { page++; y = 0; rows.push({ e, page, y: 0 }); y += h; return; }
+    rows.push({ e, page, y: y + gap });
+    y += gap + h;
+  });
+  return { rows, pages: page + 1 };
+}
 
 /** The contents, drawn last onto the pages reserved for them, when the numbers are known. */
 function contents(pdf, firstPage, entries) {
   const { doc } = pdf;
   const w = pdf.contentWidth();
-  let page = firstPage;
-  let rowsOnPage = 0;
-  const startPage = (first) => {
-    doc.switchToPage(page);
-    doc.x = MARGIN;
-    doc.y = pdf.contentTop;
-    if (first) pdf.h2(T.contents);
-    rowsOnPage = 0;
-  };
-  startPage(true);
-  for (const e of entries) {
-    if (rowsOnPage >= TOC_ROWS_PER_PAGE - (e.level ? 2 : 0)) { page++; startPage(false); }
+  const { rows } = tocLayout(pdf, entries);
+  let shown = -1;
+  for (const { e, page, y: off } of rows) {
+    if (page !== shown) {
+      shown = page;
+      doc.switchToPage(firstPage + page);
+      doc.x = MARGIN;
+      doc.y = pdf.contentTop;
+      if (page === 0) pdf.h2(T.contents);
+    }
+    const y = pdf.contentTop + off;
     if (e.level) {
-      doc.y += 5;
-      doc.fillColor(TEAL_DARK).font(pdf.F.bold).fontSize(9).text(e.level, MARGIN, doc.y, { lineBreak: false, characterSpacing: 1 });
-      doc.moveTo(MARGIN + 26, doc.y + 5).lineTo(MARGIN + w, doc.y + 5).strokeColor(BORDER).lineWidth(1).stroke();
-      doc.y += TOC_ROW + 1;
-      rowsOnPage += 1.4;
+      doc.fillColor(TEAL_DARK).font(pdf.F.bold).fontSize(9).text(e.level, MARGIN, y + 4, { lineBreak: false, characterSpacing: 1 });
+      doc.moveTo(MARGIN + 26, y + 9).lineTo(MARGIN + w, y + 9).strokeColor(BORDER).lineWidth(1).stroke();
       continue;
     }
-    const y = doc.y;
-    doc.fillColor(INK).font(pdf.F.regular).fontSize(9.5).text(pdf.S(e.title), MARGIN + 8, y, { width: w - 60, lineBreak: false, ellipsis: true });
-    doc.fillColor(TEAL_DARK).font(pdf.F.bold).fontSize(9.5).text(String(e.page), MARGIN + w - 40, y, { width: 40, align: "right", lineBreak: false });
-    doc.moveTo(MARGIN + 8, y + TOC_ROW - 3).lineTo(MARGIN + w, y + TOC_ROW - 3).strokeColor(BORDER).lineWidth(0.4).stroke();
-    doc.y = y + TOC_ROW;
-    rowsOnPage += 1;
+    doc.fillColor(INK).font(pdf.F.regular).fontSize(9.5).text(pdf.S(e.title), MARGIN + 8, y + 4, { width: w - 60, lineBreak: false, ellipsis: true });
+    doc.fillColor(TEAL_DARK).font(pdf.F.bold).fontSize(9.5).text(String(e.page), MARGIN + w - 40, y + 4, { width: 40, align: 'right', lineBreak: false });
+    doc.moveTo(MARGIN + 8, y + TOC_ROW - 2).lineTo(MARGIN + w, y + TOC_ROW - 2).strokeColor(BORDER).lineWidth(0.4).stroke();
   }
 }
 
@@ -317,9 +330,15 @@ async function buildBook({ level, fileName }) {
   });
 
   // Reserve the contents pages; drawn at the end, when the page numbers are known.
-  const entryCount = ordered.length + (level ? 1 : LEVELS.length) * 1.4 + 3;
+  const sketch = [];
+  for (const lv of LEVELS) {
+    const inLevel = ordered.filter((t) => t.level === lv);
+    if (!inLevel.length) continue;
+    sketch.push({ level: lv }, ...inLevel.map(() => ({ title: 'x' })));
+  }
+  sketch.push({ level: ' ' }, { title: 'x' });
   const tocFirst = pdf.pageNumber();
-  for (let i = 0; i < tocPagesFor(entryCount); i++) pdf.doc.addPage();
+  for (let i = 0; i < tocLayout(pdf, sketch).pages; i++) pdf.doc.addPage();
   const entries = [];
   const nextPage = () => pdf.pageNumber() + 1;
 
