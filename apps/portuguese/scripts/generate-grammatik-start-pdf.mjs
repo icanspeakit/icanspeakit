@@ -30,8 +30,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import QRCode from "qrcode";
-import { createDoc, INK, MUTED, TEAL, TEAL_DARK, TEAL_SOFT, BORDER, SURFACE, MARGIN } from "./lib/pdf-brand.mjs";
+import { createDoc, onlineUrl, INK, MUTED, TEAL, TEAL_DARK, TEAL_SOFT, BORDER, SURFACE, MARGIN } from "./lib/pdf-brand.mjs";
 import { loadArt, single } from "./lib/pdf-art.mjs";
 import { languageOf, LANGUAGE_REGISTRY } from "../src/lib/languages.js";
 import { topicPath } from "../src/lib/routes.js";
@@ -97,7 +96,8 @@ async function build(lang) {
     unicode: true,
     script: languageOf(lang)?.script,
     footer: (i, n) => footerDraw(i, n),
-    // QR + line on every page; chapters lead to their topic page, the rest to the grammar overview.
+    // Callout boxes with a code (page 2, end) and a clickable footer; chapters lead to their topic
+    // page, the rest to the grammar overview.
     online: { campaign: file.replace(/\.pdf$/, ""), path: "/gramatica" },
   });
   const { doc, F, S } = pdf;
@@ -633,10 +633,14 @@ async function build(lang) {
       doc.fillColor(TEAL_DARK).font(F.regular).fontSize(10).text(url, tx, y + h + 1, { width: listW - 26, align: r ? "right" : "left", link: `https://${url}` });
       y += h + 22;
     });
-    const qr = await QRCode.toBuffer(`https://${SITE}`, { margin: 1, width: 360, color: { dark: "#0f766e", light: "#ffffff" } });
+    // The end placement: this panel is the book's callout box, so the generic end box is skipped.
+    // Code: error level H, the site's mark in the middle, black on white (pdf-brand.mjs).
     const qx = r ? MARGIN : RIGHT - qrW;
     doc.roundedRect(qx - 6, qrY - 6, qrW + 12, qrW + 34, 10).fillAndStroke("#ffffff", BORDER);
-    doc.image(pdf.pic(qr), qx, qrY, { width: qrW });
+    const campaign = file.replace(/\.pdf$/, "");
+    pdf.drawQr(onlineUrl("/gramatica", campaign, "qr", "end").href, qx + 5, qrY + 5, qrW - 10);
+    doc.link(qx - 6, qrY - 6, qrW + 12, qrW + 34, onlineUrl("/gramatica", campaign, "pdflink", "end").href);
+    pdf.plan.skipEnd = true;
     draw(ui.qr, qx, qrY + qrW + 6, qrW, { size: 8.5, rtl: r, color: MUTED, align: r ? "left" : "center" });
 
     // Logo, slogan, the right to share.
@@ -704,6 +708,7 @@ async function build(lang) {
     }
     row(ui.solutions, null, starts.solutions, null);
     row(ui.backTitle, null, starts.back, null);
+    pdf.setPageEnd(tocPage - 1, y);
   }
 
   /* -------------------------------------------------------------- footer ---- */
