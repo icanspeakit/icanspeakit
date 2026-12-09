@@ -68,7 +68,7 @@ export function mountTypedDrill(root, questions, { onSessionUpdate, onAnswer, on
         <div class="akk-focus-done-score" dir="ltr">${correct} / ${questions.length}</div>
         <p>${esc(t("pw.done", "correct"))}</p>
         <div class="akk-focus-done-actions">
-          <button class="akk-btn" type="button" data-back>${esc(t("pw.back", "← Back"))}</button>
+          <button class="akk-btn" type="button" data-back>${esc(t("pw.back", "Back"))}</button>
           <button class="akk-btn" type="button" data-restart>${esc(t("quiz.restart", "Practice again"))}</button>
           ${onMore ? `<button class="akk-btn akk-btn-primary" type="button" data-more>${esc(t("ap.continue", "Keep practising"))}</button>` : ""}
         </div>

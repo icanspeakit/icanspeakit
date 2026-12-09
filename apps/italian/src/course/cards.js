@@ -29,8 +29,8 @@ export default {
   // LernsetPicker: the work decks beside the professions (keys of src/lib/berufeCore.js) and
   // their "back" links, and the label of the fold tab.
   picker: {
-    special: { key: "PATENTE", href: "/vocabolario-patente", label: "← Patente vocabulary" },
-    business: { key: "BUSINESS", href: "/italiano-commerciale", label: "← Business Italian" },
+    special: { key: "PATENTE", href: "/vocabolario-patente", label: "Patente vocabulary" },
+    business: { key: "BUSINESS", href: "/italiano-commerciale", label: "Business Italian" },
     foldLabel: "Collapse the list",
     foldKey: "fortschritt.fold.collapse",
   },

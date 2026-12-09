@@ -153,9 +153,9 @@ const questions = unit.exercises.filter((q: any) => !skippedFor(q)).map((q: any)
     </section>
 
     <nav class="bz-pager" aria-label="Units" data-i18n-attr="aria-label:biz.units">
-      {prev ? <a href={businessPath(prev.id)}>← {prev.title}</a> : <span />}
+      {prev ? <a href={businessPath(prev.id)}>{prev.title}</a> : <span />}
       <a href="/espanol-de-negocios" data-i18n="biz.allUnits">{tx("biz.allUnits")}</a>
-      {next ? <a href={businessPath(next.id)}>{next.title} →</a> : <span />}
+      {next ? <a href={businessPath(next.id)}>{next.title}</a> : <span />}
     </nav>
   </main>
 </Layout>

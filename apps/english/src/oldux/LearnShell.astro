@@ -1335,7 +1335,7 @@ import { currentPath } from "../lib/paths.js";
         // Nothing left anywhere in the group: say so instead of inviting them into a
         // module whose bar is already full.
         if (kicker) kicker.textContent = !open ? "Alles geschafft ·" : anyDone ? "Weiter mit" : "Fang an mit";
-        if (label) label.textContent = `${ITEMS[target]?.label ?? ""} →`;
+        if (label) label.textContent = `${ITEMS[target]?.label ?? ""}`;
       });
     }
 

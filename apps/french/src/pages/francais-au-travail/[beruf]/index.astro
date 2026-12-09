@@ -121,11 +121,11 @@ const v = (o: Record<string, unknown>) => JSON.stringify(o);
 
     {deck.links?.length > 0 && (
       <nav class="bv-links" aria-label="Passt dazu" data-i18n-attr="aria-label:berufe.deck.related">
-        {deck.links.map((l: any) => <a href={l.href}>{l.label} →</a>)}
+        {deck.links.map((l: any) => <a href={l.href}>{l.label}</a>)}
       </nav>
     )}
 
-    <p class="bv-back"><a href="/francais-au-travail" data-i18n="berufe.back.hub">← Alle Berufe</a></p>
+    <p class="bv-back"><a href="/francais-au-travail" data-i18n="berufe.back.hub">Alle Berufe</a></p>
   </main>
 </Layout>
 

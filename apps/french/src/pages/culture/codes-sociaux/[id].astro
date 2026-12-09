@@ -298,13 +298,13 @@ const numHtml = (s: string) => esc(s).replace(NUM, (m) => `<b class="in-num">${m
           <b>{topic.cta.title}</b>
           <i>{topic.cta.text}</i>
         </span>
-        <span class="in-cta-go">{topic.cta.label} →</span>
+        <span class="in-cta-go">{topic.cta.label}</span>
       </a>
     )}
 
     <nav class="ku-prevnext">
-      {prev ? <a href={itemPath("/culture/codes-sociaux", prev.id)}>← {prev.title}</a> : <span />}
-      {next ? <a href={itemPath("/culture/codes-sociaux", next.id)}>{next.title} →</a> : <span />}
+      {prev ? <a href={itemPath("/culture/codes-sociaux", prev.id)}>{prev.title}</a> : <span />}
+      {next ? <a href={itemPath("/culture/codes-sociaux", next.id)}>{next.title}</a> : <span />}
     </nav>
   </main>
 

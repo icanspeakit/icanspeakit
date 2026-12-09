@@ -67,7 +67,7 @@ let listening = false;
 let state = null; // "signin" | "signin-short" | "error" | { rows }
 
 function render(root) {
-  const signIn = (key, en) => `<p class="fq-empty">${esc(t(key, en))} <a href="${withBase(SECTION_PATHS.account)}">${esc(t("fq.signInLink", "Sign in →"))}</a></p>`;
+  const signIn = (key, en) => `<p class="fq-empty">${esc(t(key, en))} <a href="${withBase(SECTION_PATHS.account)}">${esc(t("fq.signInLink", "Sign in"))}</a></p>`;
   if (state === "signin") root.innerHTML = signIn("fq.signIn", "Sign in and every quiz round is saved here: points, correct answers and every question to look back at.");
   else if (state === "signin-short") root.innerHTML = signIn("fq.signInShort", "Sign in and every quiz round is saved here.");
   else if (state === "error") root.innerHTML = `<p class="fq-empty">${esc(t("fq.loadError", "The quiz rounds could not be loaded just now. Try again in a moment."))}</p>`;

@@ -29,8 +29,8 @@ export default {
   // LernsetPicker: the work decks beside the professions (keys of src/lib/berufeCore.js) and
   // their "back" links, and the label of the fold tab.
   picker: {
-    special: { key: "DGT", href: "/vocabulario-dgt", label: "← DGT driving vocabulary" },
-    business: { key: "BUSINESS", href: "/espanol-de-negocios", label: "← Business Spanish" },
+    special: { key: "DGT", href: "/vocabulario-dgt", label: "DGT driving vocabulary" },
+    business: { key: "BUSINESS", href: "/espanol-de-negocios", label: "Business Spanish" },
     foldLabel: "Collapse list",
     foldKey: "fortschritt.fold.collapse",
   },

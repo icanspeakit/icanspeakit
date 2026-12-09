@@ -1101,7 +1101,7 @@ const defaultVariant = variants[0];
         // Nothing left anywhere in the group: say so instead of inviting them into a
         // module whose bar is already full.
         if (kicker) kicker.textContent = !open ? t("fortschritt.cta.done", "Alles geschafft ·") : anyDone ? t("fortschritt.cta.continue", "Weiter mit") : t("fortschritt.cta.start", "Fang an mit");
-        if (label) label.textContent = `${itemLabel(target)} →`;
+        if (label) label.textContent = `${itemLabel(target)}`;
       });
     }
 
@@ -1553,7 +1553,7 @@ const defaultVariant = variants[0];
         if (road.next) {
           next.href = `?stufe=${String(road.next.level).toLowerCase()}&thema=${encodeURIComponent(road.next.id)}`;
           next.dataset.roadTarget = road.next.id;
-          next.textContent = t("fortschritt.road.next", "Danach im Kurs: {topic} →", { topic: road.next.label });
+          next.textContent = t("fortschritt.road.next", "Danach im Kurs: {topic}", { topic: road.next.label });
         }
       }
     }

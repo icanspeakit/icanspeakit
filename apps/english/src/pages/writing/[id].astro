@@ -161,8 +161,8 @@ const parts = (task.source ?? "").split(/\*\*(.+?)\*\*/g);
       )}
 
       <nav class="sk-prevnext">
-        {prev ? <a href={itemPath("/writing", prev.id)}>← {prev.title}</a> : <span />}
-        {next ? <a href={itemPath("/writing", next.id)}>{next.title} →</a> : <span />}
+        {prev ? <a href={itemPath("/writing", prev.id)}>{prev.title}</a> : <span />}
+        {next ? <a href={itemPath("/writing", next.id)}>{next.title}</a> : <span />}
       </nav>
     </article>
   </main>

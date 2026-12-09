@@ -183,7 +183,7 @@ export function mountPronunciation(root, options = {}) {
     // Last word: with onEnd, „Weiter“ becomes „Nächstes Thema“ and hands the set back to the page.
     const atEnd = index >= items().length - 1;
     el.next.disabled = atEnd && !onEnd;
-    el.next.textContent = atEnd && onEnd ? (strings.nextSet || "Nächstes Thema →") : (strings.next || "Weiter");
+    el.next.textContent = atEnd && onEnd ? (strings.nextSet || "Nächstes Thema") : (strings.next || "Weiter");
     el.next.classList.toggle("is-end", atEnd && !!onEnd);
 
     resetRecording();
