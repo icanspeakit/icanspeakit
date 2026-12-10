@@ -1,6 +1,7 @@
 ---
 import ShareButton from "virtual:icanspeak/app/components/ShareButton.astro";
 import ExamDisclaimer from "./ExamDisclaimer.astro";
+import { lastChange, monthYear } from "@icanspeak/core/freshness.js";
 // The split layout for a sections.exams detail page.
 //
 // These pages used to be an essay with the exercises at the bottom: who the exam is
@@ -55,6 +56,10 @@ const {
   header, title, lead, badges = [], practiceHeading = "Üben",
   titleKey, leadKey, practiceHeadingKey = "exam.practiceHeading", badgeKeys = [], bild,
 } = Astro.props;
+// Freshness: the last git change of the exam data (build time, never a hard-coded date).
+// Files missing in an app are skipped by lastChange().
+const modified = lastChange(["src/data/pruefungen", "src/data/exams", "src/data/downloads.json"]);
+const updated = monthYear(modified, "en");
 ---
 <SiteNav active="pruefungen" />
 
@@ -80,6 +85,7 @@ const {
         </div>
         <h1 data-i18n={titleKey}>{title}</h1>
         <p data-i18n={leadKey}>{lead}</p>
+        {updated && <p class="vp-updated"><small data-i18n="exam.updated" data-i18n-vars={JSON.stringify({ d: updated })}>Stand: {updated}</small></p>}
         <ExamDisclaimer />
       </div>
 
