@@ -6,13 +6,13 @@
  * base-language and scripts/build-entry-pages.mjs. */
 import { fileURLToPath } from 'node:url';
 import course from '../course/config.js';
-import { entryLanguages, languageOf, BASE } from '../lib/languages.js';
+import { entryLanguages, downloadLanguages, languageOf, BASE } from '../lib/languages.js';
 import { absoluteUrl, rebaseHtml } from '../lib/paths.js';
 import { createEntryPages } from '@icanspeak/core/integrations/entry-pages.mjs';
 
 export { translateHtml } from '@icanspeak/core/integrations/entry-pages.mjs';
 export const { buildEntryPages, entryPages } = createEntryPages({
   root: fileURLToPath(new URL('../..', import.meta.url)),
-  course, BASE, entryLanguages, languageOf, absoluteUrl, rebaseHtml,
+  course, BASE, entryLanguages, downloadLanguages, languageOf, absoluteUrl, rebaseHtml,
 });
 export default entryPages;
