@@ -61,13 +61,20 @@ export function createLlmsTxt({ absoluteUrl, title: siteTitle, sections, suffixe
           const home = pages.get('/');
           if (!home) return;
 
+          // One plain line per page: the description's first sentence, at most 150 characters.
+          const plain = (d) => {
+            const first = d.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? d;
+            if (first.length <= 150) return first;
+            return `${first.slice(0, 149).replace(/\s+\S*$/, '')}…`;
+          };
           const line = (p) => {
             const page = pages.get(p);
             if (!page) return null;
             const url = absoluteUrl(p);
-            return `- [${page.title}](${url})${page.description ? `: ${page.description}` : ''}`;
+            const d = plain(page.description);
+            return `- [${page.title}](${url})${d ? `: ${d}` : ''}`;
           };
-          let out = `# ${siteTitle}\n\n> ${home.description}\n`;
+          const built = [];
           for (const [heading, list] of sections) {
             const paths = list.flatMap((p) =>
               p.endsWith('/*')
@@ -75,7 +82,16 @@ export function createLlmsTxt({ absoluteUrl, title: siteTitle, sections, suffixe
                 : [p]
             );
             const lines = [...new Set(paths)].map(line).filter(Boolean);
-            if (lines.length) out += `\n## ${heading}\n\n${lines.join('\n')}\n`;
+            if (lines.length) built.push({ heading, lines });
+          }
+          const render = () => `# ${siteTitle}\n\n> ${home.description}\n` + built.map((s) => `\n## ${s.heading}\n\n${s.lines.join('\n')}\n`).join('');
+          let out = render();
+          // Over the budget: the least useful entries are the last ones, so drop from the end.
+          while (Buffer.byteLength(out) > 10 * 1024 && built.length) {
+            const last = built[built.length - 1];
+            last.lines.pop();
+            if (!last.lines.length) built.pop();
+            out = render();
           }
           await writeFile(path.join(root, 'llms.txt'), out);
           const kb = (Buffer.byteLength(out) / 1024).toFixed(1);
