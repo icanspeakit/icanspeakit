@@ -26,9 +26,14 @@ import { topicPath } from "../lib/routes.js";
 import { withBase, absoluteUrl } from "../lib/paths.js";
 import { lernsets } from "../lib/lernsets.js";
 import startBook from "../data/grammatik-start/en.json";
+import { lastChange, monthYear, isoDate } from "@icanspeak/core/freshness.js";
 import "../styles/practice.css";
 import "../styles/wissen.css";
 import "../styles/wortgeschichte.css";
+
+// Freshness: last git change of the catalogue or the generated PDFs (build time).
+const modified = lastChange(["src/data/downloads.json", "public/downloads/manifest.json"]);
+const updated = monthYear(modified, "en");
 
 // One of the crew per shelf, by their roles: Regi grammar, Hamsti words, Bruno the coach
 // for exams. SectionMascot hides itself when the learner has switched the crew off.
@@ -51,6 +56,7 @@ const schema = [
     description: "Free French grammar books from A1 to C1, verb lists and word lists from A1 to C2 as PDFs, plus links to the official DELF, DALF, TCF and TEF sample papers.",
     url: absoluteUrl("/savoirs"),
     isAccessibleForFree: true,
+    ...(modified ? { dateModified: isoDate(modified) } : {}),
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: files.length,
@@ -146,6 +152,7 @@ function nextStep(f: { id: string; category: string; level: string }): Next {
         class, no account needed. Below them: links to the official sample papers of the DELF, DALF, TCF
         and TEF.
       </p>
+      {updated && <p class="wi-updated"><small data-i18n="wissen.updated" data-i18n-vars={JSON.stringify({ d: updated })}>Updated: {updated}</small></p>}
       <p class="wi-jump">
         <a href="/enseignants/fiches" data-i18n="wissen.teachers">For teachers: a printable worksheet for every grammar topic</a>
         <a href="#officiel" data-i18n="wissen.jumpOfficial">Official sample papers</a>
