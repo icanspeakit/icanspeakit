@@ -11,12 +11,12 @@ import { createLlmsTxt } from '@icanspeak/core/integrations/llms-txt.mjs';
 /** Headings and the pages under them (site paths, without the base path). */
 const SECTIONS = [
   ['Start here', ['/placement-test', '/step-by-step', '/exercises', '/progress']],
-  ['Exams', ['/exams', '/cambridge', '/cambridge/*', '/trinity', '/trinity/*', '/trinity/ise-1', '/trinity/ise-1/*', '/ielts', '/life-in-the-uk']],
+  ['Exams', ['/exams', '/cambridge', '/cambridge/*', '/trinity', '/trinity/*', '/ielts', '/life-in-the-uk']],
   // Free downloads (PDFs): the knowledge page plus the per-language download pages of the `downloads` lane.
   // A path that is not built is skipped, so these cost nothing until the pages exist.
   ['Free downloads', ['/knowledge', ...entryLanguages().map((l) => `/${l.urlPrefix}/downloads`)]],
   ['Grammar and vocabulary', ['/grammar', '/vocabulary', '/present-continuous', '/pronunciation']],
-  ['Skills', ['/skills', '/speaking', '/listening', '/reading', '/writing']],
+  ['Skills', ['/skills']],
   ['Everyday life, work and culture', ['/english-for-work', '/culture', '/knowledge/word-stories']],
   // The worksheets index only: the section already holds ~300 pages, far over the 10 KB budget.
   ['For teachers', ['/teachers', '/teachers/worksheets']],
