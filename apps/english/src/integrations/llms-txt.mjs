@@ -5,7 +5,7 @@
  * Kept to the key pages (< 10 KB). */
 import course from '../course/config.js';
 import { absoluteUrl } from '../lib/paths.js';
-import { entryLanguages } from '../lib/languages.js';
+import { entryLanguages, downloadLanguages } from '../lib/languages.js';
 import { createLlmsTxt } from '@icanspeak/core/integrations/llms-txt.mjs';
 
 /** Headings and the pages under them (site paths, without the base path). */
@@ -14,7 +14,7 @@ const SECTIONS = [
   ['Exams', ['/exams', '/cambridge', '/cambridge/*', '/trinity', '/trinity/*', '/ielts', '/life-in-the-uk']],
   // Free downloads (PDFs): the knowledge page plus the per-language download pages of the `downloads` lane.
   // A path that is not built is skipped, so these cost nothing until the pages exist.
-  ['Free downloads', ['/knowledge', ...entryLanguages().map((l) => `/${l.urlPrefix}/downloads`)]],
+  ['Free downloads', ['/knowledge', ...downloadLanguages().map((l) => `/${l.urlPrefix}/downloads`)]],
   ['Grammar and vocabulary', ['/grammar', '/vocabulary', '/present-continuous', '/pronunciation']],
   ['Skills', ['/skills']],
   ['Everyday life, work and culture', ['/english-for-work', '/culture', '/knowledge/word-stories']],

@@ -77,7 +77,13 @@ export function createLanguages({ registry, coverage, base = "en" }) {
   }
 
   /** The languages with their own entry-page URLs (hreflang + urlPrefix), in registry order. */
-  const entryLanguages = () => LANGUAGE_REGISTRY.filter((l) => l.urlPrefix);
+  const entryLanguages = () => LANGUAGE_REGISTRY.filter((l) => l.urlPrefix && !l.entryOnly);
+
+  /** Entry-only languages (ar, id, vi, hi, tr, uk …): no interface language, no picker entry, no
+   *  full dictionary. They exist only as server-rendered copies of the download page
+   *  (/<urlPrefix>/downloads), built from a partial dictionary public/i18n/entry/<code>.json laid
+   *  over the base one (src/integrations/entry-pages.mjs). `entryOnly: true` in the registry. */
+  const downloadLanguages = () => LANGUAGE_REGISTRY.filter((l) => l.urlPrefix);
 
   /** The `lang` attribute for a code: its hreflang where it has one (pt → pt-BR), else the code. */
   const htmlLang = (code) => BY_CODE.get(code)?.hreflang ?? code;
@@ -85,5 +91,5 @@ export function createLanguages({ registry, coverage, base = "en" }) {
   /** The codes offered on `surface`, in that surface's order: `langsFor("cards")`. */
   const langsFor = (surface, opts) => languagesFor(surface, opts).map((l) => l.code);
 
-  return { SURFACES, GATES, LANGUAGE_REGISTRY, BASE, languageOf, isRtl, coverageOf, languagesFor, entryLanguages, htmlLang, langsFor };
+  return { SURFACES, GATES, LANGUAGE_REGISTRY, BASE, languageOf, isRtl, coverageOf, languagesFor, entryLanguages, downloadLanguages, htmlLang, langsFor };
 }

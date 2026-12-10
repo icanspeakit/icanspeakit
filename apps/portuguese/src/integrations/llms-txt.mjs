@@ -5,6 +5,7 @@
  * Kept to the key pages (< 10 KB). */
 import course from '../course/config.js';
 import { absoluteUrl } from '../lib/paths.js';
+import { downloadLanguages } from '../lib/languages.js';
 import { createLlmsTxt } from '@icanspeak/core/integrations/llms-txt.mjs';
 
 /** Headings and the pages under them (site paths, without /portugues). */
@@ -12,7 +13,7 @@ const SECTIONS = [
   ['Start here', ['/teste-de-nivel', '/passo-a-passo', '/exercicios', '/progresso']],
   ['Exams', ['/exames', '/caple', '/caple/*','/exames/ciple-deple-celpe-bras', '/civics', '/civics/*', '/nationality', '/nationality/*']],
   // Free downloads (PDFs); a path that is not built is skipped.
-  ['Free downloads', ['/conhecimentos']],
+  ['Free downloads', ['/conhecimentos', ...downloadLanguages().map((l) => `/${l.urlPrefix}/conhecimentos`)]],
   ['Grammar and vocabulary', ['/gramatica', '/gramatica/conjugacao', '/vocabulario', '/pronuncia']],
   ['Skills', ['/competencias', '/expressao-oral', '/compreensao-oral', '/leitura', '/escrita']],
   ['Life and work in Portugal', ['/portuguese-for-work', '/business-portuguese', '/imt-vocabulary', '/cultura', '/conhecimentos/historias-de-palavras']],

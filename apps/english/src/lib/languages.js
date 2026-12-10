@@ -87,6 +87,46 @@ export const LANGUAGE_REGISTRY = [
     hreflang: "ru", urlPrefix: "ru",
     surfaces: { ui: { status: "draft" } },
   },
+  // Entry-only languages (ar, id, vi, hi, tr, uk): no interface language, no picker entry. Only the
+  // server-rendered download page /<code>/downloads exists, from a partial dictionary
+  // public/i18n/entry/<code>.json (see downloadLanguages in packages/core/src/languages.js). Machine
+  // draft, not read by a native speaker.
+  {
+    code: "ar", native: "العربية", de: "Arabisch", en: "Arabic", word: "اللغة",
+    dir: "rtl", script: "Arab", region: "nahost", fontFamily: null,
+    hreflang: "ar", urlPrefix: "ar", entryOnly: true,
+    surfaces: {},
+  },
+  {
+    code: "id", native: "Bahasa Indonesia", de: "Indonesisch", en: "Indonesian", word: "Bahasa",
+    dir: "ltr", script: "Latn", region: "asien", fontFamily: null,
+    hreflang: "id", urlPrefix: "id", entryOnly: true,
+    surfaces: {},
+  },
+  {
+    code: "vi", native: "Tiếng Việt", de: "Vietnamesisch", en: "Vietnamese", word: "Ngôn ngữ",
+    dir: "ltr", script: "Latn", region: "asien", fontFamily: null,
+    hreflang: "vi", urlPrefix: "vi", entryOnly: true,
+    surfaces: {},
+  },
+  {
+    code: "hi", native: "हिन्दी", de: "Hindi", en: "Hindi", word: "भाषा",
+    dir: "ltr", script: "Deva", region: "asien", fontFamily: null,
+    hreflang: "hi", urlPrefix: "hi", entryOnly: true,
+    surfaces: {},
+  },
+  {
+    code: "tr", native: "Türkçe", de: "Türkisch", en: "Turkish", word: "Dil",
+    dir: "ltr", script: "Latn", region: "europa", fontFamily: null,
+    hreflang: "tr", urlPrefix: "tr", entryOnly: true,
+    surfaces: {},
+  },
+  {
+    code: "uk", native: "Українська", de: "Ukrainisch", en: "Ukrainian", word: "Мова",
+    dir: "ltr", script: "Cyrl", region: "europa", fontFamily: null,
+    hreflang: "uk", urlPrefix: "uk", entryOnly: true,
+    surfaces: {},
+  },
   // To add a language: copy the entry above, set code/native/dir/script (and fontFamily for
   // non-Latin scripts, hreflang/urlPrefix for its own entry-page URLs), start every surface
   // as { status: "draft" }, and add public/i18n/<code>.json. RTL (dir: "rtl") is already
@@ -96,5 +136,5 @@ export const LANGUAGE_REGISTRY = [
 /* The helpers over the registry (shared engine, @icanspeak/core/languages.js): SURFACES, GATES,
  * BASE (the base language, uiBaseLang in src/course/config.js), languageOf, isRtl, coverageOf,
  * languagesFor, entryLanguages, htmlLang, langsFor. */
-export const { SURFACES, GATES, BASE, languageOf, isRtl, coverageOf, languagesFor, entryLanguages, htmlLang, langsFor } =
+export const { SURFACES, GATES, BASE, languageOf, isRtl, coverageOf, languagesFor, entryLanguages, downloadLanguages, htmlLang, langsFor } =
   createLanguages({ registry: LANGUAGE_REGISTRY, coverage, base: course.uiBaseLang });

@@ -132,11 +132,12 @@ const stripTags = (s) => decode(String(s).replace(/<[^>]+>/g, '')).replace(/\s+/
  * @param {import('../course.js').CourseConfig} deps.course
  * @param {string} deps.BASE  the base interface language (src/lib/languages.js)
  * @param {() => any[]} deps.entryLanguages
+ * @param {() => any[]} [deps.downloadLanguages]  entryLanguages plus the entry-only ones (registry `entryOnly`)
  * @param {(code: string) => any} deps.languageOf
  * @param {(p: string) => string} deps.absoluteUrl
  * @param {(html: string) => string} deps.rebaseHtml
  */
-export function createEntryPages({ root: ROOT, course, BASE, entryLanguages, languageOf, absoluteUrl, rebaseHtml }) {
+export function createEntryPages({ root: ROOT, course, BASE, entryLanguages, downloadLanguages, languageOf, absoluteUrl, rebaseHtml }) {
   const features = course.features ?? {};
   const OG_LOCALE = course.entryPages?.ogLocale ?? {};
   const H1_LANG = new RegExp(`\\slang="(?:${(course.entryPages?.h1Langs ?? [BASE]).map(reEsc).join('|')})"`);
@@ -209,20 +210,25 @@ export function createEntryPages({ root: ROOT, course, BASE, entryLanguages, lan
    *  @param {string} root @param {URL | undefined} site @param {any} [logger] */
   async function buildEntryPages(root, site, logger = console) {
     const cfg = JSON.parse(await readFile(path.join(ROOT, 'src', 'data', 'entry-pages.json'), 'utf8'));
-    const langs = entryLanguages().filter((l) => l.surfaces.ui && cfg.langs?.[l.code]);
+    const uiLangs = entryLanguages().filter((l) => l.surfaces.ui && cfg.langs?.[l.code]);
+    // Entry-only languages: only the pages their config lists (cfg.langs[code].pages), a partial dictionary.
+    const onlyLangs = (downloadLanguages?.() ?? []).filter((l) => l.entryOnly && cfg.langs?.[l.code]?.pages?.length);
+    const langs = [...uiLangs, ...onlyLangs];
     // Only the base language so far: no copies to write, and no hreflang alternates to add.
     if (!langs.length) return 0;
+    const langsOf = (page) => langs.filter((l) => !l.entryOnly || cfg.langs[l.code].pages.includes(page.src));
     const baseDict = JSON.parse(await readFile(path.join(ROOT, 'public', 'i18n', `${BASE}.json`), 'utf8'));
-    const dicts = Object.fromEntries(await Promise.all(langs.map(async (l) => [l.code, { ...baseDict, ...JSON.parse(await readFile(path.join(ROOT, 'public', 'i18n', `${l.code}.json`), 'utf8')) }])));
+    const dicts = Object.fromEntries(await Promise.all(langs.map(async (l) => [l.code, { ...baseDict, ...JSON.parse(await readFile(path.join(ROOT, 'public', 'i18n', ...(l.entryOnly ? ['entry'] : []), `${l.code}.json`), 'utf8')) }])));
     const fileOf = (p) => path.join(root, p === '/' ? 'index.html' : path.join(p.replace(/^\//, ''), 'index.html'));
     let written = 0;
     for (const page of cfg.pages) {
       const src = fileOf(page.src);
       if (!existsSync(src)) { logger.warn?.(`entry-pages: ${page.src} not built, skipped`); continue; }
       const original = await readFile(src, 'utf8');
-      const alt = alternatesHtml(site, page, langs);
-      await writeFile(src, withAlternates(switched(original, site, page, langs, BASE), alt));
-      for (const l of langs) {
+      const pageLangs = langsOf(page);
+      const alt = alternatesHtml(site, page, pageLangs);
+      await writeFile(src, withAlternates(switched(original, site, page, pageLangs, BASE), alt));
+      for (const l of pageLangs) {
         const own = cfg.langs[l.code];
         const [title, description, h1] = own.meta[page.src] ?? [];
         let html = translateHtml(original, dicts[l.code]);
@@ -253,7 +259,7 @@ export function createEntryPages({ root: ROOT, course, BASE, entryLanguages, lan
           if (close) html = html.slice(0, close.end) + introHtml(own.intro, l) + html.slice(close.end);
           else logger.warn?.('entry-pages: home hero not found, intro skipped');
         }
-        html = rebaseHtml(withAlternates(switched(html, site, page, langs, l.code), alt));
+        html = rebaseHtml(withAlternates(switched(html, site, page, pageLangs, l.code), alt));
         const out = fileOf(`/${l.urlPrefix}${page.slug ? `/${page.slug}` : ''}`);
         await mkdir(path.dirname(out), { recursive: true });
         await writeFile(out, html);

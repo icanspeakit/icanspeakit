@@ -201,6 +201,10 @@ export function createI18n({
   }
 
   function initI18n() {
+    // An entry-only copy (/vi/downloads …, registry `entryOnly`) is already rendered in its language
+    // at build time and has no full dictionary to repaint it from: leave it as it is.
+    const entry = typeof document !== "undefined" ? document.documentElement.getAttribute("data-entry-lang") : null;
+    if (entry && !LANGUAGES.some((l) => l.code === entry)) return Promise.resolve(null);
     return applyLang(getLang());
   }
 
