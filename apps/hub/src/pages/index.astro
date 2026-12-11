@@ -4,7 +4,12 @@ import LogoDrop from '../components/LogoDrop.astro';
 // header, ribbon, hero with the 3×3 mascot tile grid, "Choose a course", the linguistics
 // band and the navy footer. Tiles are CSS (styles/tiles.css) and decoration only: aria-hidden.
 import Brand from '../layouts/Brand.astro';
-import { COURSES } from '../data/courses';
+import { COURSES, GERMAN_SITES } from '../data/courses';
+
+const siteHref = (id: string) => GERMAN_SITES.find((s) => s.id === id)!;
+const DEUTSCH = siteHref('deutschacademy');
+const PFLEGE = siteHref('pflegeplace');
+const ARZT = siteHref('arztdeutsch');
 import { HUB_LANGS, HUB_TEXT, tEn } from '../data/hubText';
 
 // The course names are written in their own language, whatever the interface language is.
@@ -33,6 +38,12 @@ const HERO = [
   { cls: '', bg: 'var(--isk-coral)', a: 'var(--isk-navy)', b: '#fff', mascot: 'quaki' },
   { cls: '', bg: 'var(--isk-green)', a: 'var(--isk-navy)', b: '#fff', mascot: 'hamsti' },
 ];
+// About: this site first, then the German sister sites (same one-liners as their cards).
+const ABOUT_SITES = [
+  { domain: 'icanspeak.it', key: 'about.icanspeak' },
+  ...GERMAN_SITES.map((s) => ({ domain: s.domain, key: `german.meta.${s.id}` })),
+];
+
 // The linguistics band: four tiles in the word-card style (apps/linguistics WordCards.astro).
 const lingTiles = [
   { href: '/linguistics/blog/', title: 'Word stories', tag: 'Magazine', desc: 'Where words came from, told properly.', bg: 'var(--isk-sky)', motif: 'isk-tile--half', a: 'var(--isk-navy)', b: 'var(--isk-yellow)' },
@@ -126,7 +137,16 @@ const lingTiles = [
               )}
             </li>
           ))}
+          <li>
+            <a class="l-course l-course--live" href={DEUTSCH.href}>
+              <span class="l-course__code">DE</span>
+              <span class="l-course__name" lang="de">Deutsch<sup class="l-course__star" aria-hidden="true">*</sup></span>
+              <span class="l-course__meta" data-i18n="german.meta.deutschacademy">{tEn('german.meta.deutschacademy')}</span>
+              <span class="l-course__go" data-i18n="german.go">{tEn('german.go')}</span>
+            </a>
+          </li>
         </ul>
+        <p class="l-courses__note" data-i18n="german.note">{tEn('german.note')}</p>
       </div>
     </section>
 
@@ -159,12 +179,26 @@ const lingTiles = [
         </ul>
       </div>
     </section>
+
+    <!-- About: the four sites by name. Plain text on purpose: the German cards above already carry the links. -->
+    <section class="l-about" id="about" aria-labelledby="about-title">
+      <div class="l-wrap">
+        <h2 id="about-title" data-i18n="about.title">{tEn('about.title')}</h2>
+        <p data-i18n="about.body">{tEn('about.body')}</p>
+        <ul>
+          {ABOUT_SITES.map((s) => (
+            <li><strong lang="en">{s.domain}</strong><span data-i18n={s.key}>{tEn(s.key)}</span></li>
+          ))}
+        </ul>
+      </div>
+    </section>
   </main>
 
   <footer class="l-footer">
     <div class="l-wrap">
       <img src="/logos/icanspeak-wordmark-dark.svg" alt="icanspeak!" width="145" height="30" />
-      <nav aria-label={tEn('aria.footer')} data-i18n-aria="aria.footer"><a href="/linguistics/former-site/impressum/">Impressum</a></nav>
+      <nav aria-label={tEn('aria.footer')} data-i18n-aria="aria.footer"><a href="#about" data-i18n="about.title">{tEn('about.title')}</a><a href="/linguistics/former-site/impressum/">Impressum</a></nav>
+      <p class="l-footer__work"><span data-i18n="german.work">{tEn('german.work')}</span> <a href={PFLEGE.href}><span data-i18n="german.work.nurse">{tEn('german.work.nurse')}</span> (pflegeplace.com)</a> · <a href={ARZT.href}><span data-i18n="german.work.doc">{tEn('german.work.doc')}</span> (arztdeutsch.com)</a></p>
     </div>
   </footer>
   </div>

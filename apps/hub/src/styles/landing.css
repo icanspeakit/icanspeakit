@@ -47,6 +47,8 @@ a.l-course--live:hover { background: var(--isk-cream); }
 .l-course__name { font-family: var(--isk-font-display); font-weight: 900; font-size: 34px; line-height: 1.1; color: var(--isk-navy); }
 .l-course__meta { font-size: 15px; }
 .l-course:not(.l-course--live) .l-course__name, .l-course:not(.l-course--live) .l-course__code { opacity: 0.6; }
+.l-course__star { font-size: 0.4em; font-weight: 700; vertical-align: super; margin-left: 1px; }
+.landing .l-courses__note { margin: -16px 0 0; font-size: 13px; color: #cfd6f0; }
 .l-course__go { margin-top: 8px; font-weight: 700; color: var(--isk-navy); }
 
 .l-ling { padding: 72px 0; }
@@ -81,10 +83,20 @@ a.l-course--live:hover { background: var(--isk-cream); }
 @keyframes l-ling-rise { from { opacity: 0; transform: translateY(40px) scale(0.94); } }
 @media (max-width: 520px) { .l-ling__tiles { grid-template-columns: 1fr; } .l-ling__tiles a { min-height: 150px; } }
 
+/* About: quiet text block under the linguistics band. */
+.l-about { padding: 48px 0 56px; border-top: 2px solid var(--isk-line); }
+.l-about h2 { font-size: 34px; line-height: 1.15; }
+.l-about p { margin: 16px 0 24px; font-size: 17px; max-width: 40em; }
+.l-about ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.l-about li { display: flex; flex-wrap: wrap; column-gap: 16px; }
+.l-about strong { min-width: 11.5em; color: var(--isk-navy); }
+
 .l-footer { background: var(--isk-navy); color: var(--isk-white); }
 .l-footer .l-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding-top: 28px; padding-bottom: 28px; }
 .l-footer img { height: 30px; width: auto; display: block; }
 .l-footer nav { display: flex; gap: 20px; font-size: 14px; }
+.l-footer .l-footer__work { flex: 0 0 100%; margin: 0; font-size: 13px; color: #cfd6f0; }
+.l-footer .l-footer__work a { text-decoration: underline; text-underline-offset: 2px; }
 .l-footer a { color: #cfd6f0; text-decoration: none; }
 .l-footer a:hover { color: var(--isk-white); text-decoration: underline; }
 
