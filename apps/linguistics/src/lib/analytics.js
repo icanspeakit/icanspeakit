@@ -55,6 +55,13 @@ function blocked() {
     /^(10|192\.168|172\.(1[6-9]|2\d|3[01]))\./.test(h) ||
     h.endsWith(".local");
   if (local && !DEV_ON) return true;
+  // Automated browsers: a headless crawler (zh-CN, random window sizes, ~1 page view each,
+  // 4,000+ sessions from 2026-11-21) reported time zone "Etc/Unknown", which no real browser
+  // does. It showed up as "Direct" visits with 0 seconds and 100 % bounce.
+  try {
+    if (navigator.webdriver) return true;
+    if (Intl.DateTimeFormat().resolvedOptions().timeZone === "Etc/Unknown") return true;
+  } catch {}
   try {
     const flag = new URLSearchParams(location.search).get("intern");
     if (flag === "1") localStorage.setItem("da_internal", "1");
