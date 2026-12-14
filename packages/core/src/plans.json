@@ -1,0 +1,133 @@
+{
+  "_doc": "Paid plans for icanspeak.it: CONCEPT, nothing is sold yet (2026-12-05). One file for every surface that shows a price or a share: the admin's Subscriptions page (apps/admin/src/pages/abos.astro), the creator pitch (apps/hub/src/pages/creators.astro) and, later, the pricing page and the Stripe products. Base prices are deutschacademy's (src/data/produkte.json: Premium 7.99 €/month, 59 €/year, exam pack 29 €); new here are the country groups, so the price follows what people in a country can pay. The creator share is deutschacademy's launch offer (src/data/partnerprogramm.json, 2026-11-03). Change numbers here only.",
+  "status": "concept",
+  "currency": "EUR",
+  "tax": "Small-business rule as on deutschacademy (§ 19 UStG): prices are final, no VAT shown. Check again before launch: icanspeak sells to many EU countries.",
+  "plans": [
+    {
+      "id": "free",
+      "name": "Free",
+      "summary": "Everything a learner needs to learn: the whole course stays free.",
+      "includes": [
+        "All lessons, grammar, vocabulary, reading and listening in every language",
+        "Games, tongue twisters, writing board",
+        "Progress saved to the account, on every device",
+        "Placement test and a first exam practice set"
+      ]
+    },
+    {
+      "id": "premium",
+      "name": "Premium",
+      "summary": "One subscription for all five languages.",
+      "interval": [
+        "month",
+        "year"
+      ],
+      "includes": [
+        "Unlimited pronunciation checks (Azure: the one feature that costs per use)",
+        "Every exam practice set and the full exam plan with calendar, in every language",
+        "Unlimited spaced-repetition reviews and the mistake trainer",
+        "Audio for offline practice",
+        "Classes for teachers: more than one class, more learners"
+      ]
+    },
+    {
+      "id": "exam",
+      "name": "Exam pack",
+      "summary": "One exam, 12 months, paid once: for people who only need the exam.",
+      "interval": [
+        "once"
+      ],
+      "months": 12,
+      "examples": [
+        "IELTS",
+        "Cambridge B2 First",
+        "DELE",
+        "DELF",
+        "CIPLE",
+        "CILS"
+      ],
+      "includes": [
+        "Every practice set and the full exam plan for that exam",
+        "Pronunciation checks for the speaking part"
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "id": "A",
+      "name": "Full price",
+      "prices": {
+        "month": 7.99,
+        "year": 59,
+        "exam": 29
+      },
+      "countries": ["AT", "AU", "BE", "CA", "CH", "DE", "DK", "FI", "FR", "GB", "HK", "IE", "IL", "IS", "JP", "LI", "LU", "MC", "NL", "NO", "NZ", "QA", "AE", "KW", "BH", "SE", "SG", "US", "GF"]
+    },
+    {
+      "id": "B",
+      "name": "About 75 %",
+      "prices": {
+        "month": 5.99,
+        "year": 44,
+        "exam": 22
+      },
+      "countries": ["CL", "CR", "CY", "CZ", "EE", "ES", "GR", "HR", "HU", "IT", "KR", "LT", "LV", "MT", "OM", "PA", "PL", "PT", "SA", "SI", "SK", "TW", "UY"]
+    },
+    {
+      "id": "C",
+      "name": "About 50 %",
+      "prices": {
+        "month": 3.99,
+        "year": 29,
+        "exam": 15
+      },
+      "countries": ["AL", "AM", "AR", "AZ", "BA", "BG", "BR", "CN", "CO", "DO", "EC", "GE", "KZ", "MD", "ME", "MK", "MX", "MY", "PE", "RO", "RS", "TH", "TR", "UA", "ZA"],
+      "default": true
+    },
+    {
+      "id": "D",
+      "name": "About 30 %",
+      "prices": {
+        "month": 2.49,
+        "year": 17,
+        "exam": 9
+      },
+      "countries": ["BD", "BO", "DZ", "EG", "ET", "GH", "GT", "HN", "ID", "IN", "JO", "KE", "KG", "KH", "LA", "LK", "MA", "MM", "MN", "NG", "NI", "NP", "PH", "PK", "PY", "SN", "SV", "TJ", "TN", "TZ", "UG", "UZ", "VE", "VN", "ZM", "ZW", "AF", "AO", "CD", "CG", "CI", "GN", "HT", "IQ", "LB", "MG", "MR", "MZ", "RW", "SD", "SO", "TG", "YE"]
+    }
+  ],
+  "unavailable": {
+    "countries": ["BY", "CU", "IR", "KP", "RU", "SY"],
+    "message": "Premium is not available in your country yet. Everything else stays free.",
+    "_doc": "Card payments from these countries do not go through Stripe (sanctions; Russian and Belarusian Visa/Mastercard cards do not work abroad). No price is shown here, only the message; the free course is the same as everywhere. Checked 2026-12-06 against the traffic mix: about 4 % of real visitors."
+  },
+  "rules": [
+    "A country on neither a group list nor the unavailable list gets the default group (C). Low-income countries are listed in D explicitly so the default does not overprice them (2026-12-06).",
+    "A country on the unavailable list gets no price and no checkout, only the message there. Checked before the groups.",
+    "The group comes from the card's country at checkout (Stripe), not from the IP: a VPN does not change the price. The page shows the IP country's price (Cloudflare cf-ipcountry) and says it is confirmed at checkout.",
+    "If the card's country is in a higher group than the one shown, checkout charges the higher price and says so before payment.",
+    "Prices are shown in euro first. Local currencies later through Stripe Adaptive Pricing, still from these euro amounts.",
+    "A learner keeps the price they started with for as long as the subscription runs."
+  ],
+  "fees": {
+    "percent": 0.015,
+    "fixed": 0.25,
+    "_doc": "Stripe, EU cards (deutschacademy partnerprogramm.json). Non-EU cards cost more; the creator share uses the real fee once Stripe is live."
+  },
+  "creatorShare": {
+    "rate": 0.8,
+    "months": 24,
+    "basis": "net: what the learner paid minus the Stripe fee",
+    "attribution": "first creator link the learner used, before creating the account (30-day cookie)",
+    "payout": {
+      "threshold": 50,
+      "rhythm": "quarterly",
+      "holdDays": 30,
+      "methods": [
+        "SEPA bank transfer",
+        "PayPal"
+      ]
+    },
+    "_doc": "deutschacademy's launch offer for creators (80 % for 24 months), to be lowered for new partners later. Paid only for learners who pay; nothing for recruiting other creators."
+  }
+}

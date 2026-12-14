@@ -69,7 +69,8 @@
     "check:extranjeria": "node scripts/check-extranjeria.mjs",
     "cf:prepare": "node ../../scripts/nest-dist.mjs dist /portugues && node scripts/cf-hoist-headers.mjs",
     "cf:preview": "pnpm cf:prepare && wrangler dev",
-    "deploy": "pnpm build && pnpm cf:prepare && wrangler deploy"
+    "build:deploy": "pnpm build && pnpm cf:prepare",
+    "deploy": "node ../../scripts/deploy.mjs"
   },
   "dependencies": {
     "@astrojs/react": "^7.0.0",

@@ -1,0 +1,51 @@
+---
+// icanspeak.it/go/?r=<code>&p=<post>&c=<course>: a creator's link for ONE post.
+// Counts the visit once per post and browser (count_referral_post_visit(), anonymous day totals),
+// keeps the creator in the isk_ref cookie as "<code>.<post>" for 30 days (first link wins, the same
+// cookie RefCapture.astro sets), then forwards to the course. A new account is credited to the post
+// by the account page (packages/core/src/account/page.js → claim_referral(code, post)).
+// Creators make these links on icanspeak.it/me (their numbers page). supabase/migrations/20261206120000_creator_posts.sql
+import { SUPABASE_URL, SUPABASE_KEY } from "@icanspeak/core/account/config.js";
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>icanspeak.it</title>
+<script is:inline define:vars={{ URL_: SUPABASE_URL, KEY: SUPABASE_KEY }}>
+  (function () {
+    var COURSES = ["english", "espanol", "francais", "portugues", "italiano"];
+    var q = new URLSearchParams(location.search);
+    var c = (q.get("r") || "").trim().toLowerCase();
+    var p = (q.get("p") || "").trim().toLowerCase();
+    var to = (q.get("c") || "english").trim().toLowerCase();
+    if (COURSES.indexOf(to) < 0) to = "english";
+    if (!/^[a-z0-9-]{1,40}$/.test(p)) p = "";
+    try {
+      if (/^[a-z0-9-]{2,30}$/.test(c)) {
+        if (!/(^|;\s*)isk_ref=/.test(document.cookie)) {
+          document.cookie = "isk_ref=" + c + (p ? "." + p : "") + "; path=/; max-age=2592000; samesite=lax" +
+            (location.protocol === "https:" ? "; secure" : "");
+        }
+        var seen = "isk_go_" + c + "_" + p, fresh = true;
+        try { fresh = !localStorage.getItem(seen); localStorage.setItem(seen, "1"); } catch (e) {}
+        if (fresh) {
+          fetch(URL_ + "/rest/v1/rpc/count_referral_post_visit", {
+            method: "POST",
+            headers: { apikey: KEY, "content-type": "application/json" },
+            body: JSON.stringify({ p_code: c, p_post: p, p_course: to }),
+            keepalive: true,
+          }).catch(function () {});
+        }
+      }
+    } catch (e) {}
+    location.replace("/" + to + "/");
+  })();
+</script>
+</head>
+<body>
+<p><a href="/english/">icanspeak.it</a></p>
+</body>
+</html>

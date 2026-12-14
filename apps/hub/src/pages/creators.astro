@@ -1,0 +1,187 @@
+---
+// icanspeak.it/creators: the pitch for Instagram (and TikTok/YouTube) creators about languages,
+// travel and life abroad, with an application form. UNLISTED: noindex, not in the nav, the footer
+// or the sitemaps (sitemap-hub.xml.ts lists only /); shared by direct link.
+//
+// Every promise comes from src/data/creators.ts and the paid-plan concept
+// (packages/core/src/plans.json). Contact is a WhatsApp link (2026-12-06, replaced the
+// application form that wrote to Supabase creator_applications; that table and
+// icanspeak.it/intern/creators still hold the earlier applications).
+import Hub from '../layouts/Hub.astro';
+import { COURSES } from '../data/courses';
+import { CREATORS } from '../data/creators';
+
+const live = COURSES.filter((c) => c.live);
+const share = CREATORS.share;
+const pct = Math.round(share.rate * 100);
+const shareText = `${pct} % of what every learner you bring pays (after payment fees), for ${share.months} months from their first payment. It starts when paid plans launch; until then your link already counts everyone who signs up through it.`;
+const eur = (n: number) => (Number.isInteger(n) ? `${n} €` : `${n.toFixed(2)} €`);
+const REGION = new Intl.DisplayNames(['en'], { type: 'region' });
+const names = (cs: string[]) => cs.map((c) => REGION.of(c) ?? c).sort((a, b) => a.localeCompare(b, 'en'));
+const MASCOTS = [
+  ['regi', 'Regi', '#FFC21A', 'grammar'],
+  ['bruno', 'Bruno', '#6FD6FF', 'everyday language'],
+  ['quaki', 'Quaki', '#FF6F5E', 'speaking'],
+  ['hamsti', 'Hamsti', '#4CD98B', 'vocabulary and exams'],
+];
+---
+<Hub
+  title="Creators – teach your audience a language with icanspeak.it"
+  description="For Instagram, TikTok and YouTube creators: give your followers a free, structured language course and grow with icanspeak.it."
+  noindex
+>
+<style>
+  .cr { --tile-y: #FFC21A; --tile-s: #6FD6FF; --tile-c: #FF6F5E; --tile-g: #4CD98B; }
+  .cr section { padding: 56px 0; }
+  .cr h1, .cr h2 { font-family: "Fraunces", Georgia, serif; font-weight: 900; color: var(--color-ink); line-height: 1.08; margin: 0 0 14px; }
+  .cr h1 { font-size: clamp(2.1rem, 6vw, 3.6rem); max-width: 15ch; }
+  .cr h2 { font-size: clamp(1.6rem, 4vw, 2.3rem); }
+  .cr p { color: var(--color-text); }
+  .cr .lead { font-size: 1.15rem; max-width: 40rem; }
+  .hero { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .tile { border-radius: 20px; aspect-ratio: 1; display: grid; place-items: center; position: relative; }
+  .tile img { width: 62%; height: auto; }
+  .tile span { position: absolute; bottom: 8px; left: 6px; right: 6px; text-align: center; font-size: .75rem; font-weight: 700; color: #172A6E; line-height: 1.2; }
+  @media (max-width: 520px) { .tile span small { display: none; } }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .stats span { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 999px; padding: 6px 14px; font-weight: 600; font-size: .92rem; color: var(--color-ink); }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 16px; margin-top: 24px; }
+  .card { background: var(--color-card); border: 1px solid var(--color-border); border-radius: 20px; padding: 22px; }
+  .card .ic { font-size: 1.8rem; line-height: 1; }
+  .card h3 { margin: 10px 0 6px; color: var(--color-ink); font-size: 1.1rem; }
+  .card p { margin: 0; font-size: .97rem; }
+  .later { border-left: 6px solid var(--tile-g); }
+  .earn { width: 100%; border-collapse: collapse; margin-top: 18px; background: var(--color-card); border-radius: 16px; overflow: hidden; }
+  .earn th, .earn td { padding: 10px 14px; text-align: left; border-top: 1px solid var(--color-border); color: var(--color-text); }
+  .earn th { border-top: 0; color: var(--color-muted); font-weight: 600; font-size: .9rem; }
+  .earn td.n, .earn th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .earn td b { color: var(--color-ink); }
+  .note { font-size: .9rem; color: var(--color-muted); }
+  .scrollx { overflow-x: auto; }
+  .steps { counter-reset: s; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 24px; }
+  .steps li { counter-increment: s; background: var(--color-card); border: 1px solid var(--color-border); border-radius: 20px; padding: 22px; }
+  .steps li::before { content: counter(s); display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; font-weight: 900; font-family: "Fraunces", Georgia, serif; background: var(--tile-y); color: #172A6E; margin-bottom: 10px; }
+  .steps li:nth-child(2)::before { background: var(--tile-s); }
+  .steps li:nth-child(3)::before { background: var(--tile-c); }
+  .fit { columns: 2 260px; padding-left: 1.1em; }
+  .fit li { margin-bottom: 6px; color: var(--color-text); }
+  .alt { background: var(--color-bg-soft); }
+  .wa { display: inline-flex; align-items: center; gap: 10px; margin-top: 8px; background: #25D366; color: #0b2e1a; }
+  .wa svg { width: 22px; height: 22px; flex: none; }
+  .ctry { margin-top: 14px; }
+  .ctry summary { cursor: pointer; font-weight: 700; color: var(--color-ink); }
+  .ctry p { margin: 8px 0 0; font-size: .95rem; }
+  .faq details { border-top: 1px solid var(--color-border); padding: 14px 0; }
+  .faq summary { cursor: pointer; font-weight: 700; color: var(--color-ink); }
+  .faq p { margin: 8px 0 0; }
+  @media (max-width: 760px) {
+    .hero { grid-template-columns: 1fr; }
+    .tiles { max-width: 320px; }
+    .cr section { padding: 40px 0; }
+  }
+</style>
+
+<div class="cr">
+  <section>
+    <div class="wrap hero">
+      <div>
+        <span class="eyebrow">For creators</span>
+        <h1>Your followers want to learn the language. Give them the course.</h1>
+        <p class="lead">You post about languages, travel or life abroad, and people keep asking how to actually learn. icanspeak.it is a free, structured course from A1 to C1, with grammar, vocabulary, listening, speaking and exam training. Partner with us and send your audience somewhere that really teaches.</p>
+        <div class="stats">
+          {live.map((c) => <span>{c.name}</span>)}
+          <span>A1 → C1</span>
+          <span>Free to learn</span>
+        </div>
+        <a class="button" href="#apply">Write to us</a>
+      </div>
+      <div class="tiles" aria-hidden="true">
+        {MASCOTS.map(([id, name, color, what]) => (
+          <div class="tile" style={`background:${color}`}><img src={`/mascots/${id}.svg`} alt="" width="120" height="120" loading="lazy" /><span>{name}<small> · {what}</small></span></div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>What you get, from day one</h2>
+      <div class="cards">
+        {CREATORS.now.map((x) => (
+          <div class="card"><div class="ic" aria-hidden="true">{x.icon}</div><h3>{x.title}</h3><p>{x.text}</p></div>
+        ))}
+        <div class="card later"><div class="ic" aria-hidden="true">💶</div><h3>{pct} % revenue share</h3><p>{shareText}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>What one paying learner earns you</h2>
+      <p>Prices follow what people can pay where they live, so your share does too. Per learner who pays, from the {pct} % share:</p>
+      <div class="scrollx">
+        <table class="earn">
+          <thead><tr><th>Where your learner lives</th><th class="n">Monthly plan, per month</th><th class="n">Yearly plan, per year</th><th class="n">Yearly plan, over {share.months} months</th></tr></thead>
+          <tbody>
+            {CREATORS.examples.map((e) => (
+              <tr><td><b>{e.sample.map((c) => REGION.of(c)).join(', ')} …</b></td><td class="n">{eur(e.month)}</td><td class="n">{eur(e.year)}</td><td class="n">{eur(e.over)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <details class="ctry">
+        <summary>Which country is in which row</summary>
+        {CREATORS.examples.map((e) => <p><b>{eur(e.month)} a month:</b> {names(e.countries).join(', ')}.</p>)}
+        <p><b>Every other country</b> counts as the {eur(CREATORS.examples.find((e) => e.isDefault)?.month ?? 0)} row. In {new Intl.ListFormat('en').format(names(CREATORS.unavailable))} paid plans are not available, so no share comes from there; the course stays free for everyone.</p>
+      </details>
+      <p class="note">Example amounts, not a promise: what you really earn depends on how many of your followers pay and for how long. Payouts {share.payout.rhythm}, from {share.payout.threshold} €, by {share.payout.methods.join(' or ')}. You earn only from learners who pay, never for bringing in other creators.</p>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li><b>Write to us.</b><p>One WhatsApp message: your channel and the language you post about. We answer every message ourselves.</p></li>
+        <li><b>Get your link and your exercises.</b><p>We set up your personal link and, if you want, build exercises from one of your posts.</p></li>
+        <li><b>Share it your way.</b><p>A story, a reel, a link in bio. No scripts and no fixed posting schedule: you know your audience best.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap">
+      <h2>Who it's for</h2>
+      <ul class="fit">
+        <li>Creators on Instagram, TikTok or YouTube about English, Spanish, French, Portuguese or Italian</li>
+        <li>Travel, expat and "life in …" accounts whose followers want to speak the local language</li>
+        <li>Teachers and tutors who post tips and want a place for their followers to practise</li>
+        <li>From about {CREATORS.minFollowers.toLocaleString('en')} followers; smaller accounts with a very engaged audience are welcome too</li>
+        <li>{CREATORS.minAge} or older</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="apply" class="alt">
+    <div class="wrap">
+      <h2>Write to us</h2>
+      <p>No form. Send us your channel and the language you post about, and we'll take it from there.</p>
+      <a class="button wa" href={CREATORS.whatsapp.href} target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/><path fill="#25D366" d="M17.3 14.4c-.3-.1-1.7-.8-1.9-.9-.3-.1-.5-.1-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a7.6 7.6 0 0 1-3.7-3.3c-.3-.5.3-.4.8-1.4.1-.2 0-.3 0-.5l-.9-2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 4.9 4.3 1.8.8 2.5.8 3.4.7.6-.1 1.7-.7 1.9-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3Z"/></svg>WhatsApp {CREATORS.whatsapp.display}</a>
+      <p class="note">Or email <a href={`mailto:${CREATORS.contactEmail}`}>{CREATORS.contactEmail}</a>.</p>
+    </div>
+  </section>
+
+  <section class="faq">
+    <div class="wrap">
+      <h2>Questions</h2>
+      <details><summary>Does it cost my followers anything?</summary><p>No. The courses are free to learn today. If paid extras come later, the free course stays.</p></details>
+      <details><summary>Do I have to post a certain amount?</summary><p>No quotas and no scripts. Share it when it fits your content.</p></details>
+      <details><summary>When is money involved?</summary><p>Once icanspeak.it launches paid plans. {shareText} You get the terms in writing when we accept you.</p></details>
+      <details><summary>How is a learner counted for me?</summary><p>When someone opens icanspeak.it through your link, we remember your code in a small cookie for 30 days. If they create an account in that time, it is counted for you. The first creator link wins. Accounts that existed before don't count.</p></details>
+      <details><summary>Can I partner for more than one language?</summary><p>Yes. One link per course; say which ones in your application.</p></details>
+    </div>
+  </section>
+</div>
+
+</Hub>

@@ -10,12 +10,15 @@
     "dev": "astro dev --port 4320",
     "build": "astro build",
     "preview": "wrangler dev",
-    "deploy": "astro build && wrangler deploy",
+    "build:deploy": "astro build",
+    "deploy": "node ../../scripts/deploy.mjs",
     "astro": "astro",
-    "check:base": "node ../../scripts/check-base.mjs dist / /english /espanol /francais /italiano /portugues /spanish /french /portuguese /italian /linguistics"
+    "check:base": "node ../../scripts/check-base.mjs dist / /english /espanol /francais /italiano /portugues /spanish /french /portuguese /italian /linguistics /intern"
   },
   "dependencies": {
-    "astro": "^7.4.2"
+    "astro": "^7.4.2",
+    "@icanspeak/core": "workspace:*",
+    "@icanspeak/ui": "workspace:*"
   },
   "devDependencies": {
     "wrangler": "^4.157.0"

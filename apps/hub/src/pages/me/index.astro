@@ -1,0 +1,179 @@
+---
+// icanspeak.it/me/#<key>: a creator's own numbers. No login: the 32-character key in the hash is
+// the secret (admins copy it from icanspeak.it/intern/creators and send it on WhatsApp). The hash
+// never reaches a server log. Data: creator_stats(key), supabase/migrations/20261206120000_creator_posts.sql.
+// Also makes the creator's per-post links (icanspeak.it/go/?r=…&p=…&c=…). Five languages, like /influence.
+import { SUPABASE_URL, SUPABASE_KEY } from "@icanspeak/core/account/config.js";
+---
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<title>Your numbers · icanspeak.it</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,900&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet" />
+<style is:global>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1534);--ink:light-dark(#172A6E,#eef1ff);--body:light-dark(#38427A,#c9cff0);--mute:light-dark(#566173,#98a1c8);--rule:light-dark(#dfe3ef,#2a3366);--panel:light-dark(#f5f7fc,#161e45);--sunsoft:light-dark(#FFE29A,#3d3410);--coral:#FF6F5E;--sky:#6FD6FF;--green:#4CD98B;--sun:#FFC21A}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,3.5vw,44px) max(5vw,16px)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.top img{height:28px;width:auto}
+.langs{display:flex;gap:4px;flex-wrap:wrap}
+.langs button{min-height:40px;min-width:44px;border:1.5px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;font:700 14px Figtree,sans-serif;cursor:pointer}
+.langs button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:900;color:var(--ink);line-height:1.05;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);margin-top:22px}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:12px}
+.lede{margin:8px 0 0;font-size:17px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--coral);animation:bl 1.6s infinite}
+@keyframes bl{50%{opacity:.25}}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:24px 0}
+.fig{border-top:5px solid var(--c);background:var(--panel);border-radius:0 0 16px 16px;padding:14px 16px}
+.fig b{display:block;font:900 clamp(30px,4vw,44px)/1.05 Fraunces,Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.fig span{display:block;color:var(--ink);font-weight:600}
+.fig small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.box{border:1px solid var(--rule);border-radius:18px;padding:18px}
+.cols{display:grid;grid-template-columns:repeat(30,minmax(0,1fr));gap:2px;align-items:end;height:160px;border-bottom:1px solid var(--rule)}
+.cols i{display:block;background:var(--coral);border-radius:2px 2px 0 0;min-height:1px}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-size:14px;color:var(--mute);font-weight:600}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+td:first-child{color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.empty{color:var(--mute);margin:8px 0 0}
+.mk{background:var(--sunsoft);border-radius:18px;padding:20px;margin-top:24px;display:grid;gap:12px}
+.mk p{margin:0;color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+label{display:grid;gap:4px;font-weight:700;color:var(--ink);font-size:15px}
+input,select{font:16px Figtree,sans-serif;min-height:46px;padding:0 12px;border:1.5px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink)}
+.out{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.out code{flex:1 1 280px;background:var(--bg);border-radius:10px;padding:11px 12px;color:var(--ink);overflow-wrap:anywhere;font-size:15px}
+.btn{min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);font:700 16px Figtree,sans-serif;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.help{margin-top:26px;display:flex;justify-content:center}
+.wa{display:inline-flex;align-items:center;gap:10px;min-height:50px;padding:0 22px;border-radius:999px;background:#25D366;color:#0b2e1a;font:700 16px Figtree,sans-serif;text-decoration:none}
+.msg{background:var(--panel);border-radius:18px;padding:22px;margin-top:24px;color:var(--ink);font-size:17px}
+[hidden]{display:none!important}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.live i{animation:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <a href="/influence/" aria-label="icanspeak.it"><img src="/logos/icanspeak-wordmark.svg" alt="icanspeak!" width="150" height="28" /></a>
+    <div class="langs" id="langs" role="group" aria-label="Language"></div>
+  </div>
+  <h1 id="hi"></h1>
+  <p class="lede"><span class="live"><i></i><span data-t="live"></span></span></p>
+
+  <p class="msg" id="msg" hidden></p>
+
+  <div id="dash" hidden>
+    <div class="figs">
+      <div class="fig" style="--c:var(--sky)"><b id="v30"></b><span data-t="vis"></span><small id="vtot"></small></div>
+      <div class="fig" style="--c:var(--green)"><b id="a30"></b><span data-t="acc"></span><small id="atot"></small></div>
+      <div class="fig" style="--c:var(--coral)"><b id="pay"></b><span data-t="pay"></span><small data-t="paySub"></small></div>
+    </div>
+    <div class="grid">
+      <div class="box"><h2 data-t="chart"></h2><div class="cols" id="cols" role="img"></div><div class="ax"><span id="ax0"></span><span id="ax1"></span></div></div>
+      <div class="box"><h2 data-t="posts"></h2>
+        <div class="scroll"><table><thead><tr><th data-t="tPost"></th><th data-t="tVis"></th><th data-t="tAcc"></th><th data-t="tLast"></th></tr></thead><tbody id="rows"></tbody></table></div>
+        <p class="empty" id="noposts" data-t="noPost" hidden></p>
+      </div>
+    </div>
+    <div class="mk">
+      <h2 data-t="mk" style="margin:0"></h2>
+      <p data-t="mkL"></p>
+      <div class="row">
+        <label><span data-t="postName"></span><input id="post" maxlength="40" autocomplete="off" /></label>
+        <label><span data-t="course"></span><select id="course"><option value="english">English</option><option value="espanol">Español</option><option value="francais">Français</option><option value="portugues">Português</option><option value="italiano">Italiano</option></select></label>
+      </div>
+      <div class="out"><code id="link"></code><button class="btn" id="copy" type="button"></button></div>
+    </div>
+  </div>
+  <div class="help"><a class="wa" id="wa" href="https://wa.me/4915784928200" target="_blank" rel="noopener"><span data-t="help"></span></a></div>
+</main>
+
+<script is:inline define:vars={{ URL_: SUPABASE_URL, KEY: SUPABASE_KEY }}>
+{
+const T={
+en:{title:'Your numbers',hi:'Hi {name}! Here is what your posts are doing.',hi0:'Your numbers',live:'Live, updates every minute',vis:'people opened your links',acc:'made a free account',tot:'last 30 days · {n} in total',pay:'paying learners',paySub:'Counts once paid plans start',chart:'Visitors, last 30 days',posts:'Your posts',tPost:'Post',tVis:'Visitors',tAcc:'New accounts',tLast:'Last activity',noPost:'No visits yet. Make a link for your next post below and share it.',nameless:'(link without a post name)',mk:'A link for your next post',mkL:'Give each post its own name, so you can see which one works best.',postName:'Post name',postPh:'e.g. reel-dec-6',course:'Course',copy:'Copy',copied:'Copied ✓',bad:'This link doesn’t work. Ask Edgar on WhatsApp for your personal numbers link.',err:'Your numbers could not be loaded. Please try again in a minute.',help:'Questions? Write to Edgar',wa:'Hi Edgar, I have a question about my numbers.'},
+es:{title:'Tus números',hi:'¡Hola, {name}! Esto es lo que están haciendo tus publicaciones.',hi0:'Tus números',live:'En directo, se actualiza cada minuto',vis:'personas abrieron tus enlaces',acc:'crearon una cuenta gratis',tot:'últimos 30 días · {n} en total',pay:'alumnos que pagan',paySub:'Cuenta cuando empiecen los planes de pago',chart:'Visitas, últimos 30 días',posts:'Tus publicaciones',tPost:'Publicación',tVis:'Visitas',tAcc:'Cuentas nuevas',tLast:'Última actividad',noPost:'Aún no hay visitas. Crea abajo un enlace para tu próxima publicación y compártelo.',nameless:'(enlace sin nombre de publicación)',mk:'Un enlace para tu próxima publicación',mkL:'Ponle un nombre a cada publicación, así ves cuál funciona mejor.',postName:'Nombre de la publicación',postPh:'p. ej. reel-6-dic',course:'Curso',copy:'Copiar',copied:'Copiado ✓',bad:'Este enlace no funciona. Pide a Edgar por WhatsApp tu enlace personal de números.',err:'No se pudieron cargar tus números. Inténtalo de nuevo en un minuto.',help:'¿Preguntas? Escribe a Edgar',wa:'Hola Edgar, tengo una pregunta sobre mis números.'},
+fr:{title:'Tes chiffres',hi:'Salut {name} ! Voilà ce que font tes posts.',hi0:'Tes chiffres',live:'En direct, mis à jour chaque minute',vis:'personnes ont ouvert tes liens',acc:'ont créé un compte gratuit',tot:'30 derniers jours · {n} au total',pay:'apprenants payants',paySub:'Compté dès le lancement des offres payantes',chart:'Visiteurs, 30 derniers jours',posts:'Tes posts',tPost:'Post',tVis:'Visiteurs',tAcc:'Nouveaux comptes',tLast:'Dernière activité',noPost:'Pas encore de visites. Crée ci-dessous un lien pour ton prochain post et partage-le.',nameless:'(lien sans nom de post)',mk:'Un lien pour ton prochain post',mkL:'Donne un nom à chaque post, pour voir lequel marche le mieux.',postName:'Nom du post',postPh:'ex. reel-6-dec',course:'Cours',copy:'Copier',copied:'Copié ✓',bad:'Ce lien ne marche pas. Demande à Edgar sur WhatsApp ton lien personnel de chiffres.',err:'Impossible de charger tes chiffres. Réessaie dans une minute.',help:'Des questions ? Écris à Edgar',wa:'Salut Edgar, j’ai une question sur mes chiffres.'},
+pt:{title:'Os teus números',hi:'Olá, {name}! Isto é o que as tuas publicações estão a fazer.',hi0:'Os teus números',live:'Em direto, atualiza a cada minuto',vis:'pessoas abriram os teus links',acc:'criaram uma conta grátis',tot:'últimos 30 dias · {n} no total',pay:'alunos pagantes',paySub:'Conta quando os planos pagos começarem',chart:'Visitas, últimos 30 dias',posts:'As tuas publicações',tPost:'Publicação',tVis:'Visitas',tAcc:'Contas novas',tLast:'Última atividade',noPost:'Ainda sem visitas. Cria abaixo um link para a tua próxima publicação e partilha-o.',nameless:'(link sem nome de publicação)',mk:'Um link para a tua próxima publicação',mkL:'Dá um nome a cada publicação, para veres qual resulta melhor.',postName:'Nome da publicação',postPh:'ex. reel-6-dez',course:'Curso',copy:'Copiar',copied:'Copiado ✓',bad:'Este link não funciona. Pede ao Edgar no WhatsApp o teu link pessoal de números.',err:'Não foi possível carregar os teus números. Tenta de novo daqui a um minuto.',help:'Dúvidas? Escreve ao Edgar',wa:'Olá Edgar, tenho uma pergunta sobre os meus números.'},
+it:{title:'I tuoi numeri',hi:'Ciao {name}! Ecco cosa stanno facendo i tuoi post.',hi0:'I tuoi numeri',live:'In diretta, si aggiorna ogni minuto',vis:'persone hanno aperto i tuoi link',acc:'hanno creato un account gratis',tot:'ultimi 30 giorni · {n} in totale',pay:'studenti paganti',paySub:'Conta quando partono i piani a pagamento',chart:'Visite, ultimi 30 giorni',posts:'I tuoi post',tPost:'Post',tVis:'Visite',tAcc:'Nuovi account',tLast:'Ultima attività',noPost:'Ancora nessuna visita. Crea qui sotto un link per il tuo prossimo post e condividilo.',nameless:'(link senza nome del post)',mk:'Un link per il tuo prossimo post',mkL:'Dai un nome a ogni post, così vedi quale funziona meglio.',postName:'Nome del post',postPh:'es. reel-6-dic',course:'Corso',copy:'Copia',copied:'Copiato ✓',bad:'Questo link non funziona. Chiedi a Edgar su WhatsApp il tuo link personale dei numeri.',err:'Non è stato possibile caricare i tuoi numeri. Riprova tra un minuto.',help:'Domande? Scrivi a Edgar',wa:'Ciao Edgar, ho una domanda sui miei numeri.'}};
+const LANGS=['en','es','fr','pt','it'];
+const $=id=>document.getElementById(id);
+const nav=(navigator.languages&&navigator.languages[0])||navigator.language||'en';
+let lang='en';try{lang=JSON.parse(localStorage.getItem('isk-creator-calc')||'{}').lang||''}catch(e){}
+if(!LANGS.includes(lang))lang=LANGS.includes(nav.slice(0,2))?nav.slice(0,2):'en';
+const tx=k=>T[lang][k]??T.en[k];
+const fill=(s,o)=>s.replace(/\{(\w+)\}/g,(_,k)=>o[k]);
+const num=n=>new Intl.NumberFormat(lang).format(n||0);
+const day=d=>{try{return new Intl.DateTimeFormat(lang,{day:'numeric',month:'short'}).format(new Date(d+'T12:00:00'))}catch(e){return d}};
+const key=(location.hash.slice(1).match(/^[a-f0-9]{32}$/)||[''])[0];
+let data=null,state='load';
+
+function link(){
+  const p=$('post').value.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40);
+  const q=new URLSearchParams({r:data?data.code:'',...(p?{p}:{}),c:$('course').value});
+  return 'https://icanspeak.it/go/?'+q.toString();
+}
+function render(){
+  document.documentElement.lang=lang;
+  document.title=tx('title')+' · icanspeak.it';
+  document.querySelectorAll('[data-t]').forEach(el=>{el.textContent=tx(el.dataset.t)});
+  $('langs').innerHTML=LANGS.map(l=>`<button type="button" data-l="${l}" aria-pressed="${l===lang}">${l.toUpperCase()}</button>`).join('');
+  $('post').placeholder=tx('postPh');
+  $('copy').textContent=tx('copy');
+  $('wa').href='https://wa.me/4915784928200?text='+encodeURIComponent(tx('wa'));
+  $('hi').textContent=data?fill(tx('hi'),{name:data.name.split(' ')[0]}):tx('hi0');
+  const msg=$('msg');
+  msg.hidden=state==='ok'||state==='load';
+  if(state==='bad')msg.textContent=tx('bad');
+  if(state==='err')msg.textContent=tx('err');
+  $('dash').hidden=!data;
+  if(!data)return;
+  $('v30').textContent=num(data.visits30);$('vtot').textContent=fill(tx('tot'),{n:num(data.visits)});
+  $('a30').textContent=num(data.signups30);$('atot').textContent=fill(tx('tot'),{n:num(data.signups)});
+  $('pay').textContent=num(data.paying);
+  const days=Object.entries(data.days||{}),max=Math.max(1,...days.map(d=>d[1]));
+  const cols=$('cols');cols.replaceChildren(...days.map(([d,n])=>{const i=document.createElement('i');i.style.height=(n/max*100)+'%';i.title=day(d)+': '+num(n);return i}));
+  cols.setAttribute('aria-label',tx('chart'));
+  if(days.length){$('ax0').textContent=day(days[0][0]);$('ax1').textContent=day(days[days.length-1][0])}
+  const rows=$('rows');
+  rows.replaceChildren(...(data.posts||[]).map(p=>{const tr=document.createElement('tr');
+    [p.post||tx('nameless'),num(p.visits),num(p.signups),p.last?day(p.last):'–'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td)});return tr}));
+  $('noposts').hidden=(data.posts||[]).length>0;
+  $('link').textContent=link();
+}
+async function load(){
+  if(!key){state='bad';render();return}
+  try{
+    const r=await fetch(URL_+'/rest/v1/rpc/creator_stats',{method:'POST',headers:{apikey:KEY,'content-type':'application/json'},body:JSON.stringify({p_key:key})});
+    if(!r.ok)throw new Error(String(r.status));
+    const j=await r.json();
+    if(!j){state='bad';data=null}else{state='ok';data=j}
+  }catch(e){if(!data)state='err'}
+  render();
+}
+$('langs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lang=b.dataset.l;try{const s=JSON.parse(localStorage.getItem('isk-creator-calc')||'{}');s.lang=lang;localStorage.setItem('isk-creator-calc',JSON.stringify(s))}catch(x){}render()}});
+$('post').addEventListener('input',()=>{$('link').textContent=link()});
+$('course').addEventListener('change',()=>{$('link').textContent=link()});
+$('copy').addEventListener('click',()=>{const b=$('copy');navigator.clipboard.writeText(link()).then(()=>{b.textContent=tx('copied');setTimeout(()=>{b.textContent=tx('copy')},2000)}).catch(()=>{})});
+addEventListener('hashchange',()=>location.reload());
+render();load();setInterval(()=>{if(!document.hidden&&key)load()},60000);
+}
+</script>
+</body>
+</html>
