@@ -26,14 +26,15 @@
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
+import { delimiter, join, relative, resolve, sep } from "node:path";
 
 const args = process.argv.slice(2);
 const flag = (name) => args.includes(name);
 const allowRemove = [];
 let appArg = null;
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === "--allow-remove") allowRemove.push(args[++i]);
+  // Leading slash optional ("influence/" = "/influence/"): Git Bash rewrites "/x/" into a Windows path.
+  if (args[i] === "--allow-remove") allowRemove.push("/" + String(args[++i]).replace(/^\/+/, ""));
   else if (!args[i].startsWith("--")) appArg = args[i];
 }
 const DRY = flag("--dry-run");
@@ -47,8 +48,12 @@ const fail = (msg) => {
 const warn = (msg) => console.warn(`⚠ ${msg}`);
 const info = (msg) => console.log(`• ${msg}`);
 
+// The app's own bin folder first, as `pnpm run` would, so `astro build` works when this script
+// is called directly with node.
+const PATH_KEY = Object.keys(process.env).find((k) => k.toUpperCase() === "PATH") ?? "PATH";
+const env = { ...process.env, [PATH_KEY]: [join(appDir, "node_modules", ".bin"), process.env[PATH_KEY]].join(delimiter) };
 function run(cmd, cwd, { capture = false } = {}) {
-  const r = spawnSync(cmd, { cwd, shell: true, encoding: "utf8", stdio: capture ? "pipe" : "inherit" });
+  const r = spawnSync(cmd, { cwd, env, shell: true, encoding: "utf8", stdio: capture ? "pipe" : "inherit" });
   return { code: r.status ?? 1, out: (r.stdout ?? "") + (r.stderr ?? "") };
 }
 const git = (a) => {
@@ -172,7 +177,8 @@ if (live?.files && files) {
         `\n  If removing them is intended, repeat with --allow-remove <path> (a folder ending in / covers its files).`
     );
   if (lost.length) warn(`removing on purpose: ${lost.join(", ")}`);
-  info(`all ${live.files.length} live files are in the build (+${files.length - live.files.length + lost.length} new)`);
+  const kept = live.files.length - lost.length;
+  info(`${kept} of ${live.files.length} live files kept, ${files.length - kept} new`);
 }
 
 if (files) {
