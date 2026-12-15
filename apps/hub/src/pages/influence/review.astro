@@ -1,0 +1,131 @@
+---
+// icanspeak.it/influence/review: looking for people who check the site, in two kinds: the language
+// itself, or the surface (website and phone). Opens with a drawn lesson screen that has four mistakes
+// to find. Reports go to Edgar on WhatsApp with a prefilled template (no form, no database).
+// Texts: src/data/influence/review.ts (five languages).
+import Influence from "../../layouts/Influence.astro";
+import { REVIEW } from "../../data/influence/review";
+import { COURSES } from "../../data/courses";
+const t = REVIEW.en;
+const live = COURSES.filter((c) => c.live);
+const SPOT = [[22, 62], [178, 66], [236, 196], [236, 398]];
+---
+<Influence title={t.title} description={t.desc} texts={REVIEW}>
+  <div slot="head" class="rv-head" data-hunt>
+    <div>
+      <h1 data-t="h1">{t.h1}</h1>
+      <p class="lede" data-t="lede">{t.lede}</p>
+      <button type="button" class="btn" data-show aria-expanded="false" aria-controls="finds" data-t="show">{t.show}</button>
+      <ol class="finds" id="finds" hidden>
+        {t.finds.map((f, i) => <li><b data-t={`finds.${i}.0`}>{f[0]}</b> <span data-t={`finds.${i}.1`}>{f[1]}</span></li>)}
+      </ol>
+    </div>
+    <div class="mock">
+      <svg viewBox="0 0 270 480" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Lesson screen with four mistakes">
+        <rect width="270" height="480" fill="#fff" />
+        <rect width="270" height="46" fill="#172A6E" /><text x="18" y="30" class="u" style="fill:#fff" font-size="16">A1 · About me</text>
+        <text class="d" x="20" y="88" font-size="21">I have 25 years</text>
+        <text class="d" x="20" y="116" font-size="21">and I live in Lis</text>
+        <rect x="176" y="62" width="82" height="82" rx="14" fill="#6FD6FF" /><image href="/mascots/hamsti.svg" x="182" y="68" width="70" height="70" />
+        <rect x="16" y="166" width="238" height="60" rx="12" fill="#f5f7fc" /><text class="u" x="32" y="202" font-size="16">Listen and repeat</text>
+        <circle cx="236" cy="196" r="5" fill="#172A6E" /><path d="M234.5 193.5l4 2.5-4 2.5z" fill="#fff" />
+        {["I’m from Portugal.", "I’m a nurse.", "I like music."].map((s, i) => <g><rect x="16" y={246 + i * 46} width="238" height="38" rx="10" fill="#fff" stroke="#b8c0da" stroke-width="1.5" /><text class="u" x="32" y={270 + i * 46} font-size="15" style="font-weight:600">{s}</text></g>)}
+        <rect x="16" y="396" width="238" height="48" rx="24" fill="#FFC21A" />
+        <clipPath id="btnclip"><rect x="60" y="396" width="148" height="48" /></clipPath><text class="u" x="62" y="426" font-size="19" clip-path="url(#btnclip)">Check your answers</text>
+        <g class="rings">{SPOT.map(([x, y], i) => <g><circle cx={x} cy={y} r="17" fill={i ? "#6FD6FF" : "#FFC21A"} stroke="#172A6E" stroke-width="3" /><text class="d" x={x} y={y + 6} text-anchor="middle" font-size="18">{i + 1}</text></g>)}</g>
+      </svg>
+    </div>
+  </div>
+
+  <section class="kinds">
+    {(["lang", "screen"] as const).map((k) => (
+      <div class={k}>
+        <div>
+          <img src={`/mascots/${k === "lang" ? "regi" : "hamsti"}.svg`} alt="" width="96" height="96" />
+          <h2 data-t={`${k}.h`}>{t[k].h}</h2>
+          <p class="who" data-t={`${k}.who`}>{t[k].who}</p>
+          <h3 data-t={`${k}.listH`}>{t[k].listH}</h3>
+          <ul>{t[k].list.map((x, i) => <li data-t={`${k}.list.${i}`}>{x}</li>)}</ul>
+          <a class="btn nv" data-wa={k === "lang" ? "waL" : "waS"} href="https://wa.me/4915784928200" target="_blank" rel="noopener" data-t={`${k}.btn`}>{t[k].btn}</a>
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 data-t="rep.h">{t.rep.h}</h2>
+      <p class="lede" data-t="rep.p">{t.rep.p}</p>
+      <div class="reps">
+        <div><h3 data-t="rep.badL">{t.rep.badL}</h3><p class="msg" data-t="rep.bad">{t.rep.bad}</p></div>
+        <div><h3 data-t="rep.goodL">{t.rep.goodL}</h3><dl class="msg ok">{t.rep.lines.map((l, i) => <div><dt data-t={`rep.lines.${i}.0`}>{l[0]}</dt><dd data-t={`rep.lines.${i}.1`}>{l[1]}</dd></div>)}</dl></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band rv-faq">
+    <div class="wrap">
+      <h2 data-t="faqH">{t.faqH}</h2>
+      <dl>{t.faq.map((f, i) => <div><dt data-t={`faq.${i}.0`}>{f[0]}</dt><dd data-t={`faq.${i}.1`}>{f[1]}</dd></div>)}</dl>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 data-t="cta.h">{t.cta.h}</h2>
+      <p class="lede" data-t="cta.p">{t.cta.p}</p>
+      <p class="courses">{live.map((c) => <a href={`/${c.slug}/`}>{c.name}</a>)}</p>
+      <a class="btn wa" data-wa="waS" href="https://wa.me/4915784928200" target="_blank" rel="noopener" data-t="cta.btn">{t.cta.btn}</a>
+      <p class="rv-more"><a href="/influence/how/" data-t="nav.how">{t.nav.how}</a></p>
+    </div>
+  </section>
+</Influence>
+
+<style is:global>
+  .rv-head{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,270px);gap:clamp(28px,6vw,88px);align-items:center;justify-content:space-between;margin-top:clamp(20px,3vw,32px)}
+  .rv-head .btn{margin-top:22px}
+  .mock{border:9px solid #0b1030;border-radius:34px;overflow:hidden;width:100%;max-width:288px;justify-self:center;aspect-ratio:9/16}
+  .mock svg{display:block;width:100%;height:100%}
+  .mock .d{font-family:var(--disp);font-weight:900;fill:#172A6E}.mock .u{font-family:var(--ui);font-weight:700;fill:#172A6E}
+  .rings g{transform-box:fill-box;transform-origin:center}
+  .rv-head:not(.found) .rings{display:none}
+  @media(prefers-reduced-motion:no-preference){.rings g{animation:rv-pop .4s cubic-bezier(.3,1.6,.5,1) both}.rings g:nth-child(2){animation-delay:.12s}.rings g:nth-child(3){animation-delay:.24s}.rings g:nth-child(4){animation-delay:.36s}}
+  @keyframes rv-pop{from{transform:scale(0)}}
+  .finds{margin:20px 0 0;padding-left:1.4em;display:grid;gap:8px;max-width:58ch}
+  .finds b{color:var(--sun)}
+  .kinds{display:grid;grid-template-columns:1fr 1fr}
+  .kinds>div{padding:clamp(36px,5vw,72px) max(5vw,16px);color:#172A6E}
+  .kinds .lang{background:#FFC21A;display:grid;justify-items:end}.kinds .screen{background:#6FD6FF}
+  .kinds>div>div{width:100%;max-width:540px}
+  .kinds .lang>div{max-width:calc(560px - clamp(16px,4vw,56px))}
+  .kinds .lang{padding-right:clamp(16px,4vw,56px)}.kinds .screen{padding-left:clamp(16px,4vw,56px)}
+  .kinds :is(h2,h3){color:#172A6E}
+  .kinds h2{margin-top:14px}.kinds h3{margin-top:24px}
+  .kinds .who{margin-top:10px;font-size:17px;font-weight:500}
+  .kinds ul{margin:10px 0 24px;padding-left:1.2em;display:grid;gap:7px}
+  .btn.nv{background:#172A6E;color:#fff}
+  .reps{display:grid;grid-template-columns:1fr 1.4fr;gap:24px clamp(24px,4vw,56px);margin-top:28px;align-items:start}
+  .msg{margin:10px 0 0;background:var(--panel);border-radius:4px 20px 20px 20px;padding:18px 20px;color:var(--ink)}
+  .msg.ok{background:light-dark(#d9fdd3,#12402c)}
+  .msg.ok div{display:grid;grid-template-columns:9.5em 1fr;gap:2px 12px;padding:5px 0}
+  .msg dt{font-weight:700}.msg dd{margin:0;overflow-wrap:anywhere}
+  .rv-faq{background:var(--panel)}
+  .rv-faq dl{margin:26px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:26px clamp(24px,5vw,64px)}
+  .rv-faq dt{font:900 20px/1.2 var(--disp);color:var(--ink)}.rv-faq dd{margin:6px 0 0}
+  .courses{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}
+  .courses a{min-height:48px;display:inline-flex;align-items:center;padding:0 20px;border:2px solid var(--ink);border-radius:14px;font-weight:700;text-decoration:none}
+  .courses a:hover{background:var(--sunsoft)}
+  .rv-more{margin-top:18px}.rv-more a{font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
+  @media(max-width:760px){.kinds .lang>div{max-width:540px}.rv-head,.kinds,.reps,.rv-faq dl{grid-template-columns:minmax(0,1fr)}.kinds .lang{justify-items:start;padding-right:max(5vw,16px)}.kinds .screen{padding-left:max(5vw,16px)}.msg.ok div{grid-template-columns:1fr}}
+</style>
+
+<script>
+  const hunt = document.querySelector<HTMLElement>("[data-hunt]")!, b = hunt.querySelector<HTMLElement>("[data-show]")!, list = hunt.querySelector<HTMLElement>("#finds")!;
+  b.addEventListener("click", () => {
+    const open = hunt.classList.toggle("found");
+    list.hidden = !open;
+    b.setAttribute("aria-expanded", String(open));
+    b.dataset.t = open ? "hide" : "show";
+    b.textContent = (window as any).iskText(b.dataset.t);
+  });
+</script>

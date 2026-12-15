@@ -1,5 +1,22 @@
 // @ts-check
+import { existsSync, readdirSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
+
+// Unpublished pages: src/drafts/influence/*.astro is served at /influence/<name>/ by `astro dev` only.
+// A build never gets these routes, so a deploy cannot publish them; the folder is gitignored because
+// the GitHub repo is public. To publish one, move it to src/pages/influence/.
+const drafts = {
+  name: 'hub-drafts',
+  hooks: {
+    /** @param {any} o */
+    'astro:config:setup': ({ command, injectRoute, config }) => {
+      const dir = new URL('./src/drafts/influence/', config.root);
+      if (command !== 'dev' || !existsSync(dir)) return;
+      for (const f of readdirSync(dir).filter((f) => f.endsWith('.astro')))
+        injectRoute({ pattern: `/influence/${f.slice(0, -6)}`, entrypoint: new URL(f, dir) });
+    },
+  },
+};
 
 // icanspeak.it/ — the umbrella page: pick a language course, or the linguistics section.
 // Plain static build, served by the icanspeak-hub Worker (assets only, wrangler.jsonc).
@@ -10,6 +27,7 @@ export default defineConfig({
   site: 'https://icanspeak.it',
   output: 'static',
   trailingSlash: 'ignore',
+  integrations: [drafts],
   build: { format: 'directory' },
   // Dev only: on localhost:4320 the hub's /linguistics/ links jump to the linguistics dev server,
   // and the course links to the live courses (below)

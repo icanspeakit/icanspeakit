@@ -1,0 +1,129 @@
+---
+// An explainer animation that looks like the video it explains: an upright phone with story bars on
+// top, five drawn scenes (slot, <g class="sc s1">…</g>) and the recipe step as its caption. The same
+// five steps stand next to it and jump to their scene. Plays once when it comes into view; with
+// reduced motion it stays still and the steps still work. All words come from data-t texts.
+interface Props { k: string; t: any; secs: number[]; ground: string }
+const { k, t, secs, ground } = Astro.props;
+let from = 0;
+const times = secs.map((s) => { const a = from; from += s; return `${a}–${from} s`; });
+---
+<div class="film" data-film data-scene="1" data-secs={secs.join(",")} style={`--ground:${ground}`}>
+  <div class="stage">
+    <div class="phone">
+      <div class="segs" aria-hidden="true">{secs.map(() => <i><b></b></i>)}</div>
+      <svg viewBox="0 0 270 480" aria-hidden="true" focusable="false"><slot /></svg>
+      <div class="cap" aria-hidden="true">{t[k].steps.map((s: string[], i: number) => <p class={`sc s${i + 1}`} data-t={`${k}.steps.${i}.0`}>{s[0]}</p>)}</div>
+    </div>
+    <button type="button" class="playb" data-play><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path class="i-play" d="M7 4l13 8-13 8z" fill="currentColor" /><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" /></svg><span data-label>{t.play}</span></button>
+  </div>
+  <ol class="rec">
+    {t[k].steps.map((s: string[], i: number) => (
+      <li data-n={i + 1}>
+        <button type="button" data-go={i + 1}><span class="tm">{times[i]}</span><span class="hd" data-t={`${k}.steps.${i}.0`}>{s[0]}</span></button>
+        <p data-t={`${k}.steps.${i}.1`}>{s[1]}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style is:global>
+  .film{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center;margin-top:28px}
+  .stage{display:grid;justify-items:center;gap:14px}
+  .phone{position:relative;width:100%;max-width:300px;aspect-ratio:9/16;border-radius:34px;border:9px solid #0b1030;background:var(--ground);overflow:hidden}
+  .phone>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .segs{position:absolute;z-index:2;inset:14px 14px auto;display:flex;gap:4px}
+  .segs i{flex:1;height:4px;border-radius:2px;background:rgba(23,42,110,.25);overflow:hidden}
+  .segs b{display:block;height:100%;width:var(--w,0%);background:#172A6E}
+  .cap{position:absolute;inset:auto 0 0;height:23%;background:#172A6E;display:grid;place-items:center;padding:8px 16px;text-align:center}
+  .cap p{grid-area:1/1;color:#fff;font:700 19px/1.25 var(--ui);text-wrap:balance}
+  .playb{display:inline-flex;align-items:center;gap:9px;min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font:700 16px var(--ui);cursor:pointer}
+  .film .i-pause,.film.playing .i-play{display:none}.film.playing .i-pause{display:inline}
+  .film .sc{display:none}
+  .film[data-scene="1"] .s1,.film[data-scene="2"] .s2,.film[data-scene="3"] .s3,.film[data-scene="4"] .s4,.film[data-scene="5"] .s5{display:inline}
+  .rec{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+  .rec li{border-radius:16px;padding:10px 16px 12px;transition:background .25s}
+  .rec li.now{background:var(--now,var(--sunsoft))}
+  .rec button{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;width:100%;min-height:36px;padding:0;border:0;background:none;text-align:left;cursor:pointer;color:var(--ink)}
+  .rec .hd{font:900 20px/1.2 var(--disp);letter-spacing:-.01em}
+  .rec .tm{font:600 14px var(--ui);font-variant-numeric:tabular-nums;min-width:4.6em}
+  .rec button:hover .hd{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+  @media(min-width:761px){.rec p{padding-left:calc(14px*4.6 + 12px)}}
+  @media(max-width:760px){.film{grid-template-columns:minmax(0,1fr)}.phone{max-width:270px}}
+  /* scene parts */
+  .film .d{font-family:var(--disp);font-weight:900;fill:#172A6E}
+  .film .u{font-family:var(--ui);font-weight:700;fill:#172A6E}
+  .film :is(.pop,.drop,.hop,.grow,.tip,.zoom){transform-box:fill-box}
+  .film .pop,.film .zoom{transform-origin:center}.film .grow{transform-origin:0 50%}.film .tip{transform-origin:100% 100%}.film .hop{transform-origin:50% 100%}
+  .film .tip{transform:rotate(72deg)}
+  .film .count{opacity:0}
+  @media(prefers-reduced-motion:no-preference){
+    .film .pop{animation:pf-pop .45s cubic-bezier(.3,1.6,.5,1) var(--d,0s) both}
+    .film .drop{animation:pf-drop .5s ease-out var(--d,0s) both}
+    .film .grow{animation:pf-grow var(--l,1.4s) ease-out var(--d,0s) both}
+    .film .tip{animation:pf-tip .7s cubic-bezier(.5,0,.8,.6) var(--d,1.4s) both}
+    .film .hop{animation:pf-hop .7s cubic-bezier(.3,1.4,.5,1) var(--d,0s) 2 both}
+    .film .zoom{animation:pf-zoom 3.4s linear both}
+    .film .count{animation:pf-count 1s var(--d,0s) both}
+    .film .vanish{animation:pf-vanish .2s var(--d,0s) both}
+    .film:not(.playing) svg *{animation-play-state:paused}
+    /* SVG parts in a hidden scene keep animating (Chrome), so a scene would start half played: off until it shows */
+    .film:not([data-scene="1"]) .s1 *,.film:not([data-scene="2"]) .s2 *,.film:not([data-scene="3"]) .s3 *,.film:not([data-scene="4"]) .s4 *,.film:not([data-scene="5"]) .s5 *{animation:none!important}
+  }
+  .film .vanish{opacity:0}
+  @keyframes pf-pop{from{opacity:0;transform:scale(.3)}}
+  @keyframes pf-drop{from{opacity:0;transform:translateY(-26px)}}
+  @keyframes pf-grow{from{transform:scaleX(0)}}
+  @keyframes pf-tip{from{transform:none}}
+  @keyframes pf-hop{0%,100%{transform:none}40%{transform:translateY(-16px) rotate(-4deg)}}
+  @keyframes pf-zoom{from{transform:scale(.86)}}
+  @keyframes pf-count{0%{opacity:0;transform:scale(.6)}20%,80%{opacity:1;transform:none}100%{opacity:0}}
+  @keyframes pf-vanish{from{opacity:1}to{opacity:0}}
+</style>
+
+<script>
+  // One clock per film: it fills the story bars, switches scenes and can stop at any point.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const text = (k: string) => (window as any).iskText?.(k) ?? { play: "Play", pause: "Pause", again: "Play again" }[k];
+  document.querySelectorAll<HTMLElement>("[data-film]").forEach((film) => {
+    const secs = film.dataset.secs!.split(",").map(Number);
+    const total = secs.reduce((a, b) => a + b, 0);
+    const start = secs.map((_, i) => secs.slice(0, i).reduce((a, b) => a + b, 0));
+    const bars = [...film.querySelectorAll<HTMLElement>(".segs b")];
+    const items = [...film.querySelectorAll<HTMLElement>(".rec li")];
+    const label = film.querySelector<HTMLElement>("[data-label]")!;
+    let t = 0, last = 0, raf = 0, playing = false;
+    const draw = () => {
+      const n = Math.max(1, start.filter((s) => t >= s).length);
+      if (film.dataset.scene !== String(n)) film.dataset.scene = String(n);
+      bars.forEach((b, i) => b.style.setProperty("--w", `${Math.min(1, Math.max(0, (t - start[i]) / secs[i])) * 100}%`));
+      items.forEach((li, i) => { li.classList.toggle("now", i === n - 1); li.querySelector("button")!.setAttribute("aria-current", i === n - 1 ? "step" : "false"); });
+      label.textContent = text(playing ? "pause" : t >= total ? "again" : "play");
+      film.classList.toggle("playing", playing);
+    };
+    const tick = (now: number) => {
+      if (!playing) return;
+      t += Math.min(1, (now - last) / 1000); last = now;
+      if (t >= total) { t = total; playing = false; }
+      draw();
+      if (playing) raf = requestAnimationFrame(tick);
+    };
+    const play = () => { if (t >= total) { t = 0; film.dataset.scene = "0"; void film.offsetWidth; } playing = true; last = performance.now(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); draw(); };
+    const pause = () => { playing = false; draw(); };
+    film.querySelector("[data-play]")!.addEventListener("click", () => (playing ? pause() : play()));
+    film.querySelectorAll<HTMLElement>("[data-go]").forEach((b) => b.addEventListener("click", () => {
+      t = start[+b.dataset.go! - 1];
+      film.dataset.scene = "0"; void film.offsetWidth; // same scene again: restart its drawing
+      if (calm) draw(); else play();
+    }));
+    document.addEventListener("isk:lang", draw);
+    draw();
+    if (!calm && "IntersectionObserver" in window) {
+      let first = true;
+      new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting && first) { first = false; play(); }
+        else if (!e.isIntersecting && playing) pause();
+      }), { threshold: 0.45 }).observe(film.querySelector(".phone")!);
+    }
+  });
+</script>
