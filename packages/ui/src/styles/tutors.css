@@ -1,0 +1,82 @@
+/* The tutor directory (components/TutorDirectory.astro). Phone first: one column of cards,
+   two from 720px. Uses the course tokens (--surface, --border, --ink, --muted, --brand-blue). */
+.tu-page { max-width: 960px; margin-inline: auto; padding: 16px 16px 48px; }
+.tu-hero { margin: 8px 0 20px; }
+.tu-eyebrow { margin: 0 0 4px; font-size: .8rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--brand-blue-dark); }
+.tu-hero h1 { margin: 0 0 10px; text-align: start; }
+.tu-lead { margin: 0 0 14px; font-size: 1.05rem; line-height: 1.6; color: var(--ink); max-width: 40rem; }
+
+.tu-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
+  border-radius: var(--radius-pill, 999px); border: 2px solid var(--brand-blue); background: var(--brand-blue);
+  color: #fff; font: inherit; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.tu-btn:disabled { opacity: .6; cursor: default; }
+.tu-btn--ghost { background: transparent; color: var(--brand-blue-dark); }
+.tu-btn:focus-visible, .tu-chip:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+
+.tu-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+.tu-chip {
+  min-height: 40px; padding: 0 14px; border-radius: var(--radius-pill, 999px); border: 1.5px solid var(--border);
+  background: var(--surface-card, #fff); color: var(--ink); font: inherit; font-size: .92rem; cursor: pointer;
+}
+.tu-chip[aria-pressed="true"] { border-color: var(--brand-blue); background: var(--brand-blue); color: #fff; }
+
+.tu-status { margin: 0 0 12px; color: var(--muted); }
+.tu-list { list-style: none; margin: 0 0 24px; padding: 0; display: grid; gap: 14px; }
+@media (min-width: 720px) { .tu-list { grid-template-columns: 1fr 1fr; } }
+.tu-card {
+  display: grid; gap: 10px; align-content: start; padding: 16px; border-radius: var(--radius, 12px);
+  background: var(--surface-card, #fff); border: 1px solid var(--border); min-width: 0;
+}
+.tu-card > .tu-btn { justify-self: start; }
+.tu-card-head { display: flex; gap: 12px; align-items: center; }
+.tu-avatar {
+  flex: none; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%;
+  background: var(--brand-blue); color: #fff; font-weight: 800;
+}
+.tu-card h3 { margin: 0; text-align: start; font-size: 1.1rem; overflow-wrap: anywhere; }
+.tu-headline { margin: 2px 0 0; color: var(--muted); font-size: .92rem; overflow-wrap: anywhere; }
+.tu-tags { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.tu-tags li { padding: 2px 10px; border-radius: var(--radius-pill, 999px); background: var(--surface); border: 1px solid var(--border); font-size: .82rem; }
+.tu-bio { margin: 0; line-height: 1.55; white-space: pre-line; overflow-wrap: anywhere; }
+.tu-facts { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; font-size: .9rem; }
+.tu-facts dt { color: var(--muted); }
+.tu-facts dd { margin: 0; overflow-wrap: anywhere; }
+.tu-muted { color: var(--muted); font-size: .9rem; }
+
+.tu-note { margin: 0 0 32px; padding: 12px 14px; border-radius: var(--radius, 12px); background: var(--surface); border: 1px solid var(--border); font-size: .9rem; line-height: 1.5; color: var(--muted); }
+
+.tu-form-wrap { padding: 20px 16px; border-radius: var(--radius, 12px); background: var(--surface); border: 1px solid var(--border); }
+.tu-form-wrap h2 { margin: 0 0 6px; text-align: start; font-size: 1.3rem; }
+.tu-form-wrap > p { margin: 0 0 16px; color: var(--muted); }
+.tu-form { display: grid; gap: 14px; }
+.tu-form label { display: grid; gap: 4px; font-weight: 600; font-size: .95rem; }
+.tu-form small { font-weight: 400; color: var(--muted); }
+.tu-form input:not([type=checkbox]), .tu-form textarea, .tu-form select {
+  font: inherit; font-weight: 400; padding: 10px 12px; min-height: 44px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface-card, #fff); color: var(--ink); width: 100%; box-sizing: border-box;
+}
+.tu-form textarea { resize: vertical; }
+.tu-form fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.tu-form legend { font-weight: 600; font-size: .95rem; margin-bottom: 4px; width: 100%; }
+.tu-form .tu-check { display: inline-flex; align-items: center; gap: 8px; font-weight: 400; min-height: 32px; }
+.tu-form .tu-check input { width: 20px; height: 20px; flex: none; }
+.tu-form .tu-terms { align-items: flex-start; font-size: .88rem; line-height: 1.45; }
+.tu-form .tu-terms input { margin-top: 2px; }
+.tu-row { display: grid; gap: 14px; }
+@media (min-width: 600px) { .tu-row { grid-template-columns: 1fr 1fr; } }
+.tu-form > .tu-btn { justify-self: start; }
+.tu-said { margin: 0; min-height: 1.4em; color: var(--brand-blue-dark); }
+.tu-thanks { margin: 0; font-size: 1.05rem; line-height: 1.55; }
+
+/* The form with the live card next to it: beside from 860px, below the form on a phone. */
+.tu-make { display: grid; gap: 24px; align-items: start; }
+.tu-make > * { min-width: 0; }
+@media (min-width: 860px) {
+  .tu-make { grid-template-columns: minmax(0, 1fr) 320px; }
+  .tu-preview { position: sticky; top: 88px; }
+}
+.tu-preview-head { margin: 0 0 8px; font-weight: 700; }
+.tu-preview-card { list-style: none; margin: 0; padding: 0; }
+.tu-preview-card .tu-btn { cursor: default; }

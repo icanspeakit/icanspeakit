@@ -1291,6 +1291,8 @@ export const navLehrkraefte = {
     { group: "material", href: "/enseignants/cartes/photo", icon: "camera", title: "Vokabeln vom Foto", titleKey: "nav.lk.foto", hint: "Wortliste fotografieren → Karteikarten", hintKey: "nav.lk.fotoHint" },
     { group: "material", href: "/enseignants/cartes", icon: "layers", title: "Meine Kartensets", titleKey: "nav.lk.sets", hint: "Üben, drucken, teilen, als Aufgabe", hintKey: "nav.lk.setsHint" },
     { group: "kurs", href: "/enseignants/classes", icon: "user", title: "Klassen", titleKey: "nav.lk.kl", hint: "Sehen, wer übt, Aufgaben stellen", hintKey: "nav.lk.klHint" },
+    // The tutor directory (packages/ui/src/components/TutorDirectory.astro): a teacher lists their own lessons.
+    { group: "kurs", href: "/professeurs-particuliers#list-yourself", icon: "user", title: "Offer private lessons", titleKey: "nav.lk.tutor", hint: "Create your tutor card, free", hintKey: "nav.lk.tutorHint" },
     { group: "kurs", href: "/enseignants/tests", icon: "target", title: "Einstufungstest", titleKey: "nav.lk.kt", hint: "Niveau jeder Person per QR-Code, auch Thementests", hintKey: "nav.lk.ktHint" },
     // A lesson plan for one block of the course plan (src/pages/lehrkraefte/stundenplan.astro).
     { group: "kurs", href: "/enseignants/emploi-du-temps", icon: "pencil", title: "Stundenplan-Generator", titleKey: "nav.lk.stundenplan", hint: "Unterricht für einen Themenblock planen", hintKey: "nav.lk.stundenplanHint" },
