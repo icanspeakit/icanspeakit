@@ -70,6 +70,10 @@ done
 echo "pre-push: check-parity"
 node "$ROOT/scripts/check-parity.mjs" || fail "check-parity"
 
+echo "pre-push: check-short-links"
+node "$ROOT/scripts/short-links.mjs" check >/dev/null || fail "short-links check (run: pnpm check:short-links)"
+node "$ROOT/scripts/check-short-links.mjs" >/dev/null || fail "check-short-links (run: pnpm check:short-links)"
+
 echo "pre-push: check-untranslated"
 node "$ROOT/scripts/check-untranslated.mjs" >/dev/null || fail "check-untranslated (run: pnpm check:untranslated)"
 

@@ -22,9 +22,13 @@ import { orderOf } from "../lib/grammatikOrder.js";
 import { topicPath, workPath } from "../lib/routes.js";
 import { lernsets } from "../lib/lernsets.js";
 import startBook from "../data/grammatik-start/en.json";
+import { lastChange, monthYear } from "@icanspeak/core/freshness.js";
 import "../styles/practice.css";
 import "../styles/wissen.css";
 import "../styles/wortgeschichte.css";
+
+// Freshness: last git change of the catalogue or the generated PDFs (build time).
+const updated = monthYear(lastChange(["src/data/downloads.json", "public/downloads/manifest.json"]), "en");
 
 // One of the crew per shelf, by their roles: Regi grammar, Hamsti words, Bruno the coach
 // for exams. SectionMascot hides itself when the learner has switched the crew off.
@@ -97,6 +101,7 @@ function nextStep(f: { id: string; category: string; level: string }): Next {
         {totals.files} free PDFs with {totals.pages} pages for levels A1 to B2: grammar, word lists,
         vocabulary for work and exam preparation, ready to download and print without an account.
       </p>
+      {updated && <p class="wi-updated"><small data-i18n="wissen.updated" data-i18n-vars={JSON.stringify({ d: updated })}>Updated: {updated}</small></p>}
     </div>
 
     {/* The big books, as the same cards as the shelves below. As thin green strips with a
@@ -378,6 +383,8 @@ function nextStep(f: { id: string; category: string; level: string }): Next {
       if (scrim) scrim.hidden = false;
       document.body.classList.add("wi-sheet-open");
       sheet.scrollTop = 0;
+      // "And now?" test: the next-step card is there from the moment the sheet opens (and stays after a download).
+      for (const b of bodies) if (!b.hidden) { const n = b.querySelector<HTMLElement>("[data-wi-next]"); if (n) n.hidden = false; }
       // /conoscenze#grammatik-a1 is a link to that file: copy the address, get the same sheet.
       history.replaceState(null, "", `#${id}`);
       sheet.querySelector<HTMLElement>("[data-sheet-close]:not([hidden])")?.focus();
@@ -423,7 +430,7 @@ function nextStep(f: { id: string; category: string; level: string }): Next {
       a.addEventListener("click", () => track("pdf_download", { pdf: fileName(a.href), file: a.dataset.ext, lang: "de", external: true }));
     }
     for (const a of Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-next-target]"))) {
-      a.addEventListener("click", () => track("wissen_next_step", { target: a.dataset.nextTarget, file: a.closest<HTMLElement>("[data-sheet-for]")?.dataset.sheetFor, alt: "nextAlt" in a.dataset }));
+      a.addEventListener("click", () => track("wissen_next_step", { target: a.dataset.nextTarget, file: a.closest<HTMLElement>("[data-sheet-for]")?.dataset.sheetFor, alt: "nextAlt" in a.dataset, shown: "on_open" }));
     }
 
     // A link to one file (/conoscenze#wortschatz-b1) opens its sheet.

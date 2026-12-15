@@ -26,9 +26,14 @@ import { topicPath } from "../lib/routes.js";
 import { withBase, absoluteUrl } from "../lib/paths.js";
 import { lernsets } from "../lib/lernsets.js";
 import startBook from "../data/grammatik-start/en.json";
+import { lastChange, monthYear, isoDate } from "@icanspeak/core/freshness.js";
 import "../styles/practice.css";
 import "../styles/wissen.css";
 import "../styles/wortgeschichte.css";
+
+// Freshness: last git change of the catalogue or the generated PDFs (build time).
+const modified = lastChange(["src/data/downloads.json", "public/downloads/manifest.json"]);
+const updated = monthYear(modified, "en");
 
 // One of the crew per shelf, by their roles: Regi grammar, Hamsti words, Bruno the coach
 // for exams. SectionMascot hides itself when the learner has switched the crew off.
@@ -51,6 +56,7 @@ const schema = [
     description: "Free French grammar books from A1 to C1, verb lists and word lists from A1 to C2 as PDFs, plus links to the official DELF, DALF, TCF and TEF sample papers.",
     url: absoluteUrl("/savoirs"),
     isAccessibleForFree: true,
+    ...(modified ? { dateModified: isoDate(modified) } : {}),
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: files.length,
@@ -146,6 +152,7 @@ function nextStep(f: { id: string; category: string; level: string }): Next {
         class, no account needed. Below them: links to the official sample papers of the DELF, DALF, TCF
         and TEF.
       </p>
+      {updated && <p class="wi-updated"><small data-i18n="wissen.updated" data-i18n-vars={JSON.stringify({ d: updated })}>Updated: {updated}</small></p>}
       <p class="wi-jump">
         <a href="/enseignants/fiches" data-i18n="wissen.teachers">For teachers: a printable worksheet for every grammar topic</a>
         <a href="#officiel" data-i18n="wissen.jumpOfficial">Official sample papers</a>
@@ -448,6 +455,8 @@ function nextStep(f: { id: string; category: string; level: string }): Next {
       if (scrim) scrim.hidden = false;
       document.body.classList.add("wi-sheet-open");
       sheet.scrollTop = 0;
+      // "And now?" test: the next-step card is there from the moment the sheet opens (and stays after a download).
+      for (const b of bodies) if (!b.hidden) { const n = b.querySelector<HTMLElement>("[data-wi-next]"); if (n) n.hidden = false; }
       // /savoirs#grammatik-a1 is a link to that file: copy the address, get the same sheet.
       history.replaceState(null, "", `#${id}`);
       sheet.querySelector<HTMLElement>("[data-sheet-close]:not([hidden])")?.focus();
@@ -497,7 +506,7 @@ function nextStep(f: { id: string; category: string; level: string }): Next {
       a.addEventListener("click", () => track("official_link", { id: a.dataset.official, page_lang: document.documentElement.lang }));
     }
     for (const a of Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-next-target]"))) {
-      a.addEventListener("click", () => track("wissen_next_step", { target: a.dataset.nextTarget, file: a.closest<HTMLElement>("[data-sheet-for]")?.dataset.sheetFor, alt: "nextAlt" in a.dataset }));
+      a.addEventListener("click", () => track("wissen_next_step", { target: a.dataset.nextTarget, file: a.closest<HTMLElement>("[data-sheet-for]")?.dataset.sheetFor, alt: "nextAlt" in a.dataset, shown: "on_open" }));
     }
 
     // A link to one file (/savoirs#wortschatz-b1) opens its sheet.
