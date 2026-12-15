@@ -199,12 +199,17 @@ const printAddress = absoluteUrl(sitePath === "/" ? "/" : sitePath).replace(/^ht
 import CourseStorage from "virtual:icanspeak/app/components/CourseStorage.astro";
 import OldBrowserNote from "virtual:icanspeak/app/components/OldBrowserNote.astro";
 import NavProgress from "virtual:icanspeak/app/components/NavProgress.astro";
+// Creator referral links (?ref=): cookie isk_ref + one anonymous visit count. See the component.
+import RefCapture from "../components/RefCapture.astro";
+// The ⚙ demo dock, bottom left, for our own devices and admins only (deutschacademy's DemoDock).
+import DemoDock from "../components/DemoDock.astro";
 ---
 <!doctype html>
 <html lang="en" translate="no" data-base={course.features.htmlDataBase ? BASE_PATH : undefined} data-i18n-globals={JSON.stringify(i18nGlobals)} data-paywall={PAYWALL ? "on" : undefined}>
   <head>
     <meta charset="UTF-8" />
     <CourseStorage />
+    <RefCapture />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
@@ -483,6 +488,7 @@ ${AUTO_BLOCK}        document.documentElement.lang = (${LANG_TAGS})[lang] || lan
       // Pages with noTracking skip both. Its app id is the course id (src/course/config.js).
       <ConsentBanner privacyHref={withBase(SECTION_PATHS.privacy)} />
     )}
+    <DemoDock />
     <script>
       import { initI18n } from "virtual:icanspeak/app/lib/i18n.js";
       import { currentPath } from "virtual:icanspeak/app/lib/paths.js";

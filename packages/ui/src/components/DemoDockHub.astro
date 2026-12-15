@@ -1,0 +1,60 @@
+---
+// The ⚙ demo dock on the main page (icanspeak.it, apps/hub), for our own devices and admins only —
+// the same gate as the courses' DemoDock.astro (dev server, ?intern=1, or a signed-in admin).
+// The hub has no exercises, so it offers only what works from here: the investor preview (it opens
+// the English course and starts there: /english?vorschau), the films page (English) and the admin
+// board. The courses' dock has the rest (Ende, Demo-Daten, Autofill, Leer, Tour neu).
+// Used by apps/hub/src/layouts/Brand.astro and Hub.astro.
+import { internalDevice } from "@icanspeak/core/internal.js";
+import { SUPABASE_URL, SUPABASE_KEY, SESSION_KEY } from "@icanspeak/core/account/config.js";
+import "../styles/demo-dock.css";
+---
+<div class="demo-dock" data-demo-dock data-min hidden>
+  <button type="button" class="vp-dev-reset demo-dock-toggle" data-demo-toggle aria-expanded="false" aria-label="Show or hide the demo buttons" title="Show or hide the demo buttons">⚙</button>
+  <a class="vp-dev-reset" href="/english?vorschau" title="Investor preview: demo data in, then the best features page by page, starting in the English course">▶ Vorschau</a>
+  <a class="vp-dev-reset" href="/english/explore/films" title="The ten best features as “how it works” films on one page (English course)">🎬 Filme</a>
+  <a class="vp-dev-reset" href="/intern" title="Admin board (icanspeak.it/intern, admins only)">▣ Admin</a>
+</div>
+<script is:inline set:html={`(() => {
+  const d = (${internalDevice})();
+  if (!d.local && !d.internal) {
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(${JSON.stringify(SESSION_KEY)}) || "null"); } catch {}
+    if (!s || !s.access_token || (s.expires_at && s.expires_at * 1000 < Date.now())) return;
+    let cached = null;
+    try { cached = sessionStorage.getItem("isk_admin"); } catch {}
+    const flag = () => {
+      try { localStorage.setItem("da_internal", "1"); localStorage.setItem("va-disable", "true"); } catch { return; }
+      location.reload();
+    };
+    if (cached === "1") return flag();
+    if (cached === "0") return;
+    fetch(${JSON.stringify(SUPABASE_URL)} + "/rest/v1/rpc/is_admin", {
+      method: "POST",
+      headers: { apikey: ${JSON.stringify(SUPABASE_KEY)}, Authorization: "Bearer " + s.access_token, "content-type": "application/json" },
+      body: "{}",
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((admin) => {
+        if (admin === null) return;
+        try { sessionStorage.setItem("isk_admin", admin === true ? "1" : "0"); } catch {}
+        if (admin === true) flag();
+      })
+      .catch(() => {});
+    return;
+  }
+  document.documentElement.setAttribute("data-intern", "");
+  const dock = document.querySelector("[data-demo-dock]");
+  if (!dock) return;
+  let open = false;
+  try { open = localStorage.getItem("da-demo-dock") === "open"; } catch {}
+  if (open) dock.removeAttribute("data-min");
+  const t = dock.querySelector("[data-demo-toggle]");
+  t.setAttribute("aria-expanded", String(open));
+  t.addEventListener("click", () => {
+    const o = dock.toggleAttribute("data-min") === false;
+    t.setAttribute("aria-expanded", String(o));
+    try { localStorage.setItem("da-demo-dock", o ? "open" : "min"); } catch {}
+  });
+  dock.removeAttribute("hidden");
+})();`}></script>

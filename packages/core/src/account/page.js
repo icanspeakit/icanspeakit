@@ -1,10 +1,30 @@
 // The account page (src/components/AccountCard.astro): sign in with Google or an email
 // link, see who is signed in, sign out. Both ways come back to this same page; supabase-js
 // finishes the sign-in from the ?code= in the URL (PKCE). The same file in every course app.
+//
+// ?next=/intern/… (the admin board's "Sign in" link): remembered for this tab and, once signed in,
+// the browser goes back there. Only same-site paths under /intern are accepted.
+// A brand-new account that arrived through a creator link (?ref=, cookie isk_ref, see
+// packages/ui/src/components/RefCapture.astro) is credited to that creator here: claim_referral().
 import { getClient } from "./client.js";
 import { startSync, flush, forget } from "./sync.js";
 import { markSlots, displayName } from "./nav.js";
 import { retranslate } from "virtual:icanspeak/app/lib/i18n.js";
+import { readRef, courseKey } from "../referral.js";
+
+const NEXT_KEY = "isk_next";
+const safeNext = (v) => (typeof v === "string" && /^\/intern(\/[\w\-/]*)?(\?[\w=&%-]*)?$/.test(v) ? v : null);
+
+/** Credit a brand-new account to the creator link it came through. Never throws, never waits long. */
+async function claimReferral(sb) {
+  const ref = readRef(document.cookie);
+  if (!ref) return;
+  try {
+    const { data } = await sb.rpc("claim_referral", { p_code: ref.code, p_format: ref.format, p_course: courseKey() });
+    // Credited or not (existing account, unknown code), the link has done its job.
+    if (data !== null) document.cookie = "isk_ref=; path=/; max-age=0; samesite=lax";
+  } catch {}
+}
 
 const FALLBACK = {
   "auth.error.google": "Could not sign in with Google. Please try again.",
@@ -33,6 +53,10 @@ export async function initAccountPage(root) {
 
   const params = new URLSearchParams(location.search);
   const failed = params.has("error") || params.has("error_description");
+  try {
+    const n = safeNext(params.get("next"));
+    if (n) sessionStorage.setItem(NEXT_KEY, n);
+  } catch {}
 
   const sb = await getClient();
   const { data } = await sb.auth.getSession();
@@ -42,6 +66,18 @@ export async function initAccountPage(root) {
   if (params.has("code") || failed) history.replaceState(null, "", here() + location.hash);
 
   if (user) {
+    const claiming = claimReferral(sb);
+    let next = null;
+    try {
+      next = safeNext(sessionStorage.getItem(NEXT_KEY));
+      sessionStorage.removeItem(NEXT_KEY);
+    } catch {}
+    if (next) {
+      // Let the referral call finish first (at most 2.5 s): leaving the page would cancel it.
+      await Promise.race([claiming, new Promise((r) => setTimeout(r, 2500))]);
+      location.replace(next);
+      return;
+    }
     $("[data-acct-name]").textContent = displayName(user);
     $("[data-acct-email]").textContent = user.email || "";
     show("in");

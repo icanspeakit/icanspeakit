@@ -1,5 +1,8 @@
 ---
 import ConsentBanner from "../components/ConsentBanner.astro";
+// Creator referral links (?ref=) and the demo dock for admins, as in Hub.astro.
+import RefCapture from "@icanspeak/ui/components/RefCapture.astro";
+import DemoDockHub from "@icanspeak/ui/components/DemoDockHub.astro";
 // Head and body shell for the brand-pattern landing (brand/kit/BRAND.md §5). The 404 keeps Hub.astro.
 import '../styles/tokens.css';
 import '../styles/tiles.css';
@@ -17,6 +20,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <RefCapture />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -42,5 +46,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <!-- PostHog, and the consent banner that decides cookieless or replay (src/lib/analytics.js).
          No privacy page of its own: the English course's covers all of icanspeak.it. -->
     <ConsentBanner app="hub" privacyHref="/english/privacy" />
+    <DemoDockHub />
   </body>
 </html>

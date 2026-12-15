@@ -1,7 +1,11 @@
 ---
 // /privacy — Datenschutzerklärung nach Art. 13 DSGVO.
 //
-// Written from what this codebase actually does, not from a generator. englishacademy ships
+// Written from what this codebase actually does, not from a generator.
+// 2026-12-05: accounts (Supabase, Google or email link, progress sync: packages/core/src/account/),
+// creator links (cookie isk_ref + claim_referral: packages/ui/src/components/RefCapture.astro) and
+// creator applications (icanspeak.it/creators) added to the page. Where the list below says "no
+// accounts", that was before 2026-12-05. englishacademy ships
 // with one integration (src/lib/backend.js: only analytics is on): no accounts, a consent banner only for
 // session replay (ConsentBanner.astro), no error monitoring, no e-mail, no app. Every claim below traces to code:
 //   • PostHog EU (src/lib/analytics.js): cookieless_mode "always" until "Accept" (no cookie,
@@ -54,17 +58,19 @@ const ready = legalComplete();
 
     <div class="legal-body">
       <h2 data-lx="h.essentials">Das Wichtigste zuerst</h2>
-      <p data-lx="p.e1">
-        icanspeak English funktioniert ohne Konto; Konten gibt es derzeit gar nicht. Dein
-        Lernfortschritt verlässt deinen Browser nicht: Serie, geübte Aufgaben, gelernte Wörter,
-        Einstellungen und angefangene Prüfungen liegen ausschließlich im <em>localStorage</em>
-        deines Geräts. Wir sehen sie nicht, und sie sind weg, sobald du deine Browserdaten löschst.
+      <p data-lx="p.e1Acct">
+        icanspeak English lässt sich vollständig ohne Konto nutzen. Ohne Konto verlässt dein Lernfortschritt
+        deinen Browser nicht: Serie, geübte Aufgaben, gelernte Wörter, Einstellungen und angefangene
+        Prüfungen liegen im <em>localStorage</em> deines Geräts. Legst du freiwillig ein Konto an,
+        speichern wir deine E-Mail-Adresse und deinen Lernfortschritt, damit er dir auf allen Geräten
+        und in allen Kursen von icanspeak.it zur Verfügung steht (siehe „Konto“).
       </p>
-      <p data-lx="p.e2">
-        Wir setzen keine Cookies und binden keine Werbe- oder Fehlerüberwachungsdienste ein.
-        Daten verlassen dein Gerät in drei Fällen: beim Aufruf der Seite (die Server-Logdaten des
-        Hosters), für eine cookielose Reichweitenmessung, die nichts auf deinem Gerät speichert
-        (siehe „Reichweitenmessung mit PostHog“), und wenn du in einer Schreibaufgabe selbst
+      <p data-lx="p.e2Ref">
+        Wir binden keine Werbe- oder Fehlerüberwachungsdienste ein. Ohne deine Zustimmung setzen wir
+        höchstens ein Cookie: wenn du über den Link einer Creatorin oder eines Creators kommst (siehe
+        „Creator-Links“). Daten verlassen dein Gerät außerdem beim Aufruf der Seite (die
+        Server-Logdaten des Hosters), für eine cookielose Reichweitenmessung (siehe „Reichweitenmessung
+        mit PostHog“), wenn du dich anmeldest (siehe „Konto“) und wenn du in einer Schreibaufgabe selbst
         „Text korrigieren“ wählst (siehe „Textkorrektur mit LanguageTool“).
       </p>
 
@@ -127,11 +133,31 @@ const ready = legalComplete();
             <td data-lx="r7.when" data-label="Wann">Nur wenn du im Hinweis „Akzeptieren“ wählst</td>
             <td data-lx="r7.where" data-label="Wo gespeichert">Bei PostHog (Server in der EU), dazu eine Kennung in deinem Browser (Cookie und localStorage)</td>
           </tr>
+          <tr>
+            <td data-lx="r8.data" data-label="Daten">Kontodaten: E-Mail-Adresse; bei Google-Anmeldung zusätzlich Name und Profilbild; Zeitpunkt der Anmeldung</td>
+            <td data-lx="r8.when" data-label="Wann">Nur wenn du ein Konto anlegst</td>
+            <td data-lx="td.supabase" data-label="Wo gespeichert">Bei Supabase (Server in Frankfurt, EU)</td>
+          </tr>
+          <tr>
+            <td data-lx="r9.data" data-label="Daten">Lernfortschritt je Kurs (wie oben)</td>
+            <td data-lx="r9.when" data-label="Wann">Solange du angemeldet bist</td>
+            <td data-lx="r9.where" data-label="Wo gespeichert">In deinem Browser und bei Supabase (EU), deinem Konto zugeordnet</td>
+          </tr>
+          <tr>
+            <td data-lx="r10.data" data-label="Daten">Code eines Creator-Links und die Art des Beitrags (z. B. „reel“)</td>
+            <td data-lx="r10.when" data-label="Wann">Wenn du über einen solchen Link kommst</td>
+            <td data-lx="r10.where" data-label="Wo gespeichert">30 Tage im Cookie isk_ref in deinem Browser. Legst du in dieser Zeit ein neues Konto an, zu deinem Konto gespeichert. Der Besuch selbst zählt nur als anonyme Tageszahl</td>
+          </tr>
+          <tr>
+            <td data-lx="r11.data" data-label="Daten">Bewerbung als Creator: Name, E-Mail-Adresse, Kanal, ungefähre Follower-Zahl, Sprachen, Themen, deine Nachricht</td>
+            <td data-lx="r11.when" data-label="Wann">Nur wenn du das Formular auf icanspeak.it/creators absendest</td>
+            <td data-lx="td.supabase" data-label="Wo gespeichert">Bei Supabase (Server in Frankfurt, EU)</td>
+          </tr>
         </tbody>
       </table>
-      <p data-lx="p.noAsk">
-        Wir fragen keine E-Mail-Adresse, keine Anschrift, kein Geburtsdatum, keine Ausweisdaten
-        und keine Zahlungsdaten ab. Die Übungen selbst verlangen keinen Klarnamen.
+      <p data-lx="p.noAskAcct">
+        Ohne Konto fragen wir keine E-Mail-Adresse ab. Anschrift, Geburtsdatum, Ausweis- und
+        Zahlungsdaten fragen wir nie ab. Die Übungen selbst verlangen keinen Klarnamen.
       </p>
 
       <h2 data-lx="h.legalBasis">Rechtsgrundlagen</h2>
@@ -156,15 +182,26 @@ const ready = legalComplete();
           <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> — für die Übermittlung deines Textes an
           LanguageTool, wenn du die Korrektur mit „Text korrigieren“ selbst anforderst.
         </li>
+        <li data-lx="li.basisAccount">
+          <strong>Art. 6 Abs. 1 lit. b DSGVO</strong> — für dein Konto und die Speicherung deines
+          Lernfortschritts, wenn du ein Konto anlegst, und für die Bearbeitung deiner Bewerbung als Creator.
+        </li>
+        <li data-lx="li.basisRef">
+          <strong>Art. 6 Abs. 1 lit. f DSGVO</strong> (berechtigtes Interesse) — für die Zuordnung eines
+          neuen Kontos zu dem Creator-Link, über den du gekommen bist. Unser Interesse: Creatorinnen und
+          Creator, die uns Lernende vermitteln, richtig zu vergüten.
+        </li>
       </ul>
-      <p data-lx="p.noPersonal">
-        Der Lernfortschritt ist keine Verarbeitung personenbezogener Daten durch uns:
-        Er verlässt dein Gerät nicht und wird uns nicht übermittelt.
+      <p data-lx="p.noPersonalAcct">
+        Ohne Konto ist der Lernfortschritt keine Verarbeitung personenbezogener Daten durch uns: Er
+        verlässt dein Gerät nicht. Mit Konto speichern wir ihn zu deinem Konto (siehe „Konto“).
       </p>
 
       <h2 data-lx="h.cookies">Cookies und lokale Speicherung</h2>
-      <p data-lx="p.cookiesNone">
-        Ohne deine Zustimmung setzt diese Seite keine Cookies. Verwendet wird dann ausschließlich:
+      <p data-lx="p.cookiesRef">
+        Ohne deine Zustimmung setzt diese Seite höchstens ein Cookie: <strong>isk_ref</strong>, wenn du
+        über den Link einer Creatorin oder eines Creators kommst. Es merkt sich 30 Tage lang deren Code
+        und die Art des Beitrags, nur in deinem Browser (siehe „Creator-Links“). Außerdem verwendet die Seite:
       </p>
       <ul>
         <li data-lx="li.localStorage">
@@ -175,6 +212,10 @@ const ready = legalComplete();
           <strong>localStorage</strong> für deine Antwort auf den Hinweis zur Aufzeichnung (da_consent),
           damit wir nicht bei jedem Aufruf neu fragen.
         </li>
+        <li data-lx="li.sessionKey">
+          <strong>localStorage</strong> für deine Anmeldung (Name beginnt mit sb-), wenn du ein Konto hast,
+          damit du angemeldet bleibst, bis du dich abmeldest.
+        </li>
       </ul>
       <p data-lx="p.tdddg">
         Diese Speicherung ist unbedingt erforderlich, damit die Übungen, die du nutzt, sich deinen
@@ -182,6 +223,41 @@ const ready = legalComplete();
         keine Einwilligung. Nur wenn du im Hinweis zur Aufzeichnung „Akzeptieren“ wählst, speichert
         PostHog zusätzlich eine Kennung in einem Cookie und im localStorage deines Browsers (Namen
         beginnen mit ph_), damit die Aufrufe und die Aufzeichnung einer Sitzung zusammengehören.
+      </p>
+
+      <h2 data-lx="h.account">Konto</h2>
+      <p data-lx="p.account1">
+        Ein Konto ist freiwillig. Du meldest dich mit Google oder mit einem Anmeldelink per E-Mail an;
+        ein Passwort gibt es nicht. Bei der Anmeldung mit Google erhalten wir von Google deine
+        E-Mail-Adresse, deinen Namen und dein Profilbild. Ein Konto gilt für alle Kurse auf icanspeak.it.
+        Solange du angemeldet bist, speichern wir deinen Lernfortschritt je Kurs zu deinem Konto, damit er
+        auf allen deinen Geräten derselbe ist.
+      </p>
+      <p data-lx="p.account2">
+        Konto und Lernfortschritt liegen bei <strong>Supabase</strong> (Supabase Inc., USA) auf Servern in
+        Frankfurt (EU). Die Anmeldung mit Google läuft über Google Ireland Ltd. Du kannst dein Konto
+        jederzeit löschen lassen, formlos per E-Mail; dann löschen wir auch den gespeicherten Lernfortschritt.
+      </p>
+
+      <h2 data-lx="h.referral">Creator-Links</h2>
+      <p data-lx="p.referral">
+        Creatorinnen und Creator auf Instagram, TikTok oder YouTube können icanspeak.it mit einem eigenen
+        Link empfehlen (die Adresse endet dann auf <code>?ref=</code> und einem Code). Kommst du über so
+        einen Link, merkt sich das Cookie <strong>isk_ref</strong> 30 Tage lang den Code und die Art des
+        Beitrags, nur in deinem Browser, und wir zählen den Besuch einmal als anonyme Tageszahl je Code
+        (ohne IP-Adresse und ohne Kennung). Legst du in diesen 30 Tagen ein neues Konto an, speichern wir
+        den Code zu deinem Konto, damit die Creatorin oder der Creator richtig vergütet werden kann
+        (Art. 6 Abs. 1 lit. f DSGVO). Creatorinnen und Creator erfahren davon nur Zahlen, nie wer du bist.
+        Bestehende Konten werden keinem Code zugeordnet. Du kannst das Cookie jederzeit in deinem Browser löschen.
+      </p>
+
+      <h2 data-lx="h.creatorApply">Bewerbung als Creator</h2>
+      <p data-lx="p.creatorApply">
+        Über das Formular auf icanspeak.it/creators kannst du dich als Creator bewerben. Wir speichern
+        deine Angaben (Name, E-Mail-Adresse, Kanal, ungefähre Follower-Zahl, Sprachen, Themen und deine
+        Nachricht) bei Supabase (EU), um deine Bewerbung zu prüfen und dir zu antworten (Art. 6 Abs. 1
+        lit. b DSGVO). Abgelehnte Bewerbungen löschen wir nach spätestens sechs Monaten, angenommene,
+        solange die Partnerschaft besteht.
       </p>
 
       <h2 data-lx="h.analytics">Reichweitenmessung mit PostHog</h2>
@@ -254,6 +330,13 @@ const ready = legalComplete();
           <strong>LanguageTool</strong> (LanguageTooler GmbH) — nur wenn du „Text korrigieren“
           wählst, siehe „Textkorrektur mit LanguageTool“.
         </li>
+        <li data-lx="li.supabase">
+          <strong>Supabase</strong> (Supabase Inc., Server in Frankfurt, EU) — Konten, gespeicherter
+          Lernfortschritt, Creator-Bewerbungen und -Zuordnungen, siehe „Konto“.
+        </li>
+        <li data-lx="li.google">
+          <strong>Google</strong> (Google Ireland Ltd.) — nur wenn du dich mit Google anmeldest.
+        </li>
       </ul>
       <p data-lx="p.noSell">
         Wir verkaufen keine Daten und geben sie nicht zu Werbezwecken weiter.
@@ -265,6 +348,9 @@ const ready = legalComplete();
         <li data-lx="li.retPh">Nutzungsdaten bei PostHog werden nach höchstens 12 Monaten gelöscht, Aufzeichnungen der
           Bedienung nach höchstens 90 Tagen.</li>
         <li data-lx="li.ret3">Server-Logdaten werden beim Hoster nur kurzzeitig vorgehalten.</li>
+        <li data-lx="li.retAccount">Konto und gespeicherter Lernfortschritt: bis du dein Konto löschen lässt.</li>
+        <li data-lx="li.retRef">Das Cookie isk_ref: 30 Tage. Die Zuordnung eines Kontos zu einem Code: solange das Konto besteht.</li>
+        <li data-lx="li.retApply">Creator-Bewerbungen: abgelehnte höchstens sechs Monate, angenommene solange die Partnerschaft besteht.</li>
       </ul>
 
       <h2 data-lx="h.rights">Deine Rechte</h2>

@@ -1,0 +1,44 @@
+/* The demo controls from DemoDock.astro (port of deutschacademy src/styles/demo-dock.css), one fixed
+   row in the bottom-left corner, folded to the ⚙ toggle unless opened.
+   Dashed and monospace so they never read as something a learner is meant to press, and above the
+   tours' scrim (z-index 9000) so they stay reachable while one runs. */
+.demo-dock {
+  position: fixed;
+  left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  z-index: 9100;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 8px;
+  max-width: calc(100vw - 140px); /* leaves room for the orange Intern button, bottom right */
+  pointer-events: none;
+}
+.demo-dock .vp-dev-reset {
+  position: static;
+  pointer-events: auto;
+  border: 1px dashed var(--border-strong, #c6cbd6);
+  border-radius: var(--radius-pill, 999px);
+  background: var(--surface-card, #fff);
+  color: var(--muted, #566173);
+  padding: 8px 14px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+  opacity: .75;
+  box-shadow: 0 4px 14px rgba(8, 20, 34, .18);
+}
+.demo-dock .vp-dev-reset:hover { opacity: 1; color: var(--ink, #172a6e); }
+.demo-dock .demo-dock-toggle { order: -1; padding: 8px 11px; }
+.demo-dock[data-min] > :not([data-demo-toggle]) { display: none; }
+
+/* Our own devices only (see DemoDock.astro): the dock ships `hidden`, and the tour buttons pages
+   render themselves stay invisible until the inline gate marks <html data-intern>. */
+.demo-dock[hidden],
+html:not([data-intern]) .vp-dev-reset { display: none !important; }
+
+/* The phone drawer's primary button sits in the same corner; while the drawer is open the dock
+   would cover it. */
+body:has(.lp-drawer:not([hidden])) .demo-dock { display: none; }
+@media print { .demo-dock { display: none !important; } }

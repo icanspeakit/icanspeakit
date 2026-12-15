@@ -1,5 +1,8 @@
 ---
 import ConsentBanner from "../components/ConsentBanner.astro";
+// Creator referral links (?ref=), same as on every course page.
+import RefCapture from "@icanspeak/ui/components/RefCapture.astro";
+import DemoDockHub from "@icanspeak/ui/components/DemoDockHub.astro";
 import '../styles/hub.css';
 import { tEn } from '../data/hubText';
 
@@ -16,6 +19,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
+    <RefCapture />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -58,5 +62,6 @@ const canonical = new URL(Astro.url.pathname, Astro.site).href;
     <!-- PostHog, and the consent banner that decides cookieless or replay (src/lib/analytics.js).
          No privacy page of its own: the English course's covers all of icanspeak.it. -->
     <ConsentBanner app="hub" privacyHref="/english/privacy" />
+    <DemoDockHub />
   </body>
 </html>

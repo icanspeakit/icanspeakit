@@ -1,0 +1,162 @@
+---
+// The demo controls, bottom left, on every course page (port of deutschacademy
+// src/components/DemoDock.astro). Folded to a single ⚙ by default; the choice is remembered in
+// localStorage ("da-demo-dock"), applied before first paint by the inline gate below.
+//
+// Every number on the site comes from real recorded activity, so a fresh browser is 0 % everywhere;
+// these write (or wipe) a plausible record so the filled-in state can be looked at, and un-remember
+// the one-time tours.
+//
+// Only on our own devices: on a dev server always; on the live site only in a browser opened once
+// with ?intern=1 (?intern=0 forgets it) — the same flag that switches off analytics,
+// packages/core/src/internal.js — or once signed in as an admin (public.admins, is_admin()), which
+// sets that same flag and reloads once. Real visitors never see it: it ships `hidden` and the gate
+// decides before first paint.
+//
+// "▣ Admin" goes to icanspeak.it/intern (the only way in from the site: there is no separate button).
+// "🎬 Filme" opens the course's own films page (FILMS below).
+// Not ported from deutschacademy, because icanspeak has nothing for them to act on yet: "⚑ N heute"
+// (reported mistakes, see /intern/not-ported → Reports), "🧪 Simulation" (no QR/PIN group exercises:
+// the classes run on the offline stand-in), "★ Premium" (dev-only paywall test; no paywall yet).
+// Used by packages/ui/src/layouts/Layout.astro.
+import { grammarWorkspaces } from "virtual:icanspeak/app/lib/catalog.js";
+import { internalDevice } from "@icanspeak/core/internal.js";
+import { SUPABASE_URL, SUPABASE_KEY, SESSION_KEY } from "@icanspeak/core/account/config.js";
+import { withBase, BASE_PATH } from "virtual:icanspeak/app/lib/paths.js";
+import "../styles/demo-dock.css";
+
+// Each course's "how it works" films page (deutschacademy /entdecken/filme), by base path.
+const FILMS: Record<string, string> = {
+  "/english": "/explore/films",
+  "/espanol": "/explorar/peliculas",
+  "/francais": "/explorer/films",
+  "/italiano": "/esplora/film",
+  "/portugues": "/explorar/filmes",
+};
+const filmsHref = FILMS[BASE_PATH] ? withBase(FILMS[BASE_PATH]) : null;
+
+const fallbackItems = Object.fromEntries(grammarWorkspaces.map((w) => [w.id, { tasks: w.tasks }]));
+---
+<div class="demo-dock" data-demo-dock data-min hidden>
+  <button type="button" class="vp-dev-reset demo-dock-toggle" data-demo-toggle aria-expanded="false" aria-label="Show or hide the demo buttons" title="Show or hide the demo buttons">⚙</button>
+  <button type="button" class="vp-dev-reset" data-demo="vorschau" title="Investor preview: demo data in, then the best features page by page (src/lib/vorschau.js)">▶ Vorschau</button>
+  {filmsHref && <a class="vp-dev-reset" href={filmsHref} title="The ten best features as “how it works” films on one page">🎬 Filme</a>}
+  <a class="vp-dev-reset" data-demo-admin title="Admin board (icanspeak.it/intern, admins only)">▣ Admin</a>
+  <button type="button" class="vp-dev-reset" data-demo="finish" title="Fast-forward the exercise on this page: fill open tasks with sample answers (every third wrong) and check them">⏭ Ende</button>
+  <button type="button" class="vp-dev-reset" data-demo="fill" title="Write sample progress and sample mistakes, then reload">✱ Demo-Daten</button>
+  <button type="button" class="vp-dev-reset" data-demo="fill-all" title="Mark every task as done, then reload">⚡ Autofill</button>
+  <button type="button" class="vp-dev-reset" data-demo="clear" title="Delete progress, then reload">↻ Leer</button>
+  <button type="button" class="vp-dev-reset" id="vp-dev-reset" data-demo="tour" title="Forget every tour flag: the next exercise page shows its intro again">✦ Tour neu</button>
+</div>
+<script is:inline set:html={`(() => {
+  const d = (${internalDevice})();
+  const dock = document.querySelector("[data-demo-dock]");
+  if (!d.local && !d.internal) {
+    // Signed in as an admin: flag this browser as ours (the same as opening ?intern=1) and reload
+    // once, so from then on the dock is decided before first paint. Asked once per tab session
+    // (sessionStorage isk_admin), and only when a session exists.
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(${JSON.stringify(SESSION_KEY)}) || "null"); } catch {}
+    if (!s || !s.access_token || (s.expires_at && s.expires_at * 1000 < Date.now())) return;
+    let cached = null;
+    try { cached = sessionStorage.getItem("isk_admin"); } catch {}
+    const flag = () => {
+      try { localStorage.setItem("da_internal", "1"); localStorage.setItem("va-disable", "true"); } catch { return; }
+      location.reload();
+    };
+    if (cached === "1") return flag();
+    if (cached === "0") return;
+    fetch(${JSON.stringify(SUPABASE_URL)} + "/rest/v1/rpc/is_admin", {
+      method: "POST",
+      headers: { apikey: ${JSON.stringify(SUPABASE_KEY)}, Authorization: "Bearer " + s.access_token, "content-type": "application/json" },
+      body: "{}",
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((admin) => {
+        if (admin === null) return;
+        try { sessionStorage.setItem("isk_admin", admin === true ? "1" : "0"); } catch {}
+        if (admin === true) flag();
+      })
+      .catch(() => {});
+    return;
+  }
+  document.documentElement.setAttribute("data-intern", "");
+  if (!dock) return;
+  // Absolute, set here: the course build refuses links outside the course's base (check:base).
+  const admin = dock.querySelector("[data-demo-admin]");
+  if (admin) admin.href = location.origin + "/" + "intern";
+  let open = false;
+  try { open = localStorage.getItem("da-demo-dock") === "open"; } catch {}
+  if (open) dock.removeAttribute("data-min");
+  dock.querySelector("[data-demo-toggle]")?.setAttribute("aria-expanded", String(open));
+  dock.removeAttribute("hidden");
+})();`}></script>
+<script type="application/json" id="demo-dock-items" set:html={JSON.stringify(fallbackItems)}></script>
+
+<script>
+  import { seedProgress, fillProgress, clearSeed, seedFehler, clearFehlerSeed } from "virtual:icanspeak/app/lib/devSeed.js";
+  import { startVorschau, mountVorschau } from "virtual:icanspeak/app/lib/vorschau.js";
+  import "virtual:icanspeak/app/styles/vorschau.css";
+
+  const dock = document.querySelector<HTMLElement>("[data-demo-dock]");
+  if (dock && !dock.hidden) {
+    const items = () => {
+      const own = (window as any).__daDemoItems;
+      if (own && Object.keys(own).length) return own;
+      try { return JSON.parse(document.getElementById("demo-dock-items")?.textContent || "{}"); }
+      catch { return {}; }
+    };
+    const $ = (k: string) => dock.querySelector<HTMLElement>(`[data-demo="${k}"]`);
+
+    dock.querySelector("[data-demo-toggle]")?.addEventListener("click", (e) => {
+      const open = dock.toggleAttribute("data-min") === false;
+      (e.currentTarget as HTMLElement).setAttribute("aria-expanded", String(open));
+      try { localStorage.setItem("da-demo-dock", open ? "open" : "min"); } catch {}
+    });
+
+    const vorschau = () => startVorschau(() => { seedProgress(items()); seedFehler(); });
+    $("vorschau")?.addEventListener("click", vorschau);
+    // ?vorschau: started from the main page's dock (DemoDockHub.astro), which has no exercises itself.
+    if (new URLSearchParams(location.search).has("vorschau")) vorschau();
+    else mountVorschau();
+    $("fill")?.addEventListener("click", () => { seedProgress(items()); seedFehler(); location.reload(); });
+    $("fill-all")?.addEventListener("click", () => { fillProgress(items()); location.reload(); });
+    $("clear")?.addEventListener("click", () => { clearSeed(); clearFehlerSeed(); location.reload(); });
+    // The exercise engines listen and count themselves in `handled`; nobody answering means this
+    // page has nothing to fast-forward.
+    $("finish")?.addEventListener("click", (e) => {
+      const detail = { handled: 0 };
+      dispatchEvent(new CustomEvent("da:demo-finish", { detail }));
+      const btn = e.currentTarget as HTMLElement;
+      if (detail.handled) return;
+      btn.textContent = "⏭ no exercise here";
+      setTimeout(() => { btn.textContent = "⏭ Ende"; }, 1800);
+    });
+
+    // The tours live on the trainers, one flag each ("…-seen", "…-peek"). Matched by shape, so a
+    // page that gains an intro tomorrow is covered without anyone remembering this button.
+    const tour = $("tour");
+    const pageTour = [...document.querySelectorAll<HTMLElement>("#vp-dev-reset, #no3-dev-reset")].find((b) => !dock.contains(b));
+    const clearTours = () => {
+      try {
+        for (const k of Object.keys(localStorage)) {
+          if (/^da-.*(seen|peek)/.test(k)) localStorage.removeItem(k);
+        }
+      } catch {}
+    };
+    if (pageTour && tour) {
+      pageTour.addEventListener("click", clearTours, { capture: true });
+      pageTour.textContent = tour.textContent;
+      tour.replaceWith(pageTour);
+    } else {
+      tour?.addEventListener("click", () => {
+        clearTours();
+        history.scrollRestoration = "manual";
+        window.scrollTo(0, 0);
+        const q = new URLSearchParams(location.search);
+        q.delete("intro");
+        location.replace(location.pathname + (q.size ? `?${q}`.replace(/=(&|$)/g, "$1") : ""));
+      });
+    }
+  }
+</script>

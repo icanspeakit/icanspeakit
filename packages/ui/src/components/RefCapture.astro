@@ -1,0 +1,28 @@
+---
+// Creator referral links: keeps ?ref=<code> (and utm_content as the format) in the first-party cookie
+// isk_ref for 30 days, first link wins (deutschacademy's da_ref, Layout.astro), and counts the visit
+// once (count_referral_visit(): anonymous totals per day, code and course; it ignores codes that are
+// not an accepted creator's). Nothing else is stored or sent. The account page credits a brand-new
+// account to the code: packages/core/src/account/page.js, packages/core/src/referral.js.
+// Used by the course Layout (packages/ui/src/layouts/Layout.astro) and the hub (apps/hub/src/layouts/Hub.astro).
+// Inline and tiny, so it runs before anything else can drop the query string.
+import { SUPABASE_URL, SUPABASE_KEY } from "@icanspeak/core/account/config.js";
+---
+<script is:inline define:vars={{ URL_: SUPABASE_URL, KEY: SUPABASE_KEY }}>
+  (function () {
+    try {
+      var q = new URLSearchParams(location.search);
+      var c = (q.get("ref") || "").trim().toLowerCase();
+      var f = (q.get("utm_content") || "").trim().toLowerCase();
+      if (!/^[a-z0-9-]{2,30}$/.test(c) || /(^|;\s*)isk_ref=/.test(document.cookie)) return;
+      document.cookie = "isk_ref=" + c + (/^[a-z0-9-]{1,40}$/.test(f) ? "." + f : "") +
+        "; path=/; max-age=2592000; samesite=lax" + (location.protocol === "https:" ? "; secure" : "");
+      fetch(URL_ + "/rest/v1/rpc/count_referral_visit", {
+        method: "POST",
+        headers: { apikey: KEY, "content-type": "application/json" },
+        body: JSON.stringify({ p_code: c, p_course: location.pathname.split("/")[1] || "hub" }),
+        keepalive: true,
+      }).catch(function () {});
+    } catch (e) {}
+  })();
+</script>
