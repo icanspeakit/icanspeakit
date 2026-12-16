@@ -13,7 +13,7 @@ const ARZT = siteHref('arztdeutsch');
 import { HUB_LANGS, HUB_TEXT, tEn } from '../data/hubText';
 
 // The course names are written in their own language, whatever the interface language is.
-const LANG: Record<string, string> = { EN: 'en', ES: 'es', FR: 'fr', PT: 'pt-PT', IT: 'it' };
+const LANG: Record<string, string> = { EN: 'en', ES: 'es', FR: 'fr', PT: 'pt-PT', IT: 'it', EL: 'el' };
 
 const RIBBON = [
   { cls: 'isk-tile--half', bg: 'var(--isk-navy)', a: 'var(--isk-yellow)', b: '#fff' },
@@ -122,6 +122,14 @@ const lingTiles = [
             <li>
               {c.live ? (
                 <a class="l-course l-course--live" href={`/${c.slug}/`}>
+                  <span class="l-course__code">{c.code}</span>
+                  <span class="l-course__name" lang={LANG[c.code]}>{c.name}</span>
+                  <span class="l-course__meta" data-i18n={`course.meta.${c.slug}`}>{tEn(`course.meta.${c.slug}`)}</span>
+                  <span class="l-course__go" data-i18n={`course.go.${c.slug}`}>{tEn(`course.go.${c.slug}`)}</span>
+                </a>
+              ) : c.prototype ? (
+                <a class="l-course l-course--live l-course--proto" href={`/${c.slug}/`} rel="nofollow">
+                  <span class="l-course__tag" data-i18n="course.prototype">{tEn('course.prototype')}</span>
                   <span class="l-course__code">{c.code}</span>
                   <span class="l-course__name" lang={LANG[c.code]}>{c.name}</span>
                   <span class="l-course__meta" data-i18n={`course.meta.${c.slug}`}>{tEn(`course.meta.${c.slug}`)}</span>

@@ -8,6 +8,10 @@ export interface Course {
   english: string;
   meta: string;
   live: boolean;
+  // A prototype course (Greek since 2026-12): its Worker is up but every page is noindex and
+  // carries a "Prototype" badge. The hub shows it as a nofollow card with a "Prototype" tag;
+  // `live` stays false, so sitemap, robots and llms.txt (liveCourses) leave it out.
+  prototype?: boolean;
 }
 
 export const COURSES: Course[] = [
@@ -50,6 +54,15 @@ export const COURSES: Course[] = [
     english: 'Italian',
     meta: 'CILS and CELI · life in Italy',
     live: true, // flipped by the Italian queue (deploy-readme); redeploy the hub only after the Italian Worker is up
+  },
+  {
+    slug: 'ellinika',
+    code: 'EL',
+    name: 'Ελληνικά',
+    english: 'Greek',
+    meta: 'Prototype · the alphabet and first steps, A1',
+    live: false,
+    prototype: true, // deploy the Greek Worker (apps/greek) before the hub, so this link never 404s
   },
 ];
 
