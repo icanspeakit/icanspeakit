@@ -18,7 +18,7 @@
 //      or a folder prefix like /influence/).
 //
 // --bootstrap: only for a Worker whose live deployment predates this script (no commit, no
-// manifest). Then checks 2 and 3 are skipped, with a warning.
+// manifest), or the first deploy of a new app. Then checks 2 and 3 are skipped, with a warning.
 //
 // It works on any checkout, including a worktree on an old branch: the app's build steps come
 // from its `build:deploy` script, or else from its `deploy` script minus `wrangler deploy`.
@@ -113,7 +113,8 @@ let liveMessage = "";
 try {
   liveMessage = JSON.parse(status.out.slice(status.out.indexOf("{"))).annotations?.["workers/message"] ?? "";
 } catch {
-  if (!/no deployments/i.test(status.out)) fail(`could not read the live deployment:\n${status.out.trim()}`);
+  // 10007: a brand-new app whose Worker does not exist yet. Still needs --bootstrap below.
+  if (!/no deployments|does not exist on your account\. \[code: 10007\]/i.test(status.out)) fail(`could not read the live deployment:\n${status.out.trim()}`);
 }
 const liveCommit = liveMessage.match(/commit=([0-9a-f]{7,40})/)?.[1];
 if (liveCommit) {
