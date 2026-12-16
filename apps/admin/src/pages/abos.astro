@@ -1,0 +1,101 @@
+---
+// /intern/abos: the paid-plan concept (nothing is sold yet). Everything comes from
+// packages/core/src/plans.json, the same file the creator pitch reads. Once Stripe is live this
+// page gets the live subscriptions on top (see Not ported → Subscriptions).
+import Admin from "../layouts/Admin.astro";
+import P from "@icanspeak/core/plans.json";
+
+const eur = (n: number) => `${Number.isInteger(n) ? n : n.toFixed(2)} €`;
+const net = (price: number) => price - (price * P.fees.percent + P.fees.fixed);
+const share = (price: number) => net(price) * P.creatorShare.rate;
+const COUNTRY = new Intl.DisplayNames(["en"], { type: "region" });
+const listed = new Set([...P.groups.flatMap((g) => g.countries), ...P.unavailable.countries]);
+---
+<Admin active="abos" title="Subscriptions" sub="Concept, not live: what icanspeak would sell, at which price in which country, and what a creator earns. Source: packages/core/src/plans.json.">
+<style is:global>
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+  .plans .card { margin: 0; }
+  .plans h3 { margin: 0 0 4px; color: var(--isk-navy); }
+  .plans ul { padding-left: 1.1em; margin: 8px 0 0; }
+  .ctry { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ctry span { font-size: .75rem; background: var(--isk-cream); border: 1px solid var(--isk-line); border-radius: 6px; padding: 0 6px; }
+  .look { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .look input { font: inherit; padding: 7px 10px; border: 1px solid var(--isk-line); border-radius: 10px; width: 8em; text-transform: uppercase; }
+</style>
+  <section class="card">
+    <span class="pill soon">Concept · nothing is sold yet</span>
+    <p class="small muted" style="margin-bottom:0">{P.tax}</p>
+  </section>
+
+  <section class="plans" style="margin-bottom:20px">
+    {P.plans.map((p) => (
+      <div class="card">
+        <h3>{p.name}</h3>
+        <p class="muted small" style="margin:0">{p.summary}{p.examples ? ` e.g. ${p.examples.join(", ")}.` : ""}</p>
+        <ul class="small">{p.includes.map((i) => <li>{i}</li>)}</ul>
+      </div>
+    ))}
+  </section>
+
+  <section class="card">
+    <h2>Prices by country group</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Group</th><th class="n">Premium / month</th><th class="n">Premium / year</th><th class="n">per month on the year</th><th class="n">Exam pack</th><th class="n">Creator gets / month*</th><th class="n">Creator gets / year*</th></tr></thead>
+        <tbody>
+          {P.groups.map((g) => (
+            <tr>
+              <td><b>{g.id}</b> · {g.name}{g.default ? " (default)" : ""}</td>
+              <td class="n">{eur(g.prices.month)}</td>
+              <td class="n">{eur(g.prices.year)}</td>
+              <td class="n">{eur(Math.round((g.prices.year / 12) * 100) / 100)}</td>
+              <td class="n">{eur(g.prices.exam)}</td>
+              <td class="n">{eur(Math.round(share(g.prices.month) * 100) / 100)}</td>
+              <td class="n">{eur(Math.round(share(g.prices.year) * 100) / 100)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">* {Math.round(P.creatorShare.rate * 100)} % of net ({P.creatorShare.basis}; Stripe {P.fees.percent * 100} % + {eur(P.fees.fixed)}), for {P.creatorShare.months} months per paying learner. Payout from {eur(P.creatorShare.payout.threshold)}, {P.creatorShare.payout.rhythm}, after {P.creatorShare.payout.holdDays} days, by {P.creatorShare.payout.methods.join(" or ")}.</p>
+    <div class="look">
+      <label class="small" for="cc">Price for a country:</label>
+      <input id="cc" data-cc maxlength="2" placeholder="e.g. IN" autocomplete="off" />
+      <span class="small" data-cc-out></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Rules</h2>
+    <ul>{P.rules.map((r) => <li>{r}</li>)}</ul>
+  </section>
+
+  <section class="card">
+    <h2>Countries per group</h2>
+    {P.groups.map((g) => (
+      <div style="margin-bottom:12px">
+        <p style="margin:0 0 4px"><b>{g.id}</b> · {g.name} · {g.countries.length} countries{g.default ? " + every country not listed" : ""}</p>
+        <div class="ctry">{g.countries.map((c) => <span title={c}>{COUNTRY.of(c) ?? c}</span>)}</div>
+      </div>
+    ))}
+    <div style="margin-bottom:12px">
+      <p style="margin:0 0 4px"><b>No price</b> · {P.unavailable.countries.length} countries · they see: "{P.unavailable.message}"</p>
+      <div class="ctry">{P.unavailable.countries.map((c) => <span title={c}>{COUNTRY.of(c) ?? c}</span>)}</div>
+    </div>
+    <p class="small muted">{listed.size} countries listed; the rest get group {P.groups.find((g) => g.default)?.id}.</p>
+  </section>
+
+<script define:vars={{ GROUPS: P.groups, NONE: P.unavailable.countries }}>
+  const inp = document.querySelector("[data-cc]");
+  const out = document.querySelector("[data-cc-out]");
+  const names = new Intl.DisplayNames(["en"], { type: "region" });
+  inp.addEventListener("input", () => {
+    const c = inp.value.trim().toUpperCase();
+    if (c.length < 2) { out.textContent = ""; return; }
+    let n = c; try { n = names.of(c) || c; } catch {}
+    if (NONE.includes(c)) { out.textContent = `${n}: no price, Premium not available (free course only)`; return; }
+    const g = GROUPS.find((x) => x.countries.includes(c)) || GROUPS.find((x) => x.default);
+    out.textContent = `${n}: group ${g.id} · ${g.prices.month} €/month · ${g.prices.year} €/year · exam pack ${g.prices.exam} €`;
+  });
+</script>
+</Admin>

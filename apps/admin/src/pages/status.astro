@@ -1,0 +1,124 @@
+---
+// /intern/status: every outside service, checked live one after another (same idea as
+// deutschacademy's ?tab=status). The two Supabase rows are checked from the browser with the admin's
+// session; every other row asks the Worker, /intern/api/status?service=<id>, which holds the keys.
+// Grey = not set up (the key is missing in the Worker), red = set up but failing.
+import Admin from "../layouts/Admin.astro";
+const SERVICES = [
+  ["supabase", "Supabase · accounts", "sign-in and the admin functions"],
+  ["supabase-tables", "Supabase · tables", "every table the sites and this board use"],
+  ["worker", "Admin Worker", "the part of this board that holds the service keys"],
+  ["brevo", "Brevo", "email (icanspeak.ititit@gmail.com account)"],
+  ["posthog", "PostHog", "analytics (EU)"],
+  ["elevenlabs", "ElevenLabs", "audio generation, characters left"],
+  ["azure", "Azure Speech", "pronunciation check"],
+  ["site-hub", "icanspeak.it", "language picker"],
+  ["site-english", "/english", "English course"],
+  ["site-espanol", "/espanol", "Spanish course"],
+  ["site-francais", "/francais", "French course"],
+  ["site-portugues", "/portugues", "Portuguese course"],
+  ["site-italiano", "/italiano", "Italian course"],
+  ["site-linguistics", "/linguistics", "linguistics section"],
+  ["site-creators", "/creators", "creator partner page"],
+];
+---
+<Admin active="status" sub="Every service behind the sites, checked live. Grey means the key is not set in the admin Worker yet.">
+<style is:global>
+  #status tr[data-z="ok"] .dot { background: var(--isk-green); }
+  #status tr[data-z="fehler"] .dot { background: var(--isk-coral); }
+  #status tr[data-z="fehlt"] .dot { background: var(--isk-line); }
+  #status tr[data-z="laeuft"] .dot { background: var(--isk-yellow); }
+  #status .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--isk-line); vertical-align: middle; }
+</style>
+  <section class="card" id="status">
+    <div class="bar-tools">
+      <button type="button" class="btn" data-start>Check again</button>
+      <label class="small"><input type="checkbox" data-auto /> every minute</label>
+      <span class="small muted" data-sum role="status"></span>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th></th><th>Service</th><th>Result</th><th class="n">Time</th></tr></thead>
+        <tbody>
+          {SERVICES.map(([id, name, what]) => (
+            <tr data-st={id} data-z="wartet">
+              <td><span class="dot" aria-hidden="true"></span></td>
+              <td><b>{name}</b><div class="small muted">{what}</div></td>
+              <td data-info class="small">waiting …</td>
+              <td class="n small" data-ms></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</Admin>
+
+<script>
+  import { api, rpc, getClient, whenAdmin } from "../scripts/api";
+  type R = { ok: boolean | null; info: string; ms: number };
+  const timed = async (fn: () => Promise<[boolean | null, string]>): Promise<R> => {
+    const t = performance.now();
+    try { const [ok, info] = await fn(); return { ok, info, ms: Math.round(performance.now() - t) }; }
+    catch (e) { return { ok: false, info: (e as Error).message, ms: Math.round(performance.now() - t) }; }
+  };
+  const LOCAL: Record<string, () => Promise<R>> = {
+    supabase: () => timed(async () => {
+      const sb = await getClient();
+      const { data } = await sb.auth.getSession();
+      const ov = await rpc("admin_overview");
+      return [true, `signed in as ${data.session?.user.email} · ${ov.accounts.total} accounts`];
+    }),
+    "supabase-tables": () => timed(async () => {
+      const t: Record<string, boolean> = await rpc("admin_tables");
+      const missing = Object.entries(t).filter(([, ok]) => !ok).map(([n]) => n);
+      return missing.length ? [false, `missing: ${missing.join(", ")} (apply supabase/migrations/)`] : [true, Object.keys(t).join(", ")];
+    }),
+    worker: () => timed(async () => [true, `ok · ${(await api<{ email: string }>("me")).email}`]),
+  };
+  const box = document.getElementById("status")!;
+  const rows = [...box.querySelectorAll<HTMLElement>("[data-st]")];
+  const btn = box.querySelector<HTMLButtonElement>("[data-start]")!;
+  const sum = box.querySelector<HTMLElement>("[data-sum]")!;
+  const auto = box.querySelector<HTMLInputElement>("[data-auto]")!;
+  let running = false;
+  let timer: number | undefined;
+
+  const run = async () => {
+    if (running) return;
+    running = true;
+    btn.disabled = true;
+    sum.textContent = "checking …";
+    rows.forEach((r) => (r.dataset.z = "wartet"));
+    let ok = 0, bad = 0, missing = 0;
+    for (const r of rows) {
+      r.dataset.z = "laeuft";
+      const info = r.querySelector<HTMLElement>("[data-info]")!;
+      const ms = r.querySelector<HTMLElement>("[data-ms]")!;
+      info.textContent = "checking …";
+      try {
+        const id = r.dataset.st!;
+        const e = LOCAL[id] ? await LOCAL[id]() : (await api<{ result: R }>(`status?service=${id}`)).result;
+        r.dataset.z = e.ok ? "ok" : e.ok === null ? "fehlt" : "fehler";
+        info.textContent = e.info;
+        ms.textContent = `${e.ms} ms`;
+        e.ok ? ok++ : e.ok === null ? missing++ : bad++;
+      } catch (err) {
+        // The API itself refused (no Access login, not configured) or is unreachable.
+        r.dataset.z = "fehler";
+        info.textContent = (err as Error).message;
+        ms.textContent = "";
+        bad++;
+      }
+    }
+    sum.textContent = `${ok} ok${bad ? ` · ${bad} failing` : ""}${missing ? ` · ${missing} not set up` : ""} · ${new Date().toLocaleTimeString("en-GB")}`;
+    btn.disabled = false;
+    running = false;
+  };
+  btn.addEventListener("click", run);
+  auto.addEventListener("change", () => {
+    clearInterval(timer);
+    if (auto.checked) timer = window.setInterval(run, 60_000);
+  });
+  whenAdmin(run);
+</script>

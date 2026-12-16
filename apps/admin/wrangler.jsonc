@@ -1,13 +1,30 @@
 {
-  // icanspeak.it/intern: the ops board (assets only). Guard it with Cloudflare Access first.
+  // icanspeak.it/intern: the ops board. Static pages (cf-dist/intern/…) plus a few live checks under
+  // /intern/api/* (worker/index.js). Sign-in is the normal icanspeak.it account (admins are listed in
+  // Supabase, public.admins, and here in ADMIN_EMAILS for the Worker). The Worker sends no page
+  // before that sign-in. Needs the secret SESSION_SECRET (README.md).
   "$schema": "../../node_modules/wrangler/config-schema.json",
   "name": "icanspeak-admin",
+  "main": "./worker/index.js",
   "compatibility_date": "2026-11-01",
   "assets": {
     "directory": "./cf-dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "drop-trailing-slash"
+    "html_handling": "drop-trailing-slash",
+    // The Worker checks the admin cookie before any page is sent.
+    "run_worker_first": ["/intern", "/intern/*"]
   },
+  // Not secret. Optional secrets for the status page (npx wrangler secret put <NAME>):
+  // BREVO_API_KEY, POSTHOG_PERSONAL_API_KEY, ELEVENLABS_API_KEY, AZURE_SPEECH_KEY.
+  "vars": {
+    "ADMIN_EMAILS": "hello@icanspeak.it,hello@deutschacademy.com,kretschmann1988@gmail.com,edgarthorben@gmail.com,unit.cloud.team@gmail.com",
+    "CF_ACCESS_TEAM": "",
+    "CF_ACCESS_AUD": "",
+    "POSTHOG_PROJECT_ID": "",
+    "AZURE_SPEECH_REGION": ""
+  },
+  "observability": { "enabled": true },
   "routes": [
     { "pattern": "icanspeak.it/intern", "zone_name": "icanspeak.it" },
     { "pattern": "icanspeak.it/intern/*", "zone_name": "icanspeak.it" }

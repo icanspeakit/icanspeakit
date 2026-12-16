@@ -1,5 +1,7 @@
 ---
 // Shell for every /intern page: sidebar with the groups (collapsible, searchable with Ctrl+K), noindex.
+// The gate: nothing but the sign-in card shows until the icanspeak.it account is confirmed as an admin
+// (is_admin() in Supabase, src/scripts/api.ts). Then the pages load their data (whenAdmin).
 import "../styles/tokens.css";
 import { GROUPS, PAGES, href } from "../lib/menu";
 interface Props { active: string; title?: string; sub?: string }
@@ -55,6 +57,24 @@ const here = PAGES.find((p) => p.id === active);
       .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
       .grid .card { margin: 0; }
       .grid h3 { margin: 0 0 4px; color: var(--isk-navy); font-size: 1.05rem; }
+      .err { color: #a32116; background: var(--isk-coral-soft); border-radius: 10px; padding: 8px 12px; }
+      .bar-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+      .bar-tools input, .bar-tools select, .card textarea, .card select { font: inherit; font-size: .92rem; padding: 7px 10px; border: 1px solid var(--isk-line); border-radius: 10px; background: var(--isk-white); color: var(--isk-text); }
+      .bar-tools input[type=search] { flex: 1 1 220px; }
+      .btn { font: inherit; font-weight: 700; font-size: .9rem; border: 0; border-radius: var(--isk-radius-pill); padding: 7px 16px; background: var(--isk-navy); color: var(--isk-white); cursor: pointer; min-height: 36px; }
+      .btn.ghost { background: var(--isk-white); color: var(--isk-navy); border: 1px solid var(--isk-line); }
+      .btn:disabled { opacity: .6; cursor: wait; }
+      .small { font-size: .85rem; }
+      .muted { color: var(--isk-muted); }
+      body:not([data-gate="ok"]) main > :not(.gate) { display: none; }
+      body[data-gate="ok"] .gate { display: none; }
+      .gate { max-width: 460px; margin: 10vh auto 0; text-align: center; animation: gate-in 0s .3s both; }
+      @keyframes gate-in { from { visibility: hidden; } to { visibility: visible; } }
+      .gate h2 { margin-bottom: 8px; }
+      .gate .btn { display: inline-block; text-decoration: none; margin-top: 10px; padding: 10px 22px; }
+      .who { margin: 14px 6px 0; padding-top: 10px; border-top: 1px solid var(--isk-line); font-size: .8rem; color: var(--isk-muted); overflow-wrap: anywhere; }
+      .who button { margin-top: 6px; font-size: .8rem; }
+      body.narrow .who { display: none; }
       @media (max-width: 800px) {
         .side { transform: translateX(-100%); transition: transform .2s; width: 260px !important; } body.open .side { transform: none; }
         main, body.narrow main { margin-left: 0; padding: 70px 14px 40px; }
@@ -64,6 +84,12 @@ const here = PAGES.find((p) => p.id === active);
     </style>
   </head>
   <body>
+    <script is:inline>
+      // Already confirmed as an admin in this tab session: show the page at once, the check below
+      // re-runs in the background and closes it again if the answer has changed. Only cosmetic:
+      // the data itself is guarded by the admin_* SQL functions.
+      if (sessionStorage.getItem("adm-ok")) document.body.dataset.gate = "ok";
+    </script>
     <div class="top"><button type="button" data-open>☰ Menu</button><b>{here?.name ?? "Admin"}</b></div>
     <nav class="side" aria-label="Admin">
       <div class="brand"><b class="t">Admin</b><button type="button" data-collapse aria-label="Narrow or wide menu">⇤</button></div>
@@ -83,8 +109,14 @@ const here = PAGES.find((p) => p.id === active);
         </div>
       ))}
       <p class="none-found" data-none hidden>No page found.</p>
+      <div class="who" data-who hidden><span data-who-email></span><br /><button type="button" data-signout>Sign out</button></div>
     </nav>
     <main>
+      <section class="card gate" data-gate-card aria-live="polite">
+        <h2 data-gate-title>Checking your login …</h2>
+        <p class="muted" data-gate-text></p>
+        <a class="btn" data-gate-signin hidden href="/english/account">Sign in with your icanspeak account</a>
+      </section>
       <h1>{title ?? here?.name}</h1>
       {sub && <p class="sub">{sub}</p>}
       <slot />
@@ -100,6 +132,40 @@ const here = PAGES.find((p) => p.id === active);
         document.querySelectorAll(".grp").forEach((g) => { g.hidden = ![...g.querySelectorAll("[data-s]")].some((li) => !li.hidden); });
         document.querySelector("[data-none]").hidden = n > 0; };
       addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); b.classList.remove("narrow"); f.focus(); } });
+    </script>
+    <script>
+      import { API, whoAmI, signInUrl, getClient } from "../scripts/api";
+      const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+      const signin = $("[data-gate-signin]") as HTMLAnchorElement;
+      signin.href = signInUrl();
+      const say = (title: string, text: string, showSignin: boolean) => {
+        sessionStorage.removeItem("adm-ok");
+        delete document.body.dataset.gate;
+        $("[data-gate-title]").textContent = title;
+        $("[data-gate-text]").textContent = text;
+        signin.hidden = !showSignin;
+      };
+      $("[data-signout]").addEventListener("click", async () => {
+        sessionStorage.removeItem("adm-ok");
+        await fetch(`${API}/session`, { method: "DELETE" }).catch(() => {});
+        await (await getClient()).auth.signOut().catch(() => {});
+        location.reload();
+      });
+      (async () => {
+        try {
+          const me = await whoAmI();
+          if (!me) return say("Admin", "Sign in with the icanspeak.it account that is on the admin list.", true);
+          $("[data-who-email]").textContent = me.email;
+          $("[data-who]").hidden = false;
+          if (!me.admin) return say("Not an admin", `${me.email} is signed in, but it is not on the admin list. Sign out and use your admin account.`, false);
+          sessionStorage.setItem("adm-ok", "1");
+          if (document.body.dataset.gate === "ok") return; // shown early from the cache, loaders already run
+          document.body.dataset.gate = "ok";
+          document.dispatchEvent(new Event("admin:ok"));
+        } catch (e) {
+          say("Can't check the login", (e as Error).message, false);
+        }
+      })();
     </script>
   </body>
 </html>

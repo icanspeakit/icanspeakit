@@ -1,0 +1,178 @@
+---
+// /intern/creators: applications from the creator partner page (icanspeak.it/creators,
+// apps/hub/src/pages/creators.astro). Live from Supabase (admin_creators(), admins only); status,
+// a ref code for the creator's link and a private note are saved with admin_update_creator().
+// A ref code works once the application is "accepted": visits and new accounts through
+// icanspeak.it/<course>?ref=<code> are counted (supabase/migrations/20261205130000_…).
+// Since 2026-12-06 (…/20261206120000_creator_posts.sql): creators who come through WhatsApp are added
+// here directly (admin_add_creator), and each accepted creator has a private numbers page,
+// icanspeak.it/me/#<stats_key>, where they also make one link per post (icanspeak.it/go/?r=…&p=…).
+import Admin from "../layouts/Admin.astro";
+---
+<Admin active="creators" title="Creators" sub="Applications from icanspeak.it/creators. Accept a creator and give them a ref code: their link starts counting visits and new accounts.">
+<style is:global>
+  .ca { border-top: 1px solid var(--isk-line); padding: 14px 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 320px); gap: 16px; }
+  .ca:first-child { border-top: 0; }
+  .ca h3 { margin: 0; color: var(--isk-navy); font-size: 1.05rem; }
+  .ca .facts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 8px; }
+  .ca blockquote { margin: 6px 0 0; padding: 8px 12px; background: var(--isk-cream); border-radius: 10px; white-space: pre-wrap; }
+  .ca form { display: grid; gap: 8px; align-content: start; }
+  .ca label { font-size: .8rem; color: var(--isk-muted); display: grid; gap: 3px; }
+  .ca textarea { min-height: 70px; resize: vertical; }
+  .ca input[type=text] { font: inherit; font-size: .92rem; padding: 7px 10px; border: 1px solid var(--isk-line); border-radius: 10px; }
+  .ca .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .ca .stats span { background: var(--isk-sky-soft); border-radius: 999px; padding: 2px 10px; font-size: .8rem; font-weight: 700; color: var(--isk-navy); }
+  .ca .copy { font: inherit; font-size: .8rem; border: 1px solid var(--isk-line); background: var(--isk-white); border-radius: 8px; padding: 2px 8px; cursor: pointer; margin-left: 6px; }
+  .ca[data-status="new"] h3::after { content: "new"; margin-left: 8px; font-size: .7rem; vertical-align: middle; background: var(--isk-yellow); border-radius: 999px; padding: 1px 8px; font-family: var(--isk-font-body); }
+  .addc { margin: 10px 0 14px; }
+  .addc summary { display: inline-block; cursor: pointer; list-style: none; }
+  .addc summary::-webkit-details-marker { display: none; }
+  .addc form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; align-items: end; }
+  .addc label { font-size: .8rem; color: var(--isk-muted); display: grid; gap: 3px; }
+  .addc input, .addc select { font: inherit; font-size: .92rem; padding: 7px 10px; border: 1px solid var(--isk-line); border-radius: 10px; }
+  .ca .me { margin-top: 6px; }
+  @media (max-width: 800px) { .ca { grid-template-columns: 1fr; } }
+</style>
+  <section class="card" id="creators">
+    <div class="bar-tools">
+      <select data-filter aria-label="Status">
+        <option value="">All</option>
+        <option value="new">New</option>
+        <option value="contacted">Contacted</option>
+        <option value="accepted">Accepted</option>
+        <option value="declined">Declined</option>
+      </select>
+      <a class="btn ghost" href="https://icanspeak.it/creators" target="_blank" rel="noopener" style="text-decoration:none">Open the pitch page ↗</a>
+      <span class="small muted" data-sum role="status">loading …</span>
+    </div>
+    <details class="addc">
+      <summary class="btn">+ Add a creator (from WhatsApp)</summary>
+      <form data-add>
+        <label>Name<input type="text" name="name" required maxlength="120" /></label>
+        <label>Ref code<input type="text" name="ref" required pattern="[a-z0-9-]{2,30}" placeholder="e.g. annaspeaks" /></label>
+        <label>Platform<select name="platform"><option>instagram</option><option>tiktok</option><option>youtube</option><option>other</option></select></label>
+        <label>Handle or link<input type="text" name="handle" maxlength="200" placeholder="@handle" /></label>
+        <label>Email <span class="muted">(optional)</span><input type="text" name="email" maxlength="200" /></label>
+        <label>Note<input type="text" name="note" maxlength="300" placeholder="e.g. WhatsApp +55 …" /></label>
+        <div><button class="btn" type="submit">Add as accepted</button> <span class="small muted" data-addsaid role="status"></span></div>
+      </form>
+    </details>
+    <p class="err" data-err hidden></p>
+    <div data-list></div>
+  </section>
+</Admin>
+
+<script>
+  import { rpc, ago, el, num, whenAdmin } from "../scripts/api";
+  type A = { id: string; created_at: string; name: string; email: string; platform: string; handle: string; followers: number | null; languages: string | null; topic: string | null; message: string | null; ref_code: string | null; status: string; note: string | null; updated_at: string; signups: number; visits: number; visits30: number; stats_key?: string };
+  const box = document.getElementById("creators")!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
+  let items: A[] = [];
+
+  const profileUrl = (a: A) => {
+    if (/^https?:\/\//i.test(a.handle)) return a.handle;
+    const h = a.handle.replace(/^@/, "");
+    return a.platform === "instagram" ? `https://instagram.com/${h}` : a.platform === "tiktok" ? `https://www.tiktok.com/@${h}` : a.platform === "youtube" ? `https://youtube.com/@${h}` : "";
+  };
+
+  const card = (a: A) => {
+    const url = profileUrl(a);
+    const status = el("select", { name: "status" }, ...["new", "contacted", "accepted", "declined"].map((s) => { const o = el("option", { value: s }, s); if (s === a.status) o.setAttribute("selected", ""); return o; }));
+    const ref = el("input", { type: "text", name: "ref_code", placeholder: "e.g. annaspeaks", value: a.ref_code ?? "", pattern: "[a-z0-9\\-]{2,30}" });
+    const note = el("textarea", { name: "note", placeholder: "Private note" }, a.note ?? "");
+    const save = el("button", { type: "submit", class: "btn" }, "Save");
+    const said = el("span", { class: "small muted", role: "status" });
+    const link = el("div", { class: "small muted" });
+    const showLink = () => {
+      const code = (ref as HTMLInputElement).value.trim().toLowerCase();
+      if (!code) { link.textContent = ""; return; }
+      const url = `https://icanspeak.it/english?ref=${code}`;
+      const btn = el("button", { type: "button", class: "copy" }, "copy");
+      btn.addEventListener("click", () => navigator.clipboard.writeText(url).then(() => { btn.textContent = "copied ✓"; }));
+      const meUrl = a.stats_key ? `https://icanspeak.it/me/#${a.stats_key}` : "";
+      const meBtn = el("button", { type: "button", class: "copy" }, "copy");
+      meBtn.addEventListener("click", () => navigator.clipboard.writeText(meUrl).then(() => { meBtn.textContent = "copied ✓"; }));
+      link.replaceChildren(`Link: ${url.replace("https://", "")}`, btn,
+        el("br"), (status as HTMLSelectElement).value === "accepted" ? "Counts visits and new accounts. Any course works: /espanol?ref=…, /?ref=…" : "Counts only once the status is “accepted”.",
+        meUrl && (status as HTMLSelectElement).value === "accepted" ? el("div", { class: "me" }, el("b", {}, "Their numbers page (send on WhatsApp, keep private): "), "icanspeak.it/me/#…", meBtn, el("br"), "They make one link per post there.") : "");
+    };
+    showLink();
+    ref.addEventListener("input", showLink);
+    status.addEventListener("input", showLink);
+    const form = el("form", {}, el("label", {}, "Status", status), el("label", {}, "Ref code", ref), link, el("label", {}, "Note", note), el("div", {}, save, " ", said));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      (save as HTMLButtonElement).disabled = true;
+      said.textContent = "saving …";
+      try {
+        const item = await rpc<A>("admin_update_creator", {
+          p_id: a.id, p_status: (status as HTMLSelectElement).value, p_note: (note as HTMLTextAreaElement).value, p_ref_code: (ref as HTMLInputElement).value,
+        });
+        Object.assign(a, item);
+        (ref as HTMLInputElement).value = a.ref_code ?? "";
+        wrap.dataset.status = a.status;
+        said.textContent = "saved ✓";
+        summary();
+      } catch (err) {
+        said.textContent = (err as Error).message;
+      }
+      (save as HTMLButtonElement).disabled = false;
+    });
+
+    const wrap = el("article", { class: "ca", "data-status": a.status },
+      el("div", {},
+        el("h3", {}, a.name),
+        el("div", { class: "facts small" },
+          url ? el("a", { href: url, target: "_blank", rel: "noopener" }, `${a.platform}: ${a.handle}`) : el("span", {}, `${a.platform}: ${a.handle}`),
+          el("span", {}, a.followers != null ? `${num(a.followers)} followers` : "followers not given"),
+          el("a", { href: `mailto:${a.email}` }, a.email),
+          el("span", { class: "muted", title: a.created_at }, `applied ${ago(a.created_at)}`)),
+        a.languages ? el("div", { class: "small" }, el("b", {}, "Languages: "), a.languages) : "",
+        a.topic ? el("div", { class: "small" }, el("b", {}, "Content: "), a.topic) : "",
+        a.message ? el("blockquote", { class: "small" }, a.message) : "",
+        a.ref_code ? el("div", { class: "stats" }, el("span", {}, `${num(a.visits30)} visits · 30 d`), el("span", {}, `${num(a.visits)} visits total`), el("span", {}, `${num(a.signups)} new accounts`)) : ""),
+      form);
+    return wrap;
+  };
+
+  const summary = () => {
+    const n = (s: string) => items.filter((a) => a.status === s).length;
+    $("[data-sum]").textContent = items.length ? `${items.length} total · ${n("new")} new · ${n("contacted")} contacted · ${n("accepted")} accepted · ${n("declined")} declined` : "No applications yet.";
+  };
+  const render = () => {
+    const f = $<HTMLSelectElement>("[data-filter]").value;
+    $("[data-list]").replaceChildren(...items.filter((a) => !f || a.status === f).map(card));
+    summary();
+  };
+  $("[data-filter]").addEventListener("input", render);
+
+  const add = $<HTMLFormElement>("[data-add]");
+  add.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = new FormData(add), said = $("[data-addsaid]");
+    said.textContent = "saving …";
+    try {
+      const item = await rpc<A>("admin_add_creator", {
+        p_name: String(f.get("name") || ""), p_email: String(f.get("email") || ""), p_platform: String(f.get("platform") || "instagram"),
+        p_handle: String(f.get("handle") || ""), p_ref_code: String(f.get("ref") || ""), p_note: String(f.get("note") || ""),
+      });
+      items.unshift(item);
+      render();
+      add.reset();
+      said.textContent = "added ✓ – copy their numbers link below";
+    } catch (err) {
+      said.textContent = (err as Error).message;
+    }
+  });
+
+  whenAdmin(async () => {
+    try {
+      items = await rpc<A[]>("admin_creators");
+      render();
+    } catch (e) {
+      $("[data-sum]").textContent = "";
+      $("[data-err]").textContent = (e as Error).message;
+      $("[data-err]").hidden = false;
+    }
+  });
+</script>

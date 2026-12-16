@@ -1,6 +1,7 @@
 ---
-// /intern: Edgar's ops board. Static; the numbers come from scripts/collect.mjs at build time,
-// the reminders from src/data/todos.json. Locked by Cloudflare Access, plus noindex.
+// /intern: Edgar's ops board. Static; the repo numbers come from scripts/collect.mjs at build time,
+// the reminders from src/data/todos.json. The "Live" block at the top asks Supabase
+// (admin_overview(), admins only) on every visit. noindex.
 import Admin from "../layouts/Admin.astro";
 import status from "../data/status.json";
 import { todos } from "../data/todos.json";
@@ -24,7 +25,32 @@ const links = [
       .todo { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--isk-line); }
       .todo:first-of-type { border-top: 0; padding-top: 0; }
       .todo b { color: var(--isk-navy); } .todo p { margin: 2px 0 0; color: var(--isk-muted); font-size: .92rem; }
+      .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+      .kpi { border: 1px solid var(--isk-line); border-radius: 14px; padding: 12px 14px; color: inherit; text-decoration: none; display: block; }
+      .kpi b { display: block; font-family: var(--isk-font-display); font-size: 1.8rem; font-weight: 900; color: var(--isk-navy); line-height: 1.1; font-variant-numeric: tabular-nums; }
+      .kpi span { color: var(--isk-muted); font-size: .85rem; }
+      a.kpi:hover { background: var(--isk-yellow-soft); }
+      .spark { display: flex; align-items: flex-end; gap: 3px; height: 54px; margin: 6px 0 4px; }
+      .spark i { flex: 1; background: var(--isk-sky); border-radius: 3px 3px 0 0; min-height: 2px; }
+      .err { color: #a32116; background: var(--isk-coral-soft); border-radius: 10px; padding: 8px 12px; }
 </style>
+
+      <section class="card" id="live">
+        <h2>Live <span class="none" style="font-size:.85rem;font-weight:400" data-live-state>loading …</span></h2>
+        <p class="err" data-live-err hidden></p>
+        <div class="kpis" data-live-kpis></div>
+        <div data-live-spark hidden>
+          <p class="none" style="margin:0">Sign-ups, last 14 days</p>
+          <div class="spark" data-live-bars></div>
+        </div>
+        <div class="scroll" data-live-courses hidden>
+          <table>
+            <thead><tr><th>Course</th><th class="n">Learners with saved progress</th><th class="n">Active 7 d</th><th class="n">Active 30 d</th><th class="n">Exercises 7 d</th><th class="n">Exercises 30 d</th><th class="n">Practice minutes 30 d</th></tr></thead>
+            <tbody></tbody>
+          </table>
+          <p class="none" style="font-size:.85rem">Learners: signed-in accounts whose progress is synced for that course. Exercises and minutes: the anonymous practice counter (everyone, signed in or not).</p>
+        </div>
+      </section>
 
       <section class="card">
         <h2>Reminders {open.length ? `(${open.length})` : ""}</h2>
@@ -63,3 +89,41 @@ const links = [
         <div class="links">{links.map(([n, h]) => <a href={h} rel="noopener">{n}</a>)}</div>
       </section>
     </Admin>
+
+<script>
+  import { rpc, num, el, COURSE_NAMES, whenAdmin } from "../scripts/api";
+  const box = document.getElementById("live")!;
+  const q = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
+  const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+  const kpi = (n: number | string, label: string, href?: string) => {
+    const k = el(href ? "a" : "div", href ? { class: "kpi", href } : { class: "kpi" }, el("b", {}, typeof n === "number" ? num(n) : n), el("span", {}, label));
+    return k;
+  };
+  whenAdmin(async () => { try {
+    const d = await rpc("admin_overview");
+    const a = d.accounts;
+    const prov = Object.entries(a.providers as Record<string, number>).sort((x, y) => y[1] - x[1]).map(([p, n]) => `${n} ${p}`).join(" · ") || "no accounts yet";
+    q("[data-live-kpis]").append(
+      kpi(a.total, `accounts · ${prov}`, `${base}/nutzer`),
+      kpi(a.new7, "new in 7 days"),
+      kpi(a.new30, "new in 30 days"),
+      kpi(a.signedIn7, "signed in, last 7 days"),
+      kpi(d.creators.new, `new creator applications · ${d.creators.accepted} accepted`, `${base}/creators`),
+      kpi(d.referrals.signups30, `sign-ups via creator links, 30 days · ${num(d.referrals.visits30)} visits`, `${base}/creators`),
+    );
+    // Its own call, so the cockpit still loads where the reports migration is missing.
+    rpc("admin_report_counts").then((r) => q("[data-live-kpis]").append(kpi(r.open, `open reports · ${num(r.new7)} new in 7 days`, `${base}/meldungen`))).catch(() => {});
+    const days = Object.entries(a.signupsByDay as Record<string, number>);
+    const max = Math.max(1, ...days.map(([, n]) => n));
+    q("[data-live-bars]").append(...days.map(([day, n]) => { const i = el("i", { title: `${day}: ${n}` }); i.style.height = `${(n / max) * 100}%`; return i; }));
+    q("[data-live-spark]").hidden = false;
+    q("[data-live-courses] tbody").append(...Object.entries(d.courses as Record<string, any>).map(([c, v]) =>
+      el("tr", {}, el("td", {}, el("b", {}, COURSE_NAMES[c] ?? c)), ...[v.learners, v.active7, v.active30, v.exercises7, v.exercises30, v.minutes30].map((n) => el("td", { class: "n" }, num(n))))));
+    q("[data-live-courses]").hidden = false;
+    q("[data-live-state]").textContent = `as of ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+  } catch (e) {
+    q("[data-live-state]").textContent = "";
+    q("[data-live-err]").textContent = (e as Error).message;
+    q("[data-live-err]").hidden = false;
+  } });
+</script>

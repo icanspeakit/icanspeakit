@@ -1,0 +1,129 @@
+---
+// /intern/tutors: profiles from the tutor directories of the courses (e.g.
+// icanspeak.it/francais/professeurs-particuliers, packages/ui/src/components/TutorDirectory.astro).
+// Live from Supabase (admin_tutors(), admins only). "approved" puts a profile on its course's page;
+// "hidden" takes it off again; delete removes it for good (a tutor asks to be removed).
+// supabase/migrations/20261208120000_tutor_profiles.sql.
+import Admin from "../layouts/Admin.astro";
+---
+<Admin active="tutors" title="Tutors" sub="Profiles from the tutor pages of the courses. Approve one and it appears on its course's tutor page.">
+<style is:global>
+  .tp { border-top: 1px solid var(--isk-line); padding: 14px 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 16px; }
+  .tp:first-child { border-top: 0; }
+  .tp h3 { margin: 0; color: var(--isk-navy); font-size: 1.05rem; }
+  .tp .facts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 8px; }
+  .tp blockquote { margin: 6px 0 0; padding: 8px 12px; background: var(--isk-cream); border-radius: 10px; white-space: pre-wrap; }
+  .tp form { display: grid; gap: 8px; align-content: start; }
+  .tp label { font-size: .8rem; color: var(--isk-muted); display: grid; gap: 3px; }
+  .tp textarea { min-height: 70px; resize: vertical; }
+  .tp .del { font: inherit; font-size: .8rem; border: 1px solid var(--isk-line); background: var(--isk-white); border-radius: 8px; padding: 2px 8px; cursor: pointer; }
+  .tp[data-status="new"] h3::after { content: "new"; margin-left: 8px; font-size: .7rem; vertical-align: middle; background: var(--isk-yellow); border-radius: 999px; padding: 1px 8px; font-family: var(--isk-font-body); }
+  @media (max-width: 800px) { .tp { grid-template-columns: 1fr; } }
+</style>
+  <section class="card" id="tutors">
+    <div class="bar-tools">
+      <select data-filter aria-label="Status">
+        <option value="">All</option>
+        <option value="new">New</option>
+        <option value="approved">Approved</option>
+        <option value="hidden">Hidden</option>
+        <option value="declined">Declined</option>
+      </select>
+      <select data-course aria-label="Course">
+        <option value="">All courses</option>
+        <option value="english">English</option>
+        <option value="espanol">Español</option>
+        <option value="francais">Français</option>
+        <option value="portugues">Português</option>
+        <option value="italiano">Italiano</option>
+      </select>
+      <span class="small muted" data-sum role="status">loading …</span>
+    </div>
+    <p class="err" data-err hidden></p>
+    <div data-list></div>
+  </section>
+</Admin>
+
+<script>
+  import { rpc, ago, el, whenAdmin, COURSE_NAMES } from "../scripts/api";
+  type T = {
+    id: string; created_at: string; course: string; name: string; email: string; headline: string; bio: string; speaks: string | null;
+    kids: boolean; adults: boolean; levels: string[]; online: boolean; in_person: boolean; city: string | null; country: string | null;
+    price: string | null; contact_kind: string; contact_value: string; status: string; note: string | null; updated_at: string;
+  };
+  const PAGES: Record<string, string> = {
+    english: "english/tutors", espanol: "espanol/profesores-particulares", francais: "francais/professeurs-particuliers",
+    portugues: "portugues/professores-particulares", italiano: "italiano/insegnanti-privati",
+  };
+  const box = document.getElementById("tutors")!;
+  const $ = <E extends HTMLElement = HTMLElement>(s: string) => box.querySelector<E>(s)!;
+  let items: T[] = [];
+
+  const card = (t: T) => {
+    const status = el("select", { name: "status" }, ...["new", "approved", "hidden", "declined"].map((s) => { const o = el("option", { value: s }, s); if (s === t.status) o.setAttribute("selected", ""); return o; }));
+    const note = el("textarea", { name: "note", placeholder: "Private note" }, t.note ?? "");
+    const save = el("button", { type: "submit", class: "btn" }, "Save");
+    const del = el("button", { type: "button", class: "del" }, "Delete for good");
+    const said = el("span", { class: "small muted", role: "status" });
+    const form = el("form", {}, el("label", {}, "Status", status), el("label", {}, "Note", note), el("div", {}, save, " ", said), el("div", {}, del));
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      (save as HTMLButtonElement).disabled = true;
+      said.textContent = "saving …";
+      try {
+        Object.assign(t, await rpc<T>("admin_update_tutor", { p_id: t.id, p_status: (status as HTMLSelectElement).value, p_note: (note as HTMLTextAreaElement).value }));
+        wrap.dataset.status = t.status;
+        said.textContent = "saved ✓";
+        summary();
+      } catch (err) { said.textContent = (err as Error).message; }
+      (save as HTMLButtonElement).disabled = false;
+    });
+    // Two clicks instead of a confirm() dialog.
+    del.addEventListener("click", async () => {
+      if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "Click again to delete"; return; }
+      try {
+        await rpc("admin_delete_tutor", { p_id: t.id });
+        items = items.filter((x) => x.id !== t.id);
+        render();
+      } catch (err) { said.textContent = (err as Error).message; }
+    });
+    const what = [t.kids && "children", t.adults && "adults", ...t.levels, t.online && "online", t.in_person && `in person (${t.city ?? "?"})`].filter(Boolean).join(" · ");
+    const wrap = el("article", { class: "tp", "data-status": t.status },
+      el("div", {},
+        el("h3", {}, t.name),
+        el("div", { class: "facts small" },
+          el("a", { href: `https://icanspeak.it/${PAGES[t.course]}`, target: "_blank", rel: "noopener" }, COURSE_NAMES[t.course] ?? t.course),
+          el("a", { href: `mailto:${t.email}` }, t.email),
+          el("span", {}, `public contact: ${t.contact_kind} ${t.contact_value}`),
+          el("span", { class: "muted", title: t.created_at }, `sent ${ago(t.created_at)}`)),
+        el("div", { class: "small" }, el("b", {}, t.headline)),
+        el("div", { class: "small" }, what),
+        el("div", { class: "small" }, [t.speaks && `Speaks: ${t.speaks}`, [t.city, t.country].filter(Boolean).join(", "), t.price && `Price: ${t.price}`].filter(Boolean).join(" · ")),
+        el("blockquote", { class: "small" }, t.bio)),
+      form);
+    return wrap;
+  };
+
+  const summary = () => {
+    const n = (s: string) => items.filter((t) => t.status === s).length;
+    $("[data-sum]").textContent = items.length ? `${items.length} total · ${n("new")} new · ${n("approved")} approved · ${n("hidden")} hidden · ${n("declined")} declined` : "No profiles yet.";
+  };
+  const render = () => {
+    const f = $<HTMLSelectElement>("[data-filter]").value, c = $<HTMLSelectElement>("[data-course]").value;
+    $("[data-list]").replaceChildren(...items.filter((t) => (!f || t.status === f) && (!c || t.course === c)).map(card));
+    summary();
+  };
+  $("[data-filter]").addEventListener("input", render);
+  $("[data-course]").addEventListener("input", render);
+
+  whenAdmin(async () => {
+    try {
+      items = await rpc<T[]>("admin_tutors");
+      render();
+    } catch (e) {
+      $("[data-sum]").textContent = "";
+      $("[data-err]").textContent = (e as Error).message;
+      $("[data-err]").hidden = false;
+    }
+  });
+</script>

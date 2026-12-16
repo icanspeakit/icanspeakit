@@ -1,0 +1,116 @@
+---
+// /intern/creator-program: the admin's own intro to the creator program built on 2026-12-06, so the
+// overview does not get lost: what exists, for whom, how a creator is onboarded, the money rules,
+// where every file and table lives, and a live check that the database part is installed.
+// Keep it current when the program changes (the pages it describes link back here in their headers).
+import Admin from "../layouts/Admin.astro";
+import P from "@icanspeak/core/plans.json";
+const pct = Math.round(P.creatorShare.rate * 100);
+const PAGES_ = [
+  ["icanspeak.it/influence", "https://icanspeak.it/influence/", "Creators, before they join", "The pitch: world-map intro, earnings calculator (followers' country + followers abroad), “Why we do this” with your quote, three films (how it works, a beginner posting plan with a 7-day schedule, the 6-step path from first message to payout), WhatsApp button “What’s the next step?”. Five languages. Indexed by Google."],
+  ["icanspeak.it/influence/how", "https://icanspeak.it/influence/how/", "Creators who want to know how", "The video guide: explanation video and funny video as two explainer animations, short vs long, a first video in seven steps, the honest part about the first months. Five languages."],
+  ["icanspeak.it/influence/review", "https://icanspeak.it/influence/review/", "Reviewers", "Looks for people who check the language or test the site on their phone. Reports come in on WhatsApp with a prefilled template. Says that reviewing is unpaid for now. Five languages."],
+  ["icanspeak.it/creators", "https://icanspeak.it/creators/", "Creators (older pitch)", "Unlisted pitch with the earnings table by country and the WhatsApp contact. The application form was removed; old applications are still on the Creators page."],
+  ["icanspeak.it/me/#key", "", "One creator, privately", "Their numbers: visitors, new accounts, paying learners, 30-day chart, a table per post, and a builder that makes a link for each new post. The key in the address is the password: send it only to that creator."],
+  ["icanspeak.it/go/?r=…&p=…&c=…", "", "Their followers", "A post link: counts the visit for that post, remembers the creator for 30 days (first link wins) and forwards to the course."],
+];
+const STEPS = [
+  ["They write to you on WhatsApp", "Every button on /influence opens WhatsApp with “Hi Edgar, what’s the next step?” in their language."],
+  ["Add them on the Creators page", "“+ Add a creator (from WhatsApp)”: name, a ref code (e.g. annaspeaks), platform and handle. They are accepted at once."],
+  ["Send them their numbers link", "Copy “Their numbers page” from their card and send it on WhatsApp. That page is all they need: it makes their post links."],
+  ["They post, one link per post", "Reel, story or carousel, with the link from their numbers page (or in their bio). The beginner plan on /influence gives them ideas for every day."],
+  ["Watch it together", "They see their numbers live; you see every creator on the Creators page (visits, new accounts) and here."],
+  ["Pay out", `Once paid plans run: ${pct} % of what their learners pay after fees, for ${P.creatorShare.months} months each, every quarter from ${P.creatorShare.payout.threshold} €, by ${P.creatorShare.payout.methods.join(" or ")}. Not automated yet.`],
+];
+const FILES = [
+  ["apps/hub/public/influence/index.html", "the /influence page (static HTML, all five languages inside)"],
+  ["apps/hub/src/pages/influence/ + src/data/influence/", "the subpages how and review, and their texts in five languages"],
+  ["apps/hub/src/pages/me/index.astro", "the creator's numbers page"],
+  ["apps/hub/src/pages/go/index.astro", "the post link redirector"],
+  ["apps/hub/src/pages/creators.astro + src/data/creators.ts", "the older pitch; WhatsApp number comes from packages/core/src/legal.js"],
+  ["packages/core/src/plans.json", "prices per country group, the no-price countries, the creator share: one source for every page"],
+  ["supabase/migrations/20261206120000_creator_posts.sql", "post visits, the private key per creator, creator_stats(), admin_add_creator()"],
+  ["supabase/migrations/20261205130000_admin_and_referrals.sql", "the referral basics: cookie isk_ref, visits per creator, sign-ups credited to a creator"],
+  ["apps/admin/src/pages/creators.astro", "the Creators admin page (add creator, numbers link)"],
+];
+---
+<Admin active="creator-program" title="Creator program" sub="What was built for creators (6 Dec 2026), how it fits together, and what to do with a new creator.">
+<style is:global>
+  .cp-lede { font-size: 1.05rem; max-width: 70ch; }
+  .cp-t { width: 100%; border-collapse: collapse; }
+  .cp-t td, .cp-t th { text-align: left; vertical-align: top; padding: 10px 8px; border-top: 1px solid var(--isk-line); }
+  .cp-t th { font-size: .8rem; color: var(--isk-muted); border-top: 0; }
+  .cp-t td:first-child { white-space: nowrap; font-weight: 700; color: var(--isk-navy); }
+  .cp-steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  .cp-steps li { counter-increment: s; display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .cp-steps li::before { content: counter(s); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--isk-yellow); color: var(--isk-navy); font-family: var(--isk-font-display); font-weight: 900; }
+  .cp-steps b { color: var(--isk-navy); display: block; }
+  .cp-files code { font-size: .85rem; overflow-wrap: anywhere; }
+  .cp-files li { margin-bottom: 6px; }
+  .cp-check li { margin-bottom: 6px; }
+  @media (max-width: 800px) { .cp-t td:first-child { white-space: normal; } }
+</style>
+  <section class="card">
+    <p class="cp-lede" style="margin-top:0"><b>In one sentence:</b> creators share icanspeak.it with their followers; learning stays free for the followers, and when one of them pays, the creator gets {pct} % of it (after fees) for {P.creatorShare.months} months. Everything below exists to win creators, count what they bring, and show it to them.</p>
+    <p class="small muted" style="margin-bottom:0">Paid plans are a concept until Stripe is live (<a href="./abos">Subscriptions</a>), so today creators see visits and new accounts; money starts with the first paid plan. VAT across countries: the plan is a merchant of record (Stripe Managed Payments) so Stripe handles VAT everywhere; still to decide and check eligibility.</p>
+  </section>
+
+  <section class="card">
+    <h2>Live check</h2>
+    <ul class="cp-check" data-check><li class="muted">checking …</li></ul>
+  </section>
+
+  <section class="card">
+    <h2>The pages</h2>
+    <div class="scroll"><table class="cp-t">
+      <thead><tr><th>Address</th><th>For</th><th>What it does</th></tr></thead>
+      <tbody>{PAGES_.map(([a, url, who, what]) => <tr><td>{url ? <a href={url} target="_blank" rel="noopener">{a} ↗</a> : a}</td><td>{who}</td><td>{what}</td></tr>)}</tbody>
+    </table></div>
+  </section>
+
+  <section class="card">
+    <h2>A new creator, step by step</h2>
+    <ol class="cp-steps">{STEPS.map(([h, t]) => <li><div><b>{h}</b><span>{t}</span></div></li>)}</ol>
+    <p class="small muted" style="margin-bottom:0">Go to <a href="./creators">Creators</a> for steps 2, 3 and 5.</p>
+  </section>
+
+  <section class="card">
+    <h2>The money, in short</h2>
+    <ul>
+      <li>Prices follow the learner's country (four groups, 2.49 € to 7.99 € a month); six countries get no price at all (Belarus, Cuba, Iran, North Korea, Russia, Syria). Full table: <a href="./abos">Subscriptions</a>.</li>
+      <li>The creator's share follows the learner, not the creator: an Indian creator with followers in the US or the Gulf earns the US or Gulf share for those. /influence says so and shows the uplift.</li>
+      <li>Forecast on /influence (“Good” case): 6.6 % of visitors make an account, 3 % of those pay; after a year 8 % of monthly and 28 % of yearly plans still run. These are published benchmarks (Unbounce, RevenueCat, Lenny’s Newsletter), not our own results: the sources are in the page under the calculator and next to CASES in the file. 2,000 clicks a month from a mixed audience ≈ 73 € a month for the creator after a year.</li>
+      <li>Internal revenue simulation for icanspeak itself: <a href="https://claude.ai/artifact/4YZdQ7n9AP4vqsRXbbDusv" target="_blank" rel="noopener">Claude artifact ↗</a> (private).</li>
+    </ul>
+  </section>
+
+  <section class="card cp-files">
+    <h2>Where things live</h2>
+    <ul>{FILES.map(([f, w]) => <li><code>{f}</code>: {w}</li>)}</ul>
+  </section>
+
+<script>
+  import { rpc, whenAdmin, el } from "../scripts/api";
+  const box = document.querySelector<HTMLElement>("[data-check]")!;
+  whenAdmin(async () => {
+    const out: (Node | string)[] = [];
+    const line = (ok: boolean, text: string) => el("li", {}, ok ? "✅ " : "⚠️ ", text);
+    try {
+      const t = await rpc<Record<string, boolean>>("admin_tables");
+      out.push(line(!!t.referral_visits, "Visits per creator are counted (referral_visits)."));
+      out.push(line(!!t.referral_post_visits, t.referral_post_visits
+        ? "Post links and numbers pages work (referral_post_visits)."
+        : "Post links and numbers pages are not installed yet: run supabase/migrations/20261206120000_creator_posts.sql in the Supabase SQL editor."));
+    } catch (e) {
+      out.push(line(false, `Could not check the database: ${(e as Error).message}`));
+    }
+    try {
+      const c = await rpc<{ status: string; ref_code: string | null; stats_key?: string }[]>("admin_creators");
+      const acc = c.filter((x) => x.status === "accepted" && x.ref_code);
+      out.push(line(acc.length > 0, `${acc.length} accepted creator${acc.length === 1 ? "" : "s"} with a ref code.`));
+      if (acc.length && !acc.some((x) => x.stats_key)) out.push(line(false, "No numbers links yet (the migration adds them)."));
+    } catch {}
+    box.replaceChildren(...out);
+  });
+</script>
+</Admin>

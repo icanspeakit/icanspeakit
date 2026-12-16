@@ -1,0 +1,95 @@
+---
+// /intern/nutzer: every icanspeak.it account (Supabase Auth) with the courses it has synced
+// progress for, and the creator link it came through. Live from Supabase (admin_users(), admins
+// only); nothing is in the static HTML.
+import Admin from "../layouts/Admin.astro";
+const SUPABASE_USERS = "https://supabase.com/dashboard/project/ycyijcukokgmgkrxcbga/auth/users";
+---
+<Admin active="nutzer" title="Users" sub="Every icanspeak.it account, newest first. One account works for every course.">
+  <section class="card" id="users">
+    <div class="bar-tools">
+      <input type="search" data-q placeholder="Search email or name …" aria-label="Search users" autocomplete="off" />
+      <select data-course aria-label="Course">
+        <option value="">All courses</option>
+        <option value="none">No course progress</option>
+        <option value="english">English</option>
+        <option value="espanol">Español</option>
+        <option value="francais">Français</option>
+        <option value="portugues">Português</option>
+        <option value="italiano">Italiano</option>
+      </select>
+      <select data-sort aria-label="Sort">
+        <option value="created">Newest account</option>
+        <option value="signin">Last sign-in</option>
+        <option value="active">Last practice</option>
+      </select>
+      <button type="button" class="btn ghost" data-csv>CSV</button>
+      <a class="btn ghost" href={SUPABASE_USERS} rel="noopener" target="_blank" style="text-decoration:none">Supabase ↗</a>
+    </div>
+    <p class="small muted" data-sum>loading …</p>
+    <p class="err" data-err hidden></p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Account</th><th>Sign-in</th><th>Created</th><th>Last sign-in</th><th>Courses (last sync)</th><th>Via</th></tr></thead>
+        <tbody data-rows></tbody>
+      </table>
+    </div>
+  </section>
+</Admin>
+
+<script>
+  import { rpc, ago, el, num, COURSE_NAMES, whenAdmin } from "../scripts/api";
+  type U = { id: string; email: string; name: string; provider: string; created_at: string; last_sign_in_at: string | null; confirmed: boolean; banned: boolean; courses: { course: string; updated_at: string }[]; ref_code: string | null };
+  const box = document.getElementById("users")!;
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
+  let all: U[] = [];
+
+  const lastPractice = (u: U) => u.courses[0]?.updated_at ?? "";
+  const shown = () => {
+    const q = $<HTMLInputElement>("[data-q]").value.trim().toLowerCase();
+    const c = $<HTMLSelectElement>("[data-course]").value;
+    const s = $<HTMLSelectElement>("[data-sort]").value;
+    const list = all.filter((u) =>
+      (!q || `${u.email} ${u.name}`.toLowerCase().includes(q)) &&
+      (!c || (c === "none" ? !u.courses.length : u.courses.some((x) => x.course === c))));
+    const key = (u: U) => (s === "signin" ? u.last_sign_in_at ?? "" : s === "active" ? lastPractice(u) : u.created_at);
+    return list.sort((a, b) => key(b).localeCompare(key(a)));
+  };
+
+  const render = () => {
+    const list = shown();
+    $("[data-sum]").textContent = `${num(list.length)} of ${num(all.length)} accounts`;
+    $("[data-rows]").replaceChildren(...list.slice(0, 500).map((u) => el("tr", {},
+      el("td", {}, el("b", {}, u.email || "(no email)"), u.name ? el("div", { class: "small muted" }, u.name) : "",
+        !u.confirmed ? el("span", { class: "pill soon" }, "unconfirmed") : "", u.banned ? el("span", { class: "pill late" }, "banned") : ""),
+      el("td", {}, u.provider),
+      el("td", { title: u.created_at }, ago(u.created_at)),
+      el("td", { title: u.last_sign_in_at ?? "" }, ago(u.last_sign_in_at)),
+      el("td", {}, u.courses.length ? u.courses.map((x) => `${COURSE_NAMES[x.course] ?? x.course} (${ago(x.updated_at)})`).join(" · ") : el("span", { class: "none" }, "none")),
+      el("td", {}, u.ref_code ? el("span", { class: "pill" }, u.ref_code) : ""),
+    )));
+    if (list.length > 500) $("[data-rows]").append(el("tr", {}, el("td", { colspan: "6", class: "none" }, `… ${num(list.length - 500)} more, narrow the search`)));
+  };
+
+  ["[data-q]", "[data-course]", "[data-sort]"].forEach((s) => $(s).addEventListener("input", render));
+
+  $("[data-csv]").addEventListener("click", () => {
+    const esc = (v: string) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const rows = [["email", "name", "provider", "created_at", "last_sign_in_at", "courses", "ref_code"], ...shown().map((u) => [u.email, u.name, u.provider, u.created_at, u.last_sign_in_at ?? "", u.courses.map((x) => x.course).join(" "), u.ref_code ?? ""])];
+    const blob = new Blob([rows.map((r) => r.map(esc).join(",")).join("\n")], { type: "text/csv" });
+    const a = el("a", { href: URL.createObjectURL(blob), download: `icanspeak-users-${new Date().toISOString().slice(0, 10)}.csv` });
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  whenAdmin(async () => {
+    try {
+      all = await rpc<U[]>("admin_users");
+      render();
+    } catch (e) {
+      $("[data-sum]").textContent = "";
+      $("[data-err]").textContent = (e as Error).message;
+      $("[data-err]").hidden = false;
+    }
+  });
+</script>

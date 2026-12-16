@@ -9,11 +9,11 @@
     "dev": "node scripts/collect.mjs && astro dev --port 4330",
     "build": "node scripts/collect.mjs && astro build",
     "cf:prepare": "node scripts/cf-prepare.mjs",
-    "preview": "pnpm build && pnpm cf:prepare && wrangler dev",
+    "preview": "pnpm build && pnpm cf:prepare && wrangler dev --port 8799 --local-upstream localhost:8799",
     "build:deploy": "pnpm build && pnpm cf:prepare",
     "deploy": "node ../../scripts/deploy.mjs",
     "astro": "astro"
   },
-  "dependencies": { "astro": "^7.4.2" },
+  "dependencies": { "astro": "^7.4.2", "@icanspeak/core": "workspace:*", "@supabase/supabase-js": "^2.119.2" },
   "devDependencies": { "wrangler": "^4.157.0" }
 }
