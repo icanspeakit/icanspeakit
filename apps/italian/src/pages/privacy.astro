@@ -5,7 +5,7 @@
 // 2026-12-05: accounts (Supabase, Google or email link, progress sync: packages/core/src/account/),
 // creator links (cookie isk_ref + claim_referral: packages/ui/src/components/RefCapture.astro) and
 // creator applications (icanspeak.it/creators) added to the page. Where the list below says "no
-// accounts", that was before 2026-12-05. icanspeak Italian ships
+// accounts", that was before 2026-12-05. 2026-12-16: problem reports (packages/core/src/meldungApi.js). icanspeak Italian ships
 // with one integration (src/lib/backend.js: only analytics is on): no accounts, a consent banner only for
 // session replay (ConsentBanner.astro), no error monitoring, no e-mail, no app. Every claim below traces to code:
 //   • PostHog EU (src/lib/analytics.js): cookieless_mode "always" until "Accept" (no cookie,
@@ -70,7 +70,8 @@ const ready = legalComplete();
         höchstens ein Cookie: wenn du über den Link einer Creatorin oder eines Creators kommst (siehe
         „Creator-Links“). Daten verlassen dein Gerät außerdem beim Aufruf der Seite (die
         Server-Logdaten des Hosters), für eine cookielose Reichweitenmessung (siehe „Reichweitenmessung
-        mit PostHog“), wenn du dich anmeldest (siehe „Konto“) und wenn du in einer Schreibaufgabe selbst
+        mit PostHog“), wenn du dich anmeldest (siehe „Konto“), wenn du ein Problem
+        meldest (siehe „Ein Problem melden“) und wenn du in einer Schreibaufgabe selbst
         „Text korrigieren“ wählst (siehe „Textkorrektur mit LanguageTool“).
       </p>
 
@@ -151,6 +152,11 @@ const ready = legalComplete();
           <tr>
             <td data-lx="r11.data" data-label="Daten">Bewerbung als Creator: Name, E-Mail-Adresse, Kanal, ungefähre Follower-Zahl, Sprachen, Themen, deine Nachricht</td>
             <td data-lx="r11.when" data-label="Wann">Nur wenn du das Formular auf icanspeak.it/creators absendest</td>
+            <td data-lx="td.supabase" data-label="Wo gespeichert">Bei Supabase (Server in Frankfurt, EU)</td>
+          </tr>
+          <tr>
+            <td data-lx="r12.data" data-label="Daten">Meldung eines Problems: dein Kommentar, die Aufgabe mit deiner Antwort, die Seite, die Sprache der Oberfläche</td>
+            <td data-lx="r12.when" data-label="Wann">Nur wenn du „Problem melden“ benutzt</td>
             <td data-lx="td.supabase" data-label="Wo gespeichert">Bei Supabase (Server in Frankfurt, EU)</td>
           </tr>
         </tbody>
@@ -260,6 +266,18 @@ const ready = legalComplete();
         solange die Partnerschaft besteht.
       </p>
 
+      <h2 data-lx="h.report">Ein Problem melden</h2>
+      <p data-lx="p.report">
+        Mit „Problem melden“ kannst du uns auf einen Fehler in einer Aufgabe hinweisen. Dann speichern wir bei
+        Supabase (EU) deinen Kommentar, die Aufgabe, wie du sie gesehen hast, mit deiner Antwort, die Seite und
+        die Sprache der Oberfläche, dazu eine zufällige Kennung deines Browsers in verkürzter, nicht
+        umkehrbarer Form (gegen massenhafte Meldungen) und, wenn vorhanden, die Nummer deiner aktuellen
+        PostHog-Sitzung. Dein Name, deine E-Mail-Adresse und dein Konto werden nicht mitgespeichert. Schreib
+        bitte keine persönlichen Angaben in den Kommentar. Bist du gerade offline, wartet die Meldung in
+        deinem Browser und wird später gesendet. Rechtsgrundlage ist unser berechtigtes Interesse, Fehler zu
+        finden und zu beheben (Art. 6 Abs. 1 lit. f DSGVO).
+      </p>
+
       <h2 data-lx="h.analytics">Reichweitenmessung mit PostHog</h2>
       <p data-lx="p.analytics1">
         Um zu verstehen, welche Seiten und Übungen genutzt werden und wo technische Fehler
@@ -351,6 +369,7 @@ const ready = legalComplete();
         <li data-lx="li.retAccount">Konto und gespeicherter Lernfortschritt: bis du dein Konto löschen lässt.</li>
         <li data-lx="li.retRef">Das Cookie isk_ref: 30 Tage. Die Zuordnung eines Kontos zu einem Code: solange das Konto besteht.</li>
         <li data-lx="li.retApply">Creator-Bewerbungen: abgelehnte höchstens sechs Monate, angenommene solange die Partnerschaft besteht.</li>
+        <li data-lx="li.retReport">Gemeldete Probleme: höchstens 12 Monate.</li>
       </ul>
 
       <h2 data-lx="h.rights">Deine Rechte</h2>

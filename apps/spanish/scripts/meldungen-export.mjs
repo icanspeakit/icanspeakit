@@ -35,7 +35,7 @@ async function openReports() {
   }
   const rows = [];
   for (let from = 0; ; from += 1000) {
-    const res = await fetch(`${e.PUBLIC_SUPABASE_URL}/rest/v1/meldungen?status=eq.offen&select=id,created_at,ref,fingerprint,quelle,grund,text,snapshot,seite,plattform,ui_sprache,posthog_session&order=created_at.asc`, {
+    const res = await fetch(`${e.PUBLIC_SUPABASE_URL}/rest/v1/meldungen?status=eq.offen&course=eq.espanol&select=id,created_at,ref,fingerprint,quelle,grund,text,snapshot,seite,plattform,ui_sprache,posthog_session&order=created_at.asc`, {
       headers: { apikey: e.SUPABASE_SERVICE_ROLE_KEY, authorization: `Bearer ${e.SUPABASE_SERVICE_ROLE_KEY}`, range: `${from}-${from + 999}` },
     });
     if (!res.ok) { console.error(`meldungen-export: Supabase ${res.status}: ${await res.text()}`); process.exit(1); }

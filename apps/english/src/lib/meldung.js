@@ -26,6 +26,7 @@ import { waitAttrs } from "./notReady.js";
 import { cleanRef } from "./meldungRef.js";
 import { dankeHtml, loveBurst } from "./meldungDanke.js";
 import "../styles/meldung.css";
+import { COURSE } from "@icanspeak/core/courseStorage.js";
 import { currentPath, withBase } from "./paths.js";
 
 const APP = import.meta.env.PUBLIC_TARGET === "app";
@@ -81,6 +82,7 @@ function payload(target, grund, text) {
   let posthog = null;
   try { posthog = window.posthog?.__loaded ? window.posthog.get_session_id?.() ?? null : null; } catch {}
   return {
+    course: COURSE, // the queue is shared by all courses, so each report names its own
     ref: cleanRef(target.ref),
     fingerprint: target.fingerprint ?? null,
     grund,

@@ -42,6 +42,7 @@ import Admin from "../layouts/Admin.astro";
         <option value="francais">Français</option>
         <option value="portugues">Português</option>
         <option value="italiano">Italiano</option>
+        <option value="ellinika">Ελληνικά (prototype)</option>
       </select>
       <select data-reason aria-label="Reason">
         <option value="">All reasons</option>
@@ -74,7 +75,7 @@ import Admin from "../layouts/Admin.astro";
     saetze: "Sentences", spiel: "Game", wort: "Word", uebersetzung: "Translation", englisch: "English", beispiel: "Example", wortart: "Word type",
     sprache: "Language", quelle: "From", ansicht: "View", gekuerzt: "Shortened",
   };
-  const APPS: Record<string, string> = { english: "english", espanol: "spanish", francais: "french", portugues: "portuguese", italiano: "italian" };
+  const APPS: Record<string, string> = { english: "english", espanol: "spanish", francais: "french", portugues: "portuguese", italiano: "italian", ellinika: "greek" };
   const REPLAY = "https://eu.posthog.com/project/344818/replay/";
 
   const box = document.getElementById("reports")!;

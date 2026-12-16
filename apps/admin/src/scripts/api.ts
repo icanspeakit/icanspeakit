@@ -81,6 +81,7 @@ export const COURSE_NAMES: Record<string, string> = {
   francais: "Français",
   portugues: "Português",
   italiano: "Italiano",
+  ellinika: "Ελληνικά",
 };
 
 /** Build an element: el("td", { class: "n" }, "12"). */

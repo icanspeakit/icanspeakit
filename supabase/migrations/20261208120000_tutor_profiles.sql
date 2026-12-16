@@ -146,7 +146,7 @@ begin
   if not public.is_admin() then raise exception 'not an admin' using errcode = '42501'; end if;
   return (
     select jsonb_object_agg(t, to_regclass('public.' || t) is not null)
-    from unnest(array['course_progress', 'lern_zaehler_tag', 'creator_applications', 'admins', 'referrals', 'referral_visits', 'referral_post_visits', 'tutor_profiles']) t
+    from unnest(array['course_progress', 'lern_zaehler_tag', 'creator_applications', 'admins', 'referrals', 'referral_visits', 'referral_post_visits', 'tutor_profiles', 'meldungen']) t
   );
 end;
 $$;
