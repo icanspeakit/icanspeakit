@@ -1,7 +1,49 @@
 ---
+// /intern/daten: every Supabase table, read-only (like deutschacademy's "Daten" tab), plus links to the
+// services. Data: admin_data_overview() and admin_data_rows() (20261216220000_admin_data_browser.sql).
 import Admin from "../layouts/Admin.astro";
-const links = [["Cloudflare dashboard", "https://dash.cloudflare.com/"], ["Cloudflare Zero Trust (Access)", "https://one.dash.cloudflare.com/"], ["PostHog (EU)", "https://eu.posthog.com/"], ["Live site", "https://icanspeak.it/"]];
+const links = [["Supabase", "https://supabase.com/dashboard/project/ycyijcukokgmgkrxcbga"], ["Cloudflare dashboard", "https://dash.cloudflare.com/"], ["PostHog (EU)", "https://eu.posthog.com/project/344818"], ["Live site", "https://icanspeak.it/"]];
 ---
-<Admin active="daten" sub="Services behind the sites.">
-  <section class="card"><div class="links">{links.map(([n, h]) => <a href={h} rel="noopener">{n}</a>)}</div></section>
+<Admin active="daten" title="Data" sub="Every table in the database, read-only, and the services behind the sites.">
+  <section class="card" id="data">
+    <h2>Tables</h2>
+    <p class="err" data-err hidden></p>
+    <div class="links" data-tables><span class="muted">loading …</span></div>
+  </section>
+  <section class="card" id="rows" hidden>
+    <h2 data-title></h2>
+    <div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+  </section>
+  <section class="card"><h2>Services</h2><div class="links">{links.map(([n, h]) => <a href={h} rel="noopener">{n}</a>)}</div></section>
 </Admin>
+
+<script>
+  import { rpc, num, el, whenAdmin } from "../scripts/api";
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+  const fail = (e: unknown) => { $("#data [data-err]").textContent = (e as Error).message; $("#data [data-err]").hidden = false; };
+  const show = (v: unknown) => { const t = v == null ? "–" : typeof v === "object" ? JSON.stringify(v) : String(v); return t.length > 120 ? `${t.slice(0, 119)}…` : t; };
+  async function open(name: string) {
+    const rows = await rpc<Record<string, unknown>[]>("admin_data_rows", { p_table: name, p_limit: 50 });
+    const cols = Object.keys(rows[0] ?? {});
+    $("#rows [data-title]").textContent = rows.length ? `${name}: latest ${rows.length}` : `${name}: empty`;
+    $("#rows thead").replaceChildren(el("tr", {}, ...cols.map((c) => el("th", {}, c))));
+    $("#rows tbody").replaceChildren(...rows.map((r) => el("tr", {}, ...cols.map((c) => el("td", { class: "small" }, show(r[c]))))));
+    $("#rows").hidden = false;
+    $("#rows").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  whenAdmin(async () => {
+    const box = $("#data [data-tables]");
+    try {
+      const tables = await rpc<{ name: string; rows: number | null }[]>("admin_data_overview");
+      box.replaceChildren(...tables.map((t) => {
+        const b = el("button", { type: "button", class: "btn ghost" }, `${t.name} · ${t.rows == null ? "not created yet" : num(t.rows)}`);
+        b.disabled = t.rows == null;
+        b.addEventListener("click", () => open(t.name).catch(fail));
+        return b;
+      }));
+    } catch (e) {
+      box.replaceChildren();
+      fail(e);
+    }
+  });
+</script>

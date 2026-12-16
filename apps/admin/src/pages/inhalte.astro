@@ -1,0 +1,51 @@
+---
+// /intern/inhalte: every page and grammar topic of every course, and whether anyone has worked on it since
+// it was made. From git (scripts/collect-history.mjs, at deploy time). The data sits in this HTML, not
+// in a script file: script files under _astro/ are readable without the admin sign-in.
+import Admin from "../layouts/Admin.astro";
+import content from "../data/content.json";
+const json = JSON.stringify(content.items).replace(/</g, "\\u003c");
+---
+<Admin active="inhalte" title="Content" sub={`Every page and grammar topic: untouched since it was made, or edited. Changes to ${content.bulk} or more files at once do not count as an edit. Read from git on ${content.at.slice(0, 10)}.`}>
+  <section class="card" id="content">
+    <div class="bar-tools">
+      <input type="search" data-q placeholder="Search a page or topic" aria-label="Search a page or topic" />
+      <select data-course aria-label="Course"><option value="">All courses</option><option value="english">English</option><option value="spanish">Spanish</option><option value="french">French</option><option value="italian">Italian</option><option value="portuguese">Portuguese</option></select>
+      <select data-kind aria-label="Kind"><option value="">Pages and topics</option><option value="page">Pages</option><option value="grammar topic">Grammar topics</option></select>
+      <select data-state aria-label="State"><option value="">Any state</option><option value="0">Untouched</option><option value="1">Edited</option></select>
+    </div>
+    <p class="small muted" data-sum role="status"></p>
+    <div class="scroll"><table><thead><tr><th>Name</th><th>Course</th><th>State</th><th>Made</th><th>Last change</th><th>Latest edits</th></tr></thead><tbody></tbody></table></div>
+    <button type="button" class="btn ghost" data-more hidden style="margin-top:12px">Show 100 more</button>
+  </section>
+  <script type="application/json" id="content-data" is:inline set:html={json} />
+</Admin>
+
+<script>
+  import { el, num } from "../scripts/api";
+  type Item = { f: string; name: string; course: string; kind: string; href: string | null; created: string; last: string; edits: number; history: { h: string; d: string; s: string }[] };
+  const all: Item[] = JSON.parse(document.getElementById("content-data")!.textContent!);
+  const box = document.getElementById("content")!;
+  const q = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
+  const val = (s: string) => q<HTMLSelectElement>(s).value;
+  let shown = 100;
+  function draw() {
+    const term = val("[data-q]").trim().toLowerCase(), course = val("[data-course]"), kind = val("[data-kind]"), state = val("[data-state]");
+    const base = all.filter((i) => (!term || `${i.name} ${i.f}`.toLowerCase().includes(term)) && (!course || i.course === course) && (!kind || i.kind === kind));
+    const hits = base.filter((i) => !state || i.edits > 0 === (state === "1")).sort((a, b) => a.last.localeCompare(b.last));
+    const edited = base.filter((i) => i.edits > 0).length;
+    q("[data-sum]").textContent = `${num(hits.length)} found, longest without a change first · ${num(edited)} edited, ${num(base.length - edited)} untouched`;
+    q("tbody").replaceChildren(...hits.slice(0, shown).map((i) => el("tr", {},
+      el("td", {}, i.href ? el("a", { href: i.href, target: "_blank", rel: "noopener" }, i.name) : el("b", {}, i.name), el("div", { class: "small muted" }, i.kind)),
+      el("td", {}, i.course[0].toUpperCase() + i.course.slice(1)),
+      el("td", {}, el("span", { class: i.edits ? "pill" : "pill grey" }, i.edits ? `edited ${i.edits}×` : "untouched")),
+      el("td", {}, i.created),
+      el("td", {}, i.last),
+      el("td", { class: "small" }, ...(i.edits ? i.history.slice(0, 3).map((h) => el("div", {}, `${h.d}: ${h.s}`)) : ["–"])),
+    )));
+    q("[data-more]").hidden = hits.length <= shown;
+  }
+  box.querySelectorAll("input, select").forEach((e) => e.addEventListener("input", () => { shown = 100; draw(); }));
+  q("[data-more]").addEventListener("click", () => { shown += 100; draw(); });
+  draw();
+</script>

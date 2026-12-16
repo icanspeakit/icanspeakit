@@ -1,0 +1,67 @@
+---
+// /intern/skripte: every script of the repo, what it does and how to start it. From package.json and the
+// scripts' header comments (scripts/collect-history.mjs). It only lists: a website cannot start
+// programs on your computer, so each row has the command to copy.
+import Admin from "../layouts/Admin.astro";
+import data from "../data/scripts.json";
+const KINDS = ["read-only", "writes files", "costs money", "goes live"];
+const PILL: Record<string, string> = { "read-only": "", "writes files": "soon", "costs money": "late", "goes live": "late" };
+const groups = [...new Set(data.scripts.map((s) => s.where))];
+---
+<Admin active="skripte" title="Scripts" sub={`All ${data.scripts.length} scripts. Copy a command and run it in the repo folder. The labels are guessed from names and contents, so read a script before its first run.`}>
+  <div id="scripts">
+    <div class="bar-tools">
+      <input type="search" data-q placeholder="Search by name or purpose" aria-label="Search scripts" />
+      <select data-kind aria-label="Kind"><option value="">All kinds</option>{KINDS.map((k) => <option value={k}>{k}</option>)}</select>
+      <span class="small muted" data-sum role="status"></span>
+    </div>
+    {groups.map((g) => (
+      <details class="card" data-group open={g === "whole repo"}>
+        <summary style="cursor:pointer"><b style="color:var(--isk-navy)">{g}</b> <span class="muted small">{data.scripts.filter((s) => s.where === g).length}</span></summary>
+        <div class="scroll"><table><tbody>
+          {data.scripts.filter((s) => s.where === g).map((s) => (
+            <tr data-s={`${s.name} ${s.about}`.toLowerCase()} data-k={s.kind}>
+              <td><b>{s.name}</b><div class="small muted">{s.about}</div></td>
+              <td><span class={`pill ${PILL[s.kind]}`}>{s.kind}</span></td>
+              <td><button type="button" class="btn ghost" data-copy={s.run} title={s.run}>Copy command</button></td>
+            </tr>
+          ))}
+        </tbody></table></div>
+      </details>
+    ))}
+  </div>
+</Admin>
+
+<script>
+  const box = document.getElementById("scripts")!;
+  const q = box.querySelector<HTMLInputElement>("[data-q]")!;
+  const k = box.querySelector<HTMLSelectElement>("[data-kind]")!;
+  const filter = () => {
+    const t = q.value.trim().toLowerCase();
+    let n = 0;
+    box.querySelectorAll<HTMLDetailsElement>("[data-group]").forEach((g) => {
+      let here = 0;
+      g.querySelectorAll<HTMLElement>("tr").forEach((r) => {
+        r.hidden = !((!t || r.dataset.s!.includes(t)) && (!k.value || r.dataset.k === k.value));
+        if (!r.hidden) here++;
+      });
+      g.hidden = !here;
+      if (t || k.value) g.open = true;
+      n += here;
+    });
+    box.querySelector("[data-sum]")!.textContent = t || k.value ? `${n} found` : "";
+  };
+  q.addEventListener("input", filter);
+  k.addEventListener("input", filter);
+  box.addEventListener("click", async (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-copy]");
+    if (!b) return;
+    try {
+      await navigator.clipboard.writeText(b.dataset.copy!);
+      b.textContent = "Copied";
+    } catch {
+      b.textContent = b.dataset.copy!;
+    }
+    setTimeout(() => { b.textContent = "Copy command"; }, 2000);
+  });
+</script>

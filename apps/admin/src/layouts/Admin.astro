@@ -24,6 +24,7 @@ const here = PAGES.find((p) => p.id === active);
       .side .brand b { font-family: var(--isk-font-display); font-weight: 900; color: var(--isk-navy); font-size: 1.15rem; }
       .side button { border: 1px solid var(--isk-line); background: var(--isk-white); border-radius: 8px; cursor: pointer; padding: 2px 8px; color: var(--isk-navy); }
       .side input { width: 100%; padding: 7px 10px; border: 1px solid var(--isk-line); border-radius: 10px; font: inherit; font-size: .9rem; margin-bottom: 8px; }
+      .online { font-size: .75rem; font-weight: 700; color: var(--isk-navy); text-decoration: none; background: var(--isk-green-soft); border-radius: 999px; padding: 2px 8px; }
       .grp { margin-top: 10px; }
       .grp > p { margin: 0 6px 2px; font-size: .75rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--g); }
       .grp ul { list-style: none; margin: 0; padding: 0; }
@@ -92,7 +93,7 @@ const here = PAGES.find((p) => p.id === active);
     </script>
     <div class="top"><button type="button" data-open>☰ Menu</button><b>{here?.name ?? "Admin"}</b></div>
     <nav class="side" aria-label="Admin">
-      <div class="brand"><b class="t">Admin</b><button type="button" data-collapse aria-label="Narrow or wide menu">⇤</button></div>
+      <div class="brand"><b class="t">Admin</b><a class="online t" href={`${import.meta.env.BASE_URL.replace(/\/$/, "")}/stats`} data-online hidden></a><button type="button" data-collapse aria-label="Narrow or wide menu">⇤</button></div>
       <input type="search" data-filter placeholder="Search … (Ctrl K)" aria-label="Find a page" autocomplete="off" />
       {GROUPS.map((g) => (
         <div class="grp" style={`--g:${g.color}`}>
@@ -101,7 +102,7 @@ const here = PAGES.find((p) => p.id === active);
             {PAGES.filter((p) => p.group === g.id).map((p) => (
               <li data-s={`${p.name} ${p.info} ${g.name}`.toLowerCase()}>
                 <a href={href(p)} aria-current={active === p.id ? "page" : undefined} title={p.name}>
-                  <span aria-hidden="true">{p.icon}</span><span class="t">{p.name}</span>{p.db && <span class="tag t">needs DB</span>}
+                  <span aria-hidden="true">{p.icon}</span><span class="t">{p.name}</span>{p.db && <span class="tag t">not yet</span>}
                 </a>
               </li>
             ))}
@@ -134,7 +135,7 @@ const here = PAGES.find((p) => p.id === active);
       addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); b.classList.remove("narrow"); f.focus(); } });
     </script>
     <script>
-      import { API, whoAmI, signInUrl, getClient } from "../scripts/api";
+      import { API, api, num, whenAdmin, whoAmI, signInUrl, getClient } from "../scripts/api";
       const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
       const signin = $("[data-gate-signin]") as HTMLAnchorElement;
       signin.href = signInUrl();
@@ -151,6 +152,21 @@ const here = PAGES.find((p) => p.id === active);
         await (await getClient()).auth.signOut().catch(() => {});
         location.reload();
       });
+      // "12 online": visitors in the last five minutes, every minute while the tab is visible.
+      // Stays hidden when PostHog is not connected.
+      const online = $("[data-online]");
+      const count = async () => {
+        if (document.hidden) return;
+        try {
+          const { result } = await api("online");
+          online.textContent = `${num(result.visitors)} online`;
+          online.title = result.pages.map((p: { path: string; visitors: number }) => `${p.path}: ${p.visitors}`).join("\n") || "Nobody in the last 5 minutes";
+          online.hidden = false;
+        } catch {
+          online.hidden = true;
+        }
+      };
+      whenAdmin(() => { count(); setInterval(count, 60_000); });
       (async () => {
         try {
           const me = await whoAmI();

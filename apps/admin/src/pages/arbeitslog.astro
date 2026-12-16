@@ -1,0 +1,40 @@
+---
+// /intern/arbeitslog: what was worked on, day by day, from git (scripts/collect-history.mjs, at deploy time).
+import Admin from "../layouts/Admin.astro";
+import log from "../data/log.json";
+type Commit = { h: string; t: string; kind: string; text: string; pushed: boolean };
+type Day = { day: string; commits: number; unpushed: number; areas: { name: string; commits: Commit[] }[] };
+const days = log.days as Day[];
+const name = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+---
+<Admin active="arbeitslog" title="Work log" sub={`What was worked on, last 90 days. Read from git when this board was deployed (${log.at.slice(0, 16).replace("T", " ")} UTC).`}>
+<style is:global>
+  .day > summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .day > summary b { color: var(--isk-navy); font-size: 1.05rem; }
+  .day h3 { margin: 14px 0 4px; font-size: .95rem; color: var(--isk-navy); }
+  .day ul { list-style: none; margin: 0; padding: 0; }
+  .day li { padding: 4px 0; display: flex; gap: 8px; align-items: baseline; font-size: .92rem; }
+  .day li > span:last-child { overflow-wrap: anywhere; min-width: 0; }
+  .day time { color: var(--isk-muted); font-variant-numeric: tabular-nums; }
+</style>
+  {days.length === 0 && <p class="none">No git history was available at deploy time.</p>}
+  {days.map((d, i) => (
+    <details class="card day" open={i < 3}>
+      <summary>
+        <b>{name(d.day)}</b>
+        <span class="muted small">{d.commits} change{d.commits === 1 ? "" : "s"} · {d.areas.slice(0, 5).map((a) => a.name).join(", ")}</span>
+        {d.unpushed > 0 && <span class="pill soon">{d.unpushed} not pushed</span>}
+      </summary>
+      {d.areas.map((a) => (
+        <div>
+          <h3>{a.name}</h3>
+          <ul>
+            {a.commits.map((c) => (
+              <li><time>{c.t}</time><span class="pill grey">{c.kind}</span><span>{c.text} <code class="small muted">{c.h}</code>{!c.pushed && <em class="small muted"> not pushed</em>}</span></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </details>
+  ))}
+</Admin>

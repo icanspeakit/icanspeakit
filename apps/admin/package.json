@@ -5,9 +5,9 @@
   "version": "0.1.0",
   "engines": { "node": ">=22.12.0" },
   "scripts": {
-    "collect": "node scripts/collect.mjs",
-    "dev": "node scripts/collect.mjs && astro dev --port 4330",
-    "build": "node scripts/collect.mjs && astro build",
+    "collect": "node scripts/collect.mjs && node scripts/collect-history.mjs",
+    "dev": "pnpm collect && astro dev --port 4330",
+    "build": "pnpm collect && astro build",
     "cf:prepare": "node scripts/cf-prepare.mjs",
     "preview": "pnpm build && pnpm cf:prepare && wrangler dev --port 8799 --local-upstream localhost:8799",
     "build:deploy": "pnpm build && pnpm cf:prepare",

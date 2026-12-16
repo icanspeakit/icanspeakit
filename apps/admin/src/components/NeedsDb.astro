@@ -6,7 +6,7 @@ const { what, needs, meanwhile = [] } = Astro.props;
 <section class="card">
   <span class="pill soon">Not connected yet</span>
   <h2 style="margin-top:10px">{what}</h2>
-  <p>This page has no data source yet. To switch it on:</p>
+  <p>deutschacademy has this page. icanspeak does not have what it shows yet. It needs:</p>
   <ul>{needs.map((n) => <li>{n}</li>)}</ul>
   {meanwhile.length > 0 && <><p><b>Until then:</b></p><div class="links">{meanwhile.map((m) => <a href={m.href} rel="noopener">{m.label}</a>)}</div></>}
 </section>

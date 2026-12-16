@@ -7,12 +7,18 @@ export function getStaticPaths() { return PAGES.filter((p) => p.db).map((p) => (
 const { p } = Astro.props;
 const needs: Record<string, string[]> = {
   fehler: ["A Sentry project per site (or one for all) and its DSN in each app", "A read token so this page can list open issues"],
-  nutzer: ["Sign-up and login on the sites (Supabase Auth, as on deutschacademy)", "A profiles table and a service key for the admin"],
   crm: ["A database for organisations, contacts, mail log and suppression list", "A mail provider and the Reoon key for address checks (REOON_API_KEY)"],
   lehrkraefte: ["Teacher accounts (needs the accounts above)", "A role flag on profiles"],
-  abos: ["A payment provider (Stripe) and a subscriptions table", "Webhook to keep plans in sync"],
+  einladungen: ["Paid plans first: there is no Premium to give away yet", "An entitlements table, an invites table and a redeem step on the account page"],
+  power: ["Paid plans first: the mail gives a free month of Premium", "Brevo connected to the admin Worker (BREVO_API_KEY), and a table of who already got one"],
+  instagram: ["An Instagram account for icanspeak and a post plan in docs/marketing", "A table for the ticks"],
+  merch: ["A merch page on icanspeak.it and its tables (interest, wishes)"],
+  personas: ["The persona scripts from deutschacademy, adapted to five courses", "Somewhere to store the runs, and GitHub Actions to start them"],
+  "stufen-nachbarn": ["The “easier / harder” list on the grammar pages, which these courses do not have", "Then one check per course"],
+  russisch: ["A proofreading page on icanspeak.it, like deutschacademy.com/russisch-pruefen", "A finished Russian interface to proofread (docs/russian-ui-plan.md)"],
+  lieblingswort: ["The “My favourite word” page in the courses", "Tables for words and comments that wait for approval"],
 };
 ---
 <Admin active={p.id} title={p.name} sub={p.info}>
-  <NeedsDb what={p.name} needs={needs[p.id] ?? ["A database"]} />
+  <NeedsDb what={p.name} needs={needs[p.id] ?? ["A data source"]} />
 </Admin>

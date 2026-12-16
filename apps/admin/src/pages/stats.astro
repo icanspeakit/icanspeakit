@@ -1,0 +1,131 @@
+---
+// /intern/stats: visitors across all courses, like deutschacademy's overview and Marketing tab.
+// The numbers come from PostHog through the Worker (/intern/api/stats, worker/stats.js), cached 5 min.
+import Admin from "../layouts/Admin.astro";
+---
+<Admin active="stats" title="Stats" sub="Every visitor of icanspeak.it, signed in or not. Source: PostHog.">
+<style is:global>
+  #stats .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  #stats .kpi { background: var(--isk-white); border: 1px solid var(--isk-line); border-radius: 14px; padding: 12px 14px; }
+  #stats .kpi b { display: block; font-family: var(--isk-font-display); font-size: 1.8rem; font-weight: 900; color: var(--isk-navy); line-height: 1.1; font-variant-numeric: tabular-nums; }
+  #stats .kpi span { color: var(--isk-muted); font-size: .85rem; }
+  #stats .chart { display: flex; align-items: flex-end; gap: 3px; height: 130px; }
+  #stats .chart i { flex: 1; min-height: 2px; background: var(--isk-navy); border-radius: 3px 3px 0 0; }
+  #stats .chart i:hover { background: var(--isk-coral); }
+  #stats .axis { display: flex; justify-content: space-between; font-size: .78rem; color: var(--isk-muted); margin-top: 4px; }
+  #stats .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; margin-bottom: 20px; }
+  #stats .two .card { margin: 0; min-width: 0; }
+  #stats td:first-child { overflow-wrap: anywhere; }
+  #stats td .bar { margin-top: 4px; }
+</style>
+  <div id="stats">
+    <div class="bar-tools">
+      <label class="small">Period <select data-days><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select></label>
+      <button type="button" class="btn ghost" data-fresh>Refresh</button>
+      <span class="small muted" data-state role="status">loading …</span>
+    </div>
+    <p class="err" data-err hidden></p>
+    <div data-out></div>
+  </div>
+</Admin>
+
+<script>
+  import { api, num, el, COURSE_NAMES, whenAdmin } from "../scripts/api";
+  const box = document.getElementById("stats")!;
+  const q = <T extends HTMLElement = HTMLElement>(s: string) => box.querySelector<T>(s)!;
+  const days = q<HTMLSelectElement>("[data-days]");
+  const again = q<HTMLButtonElement>("[data-fresh]");
+  type Row = { name: string; visitors: number; views: number };
+  const NAMES: Record<string, string> = { ...COURSE_NAMES, linguistics: "Linguistics", main: "Main page and older addresses" };
+  const LANG = new Intl.DisplayNames(["en"], { type: "language" });
+  const lang = (c: string) => { try { return c === "unknown" ? c : LANG.of(c) ?? c; } catch { return c; } };
+  // Ids from each course's src/data/premium-features.json.
+  const LIMIT: Record<string, string> = { wortschatz: "Vocabulary reviews (20 a day)", pruefungsplan: "Exam plan (after week 1)", pruefungssaetze: "Exam practice sets (after the first)", fehler: "My mistakes (more than 20)", aussprache: "Pronunciation checks (2 a day)", c1: "C1 practice" };
+  const DEVICE: Record<string, string> = { Mobile: "Phone", Desktop: "Computer" };
+
+  const card = (title: string, note: string, ...kids: (Node | string)[]) =>
+    el("section", { class: "card" }, el("h2", {}, title), ...(note ? [el("p", { class: "small muted" }, note)] : []), ...kids);
+  const table = (head: string[], lines: (string | number | Node)[][]) => {
+    if (!lines.length) return el("p", { class: "none" }, "Nothing in this period.");
+    return el("div", { class: "scroll" }, el("table", {},
+      el("thead", {}, el("tr", {}, ...head.map((h, i) => el("th", i ? { class: "n" } : {}, h)))),
+      el("tbody", {}, ...lines.map((l) => el("tr", {}, ...l.map((c, i) => el("td", i ? { class: "n" } : {}, typeof c === "number" ? num(c) : c)))))));
+  };
+  const bars = (rows: Row[], name = (s: string) => s, unit = "Views") => {
+    const max = Math.max(1, ...rows.map((r) => r.visitors));
+    return table(["", "Visitors", unit], rows.map((r) => {
+      const fill = el("i");
+      fill.style.width = `${(r.visitors / max) * 100}%`;
+      return [el("div", {}, name(r.name), el("div", { class: "bar" }, fill)), r.visitors, r.views];
+    }));
+  };
+  const chart = (rows: { label: string; visitors: number; views: number }[]) => {
+    const max = Math.max(1, ...rows.map((r) => r.visitors));
+    const c = el("div", { class: "chart", role: "img", "aria-label": rows.map((r) => `${r.label}: ${r.visitors}`).join(", ") },
+      ...rows.map((r) => {
+        const i = el("i", { title: `${r.label}: ${num(r.visitors)} visitors, ${num(r.views)} views` });
+        i.style.height = `${(r.visitors / max) * 100}%`;
+        return i;
+      }));
+    return el("div", {}, c, el("div", { class: "axis" }, el("span", {}, rows[0]?.label ?? ""), el("span", {}, `most: ${num(max)}`), el("span", {}, rows.at(-1)?.label ?? "")));
+  };
+  const kpi = (v: string, label: string) => el("div", { class: "kpi" }, el("b", {}, v), el("span", {}, label));
+  const change = (now: number, then?: number) => (then ? `· ${now >= then ? "+" : "−"}${Math.abs(Math.round((now / then - 1) * 100))} % on the ${days.value} days before` : "");
+  const two = (...k: Node[]) => el("div", { class: "two" }, ...k);
+  const fail = (text: string) => { q("[data-err]").textContent = text; q("[data-err]").hidden = false; };
+
+  async function load(fresh = false) {
+    q("[data-state]").textContent = "asking PostHog … (up to 20 seconds)";
+    q("[data-err]").hidden = true;
+    days.disabled = again.disabled = true;
+    try {
+      const { result: d } = await api(`stats?days=${days.value}${fresh ? "&fresh=1" : ""}`);
+      const sum = (k: string) => d.courses.reduce((n: number, c: any) => n + c[k], 0);
+      const ripe = d.back.filter((w: any) => !w.recent);
+      const ripeNew = ripe.reduce((n: number, w: any) => n + w.fresh, 0);
+      const ripeBack = ripe.reduce((n: number, w: any) => n + w.back, 0);
+      q("[data-out]").replaceChildren(
+        el("div", { class: "kpis" },
+          kpi(num(d.total.visitors), `visitors ${change(d.total.visitors, d.before?.visitors)}`),
+          kpi(num(d.total.views), `page views ${change(d.total.views, d.before?.views)}`),
+          kpi(num(sum("pdfs")), "PDF downloads"),
+          kpi(num(sum("examStarts")), `exam starts · ${num(sum("examFinishes"))} finished`),
+          kpi(ripeNew ? `${Math.round((ripeBack / ripeNew) * 100)} %` : "–", "of new visitors came back another day"),
+        ),
+        card("Visitors per day", "Visitors who have not accepted analytics get a new id every day, so over several days a returning one counts more than once.",
+          chart(d.perDay.map((r: any) => ({ label: r.day, ...r })))),
+        card("By course", "", table(["Course", "Visitors", "Views", "PDF downloads", "by people", "Exam starts", "finished"],
+          d.courses.map((c: any) => [NAMES[c.course] ?? c.course, c.visitors, c.views, c.pdfs, c.pdfPeople, c.examStarts, c.examFinishes]))),
+        two(
+          card("Visitors per week", "Last 12 weeks. The current week is not over yet.", chart(d.perWeek.map((r: any) => ({ label: r.week, ...r })))),
+          card("Do visitors come back?", "Only visitors who accepted analytics. Back = a visit on another day.",
+            table(["Week of first visit", "New", "Came back", "Share"], d.back.map((w: any) => [`${w.week}${w.recent ? " (too early to tell)" : ""}`, w.fresh, w.back, w.fresh ? `${Math.round((w.back / w.fresh) * 100)} %` : "–"]))),
+        ),
+        two(
+          card("Would they pay?", "How often someone reached a limit the paid plan would set. Nothing is locked yet; only visitors who accepted analytics.", bars(d.locks, (n) => LIMIT[n] ?? n, "Times")),
+          card("Most downloaded PDFs", "", bars(d.pdfs, undefined, "Downloads")),
+        ),
+        two(
+          card("Where they come from", "Visits from outside icanspeak.it.", bars(d.channels)),
+          card("Sites that send them", "", bars(d.domains)),
+        ),
+        two(card("First page they see", "", bars(d.landing)), card("Most visited pages", "", bars(d.pages))),
+        two(card("Region", "From the browser's time zone.", bars(d.zones)), card("Browser language", "", bars(d.languages, lang))),
+        two(
+          card("Device", "", bars(d.devices, (n) => DEVICE[n] ?? n)),
+          card("What they search for", "", table(["Search", "People", "Times", "without a result"], d.searches.map((r: any) => [r.name, r.visitors, r.views, r.empty]))),
+        ),
+        card("Campaigns", "Links with utm_source.", table(["Source · medium · campaign", "Visitors"], d.campaigns.map((c: any) => [c.name, c.visitors]))),
+      );
+      q("[data-state]").textContent = `as of ${new Date(d.at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+      if (d.errors.length) fail(`Some numbers are missing. ${d.errors.join(" · ")}`);
+    } catch (e) {
+      q("[data-state]").textContent = "";
+      fail((e as Error).message);
+    }
+    days.disabled = again.disabled = false;
+  }
+  whenAdmin(() => load());
+  days.addEventListener("change", () => load());
+  again.addEventListener("click", () => load(true));
+</script>

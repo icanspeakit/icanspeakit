@@ -47,19 +47,10 @@ const GROUPS: { title: string; rows: Row[] }[] = [
   {
     title: "Growth and data",
     rows: [
-      { name: "Marketing tab", da: "/intern/admin?tab=marketing", size: "M",
-        does: "Where visitors come from, who stays, who is close to buying.",
-        needs: ["POSTHOG_PERSONAL_API_KEY + POSTHOG_PROJECT_ID in the admin Worker", "A /intern/api/marketing route with the HogQL queries from deutschacademy marketingAdmin.server.ts"] },
-      { name: "Online now", da: "/intern/admin (badge)", size: "S",
-        does: "Visitors in the last 5 minutes, live, with their pages.",
-        needs: ["Same PostHog key as Marketing", "/intern/api/online route (deutschacademy api/intern/online.ts)"] },
-      { name: "Data tables browser", da: "/intern/admin?tab=daten", size: "S",
-        does: "Every Supabase table: rows, newest, the latest rows (read-only).",
-        needs: ["admin_table_rows(name) SQL function limited to a fixed list of tables"] },
       { name: "Instagram, Merch", da: "/intern/instagram, /intern/merch", size: "M",
         does: "Post planning and the merch shop sync.",
         needs: ["Only if icanspeak gets its own Instagram/merch: the deutschacademy pages are tied to its accounts"] },
-      { name: "Claude runs, work log", da: "/intern/arbeitslog", size: "M",
+      { name: "Claude runs", da: "/intern/admin?tab=fehler", size: "M",
         does: "Start Claude fixes from the board (GitHub Actions) and follow them live.",
         needs: ["The icanspeakit repo on GitHub with Actions", "GITHUB_TOKEN as a secret in the admin Worker"] },
     ],
@@ -68,7 +59,7 @@ const GROUPS: { title: string; rows: Row[] }[] = [
 const total = GROUPS.reduce((n, g) => n + g.rows.length, 0);
 const SIZE: Record<string, string> = { S: "small (hours)", M: "medium (a day or two)", L: "large (several days)" };
 ---
-<Admin active="not-ported" title="Not ported" sub={`${total} deutschacademy admin features that icanspeak does not have yet, and what each needs. Already here: Cockpit, Status, Users, Creators (with referral links), Subscriptions concept, Reports.`}>
+<Admin active="not-ported" title="Not ported" sub={`${total} deutschacademy admin features that icanspeak does not have yet, and what each needs. Already here: Cockpit, Status, Users, Creators (with referral links), Subscriptions concept, Reports, Stats, Work log, Content, Scripts, Data.`}>
 <style is:global>
   .np { border-top: 1px solid var(--isk-line); padding: 14px 0; }
   .np:first-of-type { border-top: 0; padding-top: 0; }

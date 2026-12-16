@@ -19,9 +19,13 @@
 //
 //   POST /intern/api/session               Bearer token → admin cookie; DELETE clears it
 //   GET /intern/api/me                     who is calling
+//   GET /intern/api/stats?days=7|30|90     visitor numbers from PostHog (worker/stats.js)
+//   GET /intern/api/online                 who is on the site right now
 //   GET /intern/api/status?service=<id>    one outside service, checked live → { result: { ok, info, ms } }
 //
 // Vars and secrets: see apps/admin/README.md.
+
+import { online, stats, statsReady } from "./stats.js";
 
 const SUPABASE_URL_DEFAULT = "https://ycyijcukokgmgkrxcbga.supabase.co";
 const SUPABASE_KEY_DEFAULT = "sb_publishable_2CMlAI-Krx2T0Xis36XB9Q_qGQ8lcvu"; // public; RLS decides
@@ -55,6 +59,16 @@ export default {
     }
     if (route === "me") return json({ ok: true, email: who.email, via: who.via });
     if (route === "status") return json({ ok: true, result: await status(env, url.searchParams.get("service") ?? "") });
+    if (route === "stats" || route === "online") {
+      if (!statsReady(env)) return json({ ok: false, error: "PostHog is not connected yet: the secret POSTHOG_PERSONAL_API_KEY is missing (apps/admin/README.md)." }, 503);
+      try {
+        if (route === "online") return json({ ok: true, result: await online(env) });
+        const days = [7, 30, 90].find((d) => String(d) === url.searchParams.get("days")) ?? 30;
+        return json({ ok: true, result: await stats(env, days, url.searchParams.get("fresh") === "1") });
+      } catch (e) {
+        return json({ ok: false, error: e instanceof Error ? e.message : String(e) }, 502);
+      }
+    }
     return json({ ok: false, error: "Not found." }, 404);
   },
 };

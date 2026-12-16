@@ -25,13 +25,17 @@ refuses anyone not in `public.admins`. **No service-role key is needed anywhere.
 | Page | What | Data |
 | --- | --- | --- |
 | Cockpit | accounts, sign-ups (14 days), learners and practice per course, creator links, reminders, audio per course | live + build time |
+| Stats | visitors per day, week and course, returning visitors, sources, pages, PDFs, exam starts, limits reached; "online" badge in the menu | live (PostHog) |
+| Work log, Content, Scripts | from git and the repo (`scripts/collect-history.mjs`) | deploy time |
+| Data | every table, read-only | live |
 | Status | Supabase, tables, the Worker, Brevo, PostHog, ElevenLabs, Azure, every public site | live |
 | Not ported | deutschacademy admin features not here yet, and what each needs | repo |
 | Users | every account, sign-in method, courses with last sync, creator link, search, CSV | live |
 | Subscriptions | paid-plan concept: plans, prices per country group, creator share (`packages/core/src/plans.json`) | repo |
 | Creators | applications from icanspeak.it/creators: status, ref code + link, visits and new accounts per link, notes | live |
 | Reports | “⚑ Report a problem” from every course, one card per item: comment, what they saw, replay; close, reopen, delete, copy for Claude | live |
-| Features, Ideas, Open, UX, Audits, Marketing, Partners, Replays, Data | as before | repo |
+| Features, Ideas, Open, UX, Audits, Marketing, Partners, Replays | as before | repo |
+| Invitations, Power mails, Instagram, Merch, Personas, Level neighbours, Russian check, Favourite word, B2B-CRM, Teachers, Sentry | in the menu as "not yet": the page says what is missing | none |
 
 - **Reminders:** `src/data/todos.json`. **Course status:** `scripts/collect.mjs` at build time.
 - **Deploy:** `pnpm --filter @icanspeak/admin run deploy`.
@@ -43,13 +47,15 @@ refuses anyone not in `public.admins`. **No service-role key is needed anywhere.
 
 1. **Apply the migrations** in the Supabase SQL editor (project `ycyijcukokgmgkrxcbga`), in order:
    `20261205120000_creator_applications.sql`, then `20261205130000_admin_and_referrals.sql`,
-   and for the Reports page `20261216190000_meldungen.sql`.
+   for the Reports page `20261216190000_meldungen.sql`, and for the Data page
+   `20261216220000_admin_data_browser.sql`.
    (`course_progress` and `lern_zaehler_tag` come first if they are not there yet.) Status → "Supabase · tables" turns green.
 2. **Supabase Auth → URL configuration:** the sign-in returns to `/english/account`, which is already
    allowed (the courses use it). Nothing new to add.
-3. **Optional, for the status page:** `npx wrangler secret put` `BREVO_API_KEY`,
-   `POSTHOG_PERSONAL_API_KEY`, `ELEVENLABS_API_KEY`, `AZURE_SPEECH_KEY`; and in `vars`
-   `POSTHOG_PROJECT_ID`, `AZURE_SPEECH_REGION`. Rows stay grey until set.
+3. **Stats page:** in PostHog (project 344818, signed in as hello@icanspeak.it) create a personal API key
+   with only the scope "Query: read", then `npx wrangler secret put POSTHOG_PERSONAL_API_KEY --name icanspeak-admin`.
+   **Optional, for the status page:** `BREVO_API_KEY`, `ELEVENLABS_API_KEY`, `AZURE_SPEECH_KEY`; and in `vars`
+   `AZURE_SPEECH_REGION`. Rows stay grey until set.
 4. Deploy the admin, the hub (creator page + referral capture) and the course apps (referral capture,
    account page, privacy page).
 
