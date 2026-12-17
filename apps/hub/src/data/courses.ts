@@ -58,7 +58,7 @@ export const COURSES: Course[] = [
   {
     slug: 'ellinika',
     code: 'EL',
-    name: 'Ελληνικά',
+    name: 'Ellinika',
     english: 'Greek',
     meta: 'Prototype · the alphabet and first steps, A1',
     live: false,
