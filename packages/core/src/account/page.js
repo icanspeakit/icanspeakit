@@ -1,10 +1,18 @@
 // The account page (src/components/AccountCard.astro): sign in with Google or an email
 // link, see who is signed in, sign out. Both ways come back to this same page; supabase-js
 // finishes the sign-in from the ?code= in the URL (PKCE). The same file in every course app.
+//
+// ?next=<a course's tutor page> ("Sign in to contact", packages/ui/src/components/TutorDirectory.astro):
+// remembered for this tab and, once signed in, the browser goes back there. Only those paths.
 import { getClient } from "./client.js";
 import { startSync, flush, forget } from "./sync.js";
 import { markSlots, displayName } from "./nav.js";
 import { retranslate } from "virtual:icanspeak/app/lib/i18n.js";
+
+const NEXT_KEY = "isk_next";
+// A course's tutor page, with an optional UI-language prefix and #anchor: /francais/professeurs-particuliers#tutor-list.
+const TUTOR_NEXT = /^\/[a-z]+(\/[a-z]{2})?\/(tutors|profesores-particulares|professeurs-particuliers|insegnanti-privati|professores-particulares)(#[\w-]*)?$/;
+const safeNext = (v) => (typeof v === "string" && TUTOR_NEXT.test(v) ? v : null);
 
 const FALLBACK = {
   "auth.error.google": "Could not sign in with Google. Please try again.",
@@ -33,6 +41,10 @@ export async function initAccountPage(root) {
 
   const params = new URLSearchParams(location.search);
   const failed = params.has("error") || params.has("error_description");
+  try {
+    const n = safeNext(params.get("next"));
+    if (n) sessionStorage.setItem(NEXT_KEY, n);
+  } catch {}
 
   const sb = await getClient();
   const { data } = await sb.auth.getSession();
@@ -42,6 +54,15 @@ export async function initAccountPage(root) {
   if (params.has("code") || failed) history.replaceState(null, "", here() + location.hash);
 
   if (user) {
+    let next = null;
+    try {
+      next = safeNext(sessionStorage.getItem(NEXT_KEY));
+      sessionStorage.removeItem(NEXT_KEY);
+    } catch {}
+    if (next) {
+      location.replace(next);
+      return;
+    }
     $("[data-acct-name]").textContent = displayName(user);
     $("[data-acct-email]").textContent = user.email || "";
     show("in");
