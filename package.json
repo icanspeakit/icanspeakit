@@ -14,7 +14,7 @@
     "check:untranslated": "node scripts/check-untranslated.mjs",
     "check:short-links": "node scripts/short-links.mjs check && node scripts/check-short-links.mjs",
     "check:base":"pnpm -r --filter ./apps/* --if-present check:base",
-    "deploy": "pnpm -r --filter @icanspeak/linguistics --filter englishacademy --filter @icanspeak/spanish --filter @icanspeak/french --filter @icanspeak/italian --filter @icanspeak/portuguese --filter @icanspeak/hub run deploy",
+    "deploy": "pnpm -r --filter @icanspeak/linguistics --filter englishacademy --filter @icanspeak/spanish --filter @icanspeak/french --filter @icanspeak/italian --filter @icanspeak/portuguese --filter @icanspeak/portuguese-brasil --filter @icanspeak/hub run deploy",
     "check:visual": "node scripts/visual-pass.mjs --app",
     "check:links": "node scripts/check-links.mjs",
     "check:parity": "node scripts/check-parity.mjs",
@@ -22,6 +22,7 @@
     "build:spanish": "pnpm --filter @icanspeak/spanish build",
     "build:french": "pnpm --filter @icanspeak/french build",
     "build:portuguese": "pnpm --filter @icanspeak/portuguese build",
+    "build:portuguese-brasil": "pnpm --filter @icanspeak/portuguese-brasil build",
     "build:italian": "pnpm --filter @icanspeak/italian build",
     "build:admin": "pnpm --filter @icanspeak/admin build",
     "check:grid": "node scripts/check-grid.mjs --app"

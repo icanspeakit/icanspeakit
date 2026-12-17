@@ -10,7 +10,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
-const AUDIO_DIR = path.join(process.cwd(), "public", "audio", "hoeren");
+// ICANSPEAK_AUDIO_DIR: a course build with its own recordings reads them from another public
+// folder (the Brazilian Portuguese build: public/audio-br, set by its brazil-variety integration).
+const AUDIO_DIR = path.join(process.cwd(), "public", process.env.ICANSPEAK_AUDIO_DIR || "audio", "hoeren");
 
 const manifest = (() => {
   const file = path.join(AUDIO_DIR, "manifest.json");

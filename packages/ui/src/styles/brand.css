@@ -16,3 +16,30 @@
 /* Nav lockup: the wordmark links to icanspeak.it, the pill to this course's home. */
 .isk-lockup a { display: inline-flex; text-decoration: none; }
 a.isk-pill:hover { filter: brightness(0.95); }
+/* Variety switch next to the pill (Portuguese: PT | BR). The current one is filled. */
+.isk-variety { position: relative; isolation: isolate; display: inline-flex; border: 2px solid var(--isk-navy); border-radius: var(--isk-radius-pill); overflow: hidden; font-family: var(--isk-font-display); font-weight: 900; font-size: 14px; line-height: 1; }
+.isk-variety__opt { position: relative; padding: 0.4em 0.7em; color: var(--isk-navy); text-decoration: none; transition: color 0.2s ease; }
+/* The yellow marks the current variety. With JS it is a thumb that slides to the other side
+   before the page changes (SiteNav.astro); without, the current option is simply filled. */
+.isk-variety:not(.has-thumb) .isk-variety__opt.is-current { background: var(--isk-yellow); }
+.isk-variety__thumb {
+  position: absolute; z-index: -1; inset-block: 0; left: 0; width: 0;
+  background: var(--isk-yellow); border-radius: var(--isk-radius-pill);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+a.isk-variety__opt:hover { background: color-mix(in srgb, var(--isk-yellow) 22%, transparent); }
+a.isk-variety__opt:focus-visible { outline: 2px solid var(--isk-navy); outline-offset: -4px; }
+.isk-variety.is-switching a.isk-variety__opt { background: transparent; }
+@media (prefers-reduced-motion: reduce) { .isk-variety__thumb, .isk-variety__opt { transition: none; } }
+.isk-lockup .isk-variety { margin-left: -4px; }
+.isk-variety__short { display: none; }
+/* A little sticker on the pill's bottom-left for a variety site (Brazilian Portuguese: "Brasil"). */
+.isk-lockup .isk-pill { position: relative; }
+.isk-pill-sticker {
+  position: absolute; left: -5px; bottom: -6px;
+  padding: 2px 5px; border-radius: 4px;
+  background: #F6A05A; color: var(--isk-navy);
+  font-family: var(--isk-font-display); font-weight: 800; font-size: 8.5px; line-height: 1; letter-spacing: 0.03em;
+  transform: rotate(-4deg); pointer-events: none; white-space: nowrap;
+}
+@media (max-width: 1080px) { .isk-variety__long { display: none; } .isk-variety__short { display: inline; } }

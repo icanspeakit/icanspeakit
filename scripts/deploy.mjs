@@ -94,7 +94,10 @@ const top = git(["rev-parse", "--show-toplevel"]).out;
 if (!top) fail("not inside a git checkout");
 const head = git(["rev-parse", "HEAD"]).out;
 const branch = git(["rev-parse", "--abbrev-ref", "HEAD"]).out;
-const dirty = git(["status", "--porcelain", "--", appDir, join(top, "packages")]).out;
+// An app built from another app's code (apps/portuguese-brasil) names it in package.json
+// `icanspeak.sources`: that code goes live too, so it must be clean as well.
+const sources = (pkg.icanspeak?.sources ?? []).map((d) => resolve(appDir, d));
+const dirty = git(["status", "--porcelain", "--", appDir, ...sources, join(top, "packages")]).out;
 if (dirty) {
   const lines = dirty.split("\n");
   fail(

@@ -1,0 +1,16 @@
+{
+  // icanspeak Portuguese, Brazilian site — https://icanspeak.it/portugues-brasil/*
+  // Built from apps/portuguese with ICANSPEAK_VARIETY=pt-BR (build.mjs, README.md). Assets only
+  // (no Worker code): the static build, copied under portugues-brasil/ by `pnpm cf:prepare`.
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "icanspeak-portuguese-brasil",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./cf-dist",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "icanspeak.it/portugues-brasil", "zone_name": "icanspeak.it" },
+    { "pattern": "icanspeak.it/portugues-brasil/*", "zone_name": "icanspeak.it" }
+  ]
+}

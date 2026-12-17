@@ -15,6 +15,7 @@ import RefTable from "../components/RefTable.astro";
 import CaseMap from "../components/CaseMap.astro";
 import SatzRahmen from "../components/SatzRahmen.astro";
 import { taskCountOf, topicKeyOf } from "../lib/grammarTasks.js";
+import { BRAZIL_MODE, ptBROf } from "../lib/variety.js";
 import "../styles/practice.css";
 import "../styles/landing.css";
 import "../styles/verben-praepositionen.css";
@@ -279,6 +280,13 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
       {/* Learners help review a draft: the button opens the "Problem melden" sheet for the
           whole topic (ref g:<topic>/entwurf), so comments land where the reports do. */}
       <button type="button" class="topic-draft-comment" data-draft-comment data-i18n="grammatik.draft.comment">Kommentieren</button>
+    </p>
+  )}
+
+  {/* Brazilian site: the topic is written for Portugal; its ptBR note says what differs. */}
+  {BRAZIL_MODE && ptBROf(workspace ?? topic)?.note && (
+    <p class="topic-draft topic-brazil" role="note" lang="en">
+      <b>In Brazil</b> {ptBROf(workspace ?? topic).note.replace(/^In Brazil[:,]?\s*/i, "")}
     </p>
   )}
 
@@ -1121,6 +1129,9 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
     }
     .topic-draft-comment:hover { border-color: var(--ink); }
     @media (max-width: 1240px) { .topic-draft { margin-inline: 16px; } }
+    /* Brazilian site: the topic's ptBR note (a plain line, not the draft bar). */
+    .topic-brazil { display: block; text-align: start; line-height: 1.45; }
+    .topic-brazil b { margin-inline-end: 0.5em; }
   </style>
   {praes && <script type="application/json" id="praes-data" set:html={JSON.stringify(praes)} />}
   {praes && (

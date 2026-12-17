@@ -1,4 +1,5 @@
 ---
+import { BRAZIL_MODE } from "../lib/variety.js";
 // The course home, in the icanspeak brand pattern (brand/kit/BRAND.md §5): white header,
 // ribbon, hero with the 3×3 mascot tile grid, the navy "What you practise here" band, the
 // exercise cards, the glass band with the five courses, the yellow placement band and the
@@ -81,15 +82,17 @@ const COURSES = [
     <div class="egg-stage">
     <section class="h4-hero">
       <div class="h4-hero__copy">
-        <p class="h4-eyebrow" lang="pt-PT">Português europeu de A1 a C1</p>
+        <p class="h4-eyebrow" lang="pt-PT">{BRAZIL_MODE ? "Português do Brasil de A1 a C1" : "Português europeu de A1 a C1"}</p>
         <h1 class="h4-h1">
-          <span lang="pt-PT">Aprende português.</span><br />
+          <span lang="pt-PT">{BRAZIL_MODE ? "Aprenda português." : "Aprende português."}</span><br />
           <span class="h4-h1__mark" lang="pt-PT">Passo a passo.</span>
         </h1>
         <p class="h4-lead" data-i18n="home3.hero.lead">Grammar, everyday Portuguese as it is spoken in Portugal, and speaking, from A1 to C1: short exercises with instant feedback, free and without an account.</p>
         <div class="h4-cta">
-          <a href="/teste-de-nivel" class="h4-btn h4-btn--primary" lang="pt-PT">Começa onde estás</a>
-          <a href="/exames" class="h4-btn h4-btn--outline" lang="pt-PT">Ver os exames</a>
+          <a href="/teste-de-nivel" class="h4-btn h4-btn--primary" lang="pt-PT">{BRAZIL_MODE ? "Comece de onde você está" : "Começa onde estás"}</a>
+          {BRAZIL_MODE
+            ? <a href="/gramatica" class="h4-btn h4-btn--outline" lang="pt-PT">Ver a gramática</a>
+            : <a href="/exames" class="h4-btn h4-btn--outline" lang="pt-PT">Ver os exames</a>}
         </div>
         <p class="h4-free" data-i18n="home4.free">Free exercises, no account needed.</p>
       </div>

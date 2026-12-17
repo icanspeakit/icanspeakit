@@ -1,0 +1,26 @@
+{
+  "name": "@icanspeak/portuguese-brasil",
+  "type": "module",
+  "private": true,
+  "license": "UNLICENSED",
+  "version": "1.0.0",
+  "packageManager": "pnpm@10.17.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "icanspeak": {
+    "sources": ["../portuguese"]
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "check:base": "node build.mjs --check",
+    "cf:prepare": "node build.mjs --cf",
+    "cf:preview": "node build.mjs --cf && wrangler dev",
+    "preview:both": "node preview-both.mjs",
+    "build:deploy": "node build.mjs && node build.mjs --cf",
+    "deploy": "node ../../scripts/deploy.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.157.0"
+  }
+}

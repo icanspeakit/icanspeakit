@@ -23,6 +23,7 @@
 import Layout from "../layouts/Layout.astro";
 import "../styles/einfach.css";
 import { resolvePath, checkUnits } from "../lib/einfach-content.js";
+import { BRAZIL_MODE } from "../lib/variety.js";
 import pfad from "../data/einfach-pfad.json";
 import { withBase } from "../lib/paths.js";
 import { topicPath } from "../lib/routes.js";
@@ -62,7 +63,11 @@ const APP = import.meta.env.PUBLIC_TARGET === "app";
 // A unit's `grammar` is a topic key; the view links to its URL (routes.js is too big to ship for one link).
 const playable = units.map((u) => (u.grammar ? { ...u, grammarPath: topicPath(u.grammar) } : u));
 const unitsJson = JSON.stringify(playable).replaceAll("<", String.fromCharCode(92) + "u003c");
-if (errors.length) throw new Error(`einfach-pfad.json:\n  ${errors.join("\n  ")}`);
+// Brazilian build: the path is written against the Portugal data, and Brazil mode swaps or drops
+// some of the items it points to (src/integrations/brazil-variety.mjs). Those tasks are left out
+// of their unit instead of failing the build; the European build stays strict.
+if (errors.length && BRAZIL_MODE) console.warn(`passo-a-passo (Brazil mode): ${errors.length} path task(s) left out where the Brazilian data differs`);
+else if (errors.length) throw new Error(`einfach-pfad.json:\n  ${errors.join("\n  ")}`);
 ---
 <!-- Indexed since the placement pass (EINFACH-PLATZIERUNG): "Portuguese for beginners, step
      by step" is what the learners this page is for actually type, so the page stands on its

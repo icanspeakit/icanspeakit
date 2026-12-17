@@ -42,6 +42,10 @@
 .lp-nav .lp-nav-row { position: relative; }
 .lp-nav .lp-menu:has(> .lp-panel--mega) { position: static; }
 .lp-nav .lp-panel--mega { left: 0; right: auto; max-width: 100%; }
+/* …but not glued to the window edge: a little room on the left (and right, when it is wide). */
+@media (min-width: 1081px) {
+  .lp-nav .lp-panel--mega { left: clamp(12px, 1.5vw, 24px); max-width: calc(100% - 2 * clamp(12px, 1.5vw, 24px)); }
+}
 
 .lp-nav .lp-mega-cols { gap: 0; }
 .lp-nav .lp-mega-col { padding: 18px 18px 20px; }

@@ -4,7 +4,7 @@ import LogoDrop from '../components/LogoDrop.astro';
 // header, ribbon, hero with the 3×3 mascot tile grid, "Choose a course", the linguistics
 // band and the navy footer. Tiles are CSS (styles/tiles.css) and decoration only: aria-hidden.
 import Brand from '../layouts/Brand.astro';
-import { COURSES, GERMAN_SITES } from '../data/courses';
+import { COURSES, GERMAN_SITES, liveVariants } from '../data/courses';
 
 const siteHref = (id: string) => GERMAN_SITES.find((s) => s.id === id)!;
 const DEUTSCH = siteHref('deutschacademy');
@@ -118,18 +118,22 @@ const lingTiles = [
       <div class="l-wrap">
         <h2 class="l-h2 l-h2--light" id="courses-title" data-i18n="cta.choose">{tEn('cta.choose')}</h2>
         <ul class="l-courses">
-          {COURSES.map((c) => (
+          {COURSES.filter((c) => !c.prototype && !c.noCard).map((c) => (
             <li>
-              {c.live ? (
-                <a class="l-course l-course--live" href={`/${c.slug}/`}>
+              {c.live && liveVariants(c).length > 1 ? (
+                /* One language, several sites (Portuguese: Portugal and Brazil): a link per variety. */
+                <div class="l-course l-course--live l-course--variants">
                   <span class="l-course__code">{c.code}</span>
                   <span class="l-course__name" lang={LANG[c.code]}>{c.name}</span>
-                  <span class="l-course__meta" data-i18n={`course.meta.${c.slug}`}>{tEn(`course.meta.${c.slug}`)}</span>
-                  <span class="l-course__go" data-i18n={`course.go.${c.slug}`}>{tEn(`course.go.${c.slug}`)}</span>
-                </a>
-              ) : c.prototype ? (
-                <a class="l-course l-course--live l-course--proto" href={`/${c.slug}/`} rel="nofollow">
-                  <span class="l-course__tag" data-i18n="course.prototype">{tEn('course.prototype')}</span>
+                  <span class="l-course__meta" data-i18n={`course.meta.${c.slug}.both`}>{tEn(`course.meta.${c.slug}.both`)}</span>
+                  <span class="l-course__variants">
+                    {liveVariants(c).map((v) => (
+                      <a class="l-course__variant" href={`/${v.slug}/`} lang={v.lang}>{v.label} <span aria-hidden="true">→</span></a>
+                    ))}
+                  </span>
+                </div>
+              ) : c.live ? (
+                <a class="l-course l-course--live" href={`/${c.slug}/`}>
                   <span class="l-course__code">{c.code}</span>
                   <span class="l-course__name" lang={LANG[c.code]}>{c.name}</span>
                   <span class="l-course__meta" data-i18n={`course.meta.${c.slug}`}>{tEn(`course.meta.${c.slug}`)}</span>
@@ -153,6 +157,18 @@ const lingTiles = [
               <span class="l-course__go" data-i18n="german.go">{tEn('german.go')}</span>
             </a>
           </li>
+          {/* Prototypes (Greek) come last, to the right of German. */}
+          {COURSES.filter((c) => c.prototype).map((c) => (
+            <li>
+              <a class="l-course l-course--live l-course--proto" href={`/${c.slug}/`} rel="nofollow">
+                <span class="l-course__tag" data-i18n="course.prototype">{tEn('course.prototype')}</span>
+                <span class="l-course__code">{c.code}</span>
+                <span class="l-course__name" lang={LANG[c.code]}>{c.name}</span>
+                <span class="l-course__meta" data-i18n={`course.meta.${c.slug}`}>{tEn(`course.meta.${c.slug}`)}</span>
+                <span class="l-course__go" data-i18n={`course.go.${c.slug}`}>{tEn(`course.go.${c.slug}`)}</span>
+              </a>
+            </li>
+          ))}
         </ul>
         <p class="l-courses__note" data-i18n="german.note">{tEn('german.note')}</p>
       </div>

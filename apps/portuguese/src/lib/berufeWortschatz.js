@@ -24,7 +24,8 @@ export const DECKS = Object.fromEntries(
 
 export { LANGS, entryCount };
 
-const audioFile = (id) => path.join(process.cwd(), "public", "audio", "berufe", `${id}.mp3`);
+// Brazilian build: its own recordings in public/audio-br (ICANSPEAK_AUDIO_DIR, brazil-variety.mjs).
+const audioFile = (id) => path.join(process.cwd(), "public", process.env.ICANSPEAK_AUDIO_DIR || "audio", "berufe", `${id}.mp3`);
 
 /** A word the deck defines itself → card. */
 function ownCard(w) {

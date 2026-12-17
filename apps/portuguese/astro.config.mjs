@@ -11,6 +11,12 @@ import entryPages from './src/integrations/entry-pages.mjs';
 import llmsTxt from './src/integrations/llms-txt.mjs';
 import legacyRedirectsIntegration, { astroRedirects as legacyRedirects } from './src/integrations/legacy-redirects.mjs';
 import { SITE_ORIGIN, BASE_PATH } from './src/lib/paths.js';
+import { VARIETY } from './src/course/config.js';
+import brazilVariety from './src/integrations/brazil-variety.mjs';
+
+// pt-BR: the Brazilian site at /portugues-brasil/ from the same code (src/course/config.js,
+// apps/portuguese-brasil). Its own output folder, so the two builds never overwrite each other.
+const BRAZIL = VARIETY === 'pt-BR';
 
 const r301 = (destination) => ({ status: 301, destination });
 
@@ -48,6 +54,7 @@ function grammarTopicRedirects() {
 export default defineConfig({
   site: SITE_ORIGIN,
   base: BASE_PATH,
+  outDir: BRAZIL ? './dist-brasil' : './dist',
   // Static stays the default: every one of the ~670 content pages is still prerendered
   // to HTML at build time and served from the CDN with no server involved. The adapter
   // does not change that — it only makes it *possible* for an individual route to opt
@@ -62,7 +69,7 @@ export default defineConfig({
   // React is available for islands; the site itself is vanilla .astro plus the JS modules in
   // src/lib/ — the zero-JS default on content pages is deliberate.
   // icanspeakCourse: the shared engine (packages/core): virtual:icanspeak/course = src/course/config.js.
-  integrations: [icanspeakCourse(), react(),baseLanguage(), entryPages(), sitemap(), llmsTxt(), legacyRedirectsIntegration()],
+  integrations: [icanspeakCourse(), react(),baseLanguage(), entryPages(), sitemap(), llmsTxt(), legacyRedirectsIntegration(), brazilVariety({ enabled: BRAZIL })],
 
   redirects: {
     ...legacyRedirects(),
@@ -81,6 +88,10 @@ export default defineConfig({
     allowedHosts: true,
   },
   vite: {
+    // The variety for page and browser code (src/course/config.js reads it).
+    define: { __PT_VARIETY__: JSON.stringify(VARIETY) },
+    // Its own dependency cache, so both varieties can run a dev server side by side.
+    ...(BRAZIL ? { cacheDir: 'node_modules/.vite-brasil' } : {}),
     // Dev only: the course lives under its base (/francais, /espanol …) and the domain root
     // is the separate hub site, so localhost:<port>/ was a bare 404. Send it to the course.
     plugins: [{

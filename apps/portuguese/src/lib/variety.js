@@ -17,6 +17,7 @@
 //
 // Plain ESM without Vite imports: scripts/check-variety.mjs and the lexicon/berufe/business
 // validators share these rules with the pages.
+import { VARIETY } from "../course/config.js";
 
 /** The course standard. An item without `variety` (and without a parent that has one) is pt-PT. */
 export const DEFAULT_VARIETY = "pt-PT";
@@ -24,8 +25,10 @@ export const DEFAULT_VARIETY = "pt-PT";
 /** Allowed `variety` values. "pt-BR" is reserved for future Brazil-only items; no run writes it now. */
 export const VARIETIES = ["pt-PT", "pt-BR"];
 
-/** Off until a later item builds a Brazil mode. While false, ptBR notes stay invisible. */
-export const BRAZIL_MODE = false;
+/** On in the Brazilian build (ICANSPEAK_VARIETY=pt-BR, src/course/config.js), off at /portugues/.
+ *  In Brazil mode the build swaps in `ptBR.form`, drops `ptBR.skip` items and shows the notes
+ *  (src/integrations/brazil-variety.mjs); the helpers below follow the same switch. */
+export const BRAZIL_MODE = VARIETY === "pt-BR";
 
 /** Keys allowed inside `ptBR`. `note` is required. */
 export const PTBR_KEYS = ["note", "form", "gender", "skip"];
