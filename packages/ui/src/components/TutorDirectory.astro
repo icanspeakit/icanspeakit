@@ -11,11 +11,20 @@
 // On a dev server (import.meta.env.DEV) the page shows made-up sample tutors and the form sends
 // nothing: the profile only joins the list on screen. Builds contain neither.
 //
+// Photo and contact (2026-12-16, supabase/migrations/20261216220000_tutor_photos_and_contact.sql):
+// tutors may add a photo (cropped to a square in the browser, uploaded to the storage bucket
+// tutor-photos). The list no longer carries contact details: a learner signs in (the course's
+// account page, then back here) and the button asks tutor_contact(<id>) for them.
+//
+// Design (2026-12-16): tile-world look, see styles/tutors.css. Cards take one of the four brand
+// colours per tutor; the form is three numbered steps beside a live preview of the card.
+//
 // UNLISTED for now: noindex and not in the nav, until there are tutors to show. To launch, drop
 // `noindex` below and add the page to each course's navFooter.js.
 import Layout from "virtual:icanspeak/app/layouts/Layout.astro";
 import SiteNav from "virtual:icanspeak/app/components/SiteNav.astro";
 import course from "virtual:icanspeak/course";
+import { SECTION_PATHS } from "virtual:icanspeak/app/lib/routes.js";
 import "../styles/tutors.css";
 
 interface Props {
@@ -25,6 +34,8 @@ interface Props {
 const { privacyHref } = Astro.props;
 const key = course.basePath.replace(/^\//, "");
 const lang = course.name;
+// A data attribute, not an href: the base is added here, rebaseHtml() only touches URL attributes.
+const accountPath = `${course.basePath}${SECTION_PATHS.account}`;
 ---
 <Layout
   title={`${lang} tutors – find a private ${lang} teacher – icanspeak ${lang}`}
@@ -32,87 +43,142 @@ const lang = course.name;
   noindex
 >
   <SiteNav />
-  <main class="tu-page" data-tutors={key} data-lang={lang}>
+  <main class="tu-page" data-tutors={key} data-lang={lang} data-account={accountPath}>
     <header class="tu-hero">
-      <p class="tu-eyebrow">Tutors</p>
-      <h1>Find a private {lang} teacher</h1>
-      <p class="tu-lead">The course takes you far on your own. A teacher makes you speak. Here are {lang} tutors for children and adults, online or near you.</p>
-      <a class="tu-btn tu-btn--ghost" href="#list-yourself">I teach {lang}: list me</a>
+      <div class="tu-hero-text">
+        <p class="tu-eyebrow">Tutors</p>
+        <h1>Find a private {lang} teacher</h1>
+        <p class="tu-lead">The course takes you far on your own. A teacher makes you speak. Here are {lang} tutors for children and adults, online or near you.</p>
+        <div class="tu-hero-actions">
+          <a class="tu-btn" href="#tutor-list">See the tutors</a>
+          <a class="tu-btn tu-btn--ghost" href="#list-yourself">I teach {lang}</a>
+        </div>
+        <ul class="tu-points">
+          <li>Free account, then write to tutors directly</li>
+          <li>No fees, no middleman</li>
+          <li>Every profile read before it goes live</li>
+        </ul>
+      </div>
+      <div class="tu-mosaic" aria-hidden="true">
+        <span class="tu-tile tu-tile--bubble"><span>Aa</span></span>
+        <span class="tu-tile tu-tile--half"></span>
+        <span class="tu-tile tu-tile--dots"></span>
+        <span class="tu-tile tu-tile--quarter"><span>!</span></span>
+      </div>
     </header>
 
-    <div class="tu-filters" role="group" aria-label="Filter tutors">
-      <button type="button" class="tu-chip" aria-pressed="false" data-f="kids">For children</button>
-      <button type="button" class="tu-chip" aria-pressed="false" data-f="adults">For adults</button>
-      <button type="button" class="tu-chip" aria-pressed="false" data-f="online">Online</button>
-      <button type="button" class="tu-chip" aria-pressed="false" data-f="in_person">In person</button>
-      <button type="button" class="tu-chip" aria-pressed="false" data-f="beginner">Beginners</button>
-      <button type="button" class="tu-chip" aria-pressed="false" data-f="exam">Exam prep</button>
-    </div>
+    <section class="tu-browse" id="tutor-list" aria-label="Tutors">
+      <div class="tu-filters" role="group" aria-label="Filter tutors">
+        <div class="tu-fgroup"><span class="tu-flabel">For</span>
+          <button type="button" class="tu-chip" aria-pressed="false" data-f="kids">Children</button>
+          <button type="button" class="tu-chip" aria-pressed="false" data-f="adults">Adults</button>
+        </div>
+        <div class="tu-fgroup"><span class="tu-flabel">Where</span>
+          <button type="button" class="tu-chip" aria-pressed="false" data-f="online">Online</button>
+          <button type="button" class="tu-chip" aria-pressed="false" data-f="in_person">In person</button>
+        </div>
+        <div class="tu-fgroup"><span class="tu-flabel">Level</span>
+          <button type="button" class="tu-chip" aria-pressed="false" data-f="beginner">Beginners</button>
+          <button type="button" class="tu-chip" aria-pressed="false" data-f="exam">Exam prep</button>
+        </div>
+        <p class="tu-status" data-status role="status">Loading tutors …</p>
+      </div>
 
-    <p class="tu-status" data-status role="status">Loading tutors …</p>
-    <ul class="tu-list" data-list></ul>
+      <ul class="tu-list" data-list></ul>
 
-    <p class="tu-note">
-      <b>Please note:</b> the tutors here are independent. icanspeak.it does not employ, vet or check them
-      and is not part of any agreement between you and a tutor. Agree on price and lessons with the tutor
-      directly. For lessons with children, parents should talk to the tutor first, ask for references and
-      stay close by during lessons. <a href="mailto:hello@icanspeak.it?subject=Tutor%20profile%20report">Report a profile</a>.
-    </p>
+      <p class="tu-note">
+        <b>Please note:</b> the tutors here are independent. icanspeak.it does not employ, vet or check them
+        and is not part of any agreement between you and a tutor. Agree on price and lessons with the tutor
+        directly. For lessons with children, parents should talk to the tutor first, ask for references and
+        stay close by during lessons. <a href="mailto:hello@icanspeak.it?subject=Tutor%20profile%20report">Report a profile</a>.
+      </p>
+    </section>
 
-    <section class="tu-form-wrap" id="list-yourself">
-      <h2>List yourself as a {lang} tutor</h2>
-      <p>Free. We read every profile before it goes online, usually within a few days.</p>
+    <section class="tu-join" id="list-yourself">
+      <div class="tu-join-intro">
+        <p class="tu-eyebrow tu-eyebrow--on-dark">For teachers</p>
+        <h2>Do you teach {lang}? Let learners find you.</h2>
+        <ul class="tu-perks">
+          <li><b>Free.</b> No commission, no subscription.</li>
+          <li><b>Direct.</b> Learners write to you, you agree on price and times.</li>
+          <li><b>Quick.</b> We read your profile and put it online within a few days.</li>
+        </ul>
+      </div>
+
       <div class="tu-make">
       <form class="tu-form" data-form>
         <input type="hidden" name="course" value={key} />
-        <label>Your name <small>(as learners should see it)</small><input name="name" required maxlength="80" autocomplete="name" /></label>
-        <label>One line about you<input name="headline" required maxlength="120" placeholder={`e.g. Native ${lang} teacher, 8 years with children`} /></label>
-        <label>About your lessons<textarea name="bio" required minlength="20" maxlength="1500" rows="5" placeholder="How you teach, your experience, qualifications, what a first lesson looks like."></textarea></label>
-        <label>Languages you speak <small>(optional)</small><input name="speaks" maxlength="160" placeholder={`e.g. ${lang} (native), English, German`} /></label>
 
-        <fieldset><legend>You teach</legend>
-          <label class="tu-check"><input type="checkbox" name="kids" /> children</label>
-          <label class="tu-check"><input type="checkbox" name="adults" checked /> adults</label>
+        <fieldset class="tu-step"><legend><span class="tu-step-n">1</span> About you</legend>
+          <div class="tu-photo">
+            <span class="tu-photo-frame" data-photo-frame aria-hidden="true"></span>
+            <div class="tu-photo-side">
+              <span class="tu-photo-title">Your photo <small>(optional)</small></span>
+              <div class="tu-photo-actions">
+                <label class="tu-btn tu-btn--ghost tu-btn--small">
+                  <span data-photo-label>Choose a photo</span>
+                  <input class="tu-visually-hidden" type="file" accept="image/jpeg,image/png,image/webp,image/heic" data-photo />
+                </label>
+                <button type="button" class="tu-linkbtn" data-photo-clear hidden>Remove</button>
+              </div>
+              <p class="tu-hint" data-photo-hint>A friendly photo of your face, in good light. Learners like to see who they will talk to. We crop it to a square.</p>
+            </div>
+          </div>
+          <label><span>Your name <small>(as learners should see it)</small></span><input name="name" required maxlength="80" autocomplete="name" /></label>
+          <label>One line about you<input name="headline" required maxlength="120" placeholder={`e.g. Native ${lang} teacher, 8 years with children`} /></label>
+          <label>About your lessons<textarea name="bio" required minlength="20" maxlength="1500" rows="5" placeholder="How you teach, your experience, qualifications, what a first lesson looks like."></textarea></label>
+          <label><span>Languages you speak <small>(optional)</small></span><input name="speaks" maxlength="160" placeholder={`e.g. ${lang} (native), English, German`} /></label>
         </fieldset>
-        <fieldset><legend>Levels</legend>
-          <label class="tu-check"><input type="checkbox" name="levels" value="beginner" checked /> beginners</label>
-          <label class="tu-check"><input type="checkbox" name="levels" value="intermediate" /> intermediate</label>
-          <label class="tu-check"><input type="checkbox" name="levels" value="advanced" /> advanced</label>
-          <label class="tu-check"><input type="checkbox" name="levels" value="exam" /> exam preparation</label>
-        </fieldset>
-        <fieldset><legend>Where</legend>
-          <label class="tu-check"><input type="checkbox" name="online" checked /> online</label>
-          <label class="tu-check"><input type="checkbox" name="in_person" /> in person</label>
-        </fieldset>
-        <div class="tu-row">
-          <label>City <small>(needed for in person)</small><input name="city" maxlength="80" /></label>
-          <label>Country <small>(optional)</small><input name="country" maxlength="60" /></label>
-        </div>
-        <label>Price <small>(optional)</small><input name="price" maxlength="60" placeholder="e.g. 20–25 € / 45 min" /></label>
 
-        <div class="tu-row">
-          <label>How learners contact you
-            <select name="contact_kind">
-              <option value="email">Email</option>
-              <option value="whatsapp">WhatsApp</option>
-              <option value="website">Website or profile link</option>
-            </select>
-          </label>
-          <label>Contact <small>(shown publicly)</small><input name="contact_value" required maxlength="200" placeholder="you@example.com" /></label>
-        </div>
-        <label>Your email <small>(private, only for us)</small><input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+        <fieldset class="tu-step"><legend><span class="tu-step-n">2</span> Your lessons</legend>
+          <div class="tu-opts"><span class="tu-opts-label">You teach</span>
+            <label class="tu-check"><input type="checkbox" name="kids" /> children</label>
+            <label class="tu-check"><input type="checkbox" name="adults" checked /> adults</label>
+          </div>
+          <div class="tu-opts"><span class="tu-opts-label">Levels</span>
+            <label class="tu-check"><input type="checkbox" name="levels" value="beginner" checked /> beginners</label>
+            <label class="tu-check"><input type="checkbox" name="levels" value="intermediate" /> intermediate</label>
+            <label class="tu-check"><input type="checkbox" name="levels" value="advanced" /> advanced</label>
+            <label class="tu-check"><input type="checkbox" name="levels" value="exam" /> exam preparation</label>
+          </div>
+          <div class="tu-opts"><span class="tu-opts-label">Where</span>
+            <label class="tu-check"><input type="checkbox" name="online" checked /> online</label>
+            <label class="tu-check"><input type="checkbox" name="in_person" /> in person</label>
+          </div>
+          <div class="tu-row">
+            <label><span>City <small>(needed for in person)</small></span><input name="city" maxlength="80" /></label>
+            <label><span>Country <small>(optional)</small></span><input name="country" maxlength="60" /></label>
+          </div>
+          <label><span>Price <small>(optional)</small></span><input name="price" maxlength="60" placeholder="e.g. 20–25 € / 45 min" /></label>
+        </fieldset>
+
+        <fieldset class="tu-step"><legend><span class="tu-step-n">3</span> How learners reach you</legend>
+          <div class="tu-row">
+            <label>Contact by
+              <select name="contact_kind">
+                <option value="email">Email</option>
+                <option value="whatsapp">WhatsApp</option>
+                <option value="website">Website or profile link</option>
+              </select>
+            </label>
+            <label><span>Contact <small>(shown publicly)</small></span><input name="contact_value" required maxlength="200" placeholder="you@example.com" /></label>
+          </div>
+          <label><span>Your email <small>(private, only for us)</small></span><input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+        </fieldset>
 
         <label class="tu-check tu-terms"><input type="checkbox" name="confirmed" required />
           <span>I am 18 or older and teach as an independent tutor. The details are true. icanspeak.it may show this
-          profile publicly on this page and may change or remove it at any time. To have it deleted, I write to
+          profile and photo publicly on this page and may change or remove it at any time. To have it deleted, I write to
           hello@icanspeak.it. <a href={privacyHref}>Privacy policy</a>.</span>
         </label>
 
-        <button class="tu-btn" type="submit">Send my profile</button>
-        <p class="tu-said" data-said role="status"></p>
+        <div class="tu-submit">
+          <button class="tu-btn tu-btn--big" type="submit">Send my profile</button>
+          <p class="tu-said" data-said role="status"></p>
+        </div>
       </form>
       <aside class="tu-preview" aria-label="Preview of your card">
-        <p class="tu-preview-head">What learners will see</p>
+        <p class="tu-preview-head">Live preview: what learners see</p>
         <ul class="tu-preview-card" data-preview></ul>
       </aside>
       </div>
@@ -121,23 +187,34 @@ const lang = course.name;
 </Layout>
 
 <script>
-  import { getClient } from "@icanspeak/core/account/client.js";
+  import { getClient, hasSession } from "@icanspeak/core/account/client.js";
+  import { SUPABASE_URL } from "@icanspeak/core/account/config.js";
   import { track } from "@icanspeak/core/track.js";
 
+  type Kind = "email" | "whatsapp" | "website";
   type T = {
     id: string; name: string; headline: string; bio: string; speaks: string | null;
     kids: boolean; adults: boolean; levels: string[]; online: boolean; in_person: boolean;
     city: string | null; country: string | null; price: string | null;
-    contact_kind: "email" | "whatsapp" | "website"; contact_value: string;
+    contact_kind: Kind;
+    /** Only on the dev server and in the form preview; the live list never carries it (tutor_contact()). */
+    contact_value?: string;
+    photo_path?: string | null;
+    /** A local picture (object URL): the form preview and the dev server. */
+    photo_src?: string | null;
   };
 
   const page = document.querySelector<HTMLElement>("[data-tutors]")!;
   const course = page.dataset.tutors!;
+  const accountPath = page.dataset.account!;
   const status = page.querySelector<HTMLElement>("[data-status]")!;
   const list = page.querySelector<HTMLUListElement>("[data-list]")!;
   const LEVELS: Record<string, string> = { beginner: "beginners", intermediate: "intermediate", advanced: "advanced", exam: "exam prep" };
+  const PENDING = "isk_tutor_contact"; // the tutor a learner wanted to contact before signing in (sessionStorage)
   let all: T[] = [];
   const on = new Set<string>();
+  // Signed in? The dev server pretends: ?signedin=1 shows the signed-in buttons.
+  let signedIn = import.meta.env.DEV ? new URLSearchParams(location.search).has("signedin") : hasSession();
 
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", ...kids: (Node | string)[]) => {
     const e = document.createElement(tag);
@@ -146,37 +223,132 @@ const lang = course.name;
     return e;
   };
 
-  function contactHref(t: T): string | null {
-    const v = t.contact_value.trim();
-    if (t.contact_kind === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? `mailto:${v}` : null;
-    if (t.contact_kind === "whatsapp") { const d = v.replace(/\D/g, ""); return d.length >= 7 ? `https://wa.me/${d}` : null; }
+  function contactHref(kind: string, value: string): string | null {
+    const v = value.trim();
+    if (kind === "email") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? `mailto:${v}` : null;
+    if (kind === "whatsapp") { const d = v.replace(/\D/g, ""); return d.length >= 7 ? `https://wa.me/${d}` : null; }
     try { const u = new URL(/^https?:\/\//i.test(v) ? v : `https://${v}`); return u.protocol === "https:" || u.protocol === "http:" ? u.href : null; } catch { return null; }
   }
 
-  function card(t: T) {
-    const tags = [
-      t.kids && "children", t.adults && "adults",
-      ...t.levels.map((l) => LEVELS[l]).filter(Boolean),
-      t.online && "online", t.in_person && `in person${t.city ? ` · ${t.city}` : ""}`,
-    ].filter(Boolean) as string[];
-    const initials = t.name.split(/\s+/).map((w) => w[0] ?? "").join("").slice(0, 2).toUpperCase();
-    const href = contactHref(t);
-    const contact = href
-      ? Object.assign(el("a", "tu-btn", t.contact_kind === "whatsapp" ? "WhatsApp" : t.contact_kind === "email" ? "Email" : "Website"), { href, target: "_blank", rel: "noopener nofollow ugc" })
-      : el("span", "tu-muted", "no contact given");
-    contact.addEventListener("click", () => track("tutor_contact", { course, kind: t.contact_kind }));
-    const where = [t.city, t.country].filter(Boolean).join(", ");
-    return el("li", "tu-card",
+  const photoSrc = (t: T) =>
+    t.photo_src ?? (t.photo_path ? `${SUPABASE_URL}/storage/v1/object/public/tutor-photos/${t.photo_path}` : null);
+  const initialsOf = (name: string) =>
+    name.replace(/^sample:\s*/i, "").split(/\s+/).map((w) => w[0] ?? "").join("").slice(0, 2).toUpperCase();
+
+  // Each card gets one of the four brand colours, the same one every time for the same tutor.
+  const TONES = ["yellow", "sky", "coral", "green"];
+  const tone = (id: string) => TONES[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % TONES.length];
+  const CONTACT: Record<Kind, string> = { whatsapp: "Message on WhatsApp", email: "Send an email", website: "Visit website" };
+  const SHOWN: Record<Kind, string> = { whatsapp: "WhatsApp", email: "Email", website: "Website" };
+
+  function avatar(t: T) {
+    const src = photoSrc(t);
+    if (!src) return el("span", "tu-avatar", initialsOf(t.name));
+    const img = Object.assign(document.createElement("img"), { src, alt: "", loading: "lazy", decoding: "async", width: 72, height: 72 });
+    // A photo that does not load (deleted, offline): back to the initials.
+    img.addEventListener("error", () => img.parentElement?.replaceWith(el("span", "tu-avatar", initialsOf(t.name))));
+    return el("span", "tu-avatar tu-avatar--photo", img);
+  }
+
+  // ---------------------------------------------------------------- contact: sign in, then ask the database
+
+  function signInFor(t: T) {
+    try { sessionStorage.setItem(PENDING, t.id); } catch {}
+    track("tutor_contact_signin", { course, kind: t.contact_kind });
+    const next = location.pathname + "#tutor-list";
+    location.href = `${accountPath}?next=${encodeURIComponent(next)}`;
+  }
+
+  /** Fetch the contact, show it under the button and, after a click, open it. */
+  async function reveal(t: T, box: HTMLElement, openNow: boolean) {
+    const btn = box.querySelector<HTMLButtonElement>("button")!;
+    // A new tab has to be opened inside the click, before the await; filled in once the link is known.
+    const tab = openNow && t.contact_kind !== "email" ? window.open("", "_blank") : null;
+    btn.disabled = true;
+    box.querySelector(".tu-reveal, .tu-reveal-err")?.remove();
+    try {
+      let value = t.contact_value;
+      if (!import.meta.env.DEV || !value) {
+        const sb = await getClient();
+        const { data, error } = await sb.rpc("tutor_contact", { p_id: t.id });
+        if (error) throw error;
+        value = (data as { contact_value: string }).contact_value;
+      }
+      const href = contactHref(t.contact_kind, value!);
+      const shown = href
+        ? Object.assign(el("a", "", value!), { href, target: "_blank", rel: "noopener nofollow ugc" })
+        : el("span", "", value!);
+      box.append(el("p", "tu-reveal", el("span", "", `${SHOWN[t.contact_kind]}: `), shown));
+      track("tutor_contact", { course, kind: t.contact_kind });
+      if (href && tab) { tab.opener = null; tab.location.href = href; }
+      else if (href && openNow) location.href = href; // mailto: opens the mail app, the page stays
+      else tab?.close();
+    } catch (e) {
+      tab?.close();
+      const msg = String((e as { message?: string })?.message ?? "");
+      if (/sign in first|JWT|not authenticated/i.test(msg)) { signedIn = false; signInFor(t); return; }
+      box.append(el("p", "tu-reveal-err", /too many/i.test(msg)
+        ? "You have contacted many tutors today. Please try again tomorrow."
+        : "The contact could not be loaded. Please try again."));
+    }
+    btn.disabled = false;
+  }
+
+  function contactBox(t: T, preview: boolean) {
+    const box = el("div", "tu-contact");
+    if (preview) {
+      box.append(el("span", "tu-btn tu-btn--block", CONTACT[t.contact_kind] ?? "Contact"));
+      return box;
+    }
+    const btn = el("button", "tu-btn tu-btn--block", signedIn ? CONTACT[t.contact_kind] ?? "Contact" : "Sign in to contact");
+    btn.type = "button";
+    if (!signedIn) {
+      btn.classList.add("tu-btn--lock");
+      box.append(btn, el("p", "tu-contact-hint", "Free account, with Google or your email."));
+    } else box.append(btn);
+    btn.addEventListener("click", () => (signedIn ? reveal(t, box, true) : signInFor(t)));
+    return box;
+  }
+
+  function card(t: T, preview = false) {
+    const who = [t.kids && "children", t.adults && "adults", ...t.levels.map((l) => LEVELS[l]).filter(Boolean)].filter(Boolean) as string[];
+    const where = [t.online && "online", t.in_person && `in person${t.city ? ` · ${t.city}` : ""}`].filter(Boolean) as string[];
+    const based = [t.city, t.country].filter(Boolean).join(", ");
+    const bio = el("p", "tu-bio", t.bio);
+    const more: Node[] = [];
+    if (t.bio.length > 200) {
+      bio.classList.add("is-clamped");
+      const b = el("button", "tu-more", "Read more");
+      b.type = "button";
+      b.addEventListener("click", () => { const closed = bio.classList.toggle("is-clamped"); b.textContent = closed ? "Read more" : "Show less"; });
+      more.push(b);
+    }
+    const li = el("li", "tu-card",
       el("div", "tu-card-head",
-        el("span", "tu-avatar", initials),
-        el("div", "", el("h3", "", t.name), el("p", "tu-headline", t.headline))),
-      el("ul", "tu-tags", ...tags.map((x) => el("li", "", x))),
-      el("p", "tu-bio", t.bio),
+        avatar(t),
+        el("div", "tu-who", el("h3", "", t.name), el("p", "tu-headline", t.headline))),
+      el("ul", "tu-tags",
+        ...who.map((x) => el("li", "", x)),
+        ...where.map((x) => el("li", "tu-tag--where", x))),
+      bio, ...more,
       el("dl", "tu-facts",
-        ...(t.speaks ? [el("dt", "", "Speaks"), el("dd", "", t.speaks)] : []),
-        ...(where ? [el("dt", "", "Based in"), el("dd", "", where)] : []),
-        ...(t.price ? [el("dt", "", "Price"), el("dd", "", t.price)] : [])),
-      contact);
+        ...(t.price ? [el("div", "tu-fact-price", el("dt", "", "Price"), el("dd", "", t.price))] : []),
+        ...(t.speaks ? [el("div", "", el("dt", "", "Speaks"), el("dd", "", t.speaks))] : []),
+        ...(based ? [el("div", "", el("dt", "", "Based in"), el("dd", "", based))] : [])),
+      contactBox(t, preview));
+    li.dataset.tone = tone(t.id);
+    li.dataset.id = t.id;
+    return li;
+  }
+
+  // Nothing listed yet: invite the first tutors instead of an empty grid.
+  function emptyCard() {
+    const a = Object.assign(el("a", "tu-btn", "List yourself for free"), { href: "#list-yourself" });
+    return el("li", "tu-empty",
+      el("span", "tu-empty-tiles", el("span", ""), el("span", ""), el("span", "")),
+      el("h3", "", `No ${page.dataset.lang} tutors here yet`),
+      el("p", "", "Do you teach this language? Be the first on this page. Learners will find you here."),
+      a);
   }
 
   // Made-up people, dev server only (dropped from builds).
@@ -191,9 +363,10 @@ const lang = course.name;
   function render() {
     const shown = all.filter((t) => [...on].every((f) =>
       f === "beginner" || f === "exam" ? t.levels.includes(f) : Boolean(t[f as keyof T])));
-    list.replaceChildren(...shown.map(card));
+    list.replaceChildren(...(all.length ? shown.map((t) => card(t)) : [emptyCard()]));
+    page.classList.toggle("is-empty", !all.length);
     status.textContent = !all.length
-      ? "No tutors listed yet. Do you teach this language? Be the first."
+      ? ""
       : shown.length ? `${shown.length} tutor${shown.length === 1 ? "" : "s"}` : "No tutor matches these filters.";
   }
 
@@ -204,14 +377,29 @@ const lang = course.name;
     render();
   }));
 
+  /** Back from signing in: show the contact of the tutor the learner had picked (no new tab: no click). */
+  function resumePending() {
+    let id: string | null = null;
+    try { id = sessionStorage.getItem(PENDING); sessionStorage.removeItem(PENDING); } catch {}
+    if (!id || !signedIn) return;
+    const li = list.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`);
+    const t = all.find((x) => x.id === id);
+    if (!li || !t) return;
+    li.classList.add("is-picked");
+    li.scrollIntoView({ block: "center", behavior: "smooth" });
+    reveal(t, li.querySelector<HTMLElement>(".tu-contact")!, false);
+  }
+
   (async () => {
-    if (import.meta.env.DEV) { all = SAMPLES; render(); return; }
+    if (import.meta.env.DEV) { all = SAMPLES; render(); resumePending(); return; }
     try {
       const sb = await getClient();
+      if (signedIn) signedIn = !!(await sb.auth.getSession()).data.session; // a stored but expired session
       const { data, error } = await sb.rpc("tutor_list", { p_course: course });
       if (error) throw error;
       all = (data ?? []) as T[];
       render();
+      resumePending();
     } catch {
       status.textContent = "The tutor list could not be loaded. Please try again later.";
     }
@@ -225,6 +413,62 @@ const lang = course.name;
   const PH = { email: "you@example.com", whatsapp: "+33 6 12 34 56 78", website: "https://…" };
   kind.addEventListener("change", () => { contactInput.placeholder = PH[kind.value as keyof typeof PH]; });
 
+  // The photo: cropped to a 480 px square in the browser, WebP (JPEG where the browser cannot write WebP).
+  const photoInput = form.querySelector<HTMLInputElement>("[data-photo]")!;
+  const photoFrame = form.querySelector<HTMLElement>("[data-photo-frame]")!;
+  const photoClear = form.querySelector<HTMLButtonElement>("[data-photo-clear]")!;
+  const photoLabel = form.querySelector<HTMLElement>("[data-photo-label]")!;
+  const photoHint = form.querySelector<HTMLElement>("[data-photo-hint]")!;
+  const HINT = photoHint.textContent;
+  let photo: Blob | null = null;
+  let photoUrl: string | null = null;
+
+  async function squarePhoto(file: File): Promise<Blob> {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(bmp.width, bmp.height);
+    if (s < 160) throw new Error("small");
+    const c = Object.assign(document.createElement("canvas"), { width: 480, height: 480 });
+    const g = c.getContext("2d")!;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(bmp, (bmp.width - s) / 2, (bmp.height - s) / 2, s, s, 0, 0, 480, 480);
+    bmp.close?.();
+    const as = (type: string, q: number) => new Promise<Blob | null>((r) => c.toBlob(r, type, q));
+    const webp = await as("image/webp", 0.85);
+    if (webp && webp.type === "image/webp") return webp;
+    const jpg = await as("image/jpeg", 0.86);
+    if (!jpg) throw new Error("encode");
+    return jpg;
+  }
+
+  function setPhoto(blob: Blob | null) {
+    if (photoUrl) URL.revokeObjectURL(photoUrl);
+    photo = blob;
+    photoUrl = blob ? URL.createObjectURL(blob) : null;
+    photoFrame.replaceChildren(...(photoUrl ? [Object.assign(document.createElement("img"), { src: photoUrl, alt: "" })] : []));
+    photoFrame.classList.toggle("has-photo", !!photoUrl);
+    photoClear.hidden = !blob;
+    photoLabel.textContent = blob ? "Choose another" : "Choose a photo";
+    drawPreview();
+  }
+
+  photoInput.addEventListener("change", async () => {
+    const file = photoInput.files?.[0];
+    photoInput.value = "";
+    if (!file) return;
+    photoHint.textContent = HINT;
+    photoHint.classList.remove("is-error");
+    if (file.size > 20 * 1024 * 1024) { photoHint.textContent = "That file is very large. Please pick a photo under 20 MB."; photoHint.classList.add("is-error"); return; }
+    try {
+      setPhoto(await squarePhoto(file));
+    } catch (e) {
+      photoHint.textContent = (e as Error)?.message === "small"
+        ? "That photo is very small. Please pick one at least 160 pixels wide."
+        : "This photo could not be read. Please try a JPG or PNG.";
+      photoHint.classList.add("is-error");
+    }
+  });
+  photoClear.addEventListener("click", () => setPhoto(null));
+
   function readForm() {
     const f = new FormData(form);
     const s = (k: string) => String(f.get(k) ?? "").trim();
@@ -233,7 +477,7 @@ const lang = course.name;
       course, name: s("name"), email: s("email"), headline: s("headline"), bio: s("bio"), speaks: opt("speaks"),
       kids: f.has("kids"), adults: f.has("adults"), levels: f.getAll("levels").map(String),
       online: f.has("online"), in_person: f.has("in_person"), city: opt("city"), country: opt("country"), price: opt("price"),
-      contact_kind: s("contact_kind"), contact_value: s("contact_value"), confirmed: f.has("confirmed"),
+      contact_kind: s("contact_kind") as Kind, contact_value: s("contact_value"), confirmed: f.has("confirmed"),
     };
   }
 
@@ -241,13 +485,10 @@ const lang = course.name;
   const preview = page.querySelector<HTMLUListElement>("[data-preview]")!;
   function drawPreview() {
     const row = readForm();
-    const li = card({ ...row, id: "preview", name: row.name || "Your name", headline: row.headline || "One line about you",
-      bio: row.bio || "About your lessons", contact_kind: row.contact_kind as T["contact_kind"] });
-    const a = li.querySelector("a.tu-btn");
-    if (a) a.replaceWith(el("span", "tu-btn", a.textContent ?? ""));
-    preview.replaceChildren(li);
+    preview.replaceChildren(card({ ...row, id: "preview", name: row.name || "Your name", headline: row.headline || "One line about you",
+      bio: row.bio || "About your lessons", photo_src: photoUrl }, true));
   }
-  form.addEventListener("input", drawPreview);
+  form.addEventListener("input", (e) => { if (e.target !== photoInput) drawPreview(); });
   drawPreview();
 
   form.addEventListener("submit", async (e) => {
@@ -258,7 +499,7 @@ const lang = course.name;
       !row.online && !row.in_person ? "Tick online, in person or both." :
       row.in_person && !row.city ? "For lessons in person, please add your city." :
       row.bio.length < 20 ? "Please write a little more about your lessons." :
-      !contactHref({ ...row, contact_kind: row.contact_kind as T["contact_kind"] } as T) ? "Please check your contact: it does not look like a valid email, phone number or link." : "";
+      !contactHref(row.contact_kind, row.contact_value) ? "Please check your contact: it does not look like a valid email, phone number or link." : "";
     if (problem) { said.textContent = problem; return; }
 
     const btn = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
@@ -270,16 +511,23 @@ const lang = course.name;
       form.scrollIntoView({ block: "center" });
     };
     if (import.meta.env.DEV) {
-      all = [{ ...row, id: "new", contact_kind: row.contact_kind as T["contact_kind"] }, ...all];
+      all = [{ ...row, id: `new-${Date.now()}`, photo_src: photoUrl }, ...all];
+      photoUrl = null; // the list card keeps using it
       render();
       done("Localhost: nothing was sent. On the live site this profile would now wait for approval. Here it is already in the list above.");
       return;
     }
     try {
       const sb = await getClient();
-      const { error } = await sb.from("tutor_profiles").insert(row);
+      let photo_path: string | null = null;
+      if (photo) {
+        photo_path = `new/${crypto.randomUUID()}.${photo.type === "image/webp" ? "webp" : "jpg"}`;
+        const up = await sb.storage.from("tutor-photos").upload(photo_path, photo, { contentType: photo.type, cacheControl: "31536000", upsert: false });
+        if (up.error) throw up.error;
+      }
+      const { error } = await sb.from("tutor_profiles").insert({ ...row, photo_path });
       if (error) throw error;
-      track("tutor_listed", { course, kids: row.kids, online: row.online, in_person: row.in_person });
+      track("tutor_listed", { course, kids: row.kids, online: row.online, in_person: row.in_person, photo: !!photo_path });
       done("Thank you! We have your profile and will check it in the next few days. It appears on this page once it is approved.");
     } catch {
       said.textContent = "That did not work. Please try again, or email hello@icanspeak.it.";

@@ -3,13 +3,16 @@
 // icanspeak.it/francais/professeurs-particuliers, packages/ui/src/components/TutorDirectory.astro).
 // Live from Supabase (admin_tutors(), admins only). "approved" puts a profile on its course's page;
 // "hidden" takes it off again; delete removes it for good (a tutor asks to be removed).
-// supabase/migrations/20261208120000_tutor_profiles.sql.
+// supabase/migrations/20261208120000_tutor_profiles.sql, 20261216220000_tutor_photos_and_contact.sql
+// (photo: remove it if it is not suitable; "asked" counts the learners who asked for the contact).
 import Admin from "../layouts/Admin.astro";
 ---
 <Admin active="tutors" title="Tutors" sub="Profiles from the tutor pages of the courses. Approve one and it appears on its course's tutor page.">
 <style is:global>
   .tp { border-top: 1px solid var(--isk-line); padding: 14px 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 16px; }
   .tp:first-child { border-top: 0; }
+  .tp-head { display: flex; gap: 12px; align-items: center; }
+  .tp-photo { width: 64px; height: 64px; border-radius: 14px; object-fit: cover; flex: none; background: var(--isk-cream); }
   .tp h3 { margin: 0; color: var(--isk-navy); font-size: 1.05rem; }
   .tp .facts { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 4px 0 8px; }
   .tp blockquote { margin: 6px 0 0; padding: 8px 12px; background: var(--isk-cream); border-radius: 10px; white-space: pre-wrap; }
@@ -45,11 +48,13 @@ import Admin from "../layouts/Admin.astro";
 </Admin>
 
 <script>
-  import { rpc, ago, el, whenAdmin, COURSE_NAMES } from "../scripts/api";
+  import { rpc, ago, el, whenAdmin, COURSE_NAMES, getClient } from "../scripts/api";
+  import { SUPABASE_URL } from "@icanspeak/core/account/config.js";
   type T = {
     id: string; created_at: string; course: string; name: string; email: string; headline: string; bio: string; speaks: string | null;
     kids: boolean; adults: boolean; levels: string[]; online: boolean; in_person: boolean; city: string | null; country: string | null;
     price: string | null; contact_kind: string; contact_value: string; status: string; note: string | null; updated_at: string;
+    photo_path: string | null;
   };
   const PAGES: Record<string, string> = {
     english: "english/tutors", espanol: "espanol/profesores-particulares", francais: "francais/professeurs-particuliers",
@@ -58,6 +63,15 @@ import Admin from "../layouts/Admin.astro";
   const box = document.getElementById("tutors")!;
   const $ = <E extends HTMLElement = HTMLElement>(s: string) => box.querySelector<E>(s)!;
   let items: T[] = [];
+  let asked: Record<string, number> = {};
+  const photoUrl = (p: string) => `${SUPABASE_URL}/storage/v1/object/public/tutor-photos/${p}`;
+  /** Delete a photo file (admins may, storage policy "tutor photos: admins delete"). */
+  const dropFile = async (p: string | null) => {
+    if (!p) return;
+    const sb = await getClient();
+    const { error } = await sb.storage.from("tutor-photos").remove([p]);
+    if (error) throw error;
+  };
 
   const card = (t: T) => {
     const status = el("select", { name: "status" }, ...["new", "approved", "hidden", "declined"].map((s) => { const o = el("option", { value: s }, s); if (s === t.status) o.setAttribute("selected", ""); return o; }));
@@ -82,19 +96,35 @@ import Admin from "../layouts/Admin.astro";
     del.addEventListener("click", async () => {
       if (del.dataset.armed !== "1") { del.dataset.armed = "1"; del.textContent = "Click again to delete"; return; }
       try {
-        await rpc("admin_delete_tutor", { p_id: t.id });
+        await dropFile(await rpc<string | null>("admin_delete_tutor", { p_id: t.id }));
         items = items.filter((x) => x.id !== t.id);
         render();
       } catch (err) { said.textContent = (err as Error).message; }
     });
+    const head: Node[] = [el("h3", {}, t.name)];
+    if (t.photo_path) {
+      const img = el("img", { class: "tp-photo", src: photoUrl(t.photo_path), alt: `Photo of ${t.name}`, loading: "lazy" });
+      const rm = el("button", { type: "button", class: "del" }, "Remove photo");
+      rm.addEventListener("click", async () => {
+        if (rm.dataset.armed !== "1") { rm.dataset.armed = "1"; rm.textContent = "Click again to remove"; return; }
+        try {
+          await dropFile(await rpc<string | null>("admin_remove_tutor_photo", { p_id: t.id }));
+          t.photo_path = null;
+          render();
+        } catch (err) { said.textContent = (err as Error).message; }
+      });
+      head.unshift(img);
+      head.push(rm);
+    }
     const what = [t.kids && "children", t.adults && "adults", ...t.levels, t.online && "online", t.in_person && `in person (${t.city ?? "?"})`].filter(Boolean).join(" · ");
     const wrap = el("article", { class: "tp", "data-status": t.status },
       el("div", {},
-        el("h3", {}, t.name),
+        el("div", { class: "tp-head" }, ...head),
         el("div", { class: "facts small" },
           el("a", { href: `https://icanspeak.it/${PAGES[t.course]}`, target: "_blank", rel: "noopener" }, COURSE_NAMES[t.course] ?? t.course),
           el("a", { href: `mailto:${t.email}` }, t.email),
-          el("span", {}, `public contact: ${t.contact_kind} ${t.contact_value}`),
+          el("span", {}, `contact (signed-in learners): ${t.contact_kind} ${t.contact_value}`),
+          el("span", {}, `asked: ${asked[t.id] ?? 0}`),
           el("span", { class: "muted", title: t.created_at }, `sent ${ago(t.created_at)}`)),
         el("div", { class: "small" }, el("b", {}, t.headline)),
         el("div", { class: "small" }, what),
@@ -119,6 +149,7 @@ import Admin from "../layouts/Admin.astro";
   whenAdmin(async () => {
     try {
       items = await rpc<T[]>("admin_tutors");
+      asked = await rpc<Record<string, number>>("admin_tutor_contact_counts").catch(() => ({}));
       render();
     } catch (e) {
       $("[data-sum]").textContent = "";

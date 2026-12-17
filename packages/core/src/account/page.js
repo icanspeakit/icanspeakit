@@ -3,7 +3,7 @@
 // finishes the sign-in from the ?code= in the URL (PKCE). The same file in every course app.
 //
 // ?next=/intern/… (the admin board's "Sign in" link): remembered for this tab and, once signed in,
-// the browser goes back there. Only same-site paths under /intern are accepted.
+// the browser goes back there. Only same-site paths under /intern and the courses' tutor pages are accepted.
 // A brand-new account that arrived through a creator link (?ref=, cookie isk_ref, see
 // packages/ui/src/components/RefCapture.astro) is credited to that creator here: claim_referral().
 import { getClient } from "./client.js";
@@ -13,7 +13,11 @@ import { retranslate } from "virtual:icanspeak/app/lib/i18n.js";
 import { readRef, courseKey } from "../referral.js";
 
 const NEXT_KEY = "isk_next";
-const safeNext = (v) => (typeof v === "string" && /^\/intern(\/[\w\-/]*)?(\?[\w=&%-]*)?$/.test(v) ? v : null);
+// Also a course's tutor page ("Sign in to contact", packages/ui/src/components/TutorDirectory.astro),
+// with an optional UI-language prefix and #anchor: /francais/professeurs-particuliers#tutor-list.
+const TUTOR_NEXT = /^\/[a-z]+(\/[a-z]{2})?\/(tutors|profesores-particulares|professeurs-particuliers|insegnanti-privati|professores-particulares)(#[\w-]*)?$/;
+const safeNext = (v) =>
+  typeof v === "string" && (/^\/intern(\/[\w\-/]*)?(\?[\w=&%-]*)?$/.test(v) || TUTOR_NEXT.test(v)) ? v : null;
 
 /** Credit a brand-new account to the creator link it came through. Never throws, never waits long. */
 async function claimReferral(sb) {
