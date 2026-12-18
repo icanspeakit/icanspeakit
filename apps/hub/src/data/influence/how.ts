@@ -56,6 +56,19 @@ const en = {
     long: "One long video, 8 minutes", short: "Four short ones",
     parts: ["Question", "Rule", "Mistake", "Quiz"],
   },
+  post: {
+    h: "Post everywhere at once",
+    p: "Reels, TikTok and YouTube Shorts all take the same upright video. So post the same video on all three: do it by hand, or let an app send it everywhere for you.",
+    toolsH: "Apps that post to several channels",
+    tools: [
+      ["Repurpose.io", "Takes a video you posted on one app and puts it on the others by itself."],
+      ["Buffer", "Plan your posts in a calendar and send one video to several apps."],
+      ["Metricool", "Plans and posts to several apps, and shows in one place how each video did."],
+      ["Pabbly Connect", "Builds automatic chains: for example, a new video in a folder goes out to your channels. Takes some setting up."],
+    ],
+    tipsH: "Before you switch it on",
+    tips: ["Upload the original file. A download with another app’s logo on it is shown to fewer people.", "The app posts exactly what you give it: check the text, the captions and the advertising label for each channel.", "Free plans have limits. Look at the prices yourself before you pay for anything.", "Answer the comments in each app yourself. That part can’t be sent automatically."],
+  },
   first: {
     h: "Never posted anything? Your first video, today",
     p: "It doesn’t have to be good. It has to be finished.",
@@ -99,6 +112,8 @@ const en = {
     p2: "That is what influence can be today: you share what you know, others add what they know in the comments, and everyone walks away knowing more. You don’t have to be perfect for that. You have to be a little braver than yesterday, kind to the people who write to you, and honest about your mistakes.",
   },
   cta: { h: "Show us your first video", p: "Send it on WhatsApp, also if you think it’s bad. Edgar watches it and tells you what he would change.", btn: "Send it to Edgar", wa: "Hi Edgar, here is my first video: " },
+  toc: { h: "On this page", explain: "Explanation video", funny: "Funny video", length: "Short or long", ideas: "Content plan", edit: "Editing", mind: "What stops you", post: "Post everywhere", first: "Your first video", honest: "The hard part", why: "Why people keep going", lead: "Go first", send: "Send it to Edgar" },
+  anchor: "Link to this part",
   nav: { back: "Creator page", plan: "A plan for your first week", review: "Rather not film? Review the site" },
 };
 type Texts = typeof en;
@@ -158,6 +173,19 @@ const es: Texts = {
     long: "Un vídeo largo, 8 minutos", short: "Cuatro cortos",
     parts: ["Pregunta", "Regla", "Error", "Quiz"],
   },
+  post: {
+    h: "Publica en todas partes a la vez",
+    p: "Reels, TikTok y YouTube Shorts usan el mismo vídeo vertical. Así que publica el mismo vídeo en los tres: a mano, o deja que una app lo envíe a todas partes por ti.",
+    toolsH: "Apps que publican en varios canales",
+    tools: [
+      ["Repurpose.io", "Toma un vídeo que publicaste en una app y lo sube solo a las demás."],
+      ["Buffer", "Planifica tus publicaciones en un calendario y envía un vídeo a varias apps."],
+      ["Metricool", "Planifica y publica en varias apps, y te muestra en un solo sitio cómo le fue a cada vídeo."],
+      ["Pabbly Connect", "Crea cadenas automáticas: por ejemplo, un vídeo nuevo en una carpeta sale a tus canales. Hay que configurarlo un poco."],
+    ],
+    tipsH: "Antes de activarlo",
+    tips: ["Sube el archivo original. Una descarga con el logo de otra app se muestra a menos gente.", "La app publica exactamente lo que le das: revisa el texto, los subtítulos y la etiqueta de publicidad en cada canal.", "Los planes gratis tienen límites. Mira tú los precios antes de pagar nada.", "Responde tú a los comentarios en cada app. Eso no se puede enviar automáticamente."],
+  },
   first: {
     h: "¿Nunca has publicado? Tu primer vídeo, hoy",
     p: "No tiene que ser bueno. Tiene que estar terminado.",
@@ -201,6 +229,8 @@ const es: Texts = {
     p2: "Eso puede ser hoy la influencia: compartes lo que sabes, otros añaden en los comentarios lo que saben ellos y todos se van sabiendo más. Para eso no hace falta ser perfecto. Hace falta un poco más de valor que ayer, amabilidad con quien te escribe y sinceridad con tus errores.",
   },
   cta: { h: "Enséñanos tu primer vídeo", p: "Mándalo por WhatsApp, aunque creas que es malo. Edgar lo mira y te dice qué cambiaría.", btn: "Enviárselo a Edgar", wa: "Hola, Edgar, este es mi primer vídeo: " },
+  toc: { h: "En esta página", explain: "Vídeo explicativo", funny: "Vídeo divertido", length: "Corto o largo", ideas: "Plan de contenidos", edit: "Editar", mind: "Lo que te frena", post: "Publicar en todas", first: "Tu primer vídeo", honest: "La parte difícil", why: "Por qué sigue la gente", lead: "Ir primero", send: "Mándaselo a Edgar" },
+  anchor: "Enlace a esta parte",
   nav: { back: "Página para creadores", plan: "Un plan para tu primera semana", review: "¿Prefieres no grabar? Revisa la web" },
 };
 
@@ -259,6 +289,19 @@ const fr: Texts = {
     long: "Une vidéo longue, 8 minutes", short: "Quatre courtes",
     parts: ["Question", "Règle", "Erreur", "Quiz"],
   },
+  post: {
+    h: "Publie partout en même temps",
+    p: "Reels, TikTok et YouTube Shorts prennent la même vidéo verticale. Publie donc la même vidéo sur les trois : à la main, ou laisse une appli l’envoyer partout pour toi.",
+    toolsH: "Des applis qui publient sur plusieurs canaux",
+    tools: [
+      ["Repurpose.io", "Prend une vidéo que tu as publiée sur une appli et la met toute seule sur les autres."],
+      ["Buffer", "Planifie tes publications dans un calendrier et envoie une vidéo vers plusieurs applis."],
+      ["Metricool", "Planifie et publie sur plusieurs applis, et montre au même endroit les résultats de chaque vidéo."],
+      ["Pabbly Connect", "Crée des enchaînements automatiques : par exemple, une nouvelle vidéo dans un dossier part vers tes canaux. Il faut un peu de réglages."],
+    ],
+    tipsH: "Avant de l’activer",
+    tips: ["Envoie le fichier original. Une vidéo téléchargée avec le logo d’une autre appli est montrée à moins de monde.", "L’appli publie exactement ce que tu lui donnes : vérifie le texte, les sous-titres et la mention publicitaire pour chaque canal.", "Les offres gratuites ont des limites. Regarde toi-même les prix avant de payer quoi que ce soit.", "Réponds toi-même aux commentaires dans chaque appli. Ça, on ne peut pas l’envoyer automatiquement."],
+  },
   first: {
     h: "Jamais rien publié ? Ta première vidéo, aujourd’hui",
     p: "Elle n’a pas besoin d’être bonne. Elle doit être finie.",
@@ -302,6 +345,8 @@ const fr: Texts = {
     p2: "Voilà ce que peut être l’influence aujourd’hui : tu partages ce que tu sais, les autres ajoutent ce qu’ils savent dans les commentaires, et chacun repart en en sachant plus. Pas besoin d’être parfait pour ça. Il faut un peu plus de courage qu’hier, de la gentillesse envers ceux qui t’écrivent et de la franchise sur tes erreurs.",
   },
   cta: { h: "Montre-nous ta première vidéo", p: "Envoie-la sur WhatsApp, même si tu la trouves mauvaise. Edgar la regarde et te dit ce qu’il changerait.", btn: "L’envoyer à Edgar", wa: "Salut Edgar, voici ma première vidéo : " },
+  toc: { h: "Sur cette page", explain: "Vidéo explicative", funny: "Vidéo drôle", length: "Court ou long", ideas: "Plan de contenus", edit: "Montage", mind: "Ce qui bloque", post: "Publier partout", first: "Ta première vidéo", honest: "La partie difficile", why: "Pourquoi on continue", lead: "Oser en premier", send: "L’envoyer à Edgar" },
+  anchor: "Lien vers cette partie",
   nav: { back: "Page créateurs", plan: "Un plan pour ta première semaine", review: "Tu préfères ne pas filmer ? Relis le site" },
 };
 
@@ -360,6 +405,19 @@ const pt: Texts = {
     long: "Um vídeo longo, 8 minutos", short: "Quatro curtos",
     parts: ["Pergunta", "Regra", "Erro", "Quiz"],
   },
+  post: {
+    h: "Publica em todo o lado ao mesmo tempo",
+    p: "Reels, TikTok e YouTube Shorts usam o mesmo vídeo na vertical. Por isso publica o mesmo vídeo nos três: à mão, ou deixa uma app enviá-lo para todo o lado por ti.",
+    toolsH: "Apps que publicam em vários canais",
+    tools: [
+      ["Repurpose.io", "Pega num vídeo que publicaste numa app e coloca-o sozinho nas outras."],
+      ["Buffer", "Planeia as tuas publicações num calendário e envia um vídeo para várias apps."],
+      ["Metricool", "Planeia e publica em várias apps, e mostra num só sítio como correu cada vídeo."],
+      ["Pabbly Connect", "Cria cadeias automáticas: por exemplo, um vídeo novo numa pasta sai para os teus canais. É preciso alguma configuração."],
+    ],
+    tipsH: "Antes de o ligares",
+    tips: ["Envia o ficheiro original. Um vídeo descarregado com o logótipo de outra app é mostrado a menos pessoas.", "A app publica exatamente o que lhe dás: confirma o texto, as legendas e a indicação de publicidade em cada canal.", "Os planos grátis têm limites. Vê tu os preços antes de pagares alguma coisa.", "Responde tu aos comentários em cada app. Isso não se pode enviar automaticamente."],
+  },
   first: {
     h: "Nunca publicaste nada? O teu primeiro vídeo, hoje",
     p: "Não tem de ficar bom. Tem de ficar acabado.",
@@ -403,6 +461,8 @@ const pt: Texts = {
     p2: "É isso que a influência pode ser hoje: partilhas o que sabes, outros juntam nos comentários o que eles sabem, e todos saem a saber mais. Para isso não é preciso ser perfeito. É preciso um pouco mais de coragem do que ontem, simpatia com quem te escreve e franqueza sobre os teus erros.",
   },
   cta: { h: "Mostra-nos o teu primeiro vídeo", p: "Envia-o por WhatsApp, mesmo que o aches mau. O Edgar vê-o e diz-te o que mudava.", btn: "Enviar ao Edgar", wa: "Olá, Edgar, aqui está o meu primeiro vídeo: " },
+  toc: { h: "Nesta página", explain: "Vídeo explicativo", funny: "Vídeo divertido", length: "Curto ou longo", ideas: "Plano de conteúdos", edit: "Editar", mind: "O que te trava", post: "Publicar em todo o lado", first: "O teu primeiro vídeo", honest: "A parte difícil", why: "Porque se continua", lead: "Ir primeiro", send: "Enviar ao Edgar" },
+  anchor: "Ligação para esta parte",
   nav: { back: "Página para criadores", plan: "Um plano para a tua primeira semana", review: "Preferes não filmar? Revê o site" },
 };
 
@@ -461,6 +521,19 @@ const it: Texts = {
     long: "Un video lungo, 8 minuti", short: "Quattro brevi",
     parts: ["Domanda", "Regola", "Errore", "Quiz"],
   },
+  post: {
+    h: "Pubblica ovunque in una volta",
+    p: "Reels, TikTok e YouTube Shorts usano lo stesso video verticale. Quindi pubblica lo stesso video su tutti e tre: a mano, oppure lascia che un’app lo mandi ovunque al posto tuo.",
+    toolsH: "App che pubblicano su più canali",
+    tools: [
+      ["Repurpose.io", "Prende un video che hai pubblicato su un’app e lo mette da solo sulle altre."],
+      ["Buffer", "Pianifica i tuoi post in un calendario e manda un video a più app."],
+      ["Metricool", "Pianifica e pubblica su più app, e mostra in un solo posto come è andato ogni video."],
+      ["Pabbly Connect", "Crea catene automatiche: per esempio, un nuovo video in una cartella parte verso i tuoi canali. Serve un po’ di configurazione."],
+    ],
+    tipsH: "Prima di attivarlo",
+    tips: ["Carica il file originale. Un video scaricato con il logo di un’altra app viene mostrato a meno persone.", "L’app pubblica esattamente quello che le dai: controlla testo, sottotitoli e indicazione di pubblicità per ogni canale.", "I piani gratuiti hanno dei limiti. Guarda tu i prezzi prima di pagare qualcosa.", "Rispondi tu ai commenti in ogni app. Quello non si può mandare in automatico."],
+  },
   first: {
     h: "Mai pubblicato nulla? Il tuo primo video, oggi",
     p: "Non deve essere bello. Deve essere finito.",
@@ -504,7 +577,10 @@ const it: Texts = {
     p2: "L’influenza oggi può essere questo: condividi quello che sai, gli altri aggiungono nei commenti quello che sanno loro, e tutti vanno via sapendo di più. Per farlo non serve essere perfetti. Serve un po’ più di coraggio di ieri, gentilezza con chi ti scrive e franchezza sui tuoi errori.",
   },
   cta: { h: "Mostraci il tuo primo video", p: "Mandalo su WhatsApp, anche se pensi che sia brutto. Edgar lo guarda e ti dice che cosa cambierebbe.", btn: "Mandalo a Edgar", wa: "Ciao Edgar, ecco il mio primo video: " },
+  toc: { h: "In questa pagina", explain: "Video che spiega", funny: "Video divertente", length: "Corto o lungo", ideas: "Piano dei contenuti", edit: "Montaggio", mind: "Cosa ti blocca", post: "Pubblicare ovunque", first: "Il tuo primo video", honest: "La parte difficile", why: "Perché si continua", lead: "Andare per primi", send: "Mandalo a Edgar" },
+  anchor: "Link a questa parte",
   nav: { back: "Pagina per creator", plan: "Un piano per la tua prima settimana", review: "Preferisci non filmare? Rivedi il sito" },
 };
 
-export const HOW = { en, es, fr, pt, it };
+import { MORE } from "./how-more";
+export const HOW = { en: { ...en, ...MORE.en }, es: { ...es, ...MORE.es }, fr: { ...fr, ...MORE.fr }, pt: { ...pt, ...MORE.pt }, it: { ...it, ...MORE.it } };

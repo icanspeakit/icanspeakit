@@ -1,13 +1,16 @@
 ---
 // icanspeak.it/influence/how: the detailed guide for creators, also for people who have never posted.
 // Two explainer animations (explanation video with Regi, funny video with Bruno), short vs long,
-// a first video in seven steps, and the honest part. Texts: src/data/influence/how.ts (five languages).
+// a content plan per country (ideas), editing with CapCut (edit), posting to several apps at once (Repurpose.io, Buffer, Metricool, Pabbly Connect), what stops people (mind), a first video in
+// seven steps, and the honest part. Every section has an id, a jump list in the head and a # link. Texts: src/data/influence/how.ts (five languages).
 // /influence itself is a static file (public/influence/index.html) and links here.
 import Influence from "../../layouts/Influence.astro";
 import PhoneFilm from "../../components/PhoneFilm.astro";
 import { HOW } from "../../data/influence/how";
 const t = HOW.en;
+const KIND = { sf: ["short", "funny"], st: ["short", "tech"], lf: ["long", "funny"], lt: ["long", "tech"] } as const;
 const COL = ["#FFC21A", "#6FD6FF", "#FF6F5E", "#4CD98B"];
+const TOC = ["explain", "funny", "length", "ideas", "edit", "post", "mind", "first", "honest", "why", "lead", "send"] as const;
 ---
 <Influence title={t.title} description={t.desc} texts={HOW}>
   <div slot="head" class="hw-head">
@@ -21,9 +24,16 @@ const COL = ["#FFC21A", "#6FD6FF", "#FF6F5E", "#4CD98B"];
     </div>
   </div>
 
+  <nav class="jump" aria-labelledby="toc-h" data-jump>
+    <div class="wrap">
+      <h2 id="toc-h" data-t="toc.h">{t.toc.h}</h2>
+      <ul>{TOC.map((id) => <li><a href={`#${id}`} data-t={`toc.${id}`}>{t.toc[id]}</a></li>)}</ul>
+    </div>
+  </nav>
+
   <section class="band" id="explain">
     <div class="wrap">
-      <h2 data-t="ex.h">{t.ex.h}</h2>
+      <h2><span data-t="ex.h">{t.ex.h}</span><a class="anc" data-t-aria="anchor" aria-label={t.anchor} href="#explain">#</a></h2>
       <p class="lede" data-t="ex.p">{t.ex.p}</p>
       <PhoneFilm k="ex" t={t} secs={[4, 6, 5, 7, 4]} ground="#FFC21A">
         <g class="sc s1">
@@ -77,7 +87,7 @@ const COL = ["#FFC21A", "#6FD6FF", "#FF6F5E", "#4CD98B"];
 
   <section class="band skyb" id="funny">
     <div class="wrap">
-      <h2 data-t="fu.h">{t.fu.h}</h2>
+      <h2><span data-t="fu.h">{t.fu.h}</span><a class="anc" data-t-aria="anchor" aria-label={t.anchor} href="#funny">#</a></h2>
       <p class="lede" data-t="fu.p">{t.fu.p}</p>
       <PhoneFilm k="fu" t={t} secs={[4, 4, 4, 6, 4]} ground="#6FD6FF">
         <g class="sc s1">
@@ -120,7 +130,7 @@ const COL = ["#FFC21A", "#6FD6FF", "#FF6F5E", "#4CD98B"];
 
   <section class="band" id="length">
     <div class="wrap">
-      <h2 data-t="fmt.h">{t.fmt.h}</h2>
+      <h2><span data-t="fmt.h">{t.fmt.h}</span><a class="anc" data-t-aria="anchor" aria-label={t.anchor} href="#length">#</a></h2>
       <p class="lede" data-t="fmt.p">{t.fmt.p}</p>
       <table class="cmp">
         <thead><tr><td></td><th scope="col"><i class="up" aria-hidden="true"></i><span data-t="fmt.s">{t.fmt.s}</span></th><th scope="col"><i class="wide" aria-hidden="true"></i><span data-t="fmt.l">{t.fmt.l}</span></th></tr></thead>
@@ -138,9 +148,60 @@ const COL = ["#FFC21A", "#6FD6FF", "#FF6F5E", "#4CD98B"];
     </div>
   </section>
 
+  <section class="band sunb" id="ideas">
+    <div class="wrap">
+      <h2><span data-t="ideas.h">{t.ideas.h}</span><a class="anc" data-t-aria="anchor" aria-label={t.anchor} href="#ideas">#</a></h2>
+      <p class="lede" data-t="ideas.p">{t.ideas.p}</p>
+      <p class="rhythm" data-t="ideas.rhythm">{t.ideas.rhythm}</p>
+      <div class="plan">{t.ideas.countries.map((c, ci) => (
+        <article style={`--c:${COL[ci % 4]}`}>
+          <h3 data-t={`ideas.countries.${ci}.name`}>{c.name}</h3>
+          <ul>{c.items.map((x, i) => { const k = KIND[x[0] as keyof typeof KIND]; return (
+            <li class={x[0]}>
+              <p class="tags"><span data-t={`ideas.${k[0]}`}>{t.ideas[k[0]]}</span><span data-t={`ideas.${k[1]}`}>{t.ideas[k[1]]}</span></p>
+              <h4 data-t={`ideas.countries.${ci}.items.${i}.1`}>{x[1]}</h4>
+              <p data-t={`ideas.countries.${ci}.items.${i}.2`}>{x[2]}</p>
+              <p class="why"><b data-t="ideas.why">{t.ideas.why}</b>: <span data-t={`ideas.countries.${ci}.items.${i}.3`}>{x[3]}</span></p>
+            </li>); })}</ul>
+        </article>))}</div>
+    </div>
+  </section>
+
+  <section class="band" id="edit">
+    <div class="wrap">
+      <h2><span data-t="edit.h">{t.edit.h}</span><a class="anc" data-t-aria="anchor" aria-label={t.anchor} href="#edit">#</a></h2>
+      <p class="lede" data-t="edit.p">{t.edit.p}</p>
+      <ol class="seven">{t.edit.steps.map((s, i) => <li><h3 data-t={`edit.steps.${i}.0`}>{s[0]}</h3><p data-t={`edit.steps.${i}.1`}>{s[1]}</p></li>)}</ol>
+      <p class="note" data-t="edit.note">{t.edit.note}</p>
+    </div>
+  </section>
+
+  <section class="band skyb" id="post">
+    <div class="wrap">
+      <h2><span data-t="post.h">{t.post.h}</span><a class="anc" data-t-aria="anchor" aria-label={t.anchor} href="#post">#</a></h2>
+      <p class="lede" data-t="post.p">{t.post.p}</p>
+      <div class="multi">
+        <div>
+          <h3 data-t="post.toolsH">{t.post.toolsH}</h3>
+          <dl class="tools">{t.post.tools.map((x, i) => <div><dt>{x[0]}</dt><dd data-t={`post.tools.${i}.1`}>{x[1]}</dd></div>)}</dl>
+        </div>
+        <div class="tips"><div class="no"><h3 data-t="post.tipsH">{t.post.tipsH}</h3><ul>{t.post.tips.map((x, i) => <li data-t={`post.tips.${i}`}>{x}</li>)}</ul></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="mind">
+    <div class="wrap">
+      <h2><span data-t="mind.h">{t.mind.h}</span><a class="anc" data-t-aria="anchor" aria-label={t.anchor} href="#mind">#</a></h2>
+      <p class="lede" data-t="mind.p">{t.mind.p}</p>
+      <div class="truths minds">{t.mind.items.map((x, i) => <div><h3 data-t={`mind.items.${i}.0`}>{x[0]}</h3><p data-t={`mind.items.${i}.1`}>{x[1]}</p></div>)}</div>
+      <p class="note" data-t="mind.foot">{t.mind.foot}</p>
+    </div>
+  </section>
+
   <section class="band sunb" id="first">
     <div class="wrap">
-      <h2 data-t="first.h">{t.first.h}</h2>
+      <h2><span data-t="first.h">{t.first.h}</span><a class="anc" data-t-aria="anchor" aria-label={t.anchor} href="#first">#</a></h2>
       <p class="lede" data-t="first.p">{t.first.p}</p>
       <ol class="seven">{t.first.steps.map((s, i) => <li><h3 data-t={`first.steps.${i}.0`}>{s[0]}</h3><p data-t={`first.steps.${i}.1`}>{s[1]}</p></li>)}</ol>
     </div>
@@ -150,7 +211,7 @@ const COL = ["#FFC21A", "#6FD6FF", "#FF6F5E", "#4CD98B"];
     <div class="wrap">
       <div class="hard">
         <div>
-          <h2 data-t="hard.h">{t.hard.h}</h2>
+          <h2><span data-t="hard.h">{t.hard.h}</span><a class="anc" data-t-aria="anchor" aria-label={t.anchor} href="#honest">#</a></h2>
           <p class="lede" data-t="hard.p">{t.hard.p}</p>
         </div>
         <figure>
@@ -168,27 +229,27 @@ const COL = ["#FFC21A", "#6FD6FF", "#FF6F5E", "#4CD98B"];
         </figure>
       </div>
       <div class="truths">{t.hard.items.map((x, i) => <div><h3 data-t={`hard.items.${i}.0`}>{x[0]}</h3><p data-t={`hard.items.${i}.1`}>{x[1]}</p></div>)}</div>
-      <div class="goods">
-        <h2 data-t="good.h">{t.good.h}</h2>
+      <div class="goods" id="why">
+        <h2><span data-t="good.h">{t.good.h}</span><a class="anc" data-t-aria="anchor" aria-label={t.anchor} href="#why">#</a></h2>
         <div class="truths">{t.good.items.map((x, i) => <div><h3 data-t={`good.items.${i}.0`}>{x[0]}</h3><p data-t={`good.items.${i}.1`}>{x[1]}</p></div>)}</div>
       </div>
     </div>
   </section>
 
-  <section class="band lead">
+  <section class="band lead" id="lead">
     <div class="wrap">
       <img src="/mascots/quaki.svg" alt="" width="150" height="150" />
       <div>
-        <h2 data-t="lead.h">{t.lead.h}</h2>
+        <h2><span data-t="lead.h">{t.lead.h}</span><a class="anc" data-t-aria="anchor" aria-label={t.anchor} href="#lead">#</a></h2>
         <p data-t="lead.p1">{t.lead.p1}</p>
         <p data-t="lead.p2">{t.lead.p2}</p>
       </div>
     </div>
   </section>
 
-  <section class="band">
+  <section class="band" id="send">
     <div class="wrap end">
-      <div><h2 data-t="cta.h">{t.cta.h}</h2><p class="lede" data-t="cta.p">{t.cta.p}</p></div>
+      <div><h2><span data-t="cta.h">{t.cta.h}</span><a class="anc" data-t-aria="anchor" aria-label={t.anchor} href="#send">#</a></h2><p class="lede" data-t="cta.p">{t.cta.p}</p></div>
       <a class="btn wa" data-wa="cta.wa" href="https://wa.me/4915784928200" target="_blank" rel="noopener" data-t="cta.btn">{t.cta.btn}</a>
       <p class="more"><a href="/influence/#plan" data-t="nav.plan">{t.nav.plan}</a><a href="/influence/review/" data-t="nav.review">{t.nav.review}</a></p>
     </div>
@@ -223,6 +284,39 @@ const COL = ["#FFC21A", "#6FD6FF", "#FF6F5E", "#4CD98B"];
   .sh span{width:min(56px,70%);aspect-ratio:9/16;border-radius:10px;background:var(--c);border:4px solid light-dark(#172A6E,#eef1ff)}
   @media(prefers-reduced-motion:no-preference){.cutpic.pre .sh span{opacity:0;transform:translateY(-52px)}.cutpic.in .sh span{transition:transform .6s cubic-bezier(.3,1.3,.5,1),opacity .3s;transition-delay:calc(var(--i)*180ms)}}
   .sunb{background:var(--sunsoft)}
+  .jump{position:sticky;top:0;z-index:20;background:#172A6E;padding:8px max(5vw,16px);box-shadow:0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(10,20,60,.18)}
+  .jump .wrap{display:flex;align-items:center;gap:14px}
+  .jump h2{flex:none;font:700 12px/1.2 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.65)}
+  .jump ul{list-style:none;margin:0;padding:2px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1}
+  .jump ul::-webkit-scrollbar{display:none}
+  .jump li{flex:none}
+  .jump a{display:inline-flex;align-items:center;white-space:nowrap;min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.3);color:#fff;font:600 14px/1.2 var(--ui);text-decoration:none}
+  .jump a:hover{border-color:#fff}
+  .jump a[aria-current=true]{background:#FFC21A;border-color:#FFC21A;color:#172A6E}
+  @media(max-width:760px){.jump h2{display:none}}
+  [id]{scroll-margin-top:72px}
+  .anc{margin-left:.35em;font:700 .6em var(--ui);color:var(--mute);text-decoration:none;opacity:.55;vertical-align:middle}
+  h2:hover .anc,.anc:focus-visible{opacity:1}.anc:hover{color:var(--coral)}
+  .lead .anc{color:rgba(255,255,255,.7)}
+  .rhythm{margin-top:14px;font-weight:700;color:var(--ink);max-width:62ch}
+  .plan{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin-top:clamp(24px,4vw,40px)}
+  .plan article{background:var(--bg);border-radius:20px;overflow:hidden}
+  .plan h3{background:var(--c);color:#172A6E;padding:14px 20px;font-size:22px}
+  .plan ul{list-style:none;margin:0;padding:6px 20px 14px}
+  .plan li{padding:14px 0;border-bottom:1px solid var(--rule)}.plan li:last-child{border:0}
+  .plan h4{font:700 17px/1.3 var(--ui);color:var(--ink);margin:6px 0 4px}
+  .plan .why{font-size:15px;color:var(--mute);margin-top:6px}.plan .why b{color:var(--ink)}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tags span{font:700 12px/1 var(--ui);letter-spacing:.04em;text-transform:uppercase;padding:5px 9px;border-radius:999px;background:var(--panel);color:var(--ink)}
+  .plan :is(.sf,.lf) .tags span+span{background:#FF6F5E;color:#172A6E}
+  .plan :is(.st,.lt) .tags span+span{background:#6FD6FF;color:#172A6E}
+  .note{margin-top:28px;font-weight:600;color:var(--ink);max-width:62ch}
+  .truths.minds>div{border-color:var(--sky)}
+  .multi{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);margin-top:clamp(28px,4vw,48px)}
+  .multi>.tips{display:block;margin:0}
+  .tools{margin:12px 0 0;display:grid;gap:12px}
+  .tools>div{background:var(--bg);border-radius:14px;padding:14px 16px}
+  .tools dt{font:700 17px/1.2 var(--ui);color:var(--ink)}.tools dd{margin:4px 0 0}
   .seven{list-style:none;counter-reset:n;margin:30px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px clamp(24px,5vw,64px)}
   .seven li{counter-increment:n;position:relative;padding-left:58px}
   .seven li::before{content:counter(n);position:absolute;left:0;top:-2px;width:42px;height:42px;border-radius:12px;background:#172A6E;color:#FFC21A;font:900 22px/42px var(--disp);text-align:center}
@@ -241,13 +335,26 @@ const COL = ["#FFC21A", "#6FD6FF", "#FF6F5E", "#4CD98B"];
   .end{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:center}
   .more{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 28px}.more a{font-weight:700;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:4px}
   @media(max-width:760px){
-    .hw-head,.tips,.cut,.seven,.hard,.truths,.lead .wrap,.end{grid-template-columns:minmax(0,1fr)}
+    .hw-head,.tips,.cut,.multi,.plan,.seven,.hard,.truths,.lead .wrap,.end{grid-template-columns:minmax(0,1fr)}
     .cmp,.cmp tbody{display:block}.cmp thead tr,.cmp tbody tr{display:grid;grid-template-columns:1fr 1fr;column-gap:16px;border-bottom:1px solid var(--rule);padding:10px 0}
     .cmp thead td{display:none}.cmp thead th{width:auto}.cmp :is(th,td){border:0;padding:2px 0}.cmp tbody th{grid-column:1/-1;width:auto}
   }
 </style>
 
 <script>
+  const jump = document.querySelector<HTMLElement>("[data-jump]");
+  if (jump && "IntersectionObserver" in window) {
+    const links = new Map([...jump.querySelectorAll<HTMLAnchorElement>("a")].map((a) => [a.hash.slice(1), a]));
+    const seen = new Map<string, boolean>();
+    const mark = () => {
+      const id = [...links.keys()].filter((k) => seen.get(k)).pop();
+      links.forEach((a, k) => a.setAttribute("aria-current", String(k === id)));
+      const a = id && links.get(id), ul = a && a.closest("ul");
+      if (a && ul) ul.scrollTo({ left: a.offsetLeft - ul.clientWidth / 2 + a.offsetWidth / 2, behavior: "smooth" });
+    };
+    const io2 = new IntersectionObserver((es) => { es.forEach((e) => seen.set(e.target.id, e.isIntersecting)); mark(); }, { rootMargin: "-80px 0px -55% 0px" });
+    links.forEach((_, id) => { const el = document.getElementById(id); if (el) io2.observe(el); });
+  }
   const pic = document.querySelector<HTMLElement>("[data-cut]");
   if (pic && "IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     pic.classList.add("pre");
