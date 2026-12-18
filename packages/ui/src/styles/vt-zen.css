@@ -1,7 +1,8 @@
-/* Zen view of the flashcard trainer (src/lib/vtZen.js): the working surface — tabs, toolbar,
-   card — is lifted out of the page into a fixed layer over everything else, so nothing
-   around it has to be hidden one by one. Its own file so the trainer's main sheet is not
-   touched for a self-contained piece. */
+/* Zen view of the flashcard trainer (src/lib/vtZen.js): the working surface is lifted out of
+   the page into a fixed layer over everything else, so nothing around it has to be hidden one
+   by one. Of the surface itself only the card, its buttons, the counter and the way out stay:
+   card language, direction, sound and the rest are chosen before going in. Its own file so the
+   trainer's main sheet is not touched for a self-contained piece. */
 
 .vt-zen-btn {
   display: inline-flex; align-items: center; gap: 6px;
@@ -27,15 +28,12 @@
 /* A phone's tab row has room for the three tabs and two icons, not for two labels: the
    label stays for screen readers only, as on the share button beside it. */
 @media (max-width: 639px) {
-  .vt-zen-btn { width: 40px; height: 40px; padding: 0; justify-content: center; margin-bottom: 4px; }
+  .vt-zen-btn { width: 44px; height: 44px; padding: 0; justify-content: center; margin-bottom: 2px; }
   .vt-zen-btn span {
     position: absolute; width: 1px; height: 1px; overflow: hidden;
     clip: rect(0 0 0 0); white-space: nowrap;
   }
 }
-/* In Zen the share button (which pushes itself right with margin-left: auto) is gone, so
-   the Zen button takes over the push. */
-html.vt-zen .vt-zen-btn { margin-left: auto; }
 
 html.vt-zen { overflow: hidden; }
 /* The deck swap's slide-in transforms the column, and a transformed ancestor would pull
@@ -54,10 +52,21 @@ html.vt-zen .vt-tool {
 }
 /* One readable column in the middle of the screen, however wide the screen is. */
 html.vt-zen .vt-tool > * { width: 100%; max-width: 920px; margin-inline: auto; }
-html.vt-zen .vt-tabrow { margin-bottom: 18px; }
-html.vt-zen .vt-toolbar { margin-bottom: 20px; }
+html.vt-zen .vt-tool { display: flex; flex-direction: column; }
+/* Counter on the left, the way out on the right, on one line above the card. */
+html.vt-zen .vt-tabrow { position: relative; z-index: 1; height: 44px; margin-bottom: 0; border: 0; }
+html.vt-zen .vt-zen-btn { width: 44px; height: 44px; padding: 0; margin: 0 -10px 0 auto; justify-content: center; opacity: .7; }
+html.vt-zen .vt-zen-btn:is(:hover, :focus-visible) { opacity: 1; }
+html.vt-zen .vt-zen-btn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html.vt-zen .vt-toolbar { display: flex; flex-flow: row nowrap; align-items: center; height: 44px; margin-top: -44px; margin-bottom: 12px; }
+html.vt-zen .vt-position { font-size: .875rem; }
 
-/* Out of the way: the page's own extras, and the nudges that would land on the card. */
+/* Out of the way: the tabs and every setting, the notes under the card, the page's own extras,
+   and the nudges that would land on the card. */
+html.vt-zen .vt-tabs,
+html.vt-zen .vt-lang-tabs,
+html.vt-zen .vt-toolbar-right > :not(.vt-position),
+html.vt-zen .vt-content > :is(.vt-card-score, .vt-info, .vt-kbd-hint, .vt-wa, .vt-info ~ *),
 html.vt-zen .vt-share,
 html.vt-zen .vt-due,
 html.vt-zen .da-actions--compact,
@@ -65,17 +74,17 @@ html.vt-zen .mn-nudge,
 html.vt-zen .demo-dock,
 html.vt-zen .vp-dev-reset { display: none !important; }
 
-/* The card gets the screen: taller, and the word in it larger. */
-html.vt-zen .vt-flip-inner { min-height: max(320px, 56vh); min-height: max(320px, 56dvh); }
+/* The card gets the screen, down to its buttons; the word in it is larger. */
+html.vt-zen #vt-content, html.vt-zen #vt-content > .vt-content { flex: 1; display: flex; flex-direction: column; }
+html.vt-zen #vt-content > .vt-content:not(.vt-done) { gap: 12px; }
+html.vt-zen .vt-flip { flex: 1 0 auto; display: flex; flex-direction: column; }
+html.vt-zen .vt-flip-inner { flex: 1 0 auto; min-height: 260px; }
+html.vt-zen .vt-nav-row { margin-top: 0; }
+/* The closed word-sets sheet waits just under the screen; its shadow reached into the calm. */
+html.vt-zen .vp-rule-card { box-shadow: none; }
 html.vt-zen .vt-prompt { font-size: clamp(1.9rem, 7vw, 3.5rem); }
 html.vt-zen .vt-answer { font-size: clamp(2rem, 7.5vw, 3.75rem); }
 html.vt-zen .vt-face .vt-prompt,
 html.vt-zen .vt-face .vt-answer { min-height: calc(clamp(2rem, 7.5vw, 3.75rem) * 1.2); }
 html.vt-zen .vt-learn-prompt { font-size: clamp(1.9rem, 7vw, 3.5rem); }
 html.vt-zen .vt-test-prompt { font-size: clamp(1.8rem, 6.5vw, 3.25rem); }
-
-@media (max-width: 640px) {
-  html.vt-zen .vt-tabrow { margin-bottom: 12px; }
-  html.vt-zen .vt-toolbar { margin-bottom: 14px; gap: 10px 14px; }
-  html.vt-zen .vt-flip-inner { min-height: max(300px, 52dvh); }
-}
