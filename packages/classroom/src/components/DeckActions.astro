@@ -89,6 +89,7 @@ const quizHref = `${SECTION_PATHS.quizHost}?set=${encodeURIComponent(`unit:${set
   .da-btn:hover { border-color: var(--brand-blue, #2563eb); color: var(--brand-blue-dark, #1e3a8a); }
   .da-actions--compact { margin-top: 0; gap: 4px; flex-wrap: nowrap; }
   .da-actions--compact .da-btn { width: 30px; min-height: 30px; padding: 0; justify-content: center; }
+  @media (max-width: 1000px) { .da-actions--compact .da-btn { width: 44px; min-height: 44px; } }
   /* Hidden while the labelled row is in view; the space stays, so the counter beside it
      does not jump. visibility, not opacity alone: hidden icons leave the tab order too. */
   .da-actions--compact { opacity: 0; visibility: hidden; transform: translateY(4px); transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s; }
