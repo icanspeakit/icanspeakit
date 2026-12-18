@@ -42,3 +42,17 @@ html:not([data-intern]) .vp-dev-reset { display: none !important; }
    would cover it. */
 body:has(.lp-drawer:not([hidden])) .demo-dock { display: none; }
 @media print { .demo-dock { display: none !important; } }
+
+/* On a phone the corner is content: the row (with the page's "Replay tour" in it) covered the
+   cards, "Report a problem" and the footer links. There it is the last line of the page, under
+   the footer, and never floats. */
+@media (max-width: 1000px) {
+  .demo-dock {
+    position: static; max-width: none;
+    padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    background: var(--surface);
+  }
+  .demo-dock .vp-dev-reset { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; box-shadow: none; }
+  /* A tour button that is not in the row yet (the script moves it there). */
+  html[data-intern] .vp-dev-reset { position: static; }
+}
