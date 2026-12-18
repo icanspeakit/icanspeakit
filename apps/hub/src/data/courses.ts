@@ -63,7 +63,7 @@ export const COURSES: Course[] = [
     name: 'Português do Brasil',
     english: 'Brazilian Portuguese',
     meta: 'Brazilian Portuguese · A1 to C1 · grammar, vocabulary, speaking',
-    live: false, // flip after the first deploy of apps/portuguese-brasil, then redeploy the hub
+    live: true, // the Brazilian site is up since 2026-12-18 (apps/portuguese-brasil)
     noCard: true,
   },
   {
