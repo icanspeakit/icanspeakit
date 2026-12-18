@@ -64,3 +64,18 @@
   .vt-done-fig { animation: none; }
   .vt-done-bar span { transition: none; }
 }
+
+/* Sound on / off (wortschatz-app.js renderSound): a labelled switch, first in the counter's row,
+   so its state is read without pressing it. */
+.vt-sound {
+  display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 14px 0 11px;
+  border: 1.5px solid var(--brand-blue); border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--brand-blue) 8%, transparent); color: var(--brand-blue-dark);
+  font: inherit; font-size: .8125rem; font-weight: 600; white-space: nowrap; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.vt-sound[hidden] { display: none; }
+.vt-sound svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.vt-sound.is-off { border-color: var(--vt-border-strong); background: none; color: var(--vt-muted); }
+.vt-sound:not(.is-off) [data-sound-x], .vt-sound.is-off [data-sound-waves] { display: none; }
+.vt-sound:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }

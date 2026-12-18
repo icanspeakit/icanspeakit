@@ -5,6 +5,7 @@
 import { getClient, hasSession } from "./client.js";
 import { startSync } from "./sync.js";
 import { syncGuidesFromAccount } from "../guidePrefs.js";
+import { syncCardSoundFromAccount } from "../cardSound.js";
 import { retranslate } from "virtual:icanspeak/app/lib/i18n.js";
 import { BACKEND } from "virtual:icanspeak/app/lib/backend.js";
 
@@ -44,5 +45,6 @@ export async function initAccountNav() {
   if (!user) return;
   markSlots(user);
   syncGuidesFromAccount(user);
+  syncCardSoundFromAccount(user);
   startSync(sb, user);
 }

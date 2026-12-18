@@ -55,6 +55,7 @@ import { suggestedLang } from "virtual:icanspeak/app/lib/languagePicker.js";
 import { openCardLangPicker, closeCardLangPicker } from "./cardLangPicker.js";
 import { KLASS_MAX, KLASS_MIN, klassLangs, klassOn, lastKlasse, mayUseKlass, saveKlassLangs, setKlassOn, teacherClasses } from "virtual:icanspeak/app/lib/klassenansicht.js";
 import { track } from "@icanspeak/core/track.js";
+import { CARD_SOUND_EVENT, cardSoundOn, setCardSound } from "@icanspeak/core/cardSound.js";
 import { sameMeaning } from "./sameMeaning.js";
 import { gapTokens } from "virtual:icanspeak/app/lib/exampleGap.js";
 import { meldenLinkHtml, onMeldenClick } from "virtual:icanspeak/app/lib/meldung.js";
@@ -73,7 +74,7 @@ const conjugationHtml = (card) => cardConjugationHtml(card, conjugationPlugin.tr
 });
 
 export function mountWortschatzApp(els, cards, langList, { onAnswer, onSessionStart, canContinue } = {}) {
-  const { tabsEl, langTabsEl, deckChip, counterEl, contentEl, eyebrowEl } = els;
+  const { tabsEl, langTabsEl, soundBtn, deckChip, counterEl, contentEl, eyebrowEl } = els;
   /* #fc-langs also names the registry languages this deck does not fully cover (`soon`,
      VokabelTrainer.astro): never selectable, shown greyed under „Bald" in the picker so a
      learner sees their language is coming instead of finding it missing. */
@@ -674,6 +675,7 @@ export function mountWortschatzApp(els, cards, langList, { onAnswer, onSessionSt
       contentEl.querySelector("#vt-info")?.classList.toggle("is-shown", exampleShown());
       const exEl = contentEl.querySelector("#vt-info-ex-text");
       if (exEl) exEl.innerHTML = exampleHtml(cards[state.idx]);
+      sayOnce();
     } else render();
   }
 
@@ -759,7 +761,7 @@ export function mountWortschatzApp(els, cards, langList, { onAnswer, onSessionSt
      up — the same step a learner would take with a paper Karteikarte. */
   function judge(ok) {
     if (!state.flipped) return;
-    judgeSound(ok);
+    if (cardSoundOn()) judgeSound(ok);
     if (state.cardAgain) { go(1); return; }
     if (!ok && !(state.cardBack ?? []).some((b) => b.idx === state.idx)) {
       // +1: the step to the next card counts down too.
@@ -939,8 +941,50 @@ export function mountWortschatzApp(els, cards, langList, { onAnswer, onSessionSt
     }
     // A play() the browser rejects (no gesture yet, decode failure) must not leave the
     // button stuck mid-pulse, so the spinner is cleared on rejection too.
-    player.play().catch(() => btn && btn.classList.remove("is-playing"));
+    return player.play().catch((err) => {
+      btn?.classList.remove("is-playing");
+      // The browser wants a tap first (a freshly opened page): the next one says the word.
+      if (err?.name === "NotAllowedError") heard = null;
+    });
   }
+
+  /* The word is read out by itself once per card, the moment it can be seen: at once when the
+     card asks it, on the first flip when it is the answer (before that it would give the answer
+     away). Turning the card back and forth stays silent; the button on the card repeats it. */
+  let shownIdx = null; // the card on screen
+  let heard = null; // the card whose word has been read out
+  function newCardShown() {
+    if (state.idx === shownIdx) return;
+    shownIdx = state.idx;
+    heard = null;
+    player?.pause();
+  }
+  function sayOnce() {
+    if (state.mode !== "cards" || state.done || heard === state.idx || !cardSoundOn()) return;
+    if (state.dir === "toDe" && !state.flipped) return;
+    const btn = contentEl.querySelector(".vt-audio--face[data-audio]");
+    if (!btn) return;
+    heard = state.idx;
+    playAudio(btn.dataset.audio, btn);
+  }
+
+  function renderSound() {
+    if (!soundBtn) return;
+    const on = cardSoundOn();
+    soundBtn.hidden = !deckHasAudio || state.mode !== "cards";
+    soundBtn.classList.toggle("is-off", !on);
+    soundBtn.querySelector("[data-sound-label]").textContent = t(on ? "vt.sound.on" : "vt.sound.off");
+    soundBtn.title = t("vt.sound.title");
+  }
+  soundBtn?.addEventListener("click", () => {
+    const on = !cardSoundOn();
+    setCardSound(on);
+    track("card_sound", { on });
+  });
+  listen(window, CARD_SOUND_EVENT, () => {
+    renderSound();
+    if (cardSoundOn()) sayOnce(); else player?.pause();
+  });
 
   /** The button, or a spacer that keeps the column aligned for words with no file yet. */
   function audioBtnHtml(card, cls, { solved = false } = {}) {
@@ -1205,6 +1249,7 @@ export function mountWortschatzApp(els, cards, langList, { onAnswer, onSessionSt
     // use; "Alle auf einer Karte" needs every script on the card.
     (state.lang === "all" ? allCodes() : [state.lang]).forEach(loadScriptFont);
     renderLangControl();
+    renderSound();
 
     const isFiltered = filtered();
     // The chip is a control, so it is only here when there is something to control: drop a
@@ -1906,8 +1951,8 @@ export function mountWortschatzApp(els, cards, langList, { onAnswer, onSessionSt
     if (state.mode === "learn") ensureRound();
     renderToolbar();
     if (!sessionStarted) { sessionStarted = true; if (onSessionStart) onSessionStart(); }
-    if (state.done && state.mode !== "list") renderDone();
-    else if (state.mode === "cards") renderCards();
+    if (state.done && state.mode !== "list") { shownIdx = null; renderDone(); }
+    else if (state.mode === "cards") { newCardShown(); renderCards(); sayOnce(); }
     else if (state.mode === "learn") renderLearn();
     else renderList();
     saveSession();

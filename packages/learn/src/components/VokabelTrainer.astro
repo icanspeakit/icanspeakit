@@ -275,6 +275,11 @@ function notCovered() {
           {/* The card language and its direction, one control (wortschatz-app.js renderLangControl). */}
           <div class="vt-lang-tabs" id="vt-lang-tabs"></div>
           <div class="vt-toolbar-right">
+            {/* Sound on / off (@icanspeak/core/cardSound.js); the label and state come from the engine. */}
+            <button class="vt-sound" id="vt-sound" type="button" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" /><g data-sound-waves><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" /></g><path data-sound-x d="m16 9.5 5 5m0-5-5 5" /></svg>
+              <span data-sound-label></span>
+            </button>
             <button class="vt-pill" id="vt-deck-chip" type="button"></button>
             {/* Print and live quiz as icons beside the counter (DeckActions compact), shown
                 only once the hero's labelled row has scrolled away: one place at a time. */}
@@ -394,6 +399,7 @@ function notCovered() {
     {
       tabsEl: document.getElementById("vt-tabs"),
       langTabsEl: document.getElementById("vt-lang-tabs"),
+      soundBtn: document.getElementById("vt-sound"),
       deckChip: document.getElementById("vt-deck-chip"),
       counterEl: document.getElementById("vt-position"),
       contentEl: document.getElementById("vt-content"),
