@@ -19,6 +19,7 @@ import NextStepCta from "virtual:icanspeak/app/components/NextStepCta.astro";
 import AuthStatus from "virtual:icanspeak/app/components/AccountSlot.astro";
 import { mascotSvg } from "virtual:icanspeak/app/lib/mascots.js";
 import { navSections, levels, itemsOf, navLehrkraefte, navSprachen, navWortgeschichte, navNachschlagen, navLernen, navWortfallen, navUmgangssprache, navRedewendungen, navZitate, navEntdecken, navUebenMenu } from "virtual:icanspeak/app/lib/catalog.js";
+import { grammarAt } from "virtual:icanspeak/app/lib/grammarCatalog.js";
 import "virtual:icanspeak/app/styles/site-nav.css";
 import "virtual:icanspeak/app/styles/nav-flach.css";
 import "virtual:icanspeak/app/styles/auth.css";
@@ -59,6 +60,22 @@ const ALL_LABELS: Record<string, string> = {
   sprechen: "Alle Sprechübungen",
 };
 const allLabel = (id: string) => ({ key: `nav.all.${id}`, text: ALL_LABELS[id] ?? "Alle Themen" });
+
+// The level tiles and skill rows lead straight into learning. The link rendered here is the first
+// word set / topic / exercise; data-next tells the script what else it can lead to.
+const levelLink = (section, lv) => {
+  if (section.id === "grammatik") {
+    const topics = grammarAt(lv.level).map((t) => [t.href, t.key, t.tasks]);
+    return { href: topics[0]?.[0] ?? `${section.href}#${course.levelAnchor}${lv.slug}`, "data-next": JSON.stringify({ topics }) };
+  }
+  const sets = lv.cols.find((c) => c.id === "sets")?.items ?? [];
+  return { href: sets[0]?.href ?? `${section.href}/${lv.slug}`, "data-next": JSON.stringify({ sets: lv.level }) };
+};
+const skillLink = (skill) => {
+  // An exercise that spans two levels is listed at both; its first level counts.
+  const items = [...new Map(skill.levels.flatMap((lv) => lv.items.map((it) => [it.href, lv.level])).reverse()).entries()].reverse();
+  return { href: items[0]?.[0] ?? skill.href, "data-next": items.length ? JSON.stringify({ items }) : undefined };
+};
 
 /** `data-i18n-vars` wants a string or nothing — never the literal "undefined". */
 const vars = (v) => (v ? JSON.stringify(v) : undefined);
@@ -402,19 +419,18 @@ const vars = (v) => (v ? JSON.stringify(v) : undefined);
             </a>
           ))}
 
-          {/* A skill per row, then that skill's own pane. One hop, not two: a phone menu
-              that asks for skill AND level before showing anything is three taps deep
-              before the learner has seen a single exercise. */}
+          {/* A skill per row, and a tap opens its next exercise (nextInLevel.js): no list in
+              between. Every exercise page links to "All listening texts" and to its neighbours. */}
           {section.skills ? (
             section.skills.map((skill) => (
-              <button class="lp-drawer-row" type="button" data-drawer-to={`skill:${skill.id}`}>
+              <a class="lp-drawer-row" {...skillLink(skill)}>
                 <span class="lp-drawer-ic"><Icon name={skill.icon} size={18} /></span>
                 <span class="lp-drawer-txt">
                   <b data-i18n={skill.nameKey}>{skill.name}</b>
                   {skill.soon && <i data-i18n="nav.skill.soonTag">bald</i>}
                 </span>
                 <svg class="lp-drawer-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
-              </button>
+              </a>
             )).concat((section.extras ?? []).map((item) => (
               <a class="lp-drawer-row" href={item.href}>
                 <span class="lp-drawer-ic"><Icon name={item.icon} size={18} /></span>
@@ -426,15 +442,16 @@ const vars = (v) => (v ? JSON.stringify(v) : undefined);
             )))
 
           /* A 2×2 level grid, the same shape the Niveaus pane uses, because four levels
-             side by side are comparable at a glance in a way four stacked rows are not. */
+             side by side are comparable at a glance in a way four stacked rows are not. A tile opens
+             the level's first unfinished word set or topic (nextInLevel.js), not another list. */
           ) : section.levels ? (
             <div class="lp-drawer-levels">
               {section.levels.map((lv) => (
-                <button class="lp-level-tile lp-level-tile--grid" type="button" data-drawer-to={`lvl:${section.id}:${lv.slug}`}>
+                <a class="lp-level-tile lp-level-tile--grid" {...levelLink(section, lv)}>
                   <b>{lv.level}</b>
                   <i data-i18n={lv.blurbKey}>{lv.blurb}</i>
                   <span class="lp-level-meta" data-i18n={lv.metaKey} data-i18n-vars={vars(lv.metaVars)}>{lv.meta}</span>
-                </button>
+                </a>
               ))}
             </div>
 
@@ -462,94 +479,6 @@ const vars = (v) => (v ? JSON.stringify(v) : undefined);
 
         </div>
       ))}
-
-      {/* One pane per level of a level-tiled subject: the same columns the desktop panel
-          shows, stacked under their headings. */}
-      {navSections.filter((s) => s.levels).flatMap((section) =>
-        section.levels.map((lv) => (
-          <div data-pane={`lvl:${section.id}:${lv.slug}`} hidden>
-            <button class="lp-drawer-back" type="button" data-drawer-to={`sub:${section.id}`}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg>
-              <span data-i18n="picker.back">Zurück</span>
-            </button>
-            <p class="lp-drawer-subhead">
-              <span data-i18n={section.nameKey}>{section.name}</span> · {lv.level}
-            </p>
-
-            {lv.cols.map((col) => (
-              <>
-                {col.name && <p class="lp-drawer-grouphead" data-i18n={col.nameKey}>{col.name}</p>}
-                {col.items.length ? col.items.map((it) => (
-                  <a class="lp-drawer-row lp-drawer-row--compact" href={it.href}>
-                    <span class="lp-drawer-txt">
-                      {it.titleKey ? <b data-i18n={it.titleKey} data-i18n-vars={vars(it.titleVars)}>{it.title}</b> : <b><bdi>{it.title}</bdi></b>}
-                      {it.meta && <i data-i18n={it.meta.typeKey}>{it.meta.typeText}</i>}
-                    </span>
-                    <svg class="lp-drawer-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
-                  </a>
-                )) : (
-                  <p class="lp-level-empty lp-drawer-empty" data-i18n={col.emptyKey}>{col.empty}</p>
-                )}
-                {col.more && (
-                  <a class="lp-drawer-all" href={col.more.href}>
-                    <span data-i18n={col.more.labelKey} data-i18n-vars={vars(col.more.labelVars)}>{col.more.label}</span>
-                    <span aria-hidden="true">→</span>
-                  </a>
-                )}
-              </>
-            ))}
-
-            {lv.more && (
-              <a class="lp-drawer-all" href={lv.more.href}>
-                <span data-i18n={lv.more.labelKey} data-i18n-vars={vars(lv.more.labelVars)}>{lv.more.label}</span>
-                <span aria-hidden="true">→</span>
-              </a>
-            )}
-          </div>
-        ))
-      )}
-
-      {/* One pane per skill: every level gets its heading, so A1–B2 is visible as a
-          structure even where a level is still empty. Hören has nothing at any level, so
-          it says that once instead of four times. */}
-      {navSections.filter((s) => s.skills).flatMap((section) =>
-        section.skills.map((skill) => (
-          <div data-pane={`skill:${skill.id}`} hidden>
-            <button class="lp-drawer-back" type="button" data-drawer-to={`sub:${section.id}`}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 6 9 12 15 18"></polyline></svg>
-              <span data-i18n="picker.back">Zurück</span>
-            </button>
-            <p class="lp-drawer-subhead" data-i18n={skill.nameKey}>{skill.name}</p>
-            <a class="lp-drawer-row lp-drawer-row--overview" href={skill.href}>
-              <span class="lp-drawer-ic"><Icon name="layers" size={18} /></span>
-              <span class="lp-drawer-txt"><b data-i18n={allLabel(skill.id).key}>{allLabel(skill.id).text}</b></span>
-              <svg class="lp-drawer-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
-            </a>
-
-            {skill.soon ? (
-              <p class="lp-level-empty lp-drawer-empty" data-i18n={skill.soonKey}>{skill.soonText}</p>
-            ) : skill.levels.map((lv) => (
-              <>
-                <p class="lp-drawer-grouphead">{lv.level}</p>
-                {lv.items.length ? lv.items.map((it) => (
-                  <a class="lp-drawer-row lp-drawer-row--compact" href={it.href}>
-                    <span class="lp-drawer-txt">
-                      {it.titleKey ? <b data-i18n={it.titleKey} data-i18n-vars={vars(it.titleVars)}>{it.title}</b> : <b><bdi>{it.title}</bdi></b>}
-                      {it.meta && <i data-i18n={it.meta.typeKey}>{it.meta.typeText}</i>}
-                    </span>
-                    <svg class="lp-drawer-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 6 15 12 9 18"></polyline></svg>
-                  </a>
-                )) : (
-                  /* Three empty levels stack here, so the same full sentence three times
-                     is noise; the desktop panel shows one at a time and keeps it. */
-                  <p class="lp-level-empty lp-drawer-empty" data-i18n="nav.skill.soonShort">folgt bald</p>
-                )}
-              </>
-            ))}
-
-          </div>
-        ))
-      )}
 
       <!-- Niveaus: a 2×2 grid, because four levels side by side are comparable at a
            glance in a way four stacked rows are not. -->
@@ -643,6 +572,8 @@ const vars = (v) => (v ? JSON.stringify(v) : undefined);
 </script>
 
 <script>
+  import { mountNextLinks } from "@icanspeak/learn/nextInLevel.js";
+
   /* Mobile drawer ------------------------------------------------------------- */
   const drawer = document.querySelector<HTMLElement>("[data-drawer]");
   const openBtn = document.querySelector<HTMLButtonElement>("[data-drawer-open]");
@@ -669,8 +600,12 @@ const vars = (v) => (v ? JSON.stringify(v) : undefined);
     body?.scrollTo({ top: 0 });
   }
 
+  // Level tiles and skill rows point at what is next for this learner, worked out on opening.
+  const nextLinks = drawer ? mountNextLinks(drawer) : null;
+
   function openDrawer() {
     if (!drawer) return;
+    nextLinks?.refresh();
     // Back to the top level, so reopening never resumes inside a level the learner
     // left two taps ago.
     showPane("home");

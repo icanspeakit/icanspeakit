@@ -56,13 +56,14 @@ function load() {
         vocabMastered: data.vocabMastered || [],
         topics: data.topics || {},
         drills: data.drills || {},
+        practised: data.practised || {},
         recents: recentPath
           ? (data.recents || []).map((r) => (r && r.path ? { ...r, path: recentPath(r.path) } : r))
           : data.recents || [],
       };
     }
   } catch {}
-  return { streak: 0, lastActiveDate: null, lastSkill: null, skills: {}, dailyActivity: {}, tage: {}, vocabMastered: [], topics: {}, drills: {}, recents: [] };
+  return { streak: 0, lastActiveDate: null, lastSkill: null, skills: {}, dailyActivity: {}, tage: {}, vocabMastered: [], topics: {}, drills: {}, practised: {}, recents: [] };
 }
 
 function save(data) {
@@ -74,6 +75,7 @@ function save(data) {
 // to pass them, and a page that never grades anything never appears here. This is the only
 // thing the "Weitermachen" card on the exercise hub and / is built from; if it is empty, that card
 // does not render at all rather than inventing a plausible last session.
+const SKILL_PAGES = new Set(["hoeren", "lesen", "schreiben", "sprechen"]);
 function remember(data) {
   if (typeof location === "undefined") return;
   const path = currentPath().replace(/\/+$/, "") || "/";
@@ -83,6 +85,8 @@ function remember(data) {
   const title = (typeof document === "undefined" ? "" : document.title).split(/\s[–—-]\s/)[0].trim();
   const list = data.recents.filter((r) => r.path !== path);
   const prev = data.recents.find((r) => r.path === path);
+  // The single skill exercises worked on so far: the menu opens the next one (nextInLevel.js).
+  if (SKILL_PAGES.has(data.lastSkill)) data.practised[path] = 1;
   list.unshift({ path, title: title || path, n: (prev?.n || 0) + 1, at: dayStr() });
   data.recents = list.slice(0, RECENTS_MAX);
 }
