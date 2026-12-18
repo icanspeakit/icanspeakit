@@ -472,6 +472,10 @@ a.vt-info-pos:hover { background: color-mix(in srgb, var(--pos) 22%, transparent
 .vt-nav-link:hover { color: var(--vt-ink); }
 .vt-nav-flip { font-size: .8125rem; font-weight: 500; color: var(--brand-blue-dark); cursor: pointer; background: none; border: none; font-family: inherit; padding: 0; }
 .vt-nav-next { font-size: .8125rem; font-weight: 500; color: var(--vt-ink); cursor: pointer; background: none; border: none; font-family: inherit; padding: 0; }
+/* Text buttons, but each a full thumb's size. */
+.vt-nav-link, .vt-nav-flip, .vt-nav-next { min-width: 44px; min-height: 44px; }
+.vt-nav-row .vt-nav-link { text-align: start; }
+.vt-nav-next { text-align: end; }
 .vt-kbd-hint { font-family: var(--font-label); font-size: .6875rem; color: var(--vt-muted); }
 /* Tell each input what it can actually do. A mouse has no swipe and a touchscreen has no
    arrow keys, so showing both lines everywhere teaches half a gesture to everyone. */

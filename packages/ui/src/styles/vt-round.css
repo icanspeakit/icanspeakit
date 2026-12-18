@@ -79,3 +79,13 @@
 .vt-sound.is-off { border-color: var(--vt-border-strong); background: none; color: var(--vt-muted); }
 .vt-sound:not(.is-off) [data-sound-x], .vt-sound.is-off [data-sound-waves] { display: none; }
 .vt-sound:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+
+/* Phones and tablets: every control of the trainer is a full thumb's size (44px). */
+@media (max-width: 1000px) {
+  .vt-tool :is(.vt-tab, .vt-cl-lang, .vt-cl-erkl, .vt-info-pos) { min-height: 44px; }
+  .vt-tool .vt-tab { min-width: 44px; }
+  .vt-tool .vt-info-pos { display: inline-flex; align-items: center; }
+  .vt-tool :is(.vt-cl-swap, .vt-audio--ex, .share-btn--sm) { min-width: 44px; min-height: 44px; }
+  .vt-tool .da-actions--compact .da-btn { width: 44px; min-height: 44px; }
+  .vt-tool :is(.vt-wa-more, .mf-link-melden) { display: inline-flex; align-items: center; min-height: 44px; }
+}
