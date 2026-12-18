@@ -4,7 +4,7 @@ import LogoDrop from '../components/LogoDrop.astro';
 // header, ribbon, hero with the 3×3 mascot tile grid, "Choose a course", the linguistics
 // band and the navy footer. Tiles are CSS (styles/tiles.css) and decoration only: aria-hidden.
 import Brand from '../layouts/Brand.astro';
-import { COURSES, GERMAN_SITES, liveVariants } from '../data/courses';
+import { COURSES, GERMAN_SITES, liveVariants, type Course } from '../data/courses';
 
 const siteHref = (id: string) => GERMAN_SITES.find((s) => s.id === id)!;
 const DEUTSCH = siteHref('deutschacademy');
@@ -51,6 +51,8 @@ const lingTiles = [
   { href: '/linguistics/exercises/', title: 'Speech exercises', tag: 'Practice', desc: 'Articulation, prosody, voice and pace.', bg: 'var(--isk-coral)', motif: 'isk-tile--dots', a: 'var(--isk-navy)', b: '#fff' },
   { href: '/linguistics/', title: 'All of linguistics', tag: 'Start here', desc: 'Everything for the curious, in one place.', bg: 'var(--isk-navy)', motif: 'isk-tile--dome', a: 'var(--isk-green)', b: '#fff', dark: true },
 ];
+// A card that stands for several sites names them ("Portugal or Brazil").
+const metaKey = (c: Course) => `course.meta.${c.slug}${liveVariants(c).length > 1 ? '.both' : ''}`;
 ---
 <Brand
   title="icanspeak.it — learn a language, properly"
@@ -120,23 +122,11 @@ const lingTiles = [
         <ul class="l-courses">
           {COURSES.filter((c) => !c.prototype && !c.noCard).map((c) => (
             <li>
-              {c.live && liveVariants(c).length > 1 ? (
-                /* One language, several sites (Portuguese: Portugal and Brazil): a link per variety. */
-                <div class="l-course l-course--live l-course--variants">
+              {c.live ? (
+                <a class="l-course l-course--live" href={`/${c.slug}/`} data-varieties={liveVariants(c).length > 1 ? liveVariants(c).join(' ') : undefined}>
                   <span class="l-course__code">{c.code}</span>
                   <span class="l-course__name" lang={LANG[c.code]}>{c.name}</span>
-                  <span class="l-course__meta" data-i18n={`course.meta.${c.slug}.both`}>{tEn(`course.meta.${c.slug}.both`)}</span>
-                  <span class="l-course__variants">
-                    {liveVariants(c).map((v) => (
-                      <a class="l-course__variant" href={`/${v.slug}/`} lang={v.lang}>{v.label} <span aria-hidden="true">→</span></a>
-                    ))}
-                  </span>
-                </div>
-              ) : c.live ? (
-                <a class="l-course l-course--live" href={`/${c.slug}/`}>
-                  <span class="l-course__code">{c.code}</span>
-                  <span class="l-course__name" lang={LANG[c.code]}>{c.name}</span>
-                  <span class="l-course__meta" data-i18n={`course.meta.${c.slug}`}>{tEn(`course.meta.${c.slug}`)}</span>
+                  <span class="l-course__meta" data-i18n={metaKey(c)}>{tEn(metaKey(c))}</span>
                   <span class="l-course__go" data-i18n={`course.go.${c.slug}`}>{tEn(`course.go.${c.slug}`)}</span>
                 </a>
               ) : (
@@ -292,6 +282,23 @@ const lingTiles = [
       document.addEventListener('click', function (e) {
         if (!menu.hidden && !e.target.closest('.l-lang')) open(false);
       });
+    })();
+  </script>
+  <script is:inline>
+    (function () {
+      // One card, several sites (Portuguese: Portugal, Brasil): the card opens the default until the
+      // learner has picked one in the course (bar on its home, switch in its header: SiteNav.astro
+      // stores the site's base path).
+      function pick() {
+        document.querySelectorAll('a[data-varieties]').forEach(function (a) {
+          var slugs = a.getAttribute('data-varieties').split(' '), v = null;
+          try { v = localStorage.getItem('icanspeakit:variety:portuguese'); } catch (e) {}
+          var i = slugs.indexOf(String(v).replace(/^\//, ''));
+          a.setAttribute('href', '/' + slugs[i < 0 ? 0 : i] + '/');
+        });
+      }
+      pick();
+      addEventListener('pageshow', pick); // back from the course (bfcache)
     })();
   </script>
   <script is:inline>

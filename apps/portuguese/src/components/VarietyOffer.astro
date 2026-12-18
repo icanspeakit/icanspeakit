@@ -1,0 +1,71 @@
+---
+// One row above the nav on the European course's home: "You're learning European Portuguese.
+// Prefer Brazilian?" The hub's card opens this site by default, so the question is asked here,
+// until it is answered once. The answer (the chosen site's base path) is kept under
+// `icanspeakit:variety:<course id>`, a key CourseStorage leaves unsuffixed (SHARED_PREFIXES), so
+// the hub reads it and its card opens the chosen site (apps/hub/src/pages/index.astro). The
+// switch link is stored and pointed at the other site by SiteNav's variety script, like the
+// header's Portugal | Brasil switch. Waits while the language suggestion (LanguageOffer) shows.
+import course from "../course/config.js";
+const other = course.varieties?.find((v) => !v.current);
+const key = `icanspeakit:variety:${course.id}`;
+---
+{other && (
+  <div class="variety-offer" role="region" aria-labelledby="variety-offer-ask" data-variety-offer hidden>
+    <span class="variety-offer__ask" id="variety-offer-ask" data-i18n="variety.offer.ask">You're learning European Portuguese. Prefer Brazilian?</span>
+    <button type="button" class="variety-offer__btn" data-variety-stay data-i18n="variety.offer.stay">Stay</button>
+    <a class="variety-offer__btn" href={`${course.siteOrigin}${other.base}/`} data-variety-base={other.base} data-variety-port={other.devPort} data-i18n="variety.offer.switch">Switch to Brasil</a>
+  </div>
+  <script is:inline define:vars={{ key, own: course.basePath }}>
+    (function () {
+      var row = document.querySelector("[data-variety-offer]");
+      try {
+        // No storage, no question: the answer could not be kept and it would come back every time.
+        if (localStorage.getItem(key) || document.documentElement.hasAttribute("data-lang-offer")) return;
+      } catch (e) { return; }
+      row.hidden = false;
+      row.querySelector("[data-variety-stay]").addEventListener("click", function () {
+        try { localStorage.setItem(key, own); } catch (e) {}
+        row.hidden = true;
+      });
+      // Back from the other site (bfcache): answered by now.
+      addEventListener("pageshow", function () {
+        try { if (localStorage.getItem(key)) row.hidden = true; } catch (e) {}
+      });
+    })();
+  </script>
+)}
+
+<style>
+  .variety-offer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 8px 16px;
+    background: var(--isk-navy);
+    color: #fff;
+    font-size: 15px;
+  }
+  .variety-offer[hidden] { display: none; }
+  /* Both answers look the same: neither is the "right" one. */
+  .variety-offer__btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 2px solid var(--isk-yellow);
+    border-radius: 999px;
+    background: none;
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1.2;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .variety-offer__btn:hover { background: var(--isk-yellow); color: var(--isk-navy); }
+  .variety-offer__btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  @media print { .variety-offer { display: none; } }
+</style>

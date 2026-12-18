@@ -8,6 +8,7 @@ import { BRAZIL_MODE } from "../lib/variety.js";
 // the glyphs are Portuguese (ç, ã, « », no ¡ ¿).
 import Layout from "../layouts/Layout.astro";
 import SiteNav from "../components/SiteNav.astro";
+import VarietyOffer from "../components/VarietyOffer.astro";
 import Mascot from "../components/mascots/Mascot.astro";
 import HeroEgg from "../components/HeroEgg.astro";
 import LernZaehlerBlock from "@icanspeak/learn/components/LernZaehlerBlock.astro";
@@ -64,6 +65,7 @@ const COURSES = [
 ---
 <Layout>
   <div class="home4">
+    {!BRAZIL_MODE && <VarietyOffer />}
     <SiteNav />
 
     <!-- After "Delete account" (/conta lands here with ?konto=geloescht): one line, then the
