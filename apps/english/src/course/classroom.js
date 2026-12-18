@@ -57,9 +57,8 @@ export default defineClassroom({
   },
   articleHint: "a/an/some",
 
-  // English's classroom links as they were (latent base-path bugs; see legacy.noBaseLinks in
-  // packages/classroom/src/course.js). Fix = drop the switch.
-  legacy: { noBaseLinks: true },
+  // No legacy switches: every classroom link carries the base path (/english), as in the other courses.
+  legacy: {},
 
   // The Einstieg screens of the lesson mode (from src/lib/unterricht/einstieg.js).
   einstieg: {
