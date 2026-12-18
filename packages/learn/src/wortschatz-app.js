@@ -120,6 +120,18 @@ export function mountWortschatzApp(els, cards, langList, { onAnswer, onSessionSt
   };
   if (meldenOn) onMeldenClick(contentEl, () => cardTarget(cards[state.idx]));
 
+  /* A picture that does not load leaves no trace: the slot goes and the card closes up. On a
+     card that is only its picture, the word takes its place. ("error" does not bubble: capture.) */
+  const onImgError = (e) => {
+    const img = e.target;
+    if (!img.classList?.contains("vt-cue-img")) return;
+    if (img.classList.contains("vt-cue-img--only")) img.replaceWith(foreignText(cards[state.idx]));
+    else img.remove();
+    if (state.mode === "cards") fitCardHeight();
+  };
+  contentEl.addEventListener("error", onImgError, true);
+  cleanups.push(() => contentEl.removeEventListener("error", onImgError, true));
+
   /* The eyebrow names the tab you are on, so it reuses the tab buttons' own keys
      (wortschatz.tab.*) rather than a parallel set that could drift out of step with them. */
   const eyebrowKeys = { cards: "wortschatz.tab.cards", learn: "wortschatz.tab.learn", list: "wortschatz.tab.list" };

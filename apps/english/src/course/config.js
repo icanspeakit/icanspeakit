@@ -28,8 +28,9 @@ export default defineCourse({
     htmlDataBase: true, clickNoBaseNet: true, navActiveNoBase: true, routeWithBase: true, learnShellNoBase: true,
     // progressNoBase, mistakesNoLang: English's progress family as it was (extract-progress report).
     progressNoBase: true, mistakesNoLang: true,
-    // cardsFork, cardsNoBase: English's flashcard trainer as it was (extract-cards-srs report).
-    cardsFork: true, cardsNoBase: true,
+    // cardsFork: English's flashcard trainer as it was (extract-cards-srs report). cardsNoBase is off:
+    // without the base path the card pictures and the word-sets panel led to 404s.
+    cardsFork: true,
     // grammarNoBase: English's grammar workspace family as it was (extract-grammar-workspace report).
     grammarNoBase: true,
     // searchNoBase, searchFork: English's search overlay as it was (extract-search report).
