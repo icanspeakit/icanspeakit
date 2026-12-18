@@ -17,6 +17,7 @@
 //   pnpm generate:hoeren -- --force           # re-render everything
 //   pnpm generate:hoeren -- --only a1-ansage-bahnhof
 //   pnpm generate:hoeren -- --dry             # no API calls: print what it would cost
+//   pnpm generate:hoeren -- --variety pt-BR   # the Brazilian site's clips → public/audio-br/hoeren/
 //
 // Needs AZURE_SPEECH_KEY / AZURE_SPEECH_REGION (the script reads ../../.env.local via
 // `node --env-file`) and ffmpeg + ffprobe on PATH.
@@ -25,11 +26,22 @@ import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import os from "node:os";
-import hoeren from "../src/data/hoeren.json" with { type: "json" };
+import hoerenData from "../src/data/hoeren.json" with { type: "json" };
 
 const args = process.argv.slice(2);
 const FORCE = args.includes("--force");
 const DRY = args.includes("--dry");
+const VARIETY = args.includes("--variety") ? args[args.indexOf("--variety") + 1] : "pt-PT";
+if (!["pt-PT", "pt-BR"].includes(VARIETY)) { console.error("--variety: pt-PT or pt-BR"); process.exit(1); }
+const BRAZIL = VARIETY === "pt-BR";
+const hoeren = BRAZIL ? (await import("../src/integrations/brazil-variety.mjs")).brazilize(hoerenData) : hoerenData;
+// Who speaks each European voice's part on the Brazilian site.
+const BR_VOICES = {
+  "pt-PT-RaquelNeural": "pt-BR-FranciscaNeural",
+  "pt-PT-FernandaNeural": "pt-BR-ThalitaNeural",
+  "pt-PT-DuarteNeural": "pt-BR-AntonioNeural",
+};
+const voiceOf = (speaker) => { const v = hoeren.voices[speaker]?.azure; return BRAZIL ? BR_VOICES[v] : v; };
 const ONLY = args.includes("--only") ? args[args.indexOf("--only") + 1] : null;
 
 const KEY = process.env.AZURE_SPEECH_KEY;
@@ -43,7 +55,7 @@ const FORMAT = "audio-24khz-48kbitrate-mono-mp3";
 const GAP_SECONDS = 0.45;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const outDir = path.join(__dirname, "..", "public", "audio", "hoeren");
+const outDir = path.join(__dirname, "..", "public", BRAZIL ? "audio-br" : "audio", "hoeren");
 
 const texts = hoeren.texts.filter((t) => !ONLY || t.id === ONLY);
 if (ONLY && !texts.length) {
@@ -81,7 +93,7 @@ async function synthesise(text, voice, attempt = 0) {
   if (wait > 0) await sleep(wait);
   last = Date.now();
   // Normal speed: this is exam practice, and an announcement at the real pace is the point.
-  const ssml = `<speak version="1.0" xml:lang="pt-PT"><voice name="${voice}"><prosody rate="0%">${xml(text)}</prosody></voice></speak>`;
+  const ssml = `<speak version="1.0" xml:lang="${VARIETY}"><voice name="${voice}"><prosody rate="0%">${xml(text)}</prosody></voice></speak>`;
   const res = await fetch(`https://${REGION}.tts.speech.microsoft.com/cognitiveservices/v1`, {
     method: "POST",
     headers: {
@@ -126,7 +138,7 @@ try {
     process.stdout.write(`${text.id} (${text.script.length} turns) `);
     const parts = [];
     for (const [i, turn] of text.script.entries()) {
-      const voice = hoeren.voices[turn.speaker]?.azure;
+      const voice = voiceOf(turn.speaker);
       if (!voice) throw new Error(`${text.id}: speaker "${turn.speaker}" has no azure voice in hoeren.json`);
       const file = path.join(tmp, `${text.id}-${String(i).padStart(2, "0")}.mp3`);
       writeFileSync(file, await synthesise(turn.text, voice));
@@ -152,4 +164,4 @@ try {
   writeFileSync(manifestPath, JSON.stringify(durations, null, 2) + "\n");
   rmSync(tmp, { recursive: true, force: true });
 }
-console.log(`\n${done} texts rendered to public/audio/hoeren/, ${charsSent} characters sent to Azure.`);
+console.log(`\n${done} texts rendered to public/${BRAZIL ? "audio-br" : "audio"}/hoeren/, ${charsSent} characters sent to Azure.`);

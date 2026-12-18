@@ -15,9 +15,10 @@ import { languagesFor } from "./languages.js";
 
 export const SETS = redemittel.sets;
 
+// ICANSPEAK_AUDIO_DIR: the Brazilian build has its own recordings (brazil-variety.mjs).
 const audioOf = (de) => {
   const src = `/audio/redemittel/${satzSlug(de)}.mp3`;
-  return existsSync(path.join(process.cwd(), "public", src)) ? src : null;
+  return existsSync(path.join(process.cwd(), "public", src.replace(/^\/audio\//, `/${process.env.ICANSPEAK_AUDIO_DIR || "audio"}/`))) ? src : null;
 };
 
 /** A phrase's `bild`: an emoji (drawn as OpenMoji) or a path of its own (/img/bildposition/…). */

@@ -7,7 +7,9 @@
 //
 // Needs AZURE_SPEECH_KEY and AZURE_SPEECH_REGION in the repo-root .env.local.
 //
-//   node scripts/generate-vocab-audio.mjs english [--limit 20] [--force] [--voice en-GB-RyanNeural]
+//   node scripts/generate-vocab-audio.mjs english [--limit 20] [--force] [--voice en-GB-RyanNeural] [--dry]
+//   node scripts/generate-vocab-audio.mjs portuguese --variety pt-BR   the Brazilian words (brazilize()
+//     in brazil-variety.mjs) with a pt-BR voice → public/audio-br/wortschatz/, same file names
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,8 +38,15 @@ if (!VOICES[app]) {
   console.error(`usage: generate-vocab-audio.mjs <${Object.keys(VOICES).join("|")}> [--limit N] [--force] [--voice NAME]`);
   process.exit(1);
 }
-const { lang } = VOICES[app];
-const voice = opt("voice") ?? VOICES[app].voice;
+const VARIETY = opt("variety");
+if (VARIETY && !(app === "portuguese" && VARIETY === "pt-BR")) {
+  console.error("--variety: only \"portuguese --variety pt-BR\"");
+  process.exit(1);
+}
+const BRAZIL = VARIETY === "pt-BR";
+const DRY = args.includes("--dry"); // only count files and characters
+const { lang, voice: defaultVoice } = BRAZIL ? { lang: "pt-BR", voice: "pt-BR-FranciscaNeural" } : VOICES[app];
+const voice = opt("voice") ?? defaultVoice;
 
 // .env.local: no dependency for a two-line file.
 for (const line of readFileSync(path.join(ROOT, ".env.local"), "utf8").split(/\r?\n/)) {
@@ -59,16 +68,22 @@ if (app === "french") {
   const { withArticle } = await import(new URL("../apps/french/src/lib/articles.js", import.meta.url).href);
   spokenForm = (e) => (e.pos !== "noun" || !e.gender ? e.lemma : e.gender === "le/la" ? `le ${e.lemma}` : withArticle(e));
 }
+// The Brazilian site's data and its own article rules (o bebê, os Correios).
+let variant = (data) => data;
+if (BRAZIL) {
+  variant = (await import(new URL("../apps/portuguese/src/integrations/brazil-variety.mjs", import.meta.url).href)).brazilize;
+  ({ spokenForm } = await import(new URL("../apps/portuguese/src/course/articles.js", import.meta.url).href));
+}
 const xml = (s) => s.replace(/[<>&'"]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;", "'": "&apos;", '"': "&quot;" })[c]);
 
 const lexDir = path.join(ROOT, "apps", app, "src", "content", "lexicon");
-const outDir = path.join(ROOT, "apps", app, "public", "audio", "wortschatz");
-mkdirSync(outDir, { recursive: true });
+const outDir = path.join(ROOT, "apps", app, "public", BRAZIL ? "audio-br" : "audio", "wortschatz");
+if (!DRY) mkdirSync(outDir, { recursive: true });
 
 // One job per audio file; the first entry with a given slug wins (a few English slugs repeat).
 const jobs = new Map();
 for (const f of readdirSync(lexDir).filter((f) => f.endsWith(".json")).sort()) {
-  const lex = JSON.parse(readFileSync(path.join(lexDir, f), "utf8"));
+  const lex = variant(JSON.parse(readFileSync(path.join(lexDir, f), "utf8")));
   for (const unit of lex.units ?? [])
     for (const e of unit.words ?? [])
       if (e.audio && !jobs.has(e.audio)) jobs.set(e.audio, spokenForm(e));
@@ -81,7 +96,8 @@ if (reserved.length) {
   process.exit(1);
 }
 const todo = [...jobs].filter(([slug]) => FORCE || !existsSync(path.join(outDir, `${slug}.mp3`))).slice(0, LIMIT);
-console.log(`${app}: ${jobs.size} words, ${todo.length} to voice with ${voice}`);
+console.log(`${app}: ${jobs.size} words, ${todo.length} to voice with ${voice}, ${todo.reduce((n, [, t]) => n + t.length, 0)} characters`);
+if (DRY) process.exit(0);
 
 async function tts(text) {
   const ssml = `<speak version="1.0" xml:lang="${lang}"><voice name="${voice}"><prosody rate="-5%">${xml(text)}</prosody></voice></speak>`;

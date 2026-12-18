@@ -81,15 +81,17 @@ const { cards: rawCards, heading, headingKey, headingVars, deck, sub, subParts, 
 // The example sentence gets a play button only when scripts/generate-satz-audio.mjs has
 // voiced it — checked on disk here, at build time, the same way aussprache.astro does, so
 // a button never points at a 404.
+// ICANSPEAK_AUDIO_DIR: a build with its own recordings, as in hoeren.js.
+const audioFile = (src: string) => path.join(process.cwd(), "public", src.replace(/^\/audio\//, `/${process.env.ICANSPEAK_AUDIO_DIR || "audio"}/`));
 const satzOnDisk = (example: string) => {
   const src = `/audio/saetze/${satzSlug(example)}.mp3`;
-  return existsSync(path.join(process.cwd(), "public", src)) ? src : null;
+  return existsSync(audioFile(src)) ? src : null;
 };
 // The "Auf Deutsch" explanation, read aloud beside the sentence on the Erklärung face
 // (generate-satz-audio.mjs --only erklaerung). Gap sentences have none: they are voiced solved.
 const erklaerungOnDisk = (text: string) => {
   const src = `/audio/erklaerung/${satzSlug(text)}.mp3`;
-  return existsSync(path.join(process.cwd(), "public", src)) ? src : null;
+  return existsSync(audioFile(src)) ? src : null;
 };
 const cards = rawCards.map((c: any) => {
   const exampleAudio = c.example ? satzOnDisk(c.example) : null;

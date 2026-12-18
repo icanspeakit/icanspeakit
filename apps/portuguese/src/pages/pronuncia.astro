@@ -26,7 +26,8 @@ import fehler from "../data/fehler-nach-sprache.json";
 
 // A recording on disk, by its public path — only what scripts/generate-satz-audio.mjs has
 // actually voiced gets a button, so a half-finished run never shows a silent one.
-const onDisk = (src: string) => existsSync(path.join(process.cwd(), "public", src));
+// ICANSPEAK_AUDIO_DIR: the Brazilian build has its own recordings (brazil-variety.mjs).
+const onDisk = (src: string) => existsSync(path.join(process.cwd(), "public", src.replace(/^\/audio\//, `/${process.env.ICANSPEAK_AUDIO_DIR || "audio"}/`)));
 
 type Item = {
   text: string;

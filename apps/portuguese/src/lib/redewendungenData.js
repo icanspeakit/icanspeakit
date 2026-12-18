@@ -66,8 +66,8 @@ export const itemsOf = (list) =>
   list.map((e) => ({ id: e.id, de: e.de, bed: e.bedeutung, bsp: e.bsp[0], bild: e.bild, props: e.comic?.props ?? [], t: e.thema, lv: e.level, gap: gapWord(e.de) }));
 
 /** The recording of a phrase (`slug` = id) or example (`<id>-bsp-<n>`), when it is on disk
- *  (scripts/generate-redewendungen-audio.mjs); null = the play button uses the browser's voice. */
+ *  (scripts/generate-sentence-audio.mjs; the Brazilian build's own in ICANSPEAK_AUDIO_DIR); null = the play button uses the browser's voice. */
 export function audioOf(slug) {
   const src = `/audio/redewendungen/${slug}.mp3`;
-  return existsSync(path.join(process.cwd(), "public", src)) ? src : null;
+  return existsSync(path.join(process.cwd(), "public", src.replace(/^\/audio\//, `/${process.env.ICANSPEAK_AUDIO_DIR || "audio"}/`))) ? src : null;
 }

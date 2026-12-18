@@ -19,9 +19,10 @@ export function getStaticPaths() {
 
 // Same audio checks as VokabelTrainer.astro (example, solved gap sentence, „Auf Deutsch“
 // explanation): a play button only where the file exists.
+// ICANSPEAK_AUDIO_DIR: the Brazilian build has its own recordings (brazil-variety.mjs).
 const onDisk = (dir: string, text: string) => {
   const src = `/audio/${dir}/${satzSlug(text)}.mp3`;
-  return existsSync(path.join(process.cwd(), "public", src)) ? src : null;
+  return existsSync(path.join(process.cwd(), "public", src.replace(/^\/audio\//, `/${process.env.ICANSPEAK_AUDIO_DIR || "audio"}/`))) ? src : null;
 };
 function withAudio(c: any) {
   const exampleAudio = c.example ? onDisk("saetze", c.example) : null;

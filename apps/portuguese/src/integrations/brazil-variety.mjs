@@ -8,7 +8,7 @@
 //   1. Data (Vite transform of src/data, src/content and src/paid JSON, see brazilize() below):
 //      `ptBR.form` replaces the item's Portuguese text, `ptBR.skip` items are left out, the note
 //      is added to the item's explanation, and Portugal-only details of a swapped word (IPA,
-//      plural, example sentence without the new word) are dropped.
+//      plural, example sentence without the new word or with another gender) are dropped.
 //   2. Code (Vite transform of the app's .astro/.js/.ts): `lang="pt-PT"`, `lang: "pt-PT"`,
 //      `speechLang: "pt-PT"` … become pt-BR, so screen readers, spell check, LanguageTool and
 //      the browser's voices use Brazilian Portuguese.
@@ -100,8 +100,11 @@ function applyItem(o) {
     if (!form) return o;
     const old = o.lemma;
     o.lemma = form;
+    // Another gender (o saco → a sacola): the example's articles and adjectives no longer agree.
+    if (n.gender && o.gender && n.gender !== o.gender) delete o.example;
     if (n.gender) o.gender = n.gender;
-    for (const k of ['plural', 'fem', 'forms', 'irregular', 'audio', 'pluralOnly']) delete o[k];
+    // `audio` stays: audio-br/wortschatz/ voices the Brazilian word under the same file name.
+    for (const k of ['plural', 'fem', 'forms', 'irregular']) delete o[k];
     if (typeof o.example === 'string') {
       const re = wordRe(old);
       if (re.test(o.example)) o.example = o.example.replace(re, (_m, pre) => pre + form);
