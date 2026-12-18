@@ -279,6 +279,16 @@ body.lu-mit-bar .demo-dock { bottom: calc(64px + env(safe-area-inset-bottom, 0px
 .lu-why p { margin: 6px 0 0 !important; padding: 8px 12px; border-left: 3px solid #86efac; border-radius: 0 8px 8px 0; background: #f0fdf4; font-size: var(--text-sm); line-height: 1.5; }
 .lu-why p + p { margin-top: 4px !important; }
 .lu-why .lu-err-l { margin-right: 4px; }
+/* "More on this": why each wrong answer does not fit (whyNot), the class's own answers first. */
+.lu-why-more { margin-top: 6px; }
+.lu-why-more summary { cursor: pointer; font-size: var(--text-sm); font-weight: var(--fw-semibold); color: var(--brand-blue-dark); }
+.lu-why-more ul { margin: 6px 0 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.lu-why-more li { padding: 6px 12px; border-left: 3px solid #fca5a5; border-radius: 0 8px 8px 0; background: #fef2f2; font-size: var(--text-sm); line-height: 1.5; }
+.lu-err .lu-why-more li { display: block; border-top: 0; }
+.lu-why-rest { margin-top: 4px; }
+.lu-why-rest summary { cursor: pointer; font-size: .8rem; color: var(--muted); }
+.lu-why-rest li { opacity: .8; }
+.lu-why-more li b { margin-right: 4px; }
 /* Exercises: one bar each, right share of what was answered. */
 .lu-ex, .lu-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .lu-ex li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
@@ -315,3 +325,171 @@ body.lu-mit-bar .demo-dock { bottom: calc(64px + env(safe-area-inset-bottom, 0px
   .lu-eval-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .lu-eval-box--err { grid-column: 1 / -1; }
 }
+
+/* "+ Add an exercise" on the folded exercise list while the class is in (lehrkraft.js). */
+.lu-pick-add { flex: none; padding: 6px 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface-card); color: var(--brand-blue-dark); font-size: var(--text-sm); font-weight: var(--fw-semibold, 600); white-space: nowrap; }
+.lu-pick-add[hidden], .lu-pick[open] .lu-pick-add { display: none; }
+.lu-pick-head:hover .lu-pick-add { border-color: var(--brand-blue); }
+/* On the phone: "New exercise added" with the way there (schueler.js), above the bar. */
+.lu-neu {
+  position: fixed; z-index: 945; left: 50%; bottom: calc(68px + env(safe-area-inset-bottom)); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 32px); padding: 10px 10px 10px 16px;
+  border-radius: 14px; background: var(--ink); color: var(--surface-card); box-shadow: 0 8px 28px rgba(15, 20, 28, .25);
+  font-family: var(--font-body); font-size: var(--text-sm); animation: lu-neu-in .3s ease-out;
+}
+.lu-neu span { font-weight: var(--fw-semibold, 600); line-height: 1.3; }
+.lu-neu .lu-btn { flex: none; }
+@keyframes lu-neu-in { from { opacity: 0; transform: translate(-50%, 12px); } }
+@media (prefers-reduced-motion: reduce) { .lu-neu { animation: none; } }
+
+/* "My results" on the phone (ergebnisse.js). */
+.lu-res { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: end center; background: rgba(15, 20, 28, .45); font-family: var(--font-body); }
+.lu-res-card { display: flex; flex-direction: column; width: min(640px, 100%); max-height: 92dvh; border-radius: 18px 18px 0 0; background: var(--surface-card); color: var(--ink); box-shadow: 0 -8px 30px rgba(15, 20, 28, .18); }
+@media (min-width: 700px) { .lu-res { place-items: center; } .lu-res-card { border-radius: 18px; } }
+.lu-res-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 16px 12px; border-bottom: 1px solid var(--border); }
+.lu-res-head h2 { margin: 0; font-size: var(--text-xl, 1.25rem); }
+.lu-res-head p { margin: 2px 0 0; font-size: var(--text-sm); color: var(--muted); }
+.lu-res-meta { font-size: var(--text-xs) !important; }
+.lu-res-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+.lu-res-body { overflow-y: auto; padding: 8px 16px 20px; }
+.lu-res-empty { padding: 16px 0; color: var(--muted); }
+.lu-res-sec h3 { margin: 14px 0 6px; font-size: var(--text-sm); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+.lu-res-sec h3 small { margin-left: 4px; padding: 0 7px; border-radius: 999px; background: var(--border); font-size: .8em; }
+.lu-res-sec ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.lu-res-item { display: grid; grid-template-columns: 26px 1fr; gap: 8px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; }
+.lu-res-item.is-falsch { background: #fef2f2; border-color: #fecaca; }
+.lu-res-item.is-offen { background: var(--surface-muted, #f8fafc); }
+.lu-res-icon { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #dcfce7; color: #166534; font-size: .85rem; font-weight: var(--fw-bold, 700); }
+.is-falsch .lu-res-icon { background: #fee2e2; color: #b91c1c; }
+.is-offen .lu-res-icon { background: var(--border); color: var(--muted); }
+.lu-res-s { margin: 0; line-height: 1.5; }
+.lu-res-gap { padding: 0 4px; border-radius: 4px; background: #dcfce7; color: #166534; font-weight: var(--fw-semibold, 600); }
+.lu-res-mine { color: #b91c1c; }
+.lu-res-why, .lu-res-not, .lu-res-more p { margin: 6px 0 0; padding: 6px 10px; border-radius: 0 8px 8px 0; font-size: var(--text-sm); line-height: 1.5; }
+.lu-res-why, .lu-res-more p { border-left: 3px solid #86efac; background: #f0fdf4; }
+.lu-res-not { border-left: 3px solid #fca5a5; background: var(--surface-card); }
+.lu-res-why b, .lu-res-not b { margin-right: 4px; }
+.lu-res-more summary { margin-top: 4px; cursor: pointer; font-size: var(--text-sm); color: var(--muted); }
+.lu-res-w { margin: 6px 0 0; font-size: var(--text-xs); color: var(--muted); }
+/* Printing / saving "My results" as PDF: only the sheet, full length. */
+@media print {
+  body:has(.lu-res) > :not(.lu-res) { display: none !important; }
+  .lu-res { position: static; display: block; background: none; }
+  .lu-res-card { width: auto; max-height: none; box-shadow: none; border-radius: 0; }
+  .lu-res-body { overflow: visible; }
+  .lu-res-btns { display: none; }
+  .lu-res-item { break-inside: avoid; }
+  .lu-res-more summary { display: none; }
+}
+
+/* "Go to exercise ›" in the results, and the task it scrolls to (auswertung.js showTask). */
+.lu-err-go { margin-left: 6px; padding: 2px 10px; border: 1px solid var(--brand-blue); border-radius: 999px; background: none; color: var(--brand-blue-dark); font: inherit; font-weight: var(--fw-semibold, 600); cursor: pointer; white-space: nowrap; }
+.lu-err-go:hover { background: var(--blue-50, #eff6ff); }
+.lu-ziel { outline: 3px solid #f59e0b; outline-offset: 4px; border-radius: 10px; animation: lu-ziel 1s ease 3; scroll-margin-top: 96px; }
+.lu-ziel--rel { position: relative; }
+/* "‹ Back to results", sitting on the frame's top edge like a tab. */
+.lu-ziel-back {
+  position: absolute; top: -22px; right: 8px; z-index: 5;
+  padding: 6px 14px; border: 0; border-radius: 999px; background: #f59e0b; color: #1f1300;
+  font: inherit; font-size: var(--text-sm, .875rem); font-weight: var(--fw-bold, 700); line-height: 1.2; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(15, 20, 28, .18);
+}
+.lu-ziel-back:hover { background: #fbbf24; }
+.lu-ziel-back:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.lu-ziel-back--flow { position: static; display: block; margin: 0 0 10px auto; }
+@keyframes lu-ziel { 50% { outline-color: #fde68a; } }
+@media (prefers-reduced-motion: reduce) { .lu-ziel { animation: none; } }
+@media print { .lu-ziel-back, .lu-err-go, .lu-neu { display: none !important; } }
+
+/* ---- Test mode (lehrkraft.js / schueler.js): teacher box, header timer, interim results, phone bar,
+   hidden verdicts. ---- */
+.lu-test { margin: 0 0 14px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-muted, #f8fafc); }
+.lu-test.is-on { border-color: #f59e0b; background: #fffbeb; }
+.lu-test.is-running { border-color: #dc2626; background: #fef2f2; }
+.lu-test-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+.lu-test.is-on .lu-pick-step { background: #d97706; }
+.lu-test.is-running .lu-pick-step { background: #dc2626; }
+.lu-test-body { padding: 0 14px 12px; }
+.lu-test-body .lu-pick-how { margin-left: 36px; }
+.lu-switch {
+  position: relative; flex: none; width: 52px; height: 30px; padding: 0; border: 0; border-radius: 999px;
+  background: #cbd5e1; cursor: pointer; transition: background .2s;
+}
+.lu-switch i { position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .2s; }
+.lu-switch[aria-checked="true"] { background: #d97706; }
+.lu-switch[aria-checked="true"] i { transform: translateX(22px); }
+.lu-test.is-running .lu-switch { background: #dc2626; opacity: .6; cursor: not-allowed; }
+.lu-test-min { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px 36px; }
+.lu-test-m {
+  min-height: 40px; padding: 0 14px; border: 1px solid var(--border-strong); border-radius: 999px;
+  background: var(--surface-card); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer;
+}
+.lu-test-m[aria-checked="true"] { border-color: #d97706; background: #d97706; color: #fff; }
+.lu-test-show { display: flex; align-items: center; gap: 8px; margin: 0 0 8px 36px; font-size: var(--text-sm); cursor: pointer; }
+.lu-test-show input { width: 18px; height: 18px; accent-color: #d97706; }
+.lu-test-rules { margin: 0 0 10px 36px; color: var(--muted); font-size: var(--text-sm); }
+.lu-test-go { margin-left: 36px; background: #d97706; }
+.lu-test-clock { margin: 2px 0 8px 36px; font-size: 3rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; color: #b91c1c; }
+.lu-test-clock.is-last { animation: lu-blink 1s steps(2) infinite; }
+@keyframes lu-blink { 50% { opacity: .35; } }
+.lu-test-ctl { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 36px; }
+.lu-htimer {
+  padding: 6px 12px; border-radius: 999px; background: #fef2f2; color: #b91c1c;
+  font-weight: 800; font-variant-numeric: tabular-nums; font-size: var(--text-lg, 1.125rem);
+}
+.lu-htimer[hidden] { display: none; }
+.lu-htimer.is-last { background: #dc2626; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .lu-test-clock.is-last { animation: none; } }
+/* Interim results during a test: over the board, the test runs on; no "Go to exercise" (the board covers the page). */
+.lu-panel--peek { z-index: 961; }
+.lu-panel--peek .lu-err-go { display: none; }
+
+/* Phone: the countdown in the bar; "Hand in · 7/12" hops once when two minutes are left. */
+.lu-bar--test { border-top: 2px solid #d97706; }
+.lu-bar-clock {
+  flex: none; padding: 4px 10px; border-radius: 999px; background: #fef3c7; color: #92400e;
+  font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.lu-bar-clock.is-last { background: #dc2626; color: #fff; }
+.lu-bar .lu-bar-check.lu-hop { animation: lu-hop .6s ease-out 1; }
+@keyframes lu-hop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-10px); } 55% { transform: translateY(0); } 75% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .lu-bar .lu-bar-check.lu-hop { animation: none; } }
+
+/* Phone: before the start, the exercises wait behind a card. */
+.lu-test-warte { display: none; }
+body.lu-test-wait .lu-test-warte {
+  display: grid; justify-items: center; gap: 8px; max-width: 560px; margin: 24px auto; padding: 28px 22px; text-align: center;
+  border: 2px dashed #f59e0b; border-radius: 18px; background: #fffbeb; color: var(--ink);
+}
+.lu-test-warte-i { font-size: 2.4rem; }
+.lu-test-warte b { font-size: 1.3rem; }
+.lu-test-warte p { margin: 0; color: var(--muted); }
+body.lu-test-wait .vp-ex-grid, body.lu-test-wait .lu-submit { display: none !important; }
+
+/* Phone during the test: what was checked looks "chosen", never right or wrong. The exercises
+   still set their classes; this only hides them until the end (then body.lu-test goes). */
+body.lu-test [data-ex-index] :is(.is-correct, .is-wrong, .is-wrongpick, .is-bad, .is-ok, .is-right, .is-fail) {
+  border-color: var(--brand-blue, #2563eb) !important; background: var(--surface-card, #fff) !important;
+  color: var(--ink) !important; box-shadow: inset 0 0 0 1px var(--brand-blue, #2563eb) !important; text-decoration: none !important;
+}
+body.lu-test [data-ex-index] :is(.vp-table-row, .vp-fill-item, .vp-srow, .vp-build-item):is(.is-correct, .is-wrong) {
+  border-color: transparent !important; background: transparent !important; box-shadow: none !important;
+}
+/* The right answer nobody picked: exactly like any other unpicked option. */
+body.lu-test [data-ex-index] :is(.vp-pill-opt, .vp-match-btn, .vp-chip):not(.is-correct, .is-wrong, .is-wrongpick, .is-chosen) {
+  border: 1px solid var(--border-strong) !important; background: var(--surface-card, #fff) !important;
+  color: var(--ink) !important; font-weight: inherit !important; box-shadow: none !important; opacity: 1 !important;
+}
+body.lu-test [data-ex-index] :is(.is-correct, .is-wrong, .is-answer, .is-wrongpick, .is-ok, .is-bad)::before,
+body.lu-test [data-ex-index] :is(.is-correct, .is-wrong, .is-answer, .is-wrongpick, .is-ok, .is-bad)::after { content: none !important; }
+body.lu-test [data-ex-index] :is(.vp-feedback, .vp-fix-table, .vp-fill-why, .vp-link-btn, .mc-hop, [class*="vp-fix"]) { display: none !important; }
+body.lu-test .mc-hop { display: none !important; }
+/* Checked: a quiet "saved" instead of the verdict (text from schueler.js, in the UI language). */
+body.lu-test [data-ex-index] .vp-actions:has(.vp-feedback)::after {
+  content: var(--lu-saved, "✓"); color: var(--muted); font-size: var(--text-sm); font-weight: 600;
+}
+/* Locked (handed in, time up, ended): nothing to tap. */
+body.lu-test-zu [data-ex-index] { opacity: .75; }
+body.lu-test-zu [data-ex-index] :is(button, input, textarea, select) { pointer-events: none; }
+body.lu-test-ende [data-ex-index] { opacity: 1; }
+@media print { .lu-test-warte { display: none !important; } }

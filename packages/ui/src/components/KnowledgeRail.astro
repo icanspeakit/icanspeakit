@@ -1,0 +1,184 @@
+---
+// The knowledge side rail: the side navigation on every knowledge and reference page
+// (port of deutschacademy's WissenRail.astro, 8318acd1 273a8cec ccc28d47 bb846608).
+// Same card as the grammar topics' rail (@icanspeak/learn TopicRail.astro): nav.css's `.nvb`,
+// sidenav.css's shared look, topic-rail.css's placement, the one fold (sideNavFold.js).
+//
+// The rail is the course's Library menu itself: one button per column of navWissenMenu
+// (country & culture, culture topics, books, languages, reference), so the rail and the top
+// menu can never list different pages. Three columns list by level instead, with one row of
+// level chips on top (one choice for all three, remembered):
+//   landeskunde   the "<country> from the inside" topics (kultur-insider.json), above the
+//                 column's own rows
+//   kulturwissen  the culture topics (kultur.json)
+//   buecher       the books (downloads.json); a range like "A2–B1" counts at every level in it
+// The entries are each course's own data and paths (the menu in src/lib/catalog.js, the
+// culture paths in src/course/searchData.js), so nothing here is per course.
+//
+// Rendered by SiteNav.astro (with `float`) on the pages KnowledgeRail.match() accepts: fixed
+// on the left, the page moves right by its width. Desktop only (above 1100px, like
+// TopicRail); on a phone the drawer is the navigation.
+import Icon from "virtual:icanspeak/app/components/Icon.astro";
+import SideNavFold from "virtual:icanspeak/app/components/SideNavFold.astro";
+import { navWissenMenu } from "virtual:icanspeak/app/lib/catalog.js";
+import { itemPath } from "virtual:icanspeak/app/lib/routes.js";
+import { kulturConfig, kulturInsiderConfig } from "virtual:icanspeak/app/course/searchData.js";
+import kultur from "virtual:icanspeak/app/data/kultur.json";
+import kulturInsider from "virtual:icanspeak/app/data/kultur-insider.json";
+import downloads from "virtual:icanspeak/app/data/downloads.json";
+import { knowledgeSections, norm } from "../knowledgeRail.js";
+import "../styles/nav.css";
+import "../styles/lernset-picker.css";
+import "../styles/sidenav.css";
+import "../styles/topic-rail.css";
+
+interface Props {
+  /** The site path of the page showing (no base, no language prefix): its row reads as current. */
+  current: string;
+  /** Fixed on the left of the whole page (from SiteNav), instead of a column in the page grid. */
+  float?: boolean;
+}
+const { current, float = false } = Astro.props;
+
+const sections = knowledgeSections({
+  menu: navWissenMenu, kultur, kulturInsider, downloads, itemPath,
+  kulturPath: kulturConfig?.path, insiderPath: kulturInsiderConfig?.path,
+});
+const LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+const levelsOf = (rows: any[]) => LEVELS.filter((l) => rows.some((r) => r.lv.includes(l)));
+const isCurrent = (h: string) => norm(h) === norm(current) && !/#/.test(h);
+// The section this page belongs to: the one listing it (row, level row, green box or the
+// column's own page), else the one with the longest row that is a prefix of the path
+// (/culture/insider/… → country & culture), else the first.
+const cur = norm(current);
+const hrefsOf = (s: any) => [...s.items.map((r: any) => r.href), ...(s.byLevel ?? []).map((r: any) => r.href), s.primary?.href, s.href]
+  .filter(Boolean).map((h: string) => norm(h));
+const exact = sections.find((s: any) => hrefsOf(s).includes(cur));
+const byPrefix = sections
+  .flatMap((s: any) => hrefsOf(s).filter((h: string) => h !== "/" && cur.startsWith(h + "/")).map((h: string) => ({ id: s.id, n: h.length })))
+  .sort((a: any, b: any) => b.n - a.n)[0];
+const openSection = exact?.id ?? byPrefix?.id ?? sections[0]?.id;
+---
+<aside class:list={["tr-wrap wr-wrap", float && "wr-float"]} data-wrail>
+  <div class="nvb ls-nvb snav" data-nvb>
+    <button type="button" class="ls-foldtab" data-nvb-collapse aria-label="Collapse the list" data-i18n-attr="aria-label:ap.list.collapse" aria-controls="wr-pane">
+      <span class="ls-foldtab-txt" data-i18n="nav.subject.wissen">Library</span>
+      <svg class="ls-foldtab-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+    </button>
+
+    <div class="nvb-rail" role="tablist" aria-label="Section" data-i18n-attr="aria-label:tr.area">
+      {sections.map((s: any) => (
+        <button
+          type="button"
+          class:list={["nvb-railbtn", s.id === openSection && "active"]}
+          data-rail-sec={s.id}
+          role="tab"
+          aria-label={s.name}
+          data-i18n-attr={s.nameKey ? `aria-label:${s.nameKey}` : undefined}
+        >
+          <Icon name={s.icon} size={20} />
+          <span class="nvb-tip" data-i18n={s.nameKey}>{s.name}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="nvb-panel" id="wr-pane">
+      {sections.map((s: any) => (
+        <div class="nvb-section" data-rail-secview={s.id} hidden={s.id !== openSection}>
+          <div class="nvb-panelhead"><h3 data-i18n={s.nameKey}>{s.name}</h3></div>
+          {s.byLevel && s.byLevel.length > 0 && (() => {
+            const lvls = levelsOf(s.byLevel);
+            return (
+              <div class="wr-bylv" data-wr-bylv>
+                <div class="wr-chips" role="radiogroup" aria-label="Level" data-i18n-attr="aria-label:wr.level">
+                  {lvls.map((l, i) => <button type="button" role="radio" aria-checked={String(i === 0)} data-wr-lv={l}>{l}</button>)}
+                </div>
+                {s.byLevel.map((r: any) => (
+                  <a class:list={["nvb-item", isCurrent(r.href) && "active"]} href={r.href} aria-current={isCurrent(r.href) ? "page" : undefined} data-wr-row={r.lv.join(" ")} hidden={!r.lv.includes(lvls[0])}>
+                    <span class="nv-icon"><Icon name={s.icon} size={16} /></span>
+                    <span>{r.title}</span>
+                    {r.badge && r.badge.length > 2 && <span class="nv-count">{r.badge}</span>}
+                  </a>
+                ))}
+              </div>
+            );
+          })()}
+          {s.items.length > 0 && s.byLevel && s.byLevel.length > 0 && <span class="wr-div" aria-hidden="true"></span>}
+          {s.items.map((r: any) => (
+            <a class:list={["nvb-item", isCurrent(r.href) && "active"]} href={r.href} aria-current={isCurrent(r.href) ? "page" : undefined}>
+              <span class="nv-icon">{r.level ? <span class="wr-lvl">{r.level}</span> : <Icon name={s.icon} size={16} />}</span>
+              <span data-i18n={r.titleKey}>{r.title}</span>
+            </a>
+          ))}
+          {s.primary && <a class="snav-more" href={s.primary.href} data-i18n={s.primary.titleKey}>{s.primary.title}</a>}
+        </div>
+      ))}
+    </div>
+  </div>
+  <SideNavFold />
+</aside>
+
+<script>
+  import { mountSideNavFold } from "virtual:icanspeak/app/lib/sideNavFold.js";
+
+  const rail = document.querySelector<HTMLElement>("[data-wrail]");
+  const nvb = rail?.querySelector<HTMLElement>("[data-nvb]");
+  // The level chips (country & culture, culture topics, books): one choice for all three, remembered.
+  const KEY = "da.wrail.lv";
+  const pickLevel = (lvl: string) => {
+    for (const box of document.querySelectorAll<HTMLElement>("[data-wr-bylv]")) {
+      const chips = [...box.querySelectorAll<HTMLElement>("[data-wr-lv]")];
+      const use = chips.some((c) => c.dataset.wrLv === lvl) ? lvl : chips[0]?.dataset.wrLv;
+      for (const c of chips) c.setAttribute("aria-checked", String(c.dataset.wrLv === use));
+      for (const r of box.querySelectorAll<HTMLElement>("[data-wr-row]")) r.hidden = !(r.dataset.wrRow || "").split(" ").includes(use || "");
+    }
+  };
+
+  if (rail && nvb) {
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(KEY); } catch {}
+    if (saved) pickLevel(saved);
+    rail.addEventListener("click", (e) => {
+      const c = (e.target as HTMLElement).closest<HTMLElement>("[data-wr-lv]");
+      if (!c) return;
+      pickLevel(c.dataset.wrLv!);
+      try { localStorage.setItem(KEY, c.dataset.wrLv!); } catch {}
+    });
+
+    const fold = mountSideNavFold(nvb, { foldOnAnyClick: true });
+    const $$ = (sel: string) => Array.from(rail.querySelectorAll<HTMLElement>(sel));
+    for (const b of $$(".nvb-rail [data-rail-sec]")) {
+      b.addEventListener("click", () => {
+        if (fold?.press(b)) return;
+        const id = b.dataset.railSec!;
+        for (const x of $$(".nvb-rail [data-rail-sec]")) x.classList.toggle("active", x.dataset.railSec === id);
+        for (const v of $$("[data-rail-secview]")) {
+          const on = v.dataset.railSecview === id;
+          v.hidden = !on;
+          if (on) { v.classList.remove("nvb-section--enter"); void v.offsetWidth; v.classList.add("nvb-section--enter"); }
+        }
+      });
+    }
+  }
+</script>
+
+<style>
+  .wr-bylv { display: grid; gap: 2px; }
+  .wr-div { display: block; height: 1px; margin: 8px 12px; background: var(--border); }
+  .wr-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 10px 8px; }
+  .wr-chips button { min-width: 44px; min-height: 32px; padding: 0 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-card); color: var(--muted); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .wr-chips button[aria-checked="true"] { border-color: var(--brand-blue); background: var(--brand-blue); color: #fff; }
+  .wr-bylv [hidden] { display: none !important; }
+  .wr-lvl { font-family: var(--font-label); font-size: 10px; font-weight: 700; color: var(--brand-blue); }
+  @media print { .wr-wrap { display: none !important; } }
+
+  /* Floating (every knowledge page, via SiteNav): fixed under the site nav, and the page moves
+     right by the card's width, so the rail never covers the content. Folded = the rail only. */
+  @media (min-width: 1101px) {
+    :global(.wr-float.tr-wrap) { position: fixed; left: 16px; top: calc(69px + 16px); margin: 0; z-index: 20; }
+    :global(body:has(.wr-float)) { --wr-off: 446px; padding-inline-start: var(--wr-off); }
+    :global(body:has(.wr-float .nvb.collapsed)) { --wr-off: 108px; }
+    :global(body:has(.wr-float) .lp-nav), :global(body:has(.wr-float) footer) { margin-inline-start: calc(-1 * var(--wr-off)); }
+  }
+  @media print { :global(body:has(.wr-float)) { padding: 0 !important; } }
+</style>

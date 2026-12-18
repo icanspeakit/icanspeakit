@@ -15,7 +15,9 @@ import { LIVE_JOIN_PATH, topicPath } from "virtual:icanspeak/app/lib/routes.js";
 import { withBase } from "virtual:icanspeak/app/lib/paths.js";
 import { openAuswertung, ROOM_KEY } from "./auswertung.js";
 import { kontextOf } from "./kontext.js";
-import { auswertung, band, channelName, makePin, PIN_RE, pickOf, readWrong, rowOf, totalOf } from "./protocol.js";
+import { whyNotSaid } from "@icanspeak/learn/whyNot.js";
+import { setWaiting } from "@icanspeak/ui/notReady.js";
+import { auswertung, band, channelName, clock, makePin, PIN_RE, pickOf, readWrong, rowOf, TEST_MINUTES, testOf, totalOf } from "./protocol.js";
 import "@icanspeak/ui/styles/live-uebung.css";
 
 const ROOM_MS = 4 * 60 * 60 * 1000;
@@ -35,6 +37,9 @@ const dropPin = () => { try { localStorage.removeItem(ROOM_KEY); } catch {} };
 const pickKey = (topic) => `da-lu-auswahl:${topic}`;
 // The one-time note after the first fold (matches /^da-.*seen/, so the tour reset clears it).
 const FOLD_SEEN = "da-lu-fold-seen";
+// Test mode: on/off, minutes and "show results afterwards" are kept per device; the running test
+// (endsAt) only lives with the room's PIN.
+const TEST_KEY = "da-lu-test";
 
 const pct = (n, d) => (d ? Math.round((n / d) * 100) : 0);
 
@@ -50,23 +55,41 @@ function mistakeHtml(m, a, exercises, nr) {
   const k = kontextOf(ex, m.item, (n) => t("lu.e.gapN", "Gap {n}", { n }));
   const where = `${t("lu.t.exN", "Exercise {n}", { n: m.ex + 1 })}${/^\d+$/.test(m.item) ? ` · ${t("lu.t.taskN", "task {n}", { n: +m.item + 1 })}` : ""}${ex?.title ? ` · ${esc(ex.title)}` : ""}`;
   const given = m.given.slice(0, 4).map(([g, n]) => `<span class="lu-err-g"><s>${esc(g === "(leer)" ? t("lu.e.empty", "(empty)") : g)}</s>${n > 1 ? ` <small>×${n}</small>` : ""}</span>`).join("");
-  const n = `<div class="lu-err-n"><b>${m.n}</b><span>${t("lu.e.of", "of {n}", { n: a.count })}</span></div>`;
+  // "Go to exercise": auswertung.js scrolls the page to this exercise and marks the task.
+  const go = `<button type="button" class="lu-err-go" data-lu-go="${m.ex}" data-lu-go-item="${esc(m.item)}">${t("lu.e.goto", "Go to exercise")} ›</button>`;
+  const n =`<div class="lu-err-n"><b>${m.n}</b><span>${t("lu.e.of", "of {n}", { n: a.count })}</span></div>`;
   if (!k) {
     return `<li>${n}<div class="lu-err-t">
       <p class="lu-err-p">${num}${m.prompt ? esc(m.prompt) : esc(ex?.title ?? "")}</p>
       ${m.expected || given ? `<p class="lu-err-a">${given ? `<span class="lu-err-l">${t("lu.e.written", "written")}</span>${given}` : ""}${m.expected ? `<span class="lu-err-l">${t("lu.e.correct", "correct")}</span><span class="lu-err-e">${esc(m.expected)}</span>` : ""}</p>` : ""}
-      <p class="lu-err-w">${where}</p></div></li>`;
+      <p class="lu-err-w">${where} ${go}</p></div></li>`;
   }
   const why = k.why
     ? `<p>${esc(k.why)}</p>`
     : k.hint || k.rule
       ? `${k.hint ? `<p><span class="lu-err-l">${t("lu.e.help", "Hint")}</span> ${esc(k.hint)}</p>` : ""}${k.rule ? `<p><span class="lu-err-l">${t("lu.e.rule", "Rule")}</span> ${esc(k.rule)}</p>` : ""}`
       : "";
+  // "More on this": why each wrong answer does not fit (whyNot), the ones this class wrote first.
+  // Same matching as the topic page (@icanspeak/learn whyNot.js): a sentence without its full
+  // stop still counts. Only what the class wrote is open; the rest waits behind "Other answers".
+  const said = whyNotSaid(m.given.map(([g]) => g));
+  const not = Object.entries(k.whyNot ?? {});
+  const line = ([g, txt]) => `<li><b>${esc(t("vp.whyNot", "Why not “{a}”?", { a: g }))}</b> ${esc(txt)}</li>`;
+  const mine = not.filter(([g]) => said(g));
+  const rest = not.filter(([g]) => !said(g));
+  const restHtml = rest.length
+    ? (mine.length
+      ? `<details class="lu-why-rest"><summary>${t("lu.e.whyOthers", "Other answers ({n})", { n: rest.length })}</summary><ul>${rest.map(line).join("")}</ul></details>`
+      : `<ul>${rest.map(line).join("")}</ul>`)
+    : "";
+  const more = not.length
+    ? `<details class="lu-why-more"><summary>${t("lu.e.whyMore", "More on this")}</summary>${mine.length ? `<ul>${mine.map(line).join("")}</ul>` : ""}${restHtml}</details>`
+    : "";
   return `<li>${n}<div class="lu-err-t">
     <p class="lu-err-s">${num}${esc(k.before)} <mark class="lu-err-e">${esc(k.gap)}</mark> ${esc(k.after)}</p>
     ${given ? `<p class="lu-err-a"><span class="lu-err-l">${t("lu.e.written", "written")}</span>${given}</p>` : ""}
-    ${why ? `<details class="lu-why" open><summary>${t("lu.e.why", "Why?")}</summary>${why}</details>` : ""}
-    <p class="lu-err-w">${where}</p></div></li>`;
+    ${why ? `<details class="lu-why" open><summary>${t("lu.e.why", "Why?")}</summary>${why}${more}</details>` : ""}
+    <p class="lu-err-w">${where} ${go}</p></div></li>`;
 }
 
 /**
@@ -156,6 +179,7 @@ export function createLiveUebung(data, topic) {
         <span class="lu-live" aria-hidden="true"></span>
         <div class="lu-head-t"><b>${t("lu.name", "Live practice")}</b><span>${esc(title)}</span></div>
         ${fromLesson ? `<button type="button" class="lu-btn lu-btn--main" data-lu-lesson>${t("lu.t.toLesson", "‹ Back to the lesson")}</button>` : ""}
+        <span class="lu-htimer" data-lu-htimer hidden></span>
         <button type="button" class="lu-btn" data-lu-code aria-pressed="false">${t("lu.t.codeSmall", "Smaller code")}</button>
         <button type="button" class="lu-btn" data-lu-fold>${t("lu.t.fold", "Fold away")}</button>
         <button type="button" class="lu-btn lu-btn--end" data-lu-end>${t("lu.t.end", "End and see results")}</button>
@@ -178,11 +202,20 @@ export function createLiveUebung(data, topic) {
             <summary class="lu-pick-head">
               <span class="lu-pick-step" aria-hidden="true">1</span>
               <span class="lu-pick-h"><b>${t("lu.t.pickTitle", "What is the class practising?")}</b><span data-lu-pick-n></span></span>
+              <span class="lu-pick-add" data-lu-pick-add hidden>${t("lu.t.pickAdd", "+ Add an exercise")}</span>
               <span class="lu-pick-chev" aria-hidden="true"></span>
             </summary>
             <p class="lu-pick-how">${t("lu.t.pickHow", "Tap what to leave out. The phones only show the exercises with a tick.")}</p>
             <div class="lu-pick-list" data-lu-pick role="group" aria-label="${t("lu.t.pickAria", "Exercises for the class")}"></div>
           </details>
+          <section class="lu-test" data-lu-test>
+            <div class="lu-test-head">
+              <span class="lu-pick-step" aria-hidden="true">2</span>
+              <span class="lu-pick-h"><b>${t("lu.x.title", "Test mode")}</b><span data-lu-test-sub></span></span>
+              <button type="button" class="lu-switch" role="switch" data-lu-test-on aria-checked="false" aria-label="${esc(t("lu.x.title", "Test mode"))}"><i></i></button>
+            </div>
+            <div class="lu-test-body" data-lu-test-body></div>
+          </section>
           <div class="lu-table-wrap" data-lu-table></div>
           <p class="lu-legend" data-lu-legend hidden>${t("lu.t.legend", "Columns = the page's exercises. In each cell: correct / tasks; the bar shows how much has been answered.")}
             <span class="lu-cell--gut">${t("lu.t.good", "80 % correct or more")}</span> <span class="lu-cell--mittel">${t("lu.t.mid", "50 % or more")}</span> <span class="lu-cell--schwach">${t("lu.t.low", "below that")}</span></p>
@@ -204,6 +237,8 @@ export function createLiveUebung(data, topic) {
     // id → { name, ex, topic, ab, at } from the phones; who is online comes from presence.
     const phones = new Map();
     let pickFolded = false;
+    let chipTimer = "";
+    let peek = null; // the interim results while a test runs, see openPeek()
     let online = new Set();
 
     function draw() {
@@ -233,18 +268,32 @@ export function createLiveUebung(data, topic) {
       $("[data-lu-legend]").hidden = !here.length;
       // The first phone in: the checklist folds to its summary line and the board gets the room.
       if (here.length && !pickFolded) { pickFolded = true; $("[data-lu-pick-box]").open = false; }
+      // While the class is in, "+ Add an exercise" on the folded line: the phones get a new one at once.
+      $("[data-lu-pick-add]").hidden = !here.length || countable.length < 2;
       const share = sumT ? Math.round((sumA / sumT) * 100) : 0;
-      chip.innerHTML = `<span class="lu-live" aria-hidden="true"></span> ${t("lu.name", "Live practice")} · ${t("lu.t.present", "{n} taking part", { n })}${here.length ? ` · ${t("lu.t.handedShort", "{handed} handed in", { handed })} · ${share} %` : ""}`;
+      peekDraw();
+      chip.innerHTML = `<span class="lu-live" aria-hidden="true"></span> ${chipTimer ? `⏱ ${chipTimer} · ` : ""}${t("lu.name", "Live practice")} · ${t("lu.t.present", "{n} taking part", { n })}${here.length ? ` · ${t("lu.t.handedShort", "{handed} handed in", { handed })} · ${share} %` : ""}`;
     }
 
-    const hostState = () => ({ role: "host", topic, title, ex: pick, at: Date.now() });
+    // Test mode: see protocol.js. Off by default; the last choice of minutes is kept.
+    let test = { on: false, min: 5, endsAt: null, show: true };
+    let kept = null;
+    try { kept = JSON.parse(localStorage.getItem(TEST_KEY) ?? "null"); } catch {}
+    if (kept && typeof kept === "object") {
+      test = { ...test, min: testOf({ ...kept, on: true }).min, show: kept.show !== false, on: kept.on === true };
+      // A running test survives a reload of this tab (same PIN): endsAt is kept with the room.
+      if (test.on && kept.pin === pin && Number.isFinite(kept.endsAt)) test.endsAt = kept.endsAt;
+    }
+    const keepTest = () => { try { localStorage.setItem(TEST_KEY, JSON.stringify({ on: test.on, min: test.min, show: test.show, pin, endsAt: test.endsAt })); } catch {} };
+    const testWire = () => (test.on ? { on: true, min: test.min, endsAt: test.endsAt, show: test.show } : null);
+    const hostState = () => ({ role: "host", topic, title, ex: pick, test: testWire(), at: Date.now() });
     const supabase = createBrowserSupabase();
     const ch = supabase.channel(channelName(pin), { config: { broadcast: { self: false }, presence: { key: "host" } } });
     let helloTimer = 0;
     let closing = null; // while "End" waits for the phones' last answers
     const hello = () => {
       clearTimeout(helloTimer);
-      helloTimer = setTimeout(() => ch.send({ type: "broadcast", event: "hallo", payload: { topic, title, ex: pick } }), 250);
+      helloTimer = setTimeout(() => ch.send({ type: "broadcast", event: "hallo", payload: { topic, title, ex: pick, test: testWire() } }), 250);
     };
     ch.on("broadcast", { event: "stand" }, ({ payload: p }) => {
       if (!p || typeof p.id !== "string" || typeof p.name !== "string") return;
@@ -336,6 +385,118 @@ export function createLiveUebung(data, topic) {
     });
     drawPick();
     draw();
+
+    // ── Test mode: the switch, the minutes, "show the result afterwards", Start; while it runs the
+    // countdown, "−1 min" / "+1 min" / "+2 min" and "End now". At 0:00 the round ends by itself (the
+    // same results as the end button: the phones hand in what they have).
+    let tick = 0;
+    const left = () => (test.endsAt ? test.endsAt - Date.now() : 0);
+    // "−1 min" never ends the test by itself: under 1½ min left it waits and says why (ending is
+    // "End now"). Checked on every tick, as the clock moves into that zone.
+    const LESS_MIN_MS = 90000;
+    const lessWhy = (ms) => (ms < LESS_MIN_MS ? t("lu.x.lessWhy", "Less than 1½ minutes left. To end the test: “End now”.") : null);
+    const shake = (el) => el.animate([{ transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "none" }], 180);
+    function pushTest() {
+      keepTest();
+      ch.track(hostState());
+      hello();
+      drawTest();
+      draw();
+    }
+    function drawTest() {
+      const box = $("[data-lu-test]");
+      const running = !!(test.on && test.endsAt);
+      box.classList.toggle("is-on", test.on);
+      box.classList.toggle("is-running", running);
+      panel.classList.toggle("lu-panel--test", running);
+      // The switch cannot be turned off mid-test (that would unlock the answers): it says why.
+      const sw = $("[data-lu-test-on]");
+      sw.setAttribute("aria-checked", String(test.on));
+      if (running) { sw.setAttribute("aria-disabled", "true"); sw.title = t("lu.x.locked", "The test is running. To end it: “End now”."); }
+      else { sw.removeAttribute("aria-disabled"); sw.removeAttribute("title"); }
+      // While a test runs, the head button only shows the results so far (see openPeek()).
+      const endBtn = $("[data-lu-end]");
+      if (!endBtn.disabled) endBtn.textContent = running ? t("lu.x.peek", "Interim results") : t("lu.t.end", "End and see results");
+      endBtn.title = running ? t("lu.x.peekTitle", "Shows the results so far; the test keeps running. To end it: “End now”.") : "";
+      $("[data-lu-test-sub]").textContent = !test.on
+        ? t("lu.x.subOff", "Off · normal practice, answers can still be changed")
+        : running ? t("lu.x.subRun", "Running · answers are final") : t("lu.x.subReady", "Ready · {min} minutes", { min: test.min });
+      const body = $("[data-lu-test-body]");
+      if (!test.on) {
+        body.innerHTML = `<p class="lu-pick-how">${t("lu.x.how", "For a short test: each answer counts the first time it is checked and is then fixed. The phones only show what was right at the end. Plus a time limit.")}</p>`;
+        return;
+      }
+      if (!running) {
+        body.innerHTML = `
+          <p class="lu-pick-how">${t("lu.x.time", "Time for the test:")}</p>
+          <div class="lu-test-min" role="radiogroup" aria-label="${esc(t("lu.x.minAria", "Minutes"))}">${TEST_MINUTES.map((m) => `<button type="button" class="lu-test-m" role="radio" aria-checked="${m === test.min}" data-lu-min="${m}">${t("lu.x.min", "{n} min", { n: m })}</button>`).join("")}</div>
+          <label class="lu-test-show"><input type="checkbox" data-lu-show ${test.show ? "checked" : ""}> ${t("lu.x.show", "Afterwards everyone sees their own result on their phone")}</label>
+          <p class="lu-test-rules">${t("lu.x.rules", "Until the start, the phones only show “Starting soon”. Then: check once, no colours, no “Try again”.")}</p>
+          <button type="button" class="lu-btn lu-btn--main lu-test-go" data-lu-go-test>▶ ${t("lu.x.go", "Start the test · {n} min", { n: test.min })}</button>`;
+        return;
+      }
+      const ms = left();
+      body.innerHTML = `
+        <div class="lu-test-clock${ms < 60000 ? " is-last" : ""}" data-lu-clock>${clock(ms)}</div>
+        <div class="lu-test-ctl">
+          <button type="button" class="lu-btn" data-lu-less aria-label="${esc(t("lu.x.lessAria", "1 minute less"))}">${t("lu.x.less", "−1 min")}</button>
+          <button type="button" class="lu-btn" data-lu-more="1">${t("lu.x.more", "+{n} min", { n: 1 })}</button>
+          <button type="button" class="lu-btn" data-lu-more="2">${t("lu.x.more", "+{n} min", { n: 2 })}</button>
+          <button type="button" class="lu-btn lu-btn--end" data-lu-stop>${t("lu.x.stop", "End now")}</button>
+        </div>`;
+      setWaiting($("[data-lu-less]"), lessWhy(ms));
+    }
+    function runTick() {
+      clearInterval(tick);
+      tick = setInterval(() => {
+        if (!test.endsAt) return clearInterval(tick);
+        const ms = left();
+        const c = $("[data-lu-clock]");
+        if (c) { c.textContent = clock(ms); c.classList.toggle("is-last", ms < 60000); }
+        const less = $("[data-lu-less]");
+        if (less && !less.dataset.why !== !lessWhy(ms)) setWaiting(less, lessWhy(ms));
+        const h = $("[data-lu-htimer]");
+        h.hidden = false;
+        h.textContent = `⏱ ${clock(ms)}`;
+        h.classList.toggle("is-last", ms < 60000);
+        chipTimer = clock(ms);
+        if (!chip.hidden) draw();
+        peekClock(ms);
+        if (ms <= 0) {
+          clearInterval(tick);
+          // A moment for the phones' own timers to hand in first.
+          setTimeout(endRound, 1500);
+        }
+      }, 500);
+    }
+    $("[data-lu-test]").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.matches("[data-lu-test-on]")) {
+        if (test.endsAt) return shake(b);
+        test.on = !test.on;
+        return pushTest();
+      }
+      if (b.matches("[data-lu-min]")) { test.min = Number(b.dataset.luMin); return pushTest(); }
+      if (b.matches("[data-lu-go-test]")) {
+        test.endsAt = Date.now() + test.min * 60000;
+        $("[data-lu-pick-box]").open = false;
+        pushTest();
+        return runTick();
+      }
+      if (b.matches("[data-lu-less]")) {
+        if (left() < LESS_MIN_MS) return; // notReady.js already said why; at least 30 s stay
+        test.endsAt -= 60000;
+        return pushTest();
+      }
+      if (b.matches("[data-lu-more]")) { test.endsAt += Number(b.dataset.luMore || 2) * 60000; return pushTest(); }
+      if (b.matches("[data-lu-stop]")) return endRound();
+    });
+    $("[data-lu-test]").addEventListener("change", (e) => {
+      if (e.target.matches("[data-lu-show]")) { test.show = e.target.checked; pushTest(); }
+    });
+    drawTest();
+    if (test.endsAt) { $("[data-lu-pick-box]").open = false; runTick(); }
 
     // Folding moves the panel into the chip in the corner and back out of it: the board
     // shrinks to where it will be (measured, so it lands on the chip), the chip springs in.
@@ -430,10 +591,25 @@ export function createLiveUebung(data, topic) {
     // QR code and link in one go, for a slide, an email or a class chat: one PNG card (QR,
     // address, PIN – readable even where only the picture arrives) plus HTML with the picture
     // and a clickable link, plus the bare link as text. The target app takes the richest it can.
+    // Chat apps (WhatsApp, Telegram) paste only the picture and drop the link. So after the
+    // picture the same button offers step 2 for a while: the bare link, for the caption, where
+    // the chat makes it clickable.
     let qrTimer = 0;
+    let linkNext = false;
     $("[data-lu-copyqr]").addEventListener("click", async (e) => {
       const btn = e.currentTarget;
-      const reset = () => { clearTimeout(qrTimer); qrTimer = setTimeout(() => { btn.textContent = t("lu.t.copyQr", "Copy QR code + link"); }, 2500); };
+      const label = () => { linkNext = false; btn.textContent = t("lu.t.copyQr", "Copy QR code + link"); };
+      const reset = (ms = 2500) => { clearTimeout(qrTimer); qrTimer = setTimeout(label, ms); };
+      if (linkNext) {
+        linkNext = false;
+        try {
+          await navigator.clipboard.writeText(link);
+          btn.textContent = t("lu.t.copiedLink", "Link copied ✓ – paste it as the caption");
+        } catch {
+          btn.textContent = t("lu.t.copyQrNo", "Doesn't work in this browser");
+        }
+        return reset(4000);
+      }
       if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined") {
         btn.textContent = t("lu.t.copyQrNo", "Doesn't work in this browser");
         return reset();
@@ -450,7 +626,9 @@ export function createLiveUebung(data, topic) {
           ], { type: "text/html" })),
           "text/plain": new Blob([link], { type: "text/plain" }),
         })]);
-        btn.textContent = t("lu.t.copied", "Copied ✓");
+        btn.textContent = t("lu.t.copyQrStep2", "Picture copied ✓ – now here: link for the chat");
+        linkNext = true;
+        return reset(30000);
       } catch {
         btn.textContent = t("lu.t.copyQrNo", "Doesn't work in this browser");
       }
@@ -465,8 +643,65 @@ export function createLiveUebung(data, topic) {
       e.currentTarget.setAttribute("aria-pressed", String(small));
       e.currentTarget.textContent = small ? t("lu.t.codeBig", "Bigger code") : t("lu.t.codeSmall", "Smaller code");
     });
-    $("[data-lu-end]").addEventListener("click", async (e) => {
-      const btn = e.currentTarget;
+    // ── Interim results: while a test runs, the end button would end it (the phones hand in, the
+    // clock is gone). So it then only shows the results so far, over the board, and the test goes
+    // on; it ends with "End now" or at 0:00.
+    function peekDraw() {
+      if (!peek) return;
+      const here = [...phones.values()].filter((p) => p.topic === topic);
+      const a = auswertung(here, totals, shownIdx(), exercises.map((ex) => ex?.title));
+      // Only what changed: an open "Why?" or the scroll position stays as it is.
+      const html = a.count ? auswertungHtml(a, exercises) : `<p class="lu-eval-empty">${t("lu.x.peekEmpty", "No answers yet – they appear here as soon as the class gets going.")}</p>`;
+      if (html === peek.last) return;
+      peek.last = html;
+      const box = peek.el.querySelector(".lu-eval");
+      const top = box.scrollTop;
+      const opened = [...box.querySelectorAll("details")].map((d) => d.open);
+      box.innerHTML = html;
+      box.querySelectorAll("details").forEach((d, i) => { if (i in opened) d.open = opened[i]; });
+      box.scrollTop = top;
+    }
+    function peekClock(ms) {
+      const c = peek?.el.querySelector("[data-lu-peek-clock]");
+      if (c) { c.textContent = `⏱ ${clock(ms)}`; c.classList.toggle("is-last", ms < 60000); }
+    }
+    function peekClose() {
+      if (!peek) return;
+      peek.el.remove();
+      peek = null;
+    }
+    function openPeek() {
+      peekClose();
+      const el = document.createElement("div");
+      el.className = "lu-panel lu-panel--eval lu-panel--peek";
+      el.setAttribute("role", "dialog");
+      el.setAttribute("aria-label", t("lu.x.peek", "Interim results"));
+      el.innerHTML = `
+        <header class="lu-head">
+          <span class="lu-live" aria-hidden="true"></span>
+          <div class="lu-head-t"><b>${t("lu.x.peek", "Interim results")}</b><span>${esc(title)} · ${t("lu.x.peekSub", "The test is still running")}</span></div>
+          <span class="lu-htimer" data-lu-peek-clock></span>
+          <button type="button" class="lu-btn lu-btn--main" data-lu-peek-back>${t("lu.x.peekBack", "‹ Back to the test")}</button>
+          <button type="button" class="lu-btn lu-btn--end" data-lu-peek-stop>${t("lu.x.peekStop", "End the test now")}</button>
+        </header>
+        <div class="lu-eval"></div>`;
+      document.body.append(el);
+      peek = { el, last: "" };
+      peekDraw();
+      peekClock(left());
+      const back = () => { peekClose(); $("[data-lu-end]").focus(); };
+      el.querySelector("[data-lu-peek-back]").addEventListener("click", back);
+      el.querySelector("[data-lu-peek-stop]").addEventListener("click", endRound);
+      el.addEventListener("keydown", (e) => { if (e.key === "Escape") back(); });
+      el.querySelector("[data-lu-peek-back]").focus();
+    }
+    $("[data-lu-end]").addEventListener("click", () => (test.endsAt ? openPeek() : endRound()));
+    let ending = false;
+    async function endRound() {
+      if (ending) return;
+      ending = true;
+      peekClose();
+      const btn = $("[data-lu-end]");
       btn.disabled = true;
       btn.textContent = t("lu.t.ending", "Collecting the results …");
       clearTimeout(helloTimer);
@@ -484,7 +719,10 @@ export function createLiveUebung(data, topic) {
       });
       closing = null;
       dropPin();
-      try { await ch.send({ type: "broadcast", event: "ende", payload: {} }); } catch {}
+      clearInterval(tick);
+      try { await ch.send({ type: "broadcast", event: "ende", payload: { test: testWire() } }); } catch {}
+      test.endsAt = null;
+      keepTest();
       supabase.removeChannel(ch);
       chip.remove();
       document.querySelectorAll(".lu-aus, .lu-hier").forEach((el) => el.classList.remove("lu-aus", "lu-hier"));
@@ -496,7 +734,7 @@ export function createLiveUebung(data, topic) {
       const a = auswertung(here, totals, shownIdx(), exercises.map((ex) => ex?.title));
       panel.remove();
       openAuswertung({ title, date: new Date().toLocaleDateString(document.documentElement.lang || "en"), html: auswertungHtml(a, exercises), pin, topic });
-    });
+    }
     // Escape folds it: a panel over the page must have a way out from the keyboard.
     panel.addEventListener("keydown", (e) => { if (e.key === "Escape") fold(); });
     $("[data-lu-fold]").focus();

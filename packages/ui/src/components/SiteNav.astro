@@ -32,6 +32,10 @@ import "virtual:icanspeak/app/styles/auth.css";
 import { stripBase } from "virtual:icanspeak/app/lib/paths.js";
 import { SECTION_PATHS } from "virtual:icanspeak/app/lib/routes.js";
 import course from "virtual:icanspeak/course";
+import KnowledgeRail from "./KnowledgeRail.astro";
+import { isKnowledgePage } from "../knowledgeRail.js";
+import { navWissenMenu } from "virtual:icanspeak/app/lib/catalog.js";
+import { kulturConfig } from "virtual:icanspeak/app/course/searchData.js";
 
 interface Props {
   /**
@@ -60,6 +64,15 @@ const onEinfach = sitePath === SECTION_PATHS.stepByStep;
 const APP = import.meta.env.PUBLIC_TARGET === "app";
 const PAYWALL = import.meta.env.PUBLIC_PAYWALL === "on";
 const APP_BUILD = import.meta.env.PUBLIC_TARGET === "app";
+// The knowledge side rail (KnowledgeRail.astro, port of deutschacademy WissenRail) on every
+// knowledge and reference page, from here so no page has to carry it: the knowledge hub and
+// the culture section with everything under them, and every page the Library menu links to.
+// Desktop only, fixed on the left; the page moves right by the rail's width.
+const railPath = stripBase(Astro.url.pathname).replace(/^\/[a-z]{2}(?=\/)/, "").replace(/\/+$/, "") || "/";
+const knowledgeRail = !APP && isKnowledgePage(railPath, {
+  menu: navWissenMenu,
+  prefixes: [SECTION_PATHS.knowledge, kulturConfig?.path],
+});
 ---
 {APP ? null : (<>
 <nav class="lp-nav" data-nav>
@@ -172,6 +185,7 @@ const APP_BUILD = import.meta.env.PUBLIC_TARGET === "app";
 </nav>
 
 <NavDrawer wissenVariant={wissenVariant} />
+{knowledgeRail && <KnowledgeRail current={railPath} float />}
 {!APP_BUILD && <script>import "virtual:icanspeak/app/lib/liveQuizNav.js";</script>}
 {!APP_BUILD && <script>import "virtual:icanspeak/app/lib/liveUebung/auswertungNav.js";</script>}
 

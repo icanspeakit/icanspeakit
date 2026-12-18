@@ -8,7 +8,7 @@
 //                     That needs no consent under §25 TDDDG, so every visitor is still counted.
 //   "Accept"       → cookieless_mode "on_reject" + opt-in: PostHog keeps its ph_* storage and
 //                     records the session (session replay), inputs masked. Intent events
-//                     (intent.js) are sent too.
+//                     (intent.js) are sent too, and dead clicks ($dead_click).
 //
 // The mode is chosen when PostHog starts, so an answer given on a page takes effect from the
 // next page on (PostHog cannot leave cookieless "always" mid-page). The answer itself is
@@ -166,6 +166,10 @@ export function initAnalytics(app) {
     // Started in loaded() below, and only after "Accept".
     disable_session_recording: true,
     capture_exceptions: true,
+    // Dead clicks: a click that changes nothing (no navigation, no DOM change, no scroll)
+    // becomes a $dead_click event, showing what learners take for a button but isn't one.
+    // Only after "Accept"; without it PostHog does not even fetch the extra script.
+    capture_dead_clicks: granted,
     loaded: (ph) => {
       if (!granted) return;
       // PostHog's own opt-in flag, set once; captureEventName false: no "$opt_in" event.
@@ -177,6 +181,8 @@ export function initAnalytics(app) {
     // (e.g. "Europe/Rome"): a rough region for reports, since GeoIP gets no IP in cookieless mode.
     before_send: (event) => {
       if (!event) return event;
+      // Consent withdrawn on this page: PostHog goes on cookieless, dead clicks must not.
+      if (event.event === "$dead_click" && getConsent() !== "granted") return null;
       let tz;
       try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {}
       event.properties = { ...event.properties, ...(app && { app }), ...(tz && { tz }) };

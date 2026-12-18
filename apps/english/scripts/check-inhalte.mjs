@@ -188,7 +188,11 @@ function checkGrammarTopic(file, data, refBase) {
       }
     }
     if (ex.type === "match") {
-      const qs = (ex.pairs ?? []).map((p) => low(p.q)), as = (ex.pairs ?? []).map((p) => low(p.a));
+      // Compared as the card shows it (case and spaces aside): low() drops punctuation and the
+      // markup, which made "." = "?" (cards that are one sign) and "<u>Today</u> I go" = "Today
+      // <u>I</u> go" (the underline is the point) look like duplicates (port of deutschacademy 866f2110).
+      const karte = (s) => String(s ?? "").replace(/\s+/g, " ").trim().toLowerCase();
+      const qs = (ex.pairs ?? []).map((p) => karte(p.q)), as = (ex.pairs ?? []).map((p) => karte(p.a));
       if (new Set(qs).size !== qs.length || new Set(as).size !== as.length) add({ datei, ref: exRef, check: "struktur.match-doppelt", schwere: "error", grund: "technisch", text: "Zwei Paare haben dieselbe linke oder rechte Seite.", snapshot: snapEx });
     }
     if (ex.type === "build") {

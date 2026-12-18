@@ -10,6 +10,7 @@ import SectionMascot from "../components/mascots/SectionMascot.astro";
 import { mascotSvg } from "../lib/mascots.js";
 import "../styles/satzmelodie.css";
 import "../styles/rule-intro.css";
+import MelodyTempo from "@icanspeak/learn/components/MelodyTempo.astro";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import data, { familyLines, stressText, ruleText, audioKey } from "../lib/satzmelodieData.js";
@@ -107,6 +108,7 @@ const chip = (c: string) => (c === "rise" || c === "echo" ? "rise" : c === "excl
       <aside class="sm-caveat" aria-label="Careful: echo question" data-i18n-attr="aria-label:satzmelodie.caveat.aria" data-i18n-html="satzmelodie.caveat">
         <b>Careful, echo question ↗↗:</b> “You're coming tomorrow?” is not a normal question. A yes/no question starts with a helping verb: “<b>Are</b> you coming tomorrow?” The echo question keeps the word order of a statement; only the voice goes up a lot. It also means something different: you're surprised or checking that you heard right (“Really? You're coming tomorrow?”). In writing and in exams, use the normal question.
       </aside>
+      <MelodyTempo />
       <div class="sm-families">
         {families.map((f, fi) => (
           <div class="sm-family" data-family>
@@ -248,7 +250,7 @@ const chip = (c: string) => (c === "rise" || c === "echo" ? "rise" : c === "excl
 <script>
   import { createRuleIntro } from "../lib/ruleIntro.js";
   import { initLabyrinth } from "../lib/melodieLabyrinth.js";
-  import { melodyFromUrl, learnerMelody, compareMelody, endingCheck, melodyChart } from "../lib/satzmelodie.js";
+  import { melodyFromUrl, learnerMelody, compareMelody, endingCheck, melodyChart, initMelodyTempo } from "../lib/satzmelodie.js";
   import { t, onUiText } from "../lib/uiText.js";
   import { withBase } from "../lib/paths.js";
   type Line = { text: string; src: string; type?: string };
@@ -258,6 +260,7 @@ const chip = (c: string) => (c === "rise" || c === "echo" ? "rise" : c === "excl
   // ---- playback: the recording when there is one, else the browser's German voice ----
   const audio = new Audio();
   let run = 0;
+  const tempo = initMelodyTempo({ audio, shell: document.getElementById("sm-shell") });
   const synth = "speechSynthesis" in window ? window.speechSynthesis : null;
   let enVoice: SpeechSynthesisVoice | null = null;
   const pickVoice = () => {
@@ -283,11 +286,11 @@ const chip = (c: string) => (c === "rise" || c === "echo" ? "rise" : c === "excl
       const u = new SpeechSynthesisUtterance(text);
       u.lang = "en-GB";
       if (enVoice) u.voice = enVoice;
-      u.pitch = pitch; u.rate = rate;
+      u.pitch = pitch; u.rate = rate * tempo.rate();
       let done = false;
       const fin = () => { if (!done) { done = true; res(); } };
       u.onend = fin; u.onerror = fin;
-      setTimeout(fin, Math.max(2500, text.length * 170));
+      setTimeout(fin, Math.max(2500, text.length * 170) / tempo.rate());
       synth.speak(u);
     });
   }
@@ -295,6 +298,7 @@ const chip = (c: string) => (c === "rise" || c === "echo" ? "rise" : c === "excl
     if (line.src) {
       return new Promise<void>((res) => {
         audio.src = withBase(line.src);
+        tempo.apply();
         audio.onended = () => res(); audio.onerror = () => res();
         audio.play().catch(() => res());
       });
@@ -347,7 +351,7 @@ const chip = (c: string) => (c === "rise" || c === "echo" ? "rise" : c === "excl
       r.classList.add("is-playing");
       await play(lineOf(r));
       if (echo) {
-        const ms = 1400 + r.dataset.text!.length * 90;
+        const ms = (1400 + r.dataset.text!.length * 90) / tempo.rate();
         fill.style.transition = "none"; fill.style.width = "0"; void fill.offsetWidth;
         fill.style.transition = `width ${ms}ms linear`; fill.style.width = "100%";
         await wait(ms);
@@ -425,7 +429,7 @@ const chip = (c: string) => (c === "rise" || c === "echo" ? "rise" : c === "excl
     const text = row.dataset.text!;
     panel.innerHTML = msg(t("satzmelodie.res.analysing", "Ich höre mir deine Melodie an …"));
     try {
-      const [ref, you] = await Promise.all([melodyFromUrl(row.dataset.src || ""), learnerMelody(blob)]);
+      const [ref, you] = await Promise.all([melodyFromUrl(withBase(row.dataset.src || "")), learnerMelody(blob)]);
       if (!you || you.length < 8) {
         panel.innerHTML = msg(t("satzmelodie.res.tooQuiet", "Ich habe fast nichts gehört. Sprich etwas lauter und näher am Mikrofon."));
         return;

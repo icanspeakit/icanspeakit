@@ -59,7 +59,7 @@ export function ruleOf(hint) {
 }
 
 /**
- * The task behind one item: { before, gap, after, why, hint, rule } – the sentence split around
+ * The task behind one item: { before, gap, after, why, hint, rule, whyNot } – the sentence split around
  * the answer (gap), the item's own explanation (why) or the exercise's rule. null when the item
  * is not in the data (a key from an older page).
  * gapLabel(n): the label of a numbered choice gap ("Gap 3"), in the UI language.
@@ -67,7 +67,8 @@ export function ruleOf(hint) {
 export function kontextOf(ex, item, gapLabel = (n) => `Gap ${n}`) {
   if (!ex || item == null) return null;
   const rule = ex.hint ? ruleOf(ex.hint) : "";
-  const out = (before, gap, after, why, hint = "") => ({ before, gap: clean(gap), after, why: why ? clean(why) : "", hint: clean(hint), rule });
+  // whyNot: the item's { "wrong answer": "why not" } lines ("More on this" under "Why?").
+  const out = (before, gap, after, why, hint = "", whyNot = null) => ({ before, gap: clean(gap), after, why: why ? clean(why) : "", hint: clean(hint), rule, whyNot: whyNot && typeof whyNot === "object" && !Array.isArray(whyNot) ? whyNot : null });
   const i = Number(item);
 
   if (ex.type === "fill") {
@@ -75,20 +76,20 @@ export function kontextOf(ex, item, gapLabel = (n) => `Gap ${n}`) {
     if (!it) return null;
     const answer = first(it.answer);
     const [b, a] = GAP.test(it.prompt) ? it.prompt.split(GAP) : [`${it.prompt} →`, ""];
-    return out(clean(b), answer, clean(a ?? ""), it.why, it.hint);
+    return out(clean(b), answer, clean(a ?? ""), it.why, it.hint, it.whyNot);
   }
   if (ex.type === "table") {
     const row = ex.rows?.[i];
     if (!row) return null;
     const [b, a] = GAP.test(row.term) ? row.term.split(GAP) : [`${row.term} →`, ""];
-    return out(clean(b), first(row.answer), clean(a ?? ""), row.why);
+    return out(clean(b), first(row.answer), clean(a ?? ""), row.why, "", row.whyNot);
   }
   if (ex.type === "story" || ex.type === "wordbank") {
     const segs = ex.segments ?? [];
     const at = segs.findIndex((s) => String(s.blank) === String(item));
     if (at < 0) return null;
     const [b, a] = sentenceAround(segs, at);
-    return out(b, first(segs[at].answer), a, segs[at].why);
+    return out(b, first(segs[at].answer), a, segs[at].why, "", segs[at].whyNot);
   }
   if (ex.type === "build") {
     const s = ex.sentences?.find((x) => String(x.id) === String(item));

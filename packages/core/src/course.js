@@ -39,6 +39,8 @@
  * @typedef {object} CourseFeatures
  * @property {boolean} [autoUiLang]    i18n getLang(): with no stored choice, use `data-lang-auto` (set by
  *                                     Layout.astro from the browser language or courseLang). Spanish, French.
+ *                                     Also brings the one-time "Show this page in English instead?" row
+ *                                     (@icanspeak/ui LanguageBack.astro) on a first visit shown in another language.
  * @property {boolean} [reviewBanner]  i18n applyLang(): show the "needs a native speaker's review" note
  *                                     (src/lib/reviewBanner.js). Spanish, French.
  * @property {boolean} [i18nAttrVars]  i18n: [data-i18n-attr] strings get the element's data-i18n-vars, not
@@ -112,6 +114,13 @@
  *                                     Off = as the other four. The pages are `src/course/speaking.js`
  *                                     (packages/learn/src/speakingCourse.js), the language logic the
  *                                     pronunciation plugin.
+ * @property {boolean} [componentsFork] the small shared components (@icanspeak/ui CaseMap, MascotComic, VocabList,
+ *                                     TextWithTranslation, RwStrip; @icanspeak/learn UiText, ZitatCard): the German
+ *                                     fork's markup as it was: lang="de" on the course-language text of CaseMap,
+ *                                     MascotComic, VocabList and UiText, no lang on TextWithTranslation and RwStrip,
+ *                                     ZitatCard's "easy" label keyed lid.fk.level.easy. English. Off = `brand.pillLang`
+ *                                     on that text (ZitatCard: `code`), the label keyed zitate.card.easyLabel. The
+ *                                     links these components need are `src/course/components.js`.
  */
 
 /**

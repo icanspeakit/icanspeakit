@@ -5,6 +5,7 @@
 // in (signed in). The same file in every course app; the page passes its own links.
 import "../styles/auth.css";
 import InDepthSetting from "@icanspeak/learn/components/InDepthSetting.astro";
+import GuidesSetting from "@icanspeak/ui/components/GuidesSetting.astro";
 
 interface Props {
   termsHref: string;
@@ -67,6 +68,8 @@ const { termsHref, privacyHref, progressHref } = Astro.props;
       <a class="da-auth-btn da-auth-btn--primary" href={progressHref} data-i18n="nav.account.progress.short">Progress</a>
       {/* Account setting (@icanspeak/learn, port-ausfuehrlich-ueben). */}
       <InDepthSetting />
+      {/* Account setting (@icanspeak/ui, port-kurzfilm-standard). */}
+      <GuidesSetting />
       <button type="button" class="da-auth-btn da-auth-btn--ghost" data-acct-signout>
         <span class="da-auth-spinner da-auth-spinner--dark" aria-hidden="true" hidden></span>
         <span data-i18n="auth.nav.signOut">Sign out</span>

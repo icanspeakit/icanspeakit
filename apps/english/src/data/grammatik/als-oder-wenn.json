@@ -294,21 +294,30 @@
           "answer": [
             "When"
           ],
-          "why": "The train will arrive, so you will get there. Sure: when."
+          "why": "The train will arrive, so you will get there. Sure: when.",
+          "whyNot": {
+            "If": "'If' would mean you are not sure you will get to the station. The train arrives at six, so you will: when."
+          }
         },
         {
           "prompt": "I'm not sure about Saturday. ___ it's sunny, we could go to the beach.",
           "answer": [
             "If"
           ],
-          "why": "Maybe it will be sunny, maybe not. Not sure: if."
+          "why": "Maybe it will be sunny, maybe not. Not sure: if.",
+          "whyNot": {
+            "When": "'When' would mean you know it will be sunny. 'I'm not sure about Saturday' says you don't know: if."
+          }
         },
         {
           "prompt": "The film finishes at ten. ___ it finishes, we'll walk home.",
           "answer": [
             "When"
           ],
-          "why": "The film will surely finish. Sure: when."
+          "why": "The film will surely finish. Sure: when.",
+          "whyNot": {
+            "If": "'If' would mean the film might not finish. It finishes at ten, so that is sure: when."
+          }
         },
         {
           "prompt": "I don't know where Tom is. ___ you see him, tell him to call me.",
@@ -322,28 +331,40 @@
           "answer": [
             "When"
           ],
-          "why": "The wedding will happen. Sure: when."
+          "why": "The wedding will happen. Sure: when.",
+          "whyNot": {
+            "If": "'If' would mean the wedding might not happen. It is next month, so it will be over one day: when."
+          }
         },
         {
           "prompt": "We might have a test tomorrow. ___ we have one, I'll study tonight.",
           "answer": [
             "If"
           ],
-          "why": "Maybe there will be a test, maybe not. Not sure: if."
+          "why": "Maybe there will be a test, maybe not. Not sure: if.",
+          "whyNot": {
+            "When": "'When' would mean the test is sure. 'We might have a test' says it is only possible: if."
+          }
         },
         {
           "prompt": "___ I was a child, we lived in Leeds.",
           "answer": [
             "When"
           ],
-          "why": "A time in the past that really happened. Past moments always use when."
+          "why": "A time in the past that really happened. Past moments always use when.",
+          "whyNot": {
+            "If": "'If' would make it only a possibility. You really were a child once, so this is a past moment: when."
+          }
         },
         {
           "prompt": "We may miss the last bus. ___ we miss it, we'll take a taxi.",
           "answer": [
             "If"
           ],
-          "why": "'May miss' means it is possible, not sure. Use if."
+          "why": "'May miss' means it is possible, not sure. Use if.",
+          "whyNot": {
+            "When": "'When' would mean you will surely miss the bus. 'We may miss' says it is only possible: if."
+          }
         }
       ]
     },
@@ -387,7 +408,10 @@
         {
           "prompt": "Yesterday I was so happy ___ I got your card.",
           "answer": "when",
-          "why": "It happened once, yesterday. A past moment: when."
+          "why": "It happened once, yesterday. A past moment: when.",
+          "whyNot": {
+            "if": "'If' is for things that may or may not happen. You got the card yesterday, so it really happened: when."
+          }
         },
         {
           "prompt": "Every winter, ___ it snows, the children go sledging.",
@@ -397,17 +421,26 @@
         {
           "prompt": "Ask Mei ___ she wants tea or coffee.",
           "answer": "if",
-          "why": "This 'if' means 'whether': a choice between two things, not a time."
+          "why": "This 'if' means 'whether': a choice between two things, not a time.",
+          "whyNot": {
+            "when": "'Ask Mei when …' asks about a time. 'Tea or coffee' is a choice between two things, so you ask whether: if."
+          }
         },
         {
           "prompt": "Can you tell me ___ the next bus leaves? I need the time.",
           "answer": "when",
-          "why": "You ask about the time: when."
+          "why": "You ask about the time: when.",
+          "whyNot": {
+            "if": "'Tell me if the next bus leaves' asks yes or no. 'I need the time' says you want a time: when."
+          }
         },
         {
           "prompt": "Call me ___ you need any help. Maybe you will, maybe you won't.",
           "answer": "if",
-          "why": "Needing help is only possible. Not sure: if."
+          "why": "Needing help is only possible. Not sure: if.",
+          "whyNot": {
+            "when": "'When' would mean you will surely need help. 'Maybe you will, maybe you won't' says it is not sure: if."
+          }
         },
         {
           "prompt": "Every time ___ I visit my gran, she makes soup.",
@@ -417,7 +450,10 @@
         {
           "prompt": "I'll call you ___ I land. My plane gets in at nine.",
           "answer": "when",
-          "why": "The plane will land. Sure: when."
+          "why": "The plane will land. Sure: when.",
+          "whyNot": {
+            "if": "'If' would mean the plane might not land. It gets in at nine, so that is sure: when."
+          }
         }
       ]
     },

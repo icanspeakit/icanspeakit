@@ -1,0 +1,128 @@
+---
+// The one-time way back to the base language (port of deutschacademy caf0353b).
+//
+// With features.autoUiLang (Spanish, French) a first visit already shows the interface in the
+// browser's language, or in the course's own language when the browser asks for none the course
+// offers (Layout.astro, data-lang-auto). The first-visit suggestion (LanguageOffer.astro) then has
+// nothing to offer, so this row asks the other way round, in that language, on that one page view:
+// „Show this page in English instead?" + „English".
+//
+// Decided before the first paint by Layout.astro: no `da_lang` yet, no `da_lang_offer`, the
+// automatic language is not the base and the page is served in the base. The script there sets
+// html[data-lang-back="<code>"] and writes `da_lang_offer` = "shown", so no later page shows it
+// (nor the first-visit suggestion). The button writes `da_lang` (setLang); ✕ writes "dismissed";
+// a pick in the nav's switcher hides it too. Keys in sync with Layout.astro and LanguageOffer.astro.
+//
+// Multilingual on purpose and not in public/i18n, like LanguageOffer.astro: each line is in the
+// language the page is showing at that moment. The texts name English, so the row is only built
+// where English is the base interface language (every course today).
+import { LANGUAGES } from "virtual:icanspeak/app/lib/i18n.js";
+import { BASE } from "virtual:icanspeak/app/lib/languages.js";
+
+const BACK: Record<string, string> = {
+  de: "Seite lieber auf Englisch zeigen?",
+  fr: "Afficher plutôt la page en anglais ?",
+  it: "Mostrare invece la pagina in inglese?",
+  es: "¿Mostrar la página en inglés?",
+  pt: "Mostrar a página em inglês?",
+  ar: "عرض الصفحة بالإنجليزية؟",
+  tr: "Sayfa İngilizce gösterilsin mi?",
+  uk: "Показати сторінку англійською?",
+  ru: "Показать страницу на английском?",
+  vi: "Hiển thị trang bằng tiếng Anh?",
+  hi: "पेज अंग्रेज़ी में दिखाएँ?",
+  id: "Tampilkan halaman dalam bahasa Inggris?",
+  tl: "Ipakita ang page sa English?",
+};
+const CLOSE: Record<string, string> = {
+  de: "Schließen", fr: "Fermer", it: "Chiudi", es: "Cerrar", pt: "Fechar", ar: "إغلاق", tr: "Kapat",
+  uk: "Закрити", ru: "Закрыть", vi: "Đóng", hi: "बंद करें", id: "Tutup", tl: "Isara",
+};
+const base = LANGUAGES.find((l: { code: string }) => l.code === BASE);
+const langs = BASE === "en" && base ? LANGUAGES.filter((l: { code: string }) => l.code !== BASE && BACK[l.code]) : [];
+// Only the current language's part shows: one CSS rule per language, right on the first paint.
+const backRules = langs.map((l: { code: string }) => `html[data-lang-back="${l.code}"] [data-lang-back-for="${l.code}"]{display:flex}`).join("");
+---
+{langs.length > 0 && (
+  <div class="lang-back" role="region" aria-label="Language · Idioma · Langue" data-lang-back-row>
+    <svg class="lang-back-ic" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M12.87 15.07l-2.54-2.51.03-.03A17.52 17.52 0 0 0 14.07 6H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+    {langs.map((l: { code: string; dir: string; htmlLang?: string }) => (
+      <div class="lang-back-for" data-lang-back-for={l.code} lang={l.htmlLang ?? l.code} dir={l.dir}>
+        <span class="lang-back-ask">{BACK[l.code]}</span>
+        <button type="button" class="lang-back-opt" data-lang-back-pick={BASE} lang={base.htmlLang ?? BASE}>{base.label}</button>
+        <button type="button" class="lang-back-x" data-lang-back-dismiss aria-label={CLOSE[l.code]} title={CLOSE[l.code]}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line></svg>
+        </button>
+      </div>
+    ))}
+  </div>
+  <style is:global set:html={backRules}></style>
+)}
+
+<style>
+  .lang-back {
+    display: none;
+    align-items: center;
+    gap: 8px 12px;
+    padding: 8px 16px;
+    background: var(--blue-50, #e6f6f4);
+    border-bottom: 1px solid var(--border);
+    color: var(--ink);
+  }
+  :global(html[data-lang-back]) .lang-back { display: flex; }
+  .lang-back-ic { flex: none; color: var(--brand-blue); }
+  /* Shown for the current language only, by the rules above. */
+  .lang-back-for { display: none; flex: 1; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
+  .lang-back-ask { font-size: 15px; }
+  .lang-back-opt {
+    min-height: 36px;
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--brand-blue);
+    color: #fff;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.2;
+    cursor: pointer;
+  }
+  .lang-back-x {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin-inline-start: auto;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .lang-back-x:hover { background: var(--surface-card); color: var(--ink); }
+  .lang-back-opt:focus-visible, .lang-back-x:focus-visible { outline: 2px solid var(--brand-blue); outline-offset: 2px; }
+  @media (max-width: 480px) {
+    .lang-back { padding: 8px 12px; }
+    .lang-back-ask { font-size: 14px; }
+  }
+  @media print { .lang-back { display: none !important; } }
+</style>
+
+<script>
+  import { setLang, onLangChange } from "virtual:icanspeak/app/lib/i18n.js";
+
+  const html = document.documentElement;
+  const hide = () => html.removeAttribute("data-lang-back");
+  const chosen = () => { try { return !!localStorage.getItem("da_lang"); } catch { return false; } };
+  document.querySelectorAll<HTMLElement>("[data-lang-back-pick]").forEach((b) =>
+    b.addEventListener("click", () => { setLang(b.dataset.langBackPick!); hide(); })
+  );
+  document.querySelectorAll("[data-lang-back-dismiss]").forEach((b) =>
+    b.addEventListener("click", () => { try { localStorage.setItem("da_lang_offer", "dismissed"); } catch {} hide(); })
+  );
+  // A choice made in the nav switcher answers the row too.
+  onLangChange(() => { if (chosen()) hide(); });
+</script>

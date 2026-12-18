@@ -101,7 +101,7 @@ const ROW_WIDTH = 4;
     {levels.map((level) => (
       <section class="level-section" id={`nivel-${level.toLowerCase()}`}>
         <div class="level-heading">
-          <span class="badge badge-info">{level}</span>
+          <span class="badge badge-info level-chip">{level}</span>
         </div>
         <div class="tool-grid" data-hub-pop>
           {/* Numbered: the order is the course's, and the number is what makes it read as
@@ -282,6 +282,10 @@ const ROW_WIDTH = 4;
      lands on top of the badge the learner was aiming at. */
   .level-section { scroll-margin-top: 84px; }
   .level-heading { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  /* The level is the page's main signpost: a big chip, not the small default badge
+     (port of deutschacademy fd608141). */
+  .level-heading .level-chip { font-size: 20px; padding: 9px 20px; letter-spacing: 0.02em; border-width: 2px; }
+  @media (max-width: 600px) { .level-heading .level-chip { font-size: 18px; padding: 8px 18px; } }
   .level-vertiefung { margin-top: 22px; }
 
   /* Fixed column count (instead of the shared tool-grid's auto-fit) so every level lines up

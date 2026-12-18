@@ -67,6 +67,7 @@ import StufenLeiter from "@icanspeak/learn/components/StufenLeiter.astro";
 import RuleTonSwitch from "@icanspeak/learn/components/RuleTonSwitch.astro";
 import InDepthPrepaint from "@icanspeak/learn/components/InDepthPrepaint.astro";
 import InDepthCard from "@icanspeak/learn/components/InDepthCard.astro";
+import ZenMode from "@icanspeak/learn/components/ZenMode.astro";
 import { extraOf, coreNumbers } from "@icanspeak/learn/practiseInDepth.js";
 import wortartenRef from "../data/wortarten.json";
 import "../styles/wortarten.css";
@@ -418,7 +419,11 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
         <span class="badge badge-info">{level}</span>
       </div>
       {workspace?.nameHtml ? <h1 set:html={workspace.nameHtml} /> : <h1>{name}</h1>}
-      {introHtml ? <p data-i18n={introKey} set:html={introHtml} /> : <p data-i18n={introKey} style="white-space: pre-line">{intro}</p>}
+      {/* A subtitle with line breaks as the same rows as the "In short" box (briefZeilen), not
+          one pre-line block (port of deutschacademy 02668799). */}
+      {introHtml && <p data-i18n={introKey} set:html={introHtml} />}
+      {!introHtml && briefZeilen && <div class="vp-hero-lines" data-brief-lines={introKey} set:html={briefZeilen} />}
+      {!introHtml && !briefZeilen && <p data-i18n={introKey} style="white-space: pre-line">{intro}</p>}
       <GrammarHelpText text={gx?.intro} class={introKey ? "gx-tr--i18n" : undefined} />
       {/* The switch sits with the rule it translates — in the rule card when there is one.
           A quiz-only topic has no card, so its switch goes under the intro here. */}
@@ -896,12 +901,15 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
          again. Our own devices only (DemoDock.astro). -->
     <button type="button" class="vp-dev-reset" id="vp-dev-reset" title="Tour-Flags löschen und neu laden" data-i18n-attr="title:vp.devReset.title" data-i18n="vp.devReset">↻ Tour neu</button>
   </main>
+  <ZenMode />
   </div>
 
   <script type="application/json" id="topic-data" set:html={JSON.stringify(clientData)}></script>
   <script type="module">
     import { mountGrammarWorkspace } from "../lib/grammarWorkspace.js";
     import { mountRuleColumn } from "../lib/ruleColumn.js";
+    import { mountBriefMini } from "@icanspeak/learn/briefMini.js";
+    import { mountFlowStack } from "@icanspeak/learn/flowStack.js";
     import { nudgeStep } from "../lib/mascotNudge.js";
     import { mountExerciseRules } from "../lib/exerciseRule.js";
     import { mountQuiz, withChoices } from "../lib/quiz.js";
@@ -910,6 +918,7 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
     import { getLang, loadDict, onLangChange } from "../lib/i18n.js";
 
     bindBriefLines({ getLang, loadDict, onLangChange });
+    mountFlowStack();
     import { withBase, currentPath } from "../lib/paths.js";
 
     const data = JSON.parse(document.getElementById("topic-data").textContent);
@@ -1008,6 +1017,10 @@ const praes = workspace ? { deck: deckOf(workspace), name, level } : null;
       // exercise off the screen and carried its own way out down with it.
       sheet: true,
     });
+
+    // The "In short" box folds into one line after the tour, or after a while (@icanspeak/learn briefMini.js).
+    // After mountRuleColumn, so a tour that has just started is already flagged.
+    mountBriefMini(document.querySelector(".vp-brief"));
 
     // „Ganze Regel ansehen“ in the Kurz-erklärt box: the same press as whichever rule
     // button this screen shows — the toolbar pill on a desktop, „Regel anzeigen“ on a phone.

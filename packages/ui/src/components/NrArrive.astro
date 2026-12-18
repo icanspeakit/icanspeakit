@@ -1,0 +1,16 @@
+---
+// Arriving on a section of a reference list (#section): no jump before the page is seen. The
+// hash comes off before the browser can scroll to it; ../nachschlagenJump.js then glides down
+// from the top and lights the section. Reload and back/forward are left alone, so the browser
+// restores the reader's own place. Put it first inside <main id="nr-page">.
+---
+<script is:inline>
+  (function () {
+    var h = location.hash.slice(1);
+    if (!h || /[^\w-]/.test(h)) return;
+    var nav = performance.getEntriesByType("navigation")[0];
+    if (nav && nav.type !== "navigate") return;
+    window.__nrJump = h;
+    history.replaceState(history.state, "", location.pathname + location.search);
+  })();
+</script>

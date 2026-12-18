@@ -64,12 +64,41 @@ export function showChip({ pop = false } = {}) {
     </button>
     <button type="button" class="lu-evalchip-x" data-lu-eval-drop aria-label="${t("lu.e.delete", "Delete the results")}" title="${t("lu.e.delete", "Delete the results")}">×</button>`;
   chip.querySelector("[data-lu-eval-open]").addEventListener("click", () => openAuswertung());
-  chip.querySelector("[data-lu-eval-drop]").addEventListener("click", () => { drop(); chip.remove(); });
+  chip.querySelector("[data-lu-eval-drop]").addEventListener("click", () => { drop(); chip.remove(); clearTask(); });
   document.body.append(chip);
   if (pop && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
     chip.animate([{ transform: "scale(.6)", opacity: 0 }, { transform: "scale(1)", opacity: 1 }], { duration: 260, easing: "cubic-bezier(.22, 1.4, .36, 1)" });
   }
   return chip;
+}
+
+/** Scrolls to exercise n (1-based) and marks the task with this item key until the results come back. */
+function showTask(n, item) {
+  const card = document.getElementById(`uebung-${n}`);
+  if (!card) return;
+  card.hidden = false;
+  const el = [...card.querySelectorAll("[data-mitem]")].find((x) => x.dataset.mitem === String(item));
+  const target = el?.closest(".vp-srow") ?? el ?? card;
+  target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+  clearTask();
+  target.classList.add("lu-ziel");
+  // "‹ Back to results" right on the frame: the corner chip is easy to overlook. Frame and
+  // button stay until one of them brings the results back.
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "lu-ziel-back";
+  back.textContent = t("lu.e.back", "‹ Back to results");
+  back.addEventListener("click", () => openAuswertung());
+  if (getComputedStyle(target).position === "static") target.classList.add("lu-ziel--rel");
+  // A clipping box would cut the button off: then it goes just above the box instead.
+  if (getComputedStyle(target).overflow === "visible") target.append(back);
+  else { back.classList.add("lu-ziel-back--flow"); target.before(back); }
+}
+
+/** Removes the frame and its back button. */
+function clearTask() {
+  document.querySelectorAll(".lu-ziel-back").forEach((x) => x.remove());
+  document.querySelectorAll(".lu-ziel").forEach((x) => x.classList.remove("lu-ziel", "lu-ziel--rel"));
 }
 
 /**
@@ -80,6 +109,7 @@ export function openAuswertung(sheet) {
   if (sheet) keep(sheet);
   else sheet = read();
   if (!sheet) return;
+  clearTask();
   document.querySelector(".lu-evalchip")?.remove();
   document.querySelector(".lu-panel--eval")?.remove();
   const fromLesson = new URLSearchParams(location.search).get("ut") === "1";
@@ -108,6 +138,24 @@ export function openAuswertung(sheet) {
     print();
   });
   panel.querySelector("[data-lu-reopen]")?.addEventListener("click", () => reopenRound(sheet));
+  // "Go to exercise ›" at a mistake: the results go into their corner chip, the page scrolls to
+  // the original exercise and marks the task; the frame's button or the chip brings them back.
+  // From another page: that topic's page, at the exercise.
+  panel.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-lu-go]");
+    if (!b) return;
+    const n = Number(b.dataset.luGo) + 1;
+    const item = b.dataset.luGoItem ?? "";
+    if (sheet.topic) {
+      const path = topicPath(sheet.topic);
+      if (currentPath().replace(/\/+$/, "") !== path) {
+        location.assign(`${withBase(path)}#uebung-${n}`);
+        return;
+      }
+    }
+    close();
+    showTask(n, item);
+  });
   panel.querySelector("[data-lu-close]").addEventListener("click", close);
   panel.querySelector("[data-lu-lesson]")?.addEventListener("click", () => {
     close();

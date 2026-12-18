@@ -15,6 +15,7 @@ import { itemPath, itemSlug, itemKey } from "../../lib/routes.js";
 import SiteNav from "../../components/SiteNav.astro";
 import Icon from "../../components/Icon.astro";
 import ShareButton from "../../components/ShareButton.astro";
+import ReadingMode from "@icanspeak/ui/components/ReadingMode.astro";
 import GrammarHelp from "../../components/GrammarHelp.astro";
 import GrammarHelpText from "../../components/GrammarHelpText.astro";
 import MascotComic from "../../components/MascotComic.astro";
@@ -56,9 +57,9 @@ const pc = (key: string) => tx?.prosCons ? Object.fromEntries(Object.entries(tx.
 >
   <SiteNav active="landeskunde" />
   <main class="practice-main" id="ku-page" data-gx="off">
-    <div class="ku-topbar">
+    <div class="ku-topbar" data-readmode-skip>
       <a href="/culture" class="vp-back-link" data-i18n="kultur.back">Alle Themen</a>
-      <ShareButton title={`${topic.title} – Culture in France`} label />
+      <span class="ku-topbar-acts" style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px"><ReadingMode /><ShareButton title={`${topic.title} – Culture in France`} label /></span>
     </div>
 
     <article class="ku-topic">
@@ -77,7 +78,7 @@ const pc = (key: string) => tx?.prosCons ? Object.fromEntries(Object.entries(tx.
       <p class="ku-question">{topic.question}</p>
       <GrammarHelpText text={field(tx?.question)} />
 
-      {topic.comic && <MascotComic comic={topic.comic} />}
+      {topic.comic && <div data-readmode-skip><MascotComic comic={topic.comic} /></div>}
 
       {topic.facts && (
         <section class="ku-block">
@@ -147,7 +148,7 @@ const pc = (key: string) => tx?.prosCons ? Object.fromEntries(Object.entries(tx.
       )}
     </article>
 
-    <section class="ku-block ku-quizblock">
+    <section class="ku-block ku-quizblock" data-readmode-skip>
       <h2 data-i18n="kultur.h2.quiz">Quiz zu diesem Thema</h2>
       <p class="ku-quiz-intro" data-i18n="skills.quizIntro" data-i18n-vars={JSON.stringify({ n: topic.quiz.length })}>{topic.quiz.length} Fragen. Antworte per Klick — die Erklärung steht danach dabei.</p>
       <div class="quiz-card" id="ku-quiz"></div>
@@ -156,7 +157,7 @@ const pc = (key: string) => tx?.prosCons ? Object.fromEntries(Object.entries(tx.
       </p>
     </section>
 
-    <nav class="ku-prevnext">
+    <nav class="ku-prevnext" data-readmode-skip>
       {prev ? <a href={itemPath("/culture", prev.id)}>{prev.title}</a> : <span />}
       {next ? <a href={itemPath("/culture", next.id)}>{next.title}</a> : <span />}
     </nav>

@@ -23,6 +23,7 @@ import { accepts, accentOnly, distinctOptions } from "virtual:icanspeak/app/lib/
 import { exerciseFingerprint, fingerprint, grammarItems } from "virtual:icanspeak/app/lib/meldungRef.js";
 import { mountZimmer } from "virtual:icanspeak/app/lib/zimmerUebung.js";
 import { eulerIconSvg } from "./eulerArt.js";
+import { whyNotFor } from "./whyNot.js";
 import grammar from "virtual:icanspeak/app/course/grammar.js";
 import ws from "./workspaceCourse.js";
 
@@ -35,9 +36,25 @@ function irregularHtml(item) {
   return ` <span class="vp-irregular" title="${escapeHtml(note)}">${escapeHtml(t("vp.irregular", "irregular"))}</span>`;
 }
 
+// Optional `whyNot` on an item: { "wrong answer": "why it does not fit" } (docs/whynot.md).
+// After a wrong check the learner gets the line for the answer they picked (the live practice
+// board shows all of them under "More on this"). Matching (whyNot.js) forgives case, spaces,
+// final punctuation and quote style, so a table row's whole sentence finds its line too.
+function whyNotHtml(item, value, prefix = "") {
+  const hit = whyNotFor(item?.whyNot, value);
+  if (!hit) return "";
+  // The heading quotes what the learner picked, not the data's spelling of it.
+  const a = String(value).trim().replace(/\s+/g, " ");
+  return `<p class="vp-fill-why vp-why-not"><b>${escapeHtml(prefix + t("vp.whyNot", "Why not “{a}”?", { a }))}</b> ${escapeHtml(hit[1])}</p>`;
+}
+
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
+
+// A match card that is only a sign („.“ „?“ „¿“ „«“) would be a speck at body size: show it
+// large (port of deutschacademy 98e03881; .vp-match-sym in verben-praepositionen.css).
+const symbolOr = (a) => (/^[^\p{L}\p{N}]{1,5}$/u.test(String(a).replace(/\s/g, "")) ? `<span class="vp-match-sym">${escapeHtml(a)}</span>` : markedHtml(a));
 
 function modelAnswer(answer) {
   return Array.isArray(answer) ? answer.join(" / ") : answer;
@@ -218,6 +235,7 @@ function mountFill(root, ex, notify) {
             <div class="vp-fill-row">${control}${feedback}</div>
             ${others.length ? `<p class="vp-fill-why"${ws.alsoRight.lang ? ` lang="${ws.alsoRight.lang}"` : ""}><b>${escapeHtml(t("vp.fillAlso", "Also correct:"))}</b> ${others.map((a) => ws.alsoRight.quote(escapeHtml(a))).join(", ")}</p>` : ""}
             ${checked && item.why ? `<p class="vp-fill-why"><b>${escapeHtml(t("vp.fillWhy", "Warum?"))}</b> ${escapeHtml(item.why)}</p>` : ""}
+            ${checked && !ok ? whyNotHtml(item, val) : ""}
           </div>`;
       })
       .join("");
@@ -328,7 +346,7 @@ function mountMatch(root, ex, notify) {
         // Waiting for a right-hand pick: the open answers say so.
         const ready = state.selectedLeft != null && !solved;
         const hint = ready && rightIdx === state.selectedLeft && (state.misses[rightIdx] ?? 0) >= 2;
-        return `<button type="button" class="vp-match-btn ${solved ? "is-solved" : ""} ${wrong ? "is-wrong" : ""} ${ready ? "is-ready" : ""} ${hint ? "is-hint" : ""}" data-right="${rightIdx}" ${solved ? "disabled" : ""} style="animation:${anim}"><strong>${String.fromCharCode(65 + pos)}</strong>${markedHtml(ex.pairs[rightIdx].a)}${tag}</button>`;
+        return `<button type="button" class="vp-match-btn ${solved ? "is-solved" : ""} ${wrong ? "is-wrong" : ""} ${ready ? "is-ready" : ""} ${hint ? "is-hint" : ""}" data-right="${rightIdx}" ${solved ? "disabled" : ""} style="animation:${anim}"><strong>${String.fromCharCode(65 + pos)}</strong>${symbolOr(ex.pairs[rightIdx].a)}${tag}</button>`;
       })
       .join("");
     const done = state.solved.length === ex.pairs.length;
@@ -409,6 +427,15 @@ function mountMatch(root, ex, notify) {
 // The fixes after a check, one row per mistake: what was asked, what was picked, what is
 // right. As one run-on line ("der Arzt · Akkusativ → den · der Arzt · Dativ → dem …") they
 // were hard to match back to the rows above.
+// Under a wrong row of the fix table, when the row has a whyNot line for the sentence the
+// learner picked: the row's "Why?" (if it has one) and that line.
+function fixWhyHtml(row, given) {
+  const not = whyNotHtml(row, given);
+  if (!not) return "";
+  const why = row.why ? `<b>${escapeHtml(t("vp.fillWhy", "Why?"))}</b> ${escapeHtml(row.why)}` : "";
+  return `<tr class="vp-fix-why"><td colspan="3">${why}${not}</td></tr>`;
+}
+
 function fixTableHtml(wrong) {
   const th = (key, de) => `<th data-i18n="${key}">${escapeHtml(t(key, de))}</th>`;
   return `
@@ -418,7 +445,7 @@ function fixTableHtml(wrong) {
           <td>${markedHtml(row.term)}</td>
           <td class="vp-fix-given">${given ? `<s>${escapeHtml(given)}</s>${accentOnly(row.answer, given) ? ` ${LABEL.checkAccent}` : ""}` : "–"}</td>
           <td class="vp-fix-right">${escapeHtml(modelAnswer(row.answer))}</td>
-        </tr>`).join("")}</tbody>
+        </tr>${fixWhyHtml(row, given)}`).join("")}</tbody>
       </table>`;
 }
 
@@ -443,7 +470,11 @@ function mountTable(root, ex, notify) {
     (rowOptions.some((o) => o.some((x) => String(x).length > 12)) || ex.rows.some((r) => String(r.term ?? "").length > 20));
   // Whole sentences as choices: one under the other, as a list.
   const sentences = long && rowOptions.some((o) => o.some((x) => String(x).length > 22));
-  const state = { values: {}, checked: false };
+  // `instant` (data flag, as on fill): each row is judged the moment a pill is tapped, no
+  // "Check" at the end; a wrong pick shows the row's "Why?" and its "Why not …?" right under
+  // the row. `rows` = rows judged so far, `fresh` = the row just answered (only it animates).
+  const state = { values: {}, checked: false, rows: {}, fresh: null };
+  const rowDone = (idx) => state.checked || !!state.rows[idx];
 
   function render() {
     const head = ex.columns
@@ -452,11 +483,15 @@ function mountTable(root, ex, notify) {
     const rows = ex.rows
       .map((row, idx) => {
         const val = state.values[idx] || "";
-        const control = pillsHtml(rowOptions[idx] ?? options, idx, val, state.checked, row.answer, ex.choiceArt);
+        const control = pillsHtml(rowOptions[idx] ?? options, idx, val, rowDone(idx), row.answer, ex.choiceArt);
+        const verdict = ex.instant && state.rows[idx] ? (accepts(row.answer, val) ? " is-correct" : " is-wrong") : "";
+        const why = verdict === " is-wrong"
+          ? `${row.why ? `<p class="vp-fill-why"><b>${escapeHtml(t("vp.fillWhy", "Why?"))}</b> ${escapeHtml(row.why)}</p>` : ""}${whyNotHtml(row, val)}`
+          : "";
         return `
-          <div class="vp-table-row" data-mitem="${idx}">
+          <div class="vp-table-row${verdict}${state.fresh === idx ? " is-fresh" : ""}" data-mitem="${idx}">
             <span class="vp-table-verb">${itemNum(idx, ex.rows.length)}${markedHtml(row.term)}${irregularHtml(row)}</span>
-            ${control}
+            ${control}${why}
           </div>`;
       })
       .join("");
@@ -466,7 +501,7 @@ function mountTable(root, ex, notify) {
     root.innerHTML = `
       <div class="vp-table${perRow ? " vp-table--choices" : ""}${long ? " vp-table--long" : ""}${sentences ? " vp-table--sentences" : ""}">${head}${rows}</div>
       <div class="vp-actions">
-        ${state.checked ? "" : `<button type="button" class="vp-btn-check" data-table-check>${LABEL.check}</button>`}
+        ${state.checked || ex.instant ? "" : `<button type="button" class="vp-btn-check" data-table-check>${LABEL.check}</button>`}
         <button type="button" class="vp-link-btn" data-table-reset>${LABEL.reset}</button>
         ${state.checked ? `<span class="vp-feedback ${wrong.length ? "is-wrong" : "is-correct"}">${wrong.length ? LABEL.someWrong : LABEL.allCorrect}</span>` : ""}
       </div>
@@ -478,19 +513,37 @@ function mountTable(root, ex, notify) {
         state.values[idx] = b.dataset.val;
         // Only the chosen pill changes: rebuilding the whole table on every tap made the
         // rows flicker and jump.
-        root.querySelectorAll(`[data-slot="${idx}"]`).forEach((o) => o.classList.toggle("is-chosen", o === b));
+        if (!ex.instant) {
+          root.querySelectorAll(`[data-slot="${idx}"]`).forEach((o) => o.classList.toggle("is-chosen", o === b));
+          return;
+        }
+        // Instant: judge this row now; the verdict under the last row comes when all are answered.
+        if (state.rows[idx]) return;
+        state.rows[idx] = true;
+        notifyRow(idx);
+        // Only the row just answered animates (is-fresh); later renders leave it still.
+        state.fresh = idx;
+        if (ex.rows.every((_, i) => state.rows[i])) { check(); state.fresh = null; return; }
+        render();
+        state.fresh = null;
       });
     });
     root.querySelector("[data-table-check]")?.addEventListener("click", check);
     root.querySelector("[data-table-reset]").addEventListener("click", reset);
   }
+  // Each row is reported once: on an instant table when it is tapped, else at "Check".
+  const told = new Set();
+  function notifyRow(idx) {
+    if (told.has(idx)) return;
+    told.add(idx);
+    const row = ex.rows[idx];
+    notify(accepts(row.answer, state.values[idx] || ""), {
+      itemId: idx, prompt: unmark(row.term), expected: modelAnswer(row.answer), given: state.values[idx] || "",
+    });
+  }
   function check() {
     state.checked = true;
-    ex.rows.forEach((row, idx) =>
-      notify(accepts(row.answer, state.values[idx] || ""), {
-        itemId: idx, prompt: unmark(row.term), expected: modelAnswer(row.answer), given: state.values[idx] || "",
-      }),
-    );
+    ex.rows.forEach((_, idx) => notifyRow(idx));
     render();
     // Regi (grammar) hops in next to the verdict: cheering, or "oops" with the fixes below.
     const fb = root.querySelector(".vp-feedback");
@@ -502,6 +555,8 @@ function mountTable(root, ex, notify) {
   function reset() {
     state.values = {};
     state.checked = false;
+    state.rows = {};
+    told.clear();
     render();
   }
   function demo() {
@@ -650,7 +705,8 @@ function mountStory(root, ex, notify) {
         <button type="button" class="vp-link-btn" data-story-reset>${LABEL.reset}</button>
         ${state.checked ? `<span class="vp-feedback ${allCorrect ? "is-correct" : "is-wrong"}">${allCorrect ? LABEL.allCorrect : LABEL.someWrong}</span>` : ""}
       </div>
-      ${missed.length ? `<p class="vp-fill-hint">${missed.map((s) => `${s.blank + 1}. <strong>${escapeHtml(modelAnswer(s.answer))}</strong>${accentOnly(s.answer, state.values[s.blank]) ? ` (${LABEL.checkAccent})` : ""}`).join(" · ")}</p>` : ""}`;
+      ${missed.length ? `<p class="vp-fill-hint">${missed.map((s) => `${s.blank + 1}. <strong>${escapeHtml(modelAnswer(s.answer))}</strong>${accentOnly(s.answer, state.values[s.blank]) ? ` (${LABEL.checkAccent})` : ""}`).join(" · ")}</p>` : ""}
+      ${missed.map((s) => whyNotHtml(s, state.values[s.blank] || "", `${s.blank + 1}. `)).join("")}`;
 
     root.querySelectorAll("[data-slot]").forEach((b) => {
       b.addEventListener("click", () => {
