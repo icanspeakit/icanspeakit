@@ -27,9 +27,9 @@ a.isk-pill:hover { filter: brightness(0.95); }
   background: var(--isk-yellow); border-radius: var(--isk-radius-pill);
   transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), width 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 }
-a.isk-variety__opt:hover { background: color-mix(in srgb, var(--isk-yellow) 22%, transparent); }
+a.isk-variety__opt:not(.is-current):hover { background: color-mix(in srgb, var(--isk-yellow) 22%, transparent); }
 a.isk-variety__opt:focus-visible { outline: 2px solid var(--isk-navy); outline-offset: -4px; }
-.isk-variety.is-switching a.isk-variety__opt { background: transparent; }
+.isk-variety.is-switching a.isk-variety__opt:not(.is-current) { background: transparent; }
 @media (prefers-reduced-motion: reduce) { .isk-variety__thumb, .isk-variety__opt { transition: none; } }
 .isk-lockup .isk-variety { margin-left: -4px; }
 .isk-variety__short { display: none; }
@@ -42,4 +42,16 @@ a.isk-variety__opt:focus-visible { outline: 2px solid var(--isk-navy); outline-o
   font-family: var(--isk-font-display); font-weight: 800; font-size: 8.5px; line-height: 1; letter-spacing: 0.03em;
   transform: rotate(-4deg); pointer-events: none; white-space: nowrap;
 }
-@media (max-width: 1080px) { .isk-variety__long { display: none; } .isk-variety__short { display: inline; } }
+/* Short labels up to a wide desktop: with the long ones the menus run under the search button. */
+@media (max-width: 1479px) { .isk-variety__long { display: none; } .isk-variety__short { display: inline; } }
+/* Where wordmark, pill and switch together don't fit (phones: they covered the search and menu
+   buttons; small laptops: the menus did), the pill goes: the switch names the course, and its
+   current side links home. Measured in English and German. */
+@media (max-width: 540px), (min-width: 1081px) and (max-width: 1239px) {
+  .lp-nav-logo:has(.isk-variety) .isk-pill { display: none; }
+}
+@media (max-width: 540px) { .lp-nav-logo:has(.isk-variety) img { height: 28px; } }
+@media (max-width: 359px) {
+  .lp-nav-logo:has(.isk-variety) img { height: 22px; }
+  .lp-nav-logo .isk-variety { font-size: 12px; }
+}
