@@ -111,11 +111,19 @@ info(`${worker} from ${branch} @ ${head.slice(0, 10)}`);
 
 // ---- 2. live deployment contains nothing HEAD lacks -------------------------------------
 const wr = (a, opts) => run(`pnpm exec wrangler ${a}`, appDir, opts);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// The live deployment's message, or null when wrangler's answer holds no deployment JSON.
+const readLiveMessage = (out) => {
+  try {
+    return JSON.parse(out.slice(out.indexOf("{"))).annotations?.["workers/message"] ?? "";
+  } catch {
+    return null;
+  }
+};
 const status = wr("deployments status --json", { capture: true });
-let liveMessage = "";
-try {
-  liveMessage = JSON.parse(status.out.slice(status.out.indexOf("{"))).annotations?.["workers/message"] ?? "";
-} catch {
+const parsed = readLiveMessage(status.out);
+const liveMessage = parsed ?? "";
+if (parsed === null) {
   // 10007: a brand-new app whose Worker does not exist yet. Still needs --bootstrap below.
   if (!/no deployments|does not exist on your account\. \[code: 10007\]/i.test(status.out)) fail(`could not read the live deployment:\n${status.out.trim()}`);
 }
@@ -140,7 +148,20 @@ const MANIFEST = "deploy-manifest.json";
 let live = null;
 if (assetsDir && origin) {
   const url = `${origin}${base}${MANIFEST}`;
-  const res = await fetch(url, { headers: { "cache-control": "no-cache" } }).catch((e) => ({ ok: false, status: e.message }));
+  // Node's fetch fails now and then on Windows ("fetch failed") where a second try works:
+  // three tries, 2 s apart, and the underlying cause (ECONNRESET, UND_ERR_CONNECT_TIMEOUT, …) in the message.
+  let res;
+  for (let i = 1; i <= 3; i++) {
+    res = await fetch(url, { headers: { "cache-control": "no-cache" } }).catch((e) => ({
+      ok: false,
+      status: `${e.message}${e.cause?.code ? ` (${e.cause.code})` : e.cause?.message ? ` (${e.cause.message})` : ""}`,
+      network: true,
+    }));
+    if (res.ok || !res.network) break;
+    warn(`live manifest: ${res.status}, try ${i} of 3`);
+    if (i < 3) await sleep(2000);
+  }
+  if (res.network && !BOOTSTRAP) fail(`could not reach the live manifest at ${url}: ${res.status}`);
   if (res.ok) live = await res.json();
   else if (BOOTSTRAP) warn(`no live manifest at ${url} (${res.status}); --bootstrap skips the lost-files check`);
   else fail(`no live manifest at ${url} (${res.status}).\n  Re-run with --bootstrap once, after checking by hand that nothing live is missing here.`);
@@ -203,7 +224,16 @@ if (DRY) {
 const d = wr(`deploy --message "${message}"`);
 // wrangler can exit non-zero after a successful upload (e.g. a token that cannot read zone
 // routes); what counts is whether the live deployment is now ours.
-const after = wr("deployments status --json", { capture: true });
-if (!after.out.includes(`id=${nonce}`)) fail(`wrangler deploy did not go live (exit ${d.code})`);
+// Cloudflare's deployments API can lag right after an upload (seen on a brand-new Worker), so
+// read it up to 5 times, 3 s apart, before calling the deploy failed.
+let seen = "";
+let ours = false;
+for (let i = 1; i <= 5 && !ours; i++) {
+  if (i > 1) await sleep(3000);
+  const after = wr("deployments status --json", { capture: true });
+  seen = readLiveMessage(after.out) ?? after.out.trim().split("\n").slice(-3).join(" ");
+  ours = seen.includes(`id=${nonce}`);
+}
+if (!ours) fail(`wrangler deploy did not go live (exit ${d.code}); after 5 reads the live deployment still says:\n  ${seen || "(no message)"}`);
 if (d.code !== 0) warn(`wrangler exited ${d.code}, but the deployment is live (see above)`);
 console.log(`\n✔ ${worker} live: ${message}`);
