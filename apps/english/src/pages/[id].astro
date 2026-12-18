@@ -1076,7 +1076,7 @@ import { withBase, currentPath } from "../lib/paths.js";
         // #aktiv while Aktiv is on screen, nothing in Üben — so a shared link opens what
         // the sender was looking at, and a plain link always opens Üben.
         if (history.replaceState) {
-          const url = currentPath() + location.search;
+          const url = location.pathname + location.search;
           history.replaceState(null, "", mode === "aktiv" ? `${url}#aktiv` : url);
         }
       };
