@@ -212,7 +212,7 @@ const metaKey = (c: Course) => `course.meta.${c.slug}${liveVariants(c).length > 
         </ul>
         {/* Who is behind it: the short version of deutschacademy.com/ueber-mich (same facts, same portrait). */}
         <div class="l-me">
-          <img src="/about/edgar.webp" alt="Edgar Kretschmann" width="240" height="240" loading="lazy" decoding="async" />
+          <img src="/edgar/edgar.webp" alt="Edgar Kretschmann" width="240" height="240" loading="lazy" decoding="async" />
           <div>
             <h3 data-i18n="about.me.hi">{tEn('about.me.hi')}</h3>
             {['p1', 'p2', 'p3'].map((p) => <p data-i18n={`about.me.${p}`}>{tEn(`about.me.${p}`)}</p>)}
@@ -222,7 +222,7 @@ const metaKey = (c: Course) => `course.meta.${c.slug}${liveVariants(c).length > 
             <a href="https://deutschacademy.com/ueber-mich" data-i18n="about.me.more">{tEn('about.me.more')}</a>
           </div>
           <figure class="l-me__photos">
-            {ME_PHOTOS.map((p) => <img src={`/about/${p.id}.webp`} srcset={`/about/${p.id}-600.webp 600w, /about/${p.id}.webp 1200w`} sizes="(min-width: 1100px) 360px, 33vw" alt={p.alt} width="1200" height="900" loading="lazy" decoding="async" />)}
+            {ME_PHOTOS.map((p) => <img src={`/edgar/${p.id}.webp`} srcset={`/edgar/${p.id}-600.webp 600w, /edgar/${p.id}.webp 1200w`} sizes="(min-width: 1100px) 360px, 33vw" alt={p.alt} width="1200" height="900" loading="lazy" decoding="async" />)}
             <figcaption data-i18n="about.me.photos">{tEn('about.me.photos')}</figcaption>
           </figure>
         </div>
