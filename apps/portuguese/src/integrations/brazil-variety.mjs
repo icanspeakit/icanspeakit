@@ -29,7 +29,8 @@
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { EXAMPLES, GAME, MELODY, WORDS } from './brazil-texts.mjs';
+import { BUSINESS } from './brazil-business.mjs';
+import { EXAMPLES, GAME, MELODY, PAGES, WORDS } from './brazil-texts.mjs';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const norm = (p) => p.replaceAll('\\', '/');
@@ -184,15 +185,28 @@ function brazilMelody(v) {
   return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, brazilMelody(x)])) : v;
 }
 
+/** A business unit with its Brazilian models, notes, tips and exercises (brazil-business.mjs). */
+function brazilBusiness(unit) {
+  const { phrases = {}, models = [], exercises = [], ...fields } = BUSINESS[unit.id] ?? {};
+  const merge = (list, over) => list.map((x, i) => ({ ...x, ...over[i] }));
+  return {
+    ...unit, ...fields,
+    phrases: unit.phrases.map((p) => ({ ...p, ...phrases[p.pt] })),
+    models: merge(unit.models, models),
+    exercises: merge(unit.exercises, exercises),
+  };
+}
+
 /** One data file of the Brazilian site. `file`: path with forward slashes, ending in /src/… */
 export function brazilData(file, value) {
   const data = brazilCulture(file, brazilize(value));
+  if (file.includes('/src/data/business-portuguese/')) return brazilBusiness(data);
   return file.endsWith('/src/data/satzmelodie.json') ? brazilMelody(data) : data;
 }
 
-/** Source text of the town game (quests.js, story.js) in Brazilian Portuguese; others unchanged. */
+/** Source text of the town game (quests.js, story.js) and of PAGES in Brazilian Portuguese; others unchanged. */
 export function brazilGame(file, src) {
-  const pairs = GAME[file.match(/\/src\/lib\/lindenau\/(quests|story)\.js$/)?.[0].split('/').pop()];
+  const pairs = GAME[file.match(/\/src\/lib\/lindenau\/(quests|story)\.js$/)?.[0].split('/').pop()] ?? PAGES[Object.keys(PAGES).find((p) => file.endsWith(p))];
   if (!pairs) return src;
   return pairs.reduce((s, [from, to]) => {
     if (!s.includes(from)) throw new Error(`brazil-texts.mjs: not in ${path.basename(file)} any more: ${from}`);
@@ -381,7 +395,8 @@ export default function brazilVariety({ enabled, fromBase = '/portugues', toBase
                   return { code: JSON.stringify(brazilData(file, parsed)), map: null };
                 }
                 if (/\.(astro|[cm]?js|ts|jsx|tsx)$/.test(file) && !file.endsWith('/src/lib/variety.js') && !file.endsWith('/src/course/config.js')) {
-                  const out = retagLang(brazilGame(file, src));
+                  // `?astro&type=script` and the like are parts of a page, without its texts.
+                  const out = retagLang(id.includes('?') ? src : brazilGame(file, src));
                   if (out === src) return null;
                   code++;
                   return { code: out, map: null };

@@ -5,6 +5,7 @@
 //              { form, gender?, en? } (en replaces the meaning), or null to leave the word out
 //   EXAMPLES   example sentences of the job, business and driving decks, keyed by the Portugal sentence
 //   MELODY     strings of src/data/satzmelodie.json (the intonation page)
+//   PAGES      texts written in a page or lib file, as [from, to] pairs per file
 //   GAME       source text of src/lib/lindenau/quests.js and story.js, as [from, to] pairs in order
 //
 // scripts/check-brazil-texts.mjs fails when a Portugal text here no longer exists in the content.
@@ -684,6 +685,15 @@ export const MELODY = {
   "The voice usually falls at the end, as in a statement. Questions with o que, onde, quando, quem, como, porquê, quanto and qual. In everyday speech you often hear quando é que, onde é que. With a gentle rise instead, they sound extra friendly.": "The voice usually falls at the end, as in a statement. Questions with o que, onde, quando, quem, como, por que, quanto and qual. The subject usually stays before the verb: Onde você mora? With a gentle rise instead, they sound extra friendly.",
   "The voice rises high at the end. You're surprised or checking what you heard. You can start it with Então or Ai é? and repeat the part you did not believe.": "The voice rises high at the end. You're surprised or checking what you heard. You can start it with Então or É mesmo? and repeat the part you did not believe.",
   "In Portugal a polite request is often a question with pode or podia, or a statement with queria. The voice rises gently at the end, and se faz favor or por favor does the rest.": "In Brazil a polite request is often a question with pode or poderia, or a statement with queria. The voice rises gently at the end, and por favor does the rest.",
+};
+
+export const PAGES = {
+  "/src/pages/jogos/vila-bruno.astro": [
+    ["A small role-playing game for A1 European Portuguese: walk around Vila Bruno, buy bread and a train ticket and book an appointment at the centro de saúde", "A small role-playing game for A1 Brazilian Portuguese: walk around Vila Bruno, buy bread and a train ticket and book an appointment at the posto de saúde"],
+  ],
+  "/src/pages/business-portuguese/index.astro": [["European Portuguese for office work in Portugal,", "Brazilian Portuguese for office work in Brazil,"]],
+  "/src/pages/business-portuguese/[unit]/index.astro": [["exercises for work in Portugal.", "exercises for work in Brazil."]],
+  "/src/lib/businessPortuguese.js": [["meetings and negotiating in Portugal.", "meetings and negotiating in Brazil."]],
 };
 
 // The town game. Pairs run in order, each replaces every occurrence; the last ones are general.
