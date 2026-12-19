@@ -10,10 +10,14 @@ import { itemPath } from "../../lib/routes.js";
 import SiteNav from "../../components/SiteNav.astro";
 import Icon from "../../components/Icon.astro";
 import kultur from "../../data/kultur.json";
+import { BRAZIL_MODE } from "../../lib/variety.js";
 import "../../styles/practice.css";
 import "../../styles/kultur.css";
 
-const { topics } = kultur;
+// On the Brazilian site the mixed quiz asks about Brazil; Portugal's topics are a tile of their own.
+const { topics: allTopics } = kultur;
+const ofPortugal = (t: any) => t.country === "PT";
+const topics = allTopics.filter((t) => !ofPortugal(t));
 const total = topics.reduce((n, t) => n + t.quiz.length, 0);
 
 // The picker: "all mixed" first, then the five Landeskunde groups as tiles that open in
@@ -30,12 +34,15 @@ const byGroup = GROUPS.map((g) => {
   const list = topics.filter((t) => t.group === g.id);
   return { ...g, list, n: list.reduce((s, t) => s + t.quiz.length, 0) };
 }).filter((g) => g.list.length);
+const portugal = allTopics.filter(ofPortugal);
+if (portugal.length) byGroup.push({ id: "portugal", name: "Portugal", icon: "map-pin", list: portugal, n: portugal.reduce((s, t) => s + t.quiz.length, 0) });
 
 // Each question carries the topic it came from, so a wrong answer can say where to
 // read up on it — the quiz engine renders `explain` as HTML.
-const pool = topics.flatMap((t) =>
+const pool = allTopics.flatMap((t) =>
   t.quiz.map((q) => ({
     ...q,
+    ...(ofPortugal(t) ? { extra: true } : {}),
     topic: t.id,
     qi: t.quiz.indexOf(q),
     // "Mehr zu" is a placeholder token, swapped for the UI language's words in the script
@@ -45,8 +52,10 @@ const pool = topics.flatMap((t) =>
 );
 ---
 <Layout
-  title="Culture quiz: Portugal – icanspeak Portuguese"
-  description="A quiz about everyday life and rules in Portugal: the Junta de Freguesia, the centro de saúde, recycling, public holidays, renting, schools and more."
+  title={BRAZIL_MODE ? "Culture quiz: Brazil – icanspeak Portuguese" : "Culture quiz: Portugal – icanspeak Portuguese"}
+  description={BRAZIL_MODE
+    ? "A quiz about Brazil: food, music, Carnaval, regions, Pix, the SUS, work, history and politics, topic by topic or mixed."
+    : "A quiz about everyday life and rules in Portugal: the Junta de Freguesia, the centro de saúde, recycling, public holidays, renting, schools and more."}
 >
   <SiteNav active="landeskunde" />
   <main class="practice-main">
@@ -65,7 +74,7 @@ const pool = topics.flatMap((t) =>
           <details class="ku-tile" data-group={g.id}>
             <summary>
               <span class="ku-tile-ic"><Icon name={g.icon} size={20} /></span>
-              <span class="ku-tile-t"><span data-i18n={`nav.kultur.${g.id}`}>{g.name}</span><small data-i18n="kultur.quiz.groupMeta" data-i18n-vars={JSON.stringify({ t: g.list.length, n: g.n })}>{g.list.length} Themen · {g.n} Fragen</small></span>
+              <span class="ku-tile-t"><span data-i18n={g.id === "portugal" ? undefined : `nav.kultur.${g.id}`}>{g.name}</span><small data-i18n="kultur.quiz.groupMeta" data-i18n-vars={JSON.stringify({ t: g.list.length, n: g.n })}>{g.list.length} Themen · {g.n} Fragen</small></span>
               <span class="ku-tile-chev" aria-hidden="true">›</span>
             </summary>
             <ul class="ku-tile-list">
@@ -103,7 +112,7 @@ const pool = topics.flatMap((t) =>
     const chips = document.querySelector("[data-ku-chips]");
 
     function start(topicId) {
-      const questions = topicId === "alle" ? pool : pool.filter((q) => q.topic === topicId);
+      const questions = topicId === "alle" ? pool.filter((q) => !q.extra) : pool.filter((q) => q.topic === topicId);
       // mountQuiz owns the element's contents, so switching topic is a fresh mount
       // rather than a filter applied to a running quiz — the score starts over, which
       // is what picking a different topic means.

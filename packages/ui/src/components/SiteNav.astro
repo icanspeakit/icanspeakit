@@ -45,10 +45,12 @@ interface Props {
   active?: "ueben" | "grammatik" | "wortschatz" | "fertigkeiten" | "landeskunde" | "pruefungen" | "wissen" | "lehrkraefte" | "entdecken" | "profil";
   /** Layout of the Wissen panel, for the /nav1–/nav6 comparison pages. See NavMenubar.astro. */
   wissenVariant?: "lean" | "current" | "old" | "oldplus" | "oldbooks" | "oldchips" | "tabs";
+  /** For a page only this variety's site has: where the variety switch leads instead of the same path. */
+  varietyPath?: string;
 }
 // "lean" is the site's Wissen menu since 2026-10-23 ("oldplus", /nav4, from 2026-10-08);
 // the others stay for /nav1–/nav6.
-const { active, wissenVariant = "lean" } = Astro.props;
+const { active, wissenVariant = "lean", varietyPath } = Astro.props;
 // „Einfach lernen" as a mode switch, not a menu item: Bruno and one word, next to the
 // other display choices (theme, language). Desktop only — below 1080px .lp-nav-utils
 // moves into the drawer, which carries its own row at the top.
@@ -82,7 +84,7 @@ const knowledgeRail = !APP && isKnowledgePage(railPath, {
         /* One language, several sites (Portuguese: Portugal / Brasil, `varieties` in the course
            config): which one this is, and the same page on the other. A click anywhere on it
            switches, the current side included (script below), so that side is no link. */
-        <span class="isk-variety" role="group" aria-label="Variety">
+        <span class="isk-variety" role="group" aria-label="Variety" data-variety-path={varietyPath}>
           {course.varieties.map((v) => v.current
             ? <span class="isk-variety__opt is-current" lang={v.lang} title={v.label} aria-current="true"><span class="isk-variety__long">{v.label}</span><span class="isk-variety__short">{v.code}</span></span>
             : <a class="isk-variety__opt" href={`${course.siteOrigin}${v.base}/`} data-variety-base={v.base} data-variety-port={v.devPort} lang={v.lang} title={`Switch to ${v.label}`}><span class="isk-variety__long">{v.label}</span><span class="isk-variety__short">{v.code}</span></a>)}
@@ -223,6 +225,9 @@ const knowledgeRail = !APP && isKnowledgePage(railPath, {
     (function () {
       var p = location.pathname;
       var rest = p.indexOf(ownBase) === 0 ? p.slice(ownBase.length) : "/";
+      // A page only this site has names the page to open on the other one (`varietyPath`).
+      var box = document.querySelector("[data-variety-path]");
+      if (box) rest = box.getAttribute("data-variety-path");
       document.querySelectorAll("a[data-variety-base]").forEach(function (a) {
         var port = a.getAttribute("data-variety-port");
         // Local preview: each variety runs its own dev server (`devPort` in the course config).

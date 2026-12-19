@@ -13,6 +13,7 @@ import { counts, asArtikelRows } from "./lexicon.js";
 import { taskCountOf } from "./grammarTasks.js";
 import { isReviewed } from "./topicStatus.js";
 import { topicPath, itemPath } from "./routes.js";
+import { BRAZIL_MODE } from "./variety.js";
 import { lernsets } from "./lernsets.js";
 import { published as publishedWords } from "./wortgeschichte.js";
 import artikel from "../data/artikel.json";
@@ -85,7 +86,8 @@ const praepositionTaskCount = praepositionTopics.reduce((n, t) => n + t.tasks, 0
 const praepTrainerTasks = praepTrainer.packs.reduce((n, p) => n + p.questions.length, 0);
 
 const kulturTopicCount = kultur.topics.length;
-const kulturQuizCount = kultur.topics.reduce((n, t) => n + t.quiz.length, 0);
+// The mixed quiz leaves out topics marked `country: "PT"` (the Brazilian site, brazil-variety.mjs).
+const kulturQuizCount = kultur.topics.filter((t) => t.country !== "PT").reduce((n, t) => n + t.quiz.length, 0);
 
 /* The menu quotes the sitting, not the pile.
    "A1 · 650 Wörter" and "der/die/das-Trainer · 864 Nomen" are both true and both the wrong
@@ -1180,7 +1182,10 @@ export const navWissenMenu = {
       primary: { href: "/conhecimentos/pais-e-cultura", titleKey: "nav.kultur.landUndKultur", title: "Land und Kultur",
         hintKey: "nav.kultur.landUndKulturHint", hint: "Alle Themen auf einen Blick" },
       items: [
-        ...[kulturInsiderItem, kulturFehlerItem, kulturLidFaktenItem, { ...kulturQuizItem, titleKey: "nav.kultur.quiz", title: "Landeskunde-Quiz" }]
+        // On the Brazilian site the pages about Portugal come last.
+        ...(BRAZIL_MODE
+          ? [{ ...kulturQuizItem, titleKey: "nav.kultur.quiz", title: "Landeskunde-Quiz" }, kulturFehlerItem, kulturInsiderItem, kulturLidFaktenItem]
+          : [kulturInsiderItem, kulturFehlerItem, kulturLidFaktenItem, { ...kulturQuizItem, titleKey: "nav.kultur.quiz", title: "Landeskunde-Quiz" }])
           .map((it) => ({ href: it.href, titleKey: it.titleKey, title: it.title,
             hintKey: it.countKey, hintVars: it.countVars, hint: it.count })),
         // One insider topic by name: everyday driving in Spain.

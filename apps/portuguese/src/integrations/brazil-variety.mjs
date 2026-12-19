@@ -15,6 +15,8 @@
 //   3. Output (astro:build:done): the public files that carry the base path as text (_headers,
 //      robots.txt, site.webmanifest) move to /portugues-brasil/, and the few interface strings
 //      that call the course "European Portuguese" get their Brazilian text (BR_STRINGS).
+//      The culture section: the Brazil topics (src/data/kultur-brasil.json) go in front of the
+//      Portugal topics of kultur.json, which are marked `country: "PT"` and shown below them.
 //   4. Audio: the recordings in public/audio are European (Azure pt-PT voices). The Brazilian
 //      site ships none of them except Portugal's own exam audio (AUDIO_KEEP); Brazilian
 //      recordings go to public/audio-br/ under the same paths and are served as /audio/…
@@ -156,6 +158,17 @@ export function brazilize(value) {
   return out === DROP ? value : out;
 }
 
+/** The culture data of the Brazilian site: Brazil's topics first, Portugal's marked as such. */
+function brazilCulture(file, data) {
+  if (file.endsWith('/src/data/kultur.json')) {
+    const br = JSON.parse(readFileSync(path.join(APP, 'src/data/kultur-brasil.json'), 'utf8'));
+    return { ...data, sourcingNote: br.sourcingNote, topics: [...br.topics, ...data.topics.map((t) => ({ ...t, country: 'PT' }))] };
+  }
+  // "Portugal from the inside": the knowledge rail doesn't open with it here (knowledgeRail.js).
+  if (file.endsWith('/src/data/kultur-insider.json')) return { ...data, secondary: true };
+  return data;
+}
+
 // ---------------------------------------------------------------------------------------------
 // 2. Code: the language tag of Portuguese text
 // ---------------------------------------------------------------------------------------------
@@ -178,6 +191,43 @@ const BR_STRINGS = {
     it: 'Grammatica, il portoghese di tutti i giorni come si parla in Brasile, e conversazione, da A1 a C1: esercizi brevi con correzione immediata, gratis e senza account.',
     pt: 'Gramática, o português do dia a dia como se fala no Brasil, e conversação, do A1 ao C1: exercícios curtos com correção imediata, grátis e sem conta.',
     ru: 'Грамматика, повседневный португальский, как говорят в Бразилии, и разговорная практика, от A1 до C1: короткие упражнения с мгновенной проверкой, бесплатно и без регистрации.',
+  },
+  'kultur.mascot.hero': {
+    en: 'This is how Brazil works.', de: 'So funktioniert Brasilien.', es: 'Así funciona Brasil.', fr: 'Voici comment fonctionne le Brésil.',
+    it: 'Ecco come funziona il Brasile.', pt: 'É assim que o Brasil funciona.', ru: 'Вот как устроена Бразилия.',
+  },
+  'landkultur.say': {
+    en: 'Brazil at a glance.', de: 'Brasilien auf einen Blick.', es: 'Brasil de un vistazo.', fr: 'Le Brésil en un coup d’œil.',
+    it: 'Il Brasile in breve.', pt: 'O Brasil num relance.', ru: 'Бразилия с первого взгляда.',
+  },
+  'kultur.level.a2': {
+    en: 'Regions, food, festivals, music & football', de: 'Regionen, Essen, Feste, Musik & Fußball', es: 'Regiones, comida, fiestas, música y fútbol', fr: 'Régions, cuisine, fêtes, musique et football',
+    it: 'Regioni, cibo, feste, musica e calcio', pt: 'Regiões, comida, festas, música e futebol', ru: 'Регионы, еда, праздники, музыка и футбол',
+  },
+  'kultur.level.c1': {
+    en: 'Democracy, the Constitution & elections', de: 'Demokratie, Verfassung & Wahlen', es: 'Democracia, Constitución y elecciones', fr: 'Démocratie, Constitution et élections',
+    it: 'Democrazia, Costituzione ed elezioni', pt: 'Democracia, Constituição e eleições', ru: 'Демократия, Конституция и выборы',
+  },
+  'kultur.hero.lead': {
+    en: 'Brazil from Carnaval to the Constitution, then Portugal and the wider Portuguese-speaking world, with a quiz on every topic.',
+    de: 'Brasilien vom Karneval bis zur Verfassung, dann Portugal und die weitere portugiesischsprachige Welt, mit einem Quiz zu jedem Thema.',
+    es: 'Brasil, del carnaval a la Constitución, y después Portugal y el mundo lusófono, con un cuestionario en cada tema.',
+    fr: 'Le Brésil, du carnaval à la Constitution, puis le Portugal et le monde lusophone, avec un quiz pour chaque thème.',
+    it: 'Il Brasile dal carnevale alla Costituzione, poi il Portogallo e il mondo di lingua portoghese, con un quiz su ogni argomento.',
+    pt: 'O Brasil, do Carnaval à Constituição, e depois Portugal e o mundo de língua portuguesa, com um quiz em cada tema.',
+    ru: 'Бразилия от карнавала до Конституции, затем Португалия и португалоязычный мир, с викториной по каждой теме.',
+  },
+  'tool.kultur.desc': {
+    en: 'Everyday life and culture in Brazil, with a quiz.', de: 'Alltag und Kultur in Brasilien, mit Quiz.', es: 'Vida cotidiana y cultura en Brasil, con cuestionario.',
+    fr: 'La vie quotidienne et la culture au Brésil, avec un quiz.', it: 'Vita quotidiana e cultura in Brasile, con un quiz.', pt: 'Dia a dia e cultura no Brasil, com quiz.', ru: 'Повседневная жизнь и культура Бразилии, с викториной.',
+  },
+  'group.kultur.blurb': {
+    en: 'Everyday life and culture in Brazil', de: 'Alltag und Kultur in Brasilien', es: 'Vida cotidiana y cultura en Brasil',
+    fr: 'La vie quotidienne et la culture au Brésil', it: 'Vita quotidiana e cultura in Brasile', pt: 'Dia a dia e cultura no Brasil', ru: 'Повседневная жизнь и культура Бразилии',
+  },
+  'kultur.quiz.headerTitle': {
+    en: 'Culture quiz: Brazil', de: 'Kulturquiz: Brasilien', es: 'Quiz de cultura: Brasil', fr: 'Quiz de culture : le Brésil',
+    it: 'Quiz di cultura: Brasile', pt: 'Quiz de cultura: Brasil', ru: 'Викторина о культуре: Бразилия',
   },
   'home3.footer.blurb': {
     en: 'Brazilian Portuguese from A1 to C1, free and without an account.',
@@ -285,7 +335,8 @@ export default function brazilVariety({ enabled, fromBase = '/portugues', toBase
                   let parsed;
                   try { parsed = JSON.parse(src); } catch { return null; }
                   data++;
-                  return { code: JSON.stringify(brazilize(parsed)), map: null };
+                  if (file.endsWith('/src/data/kultur.json')) this.addWatchFile(path.join(APP, 'src/data/kultur-brasil.json'));
+                  return { code: JSON.stringify(brazilCulture(file, brazilize(parsed))), map: null };
                 }
                 if (/\.(astro|[cm]?js|ts|jsx|tsx)$/.test(file) && !file.endsWith('/src/lib/variety.js') && !file.endsWith('/src/course/config.js')) {
                   const out = retagLang(src);

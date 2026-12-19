@@ -29,7 +29,8 @@ export function knowledgeSections({ menu, kultur, kulturInsider, downloads, item
   const booksPage = col('buecher')?.href;
   /** @type {Record<string, { rows: any[], keepItems: boolean }>} */
   const byLevel = {};
-  if (insiderPath && kulturInsider?.topics) {
+  // `secondary`: a site about another country than its insider topics lists them last, as a menu item.
+  if (insiderPath && kulturInsider?.topics && !kulturInsider.secondary) {
     byLevel.landeskunde = { keepItems: true, rows: kulturInsider.topics.map((/** @type {any} */ t) => ({ href: itemPath(insiderPath, t.id), title: t.title, lv: levelSpan(t.level) })) };
   }
   if (kBase && kultur?.topics) {

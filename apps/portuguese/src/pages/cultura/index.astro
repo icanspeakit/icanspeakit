@@ -21,6 +21,8 @@ import bilder from "../../data/kultur-bilder.json";
 import { iconFile } from "../../lib/wortBild.js";
 import SectionMascot from "../../components/mascots/SectionMascot.astro";
 import "../../styles/kultur-hub.css";
+import "../../styles/land-und-kultur.css";
+import { BRAZIL_MODE } from "../../lib/variety.js";
 
 // A picture per topic (src/data/kultur-bilder.json, OpenMoji): the Icon glyphs said little
 // — Pfand was a target, Trinkgeld a speaker — and a picture tells a learner who cannot read
@@ -28,7 +30,9 @@ import "../../styles/kultur-hub.css";
 const bild = (emoji) => (emoji ? `/img/openmoji/${iconFile(emoji)}.svg` : null);
 
 const { topics } = kultur;
-const quizCount = topics.reduce((n, t) => n + t.quiz.length, 0);
+// What the mixed quiz asks: on the Brazilian site Brazil's topics only (quiz.astro).
+const quizTopics = topics.filter((t) => t.country !== "PT");
+const quizCount = quizTopics.reduce((n, t) => n + t.quiz.length, 0);
 
 // Grouped by level, not by subject. The eyebrows ("Alltag & Wohnen", "Behörden &
 // Gesundheit") sorted the catalogue but answered a question nobody arrives with: a learner
@@ -42,15 +46,23 @@ const quizCount = topics.reduce((n, t) => n + t.quiz.length, 0);
 // Portugal first: the levels hold the Portugal topics, and the world topics follow in a
 // section of their own, each with its level on the card.
 const WORLD_IDS = ["mundo-hispano", "tradiciones-america", "historia-compartida"];
+//
+// The Brazilian site: the levels hold the Brazil topics, and Portugal's follow as a plain list
+// in the last section (src/integrations/brazil-variety.mjs marks them `country: "PT"`).
+const ofPortugal = (t) => t.country === "PT";
 const groups = kulturLevels.map((lv) => ({
   ...lv,
-  items: topics.filter((t) => t.level === lv.level && !WORLD_IDS.includes(t.id)),
-}));
+  items: topics.filter((t) => t.level === lv.level && !WORLD_IDS.includes(t.id) && !ofPortugal(t)),
+})).filter((g) => !BRAZIL_MODE || g.items.length);
 const world = WORLD_IDS.map((id) => topics.find((t) => t.id === id));
+const portugal = topics.filter((t) => ofPortugal(t) && !WORLD_IDS.includes(t.id));
+const meta = BRAZIL_MODE
+  ? { title: "Culture and everyday life in Brazil – icanspeak Portuguese", description: "Brazil from Carnaval to the Constitution: greetings, food, music, regions, Pix, CPF, the SUS, work and history, with a quiz for each topic. Portugal and the Portuguese-speaking world follow.", say: "This is how Brazil works.", lead: "Brazil from Carnaval to the Constitution, then Portugal and the wider Portuguese-speaking world, with a quiz on every topic." }
+  : { title: "Culture and everyday life in Portugal – icanspeak Portuguese", description: "How everyday life in Portugal works: the Junta de Freguesia, the centro de saúde, recycling, public holidays, renting a flat, schools and work, with a quiz for each topic.", say: "This is how Portugal works.", lead: "How Portugal works day to day, then the wider Portuguese-speaking world: rules, services, festivals and food, with a quiz on every topic." };
 ---
 <Layout
-  title="Culture and everyday life in Portugal – icanspeak Portuguese"
-  description="How everyday life in Portugal works: the Junta de Freguesia, the centro de saúde, recycling, public holidays, renting a flat, schools and work, with a quiz for each topic."
+  title={meta.title}
+  description={meta.description}
 >
   <SiteNav active="landeskunde" />
   <main class="practice-main practice-main--wide">
@@ -58,7 +70,7 @@ const world = WORLD_IDS.map((id) => topics.find((t) => t.id === id));
     <div class="practice-hero">
       <p class="eyebrow" data-i18n="kultur.hero.eyebrow">Culture &amp; society</p>
       <h1 data-i18n="tool.kultur.title">Cultural Knowledge</h1>
-      <SectionMascot name="bruno" say="This is how Portugal works." sayKey="kultur.mascot.hero" align="center" class="ku-hero-mascot" />
+      <SectionMascot name="bruno" say={meta.say} sayKey="kultur.mascot.hero" align="center" class="ku-hero-mascot" />
       {/* The lead sentence and the quiz used to sit here, above the topics. They are still
           on the page, lower down: the first screen is for choosing a topic, and a banner
           and two feature cards between the title and the first level pushed the topics
@@ -79,7 +91,7 @@ const world = WORLD_IDS.map((id) => topics.find((t) => t.id === id));
                 : <span class="ku-card-ic"><Icon name={t.icon} size={20} /></span>}
               <span class="ku-card-txt">
                 <b>{t.title}</b>
-                <i data-i18n={`kultur.${t.id}.cardIntro`}>{t.intro.split(". ")[0]}.</i>
+                <i data-i18n={BRAZIL_MODE ? undefined : `kultur.${t.id}.cardIntro`}>{t.intro.split(". ")[0]}.</i>
               </span>
               <!-- No level badge: the section heading above the grid already says it. -->
               <span class="ku-card-meta">
@@ -119,7 +131,7 @@ const world = WORLD_IDS.map((id) => topics.find((t) => t.id === id));
       <div class="ku-more-head">
         <SectionMascot name="quaki" expr="thinking" say="What do you know already?" sayKey="kultur.mascot.more" class="ku-more-mascot" />
         <p class="ku-more-lead" data-i18n="kultur.hero.lead">
-          How Portugal works day to day, then the wider Portuguese-speaking world: rules, services, festivals and food, with a quiz on every topic.
+          {meta.lead}
         </p>
       </div>
 
@@ -127,7 +139,7 @@ const world = WORLD_IDS.map((id) => topics.find((t) => t.id === id));
         <img class="ku-quiz-pic" src={bild(bilder.extras.quiz)} alt="" width="44" height="44" loading="lazy" />
         <span class="ku-quiz-cta-txt">
           <b data-i18n="kultur.quiz.all">Quiz on all topics</b>
-          <i data-i18n="kultur.quiz.blurb" data-i18n-vars={JSON.stringify({ n: quizCount, t: topics.length })}>{quizCount} questions from {topics.length} topics, mixed together. You can also pick a single topic.</i>
+          <i data-i18n="kultur.quiz.blurb" data-i18n-vars={JSON.stringify({ n: quizCount, t: quizTopics.length })}>{quizCount} questions from {quizTopics.length} topics, mixed together. You can also pick a single topic.</i>
         </span>
         <span class="ku-quiz-cta-go" aria-hidden="true">→</span>
       </a>
@@ -159,9 +171,26 @@ const world = WORLD_IDS.map((id) => topics.find((t) => t.id === id));
       </div>
     </section>
 
+    {portugal.length > 0 && (
+      <section class="lk-block" id="portugal" lang="en">
+        <h2 class="lk-h2">Culture in Portugal <span class="lk-count">{portugal.length}</span></h2>
+        <ul class="lk-list">
+          {portugal.map((t) => (
+            <li>
+              <a href={itemPath("/cultura", t.id)}>
+                {bild(bilder.topics[t.id]) ? <img src={bild(bilder.topics[t.id])} alt="" width="24" height="24" loading="lazy" /> : <span class="lk-dot" aria-hidden="true" />}
+                <span class="lk-title">{t.title}</span>
+                <span class="ku-badge">{t.level}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
     <section class="ku-sourcing">
       <h2 data-i18n="kultur.h2.sources">Where the topics come from</h2>
-      <p data-i18n-html="kultur.sourcingNote" set:html={kultur.sourcingNote.replace(/\n/g, "<br>")} />
+      <p data-i18n-html={BRAZIL_MODE ? undefined : "kultur.sourcingNote"} set:html={kultur.sourcingNote.replace(/\n/g, "<br>")} />
     </section>
   </main>
 

@@ -22,6 +22,7 @@ import MascotComic from "../../components/MascotComic.astro";
 import kultur from "../../data/kultur.json";
 import kulturHelp from "../../data/uebersetzungen/kultur.json";
 import { field, item, list, table } from "../../lib/helpContent.js";
+import { BRAZIL_MODE } from "../../lib/variety.js";
 import { markHtml, marksToHtml } from "../../lib/kulturMarks.js";
 import "../../styles/practice.css";
 import "../../styles/kultur.css";
@@ -38,6 +39,9 @@ export function getStaticPaths() {
 }
 
 const { topic, prev, next } = Astro.props;
+// Brazil's topics exist on the Brazilian site only (src/data/kultur-brasil.json).
+const ofBrazil = BRAZIL_MODE && (topic as any).country !== "PT";
+const section = ofBrazil ? "Culture in Brazil" : "Culture in Portugal";
 const sourcedInClass = topic.sourcing === "unterricht";
 const tx = (kulturHelp.entries as Record<string, any>)[topic.id] ?? null;
 // prosCons is stored per language as one object; the blocks below want one side of it.
@@ -54,14 +58,14 @@ const cellHtml = (cell: string) => (mk && /^(tú|usted|tu|você|vocês|o senhor|
 const pc = (key: string) => tx?.prosCons ? Object.fromEntries(Object.entries(tx.prosCons).map(([k, v]: [string, any]) => [k, v[key]])) : null;
 ---
 <Layout
-  title={fitTitle(`${topic.title} – Culture in Portugal`, topic.title, topic.title.replace(/:.*$/, ""))}
+  title={fitTitle(`${topic.title} – ${section}`, topic.title, topic.title.replace(/:.*$/, ""))}
   description={topic.intro.slice(0, 160)}
 >
-  <SiteNav active="landeskunde" />
+  <SiteNav active="landeskunde" varietyPath={ofBrazil ? "/cultura/" : undefined} />
   <main class="practice-main" id="ku-page" data-gx="off">
     <div class="ku-topbar" data-readmode-skip>
       <a href="/cultura" class="vp-back-link" data-i18n="kultur.back">Alle Themen</a>
-      <span class="ku-topbar-acts" style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px"><ReadingMode /><ShareButton title={`${topic.title} – Culture in Portugal`} label /></span>
+      <span class="ku-topbar-acts" style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px"><ReadingMode /><ShareButton title={`${topic.title} – ${section}`} label /></span>
     </div>
 
     <article class="ku-topic">
