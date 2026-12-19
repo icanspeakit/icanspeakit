@@ -18,6 +18,7 @@
 a.isk-pill:hover { filter: brightness(0.95); }
 /* Variety switch next to the pill (Portuguese: PT | BR). The current one is filled. */
 .isk-variety { position: relative; isolation: isolate; display: inline-flex; border: 2px solid var(--isk-navy); border-radius: var(--isk-radius-pill); overflow: hidden; font-family: var(--isk-font-display); font-weight: 900; font-size: 14px; line-height: 1; }
+.isk-variety.is-toggle { cursor: pointer; }
 .isk-variety__opt { position: relative; padding: 0.4em 0.7em; color: var(--isk-navy); text-decoration: none; transition: color 0.2s ease; }
 /* The yellow marks the current variety. With JS it is a thumb that slides to the other side
    before the page changes (SiteNav.astro); without, the current option is simply filled. */
@@ -42,11 +43,14 @@ a.isk-variety__opt:focus-visible { outline: 2px solid var(--isk-navy); outline-o
   font-family: var(--isk-font-display); font-weight: 800; font-size: 8.5px; line-height: 1; letter-spacing: 0.03em;
   transform: rotate(-4deg); pointer-events: none; white-space: nowrap;
 }
+.isk-pill-sticker.is-arriving { animation: isk-sticker-in 0.55s cubic-bezier(0.22, 1.3, 0.36, 1) 0.25s backwards; }
+@keyframes isk-sticker-in { from { opacity: 0; transform: translate(-14px, 12px) rotate(-16deg) scale(0.8); } }
+@media (prefers-reduced-motion: reduce) { .isk-pill-sticker.is-arriving { animation: none; } }
 /* Short labels up to a wide desktop: with the long ones the menus run under the search button. */
 @media (max-width: 1479px) { .isk-variety__long { display: none; } .isk-variety__short { display: inline; } }
 /* Where wordmark, pill and switch together don't fit (phones: they covered the search and menu
-   buttons; small laptops: the menus did), the pill goes: the switch names the course, and its
-   current side links home. Measured in English and German. */
+   buttons; small laptops: the menus did), the pill goes: the switch names the course
+   (course home is then in the menu drawer). Measured in English and German. */
 @media (max-width: 540px), (min-width: 1081px) and (max-width: 1239px) {
   .lp-nav-logo:has(.isk-variety) .isk-pill { display: none; }
 }

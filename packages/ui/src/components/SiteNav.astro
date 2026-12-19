@@ -80,10 +80,11 @@ const knowledgeRail = !APP && isKnowledgePage(railPath, {
     <div class="lp-nav-left">
       <span class="lp-nav-logo isk-lockup"><a href="https://icanspeak.it/" class="isk-lockup__home" aria-label="icanspeak.it, all languages"><img src="/logos/icanspeak-wordmark.svg" alt="" /></a><a href="/" class="isk-pill" lang={course.brand.pillLang} aria-label={`icanspeak ${course.name}, home`}>{course.brand.pill}{course.varieties?.find((v) => v.current)?.sticker && <span class="isk-pill-sticker" aria-hidden="true">{course.varieties.find((v) => v.current).sticker}</span>}</a>{course.varieties?.length > 1 && (
         /* One language, several sites (Portuguese: Portugal / Brasil, `varieties` in the course
-           config): which one this is, and the same page on the other. */
+           config): which one this is, and the same page on the other. A click anywhere on it
+           switches, the current side included (script below), so that side is no link. */
         <span class="isk-variety" role="group" aria-label="Variety">
           {course.varieties.map((v) => v.current
-            ? <a class="isk-variety__opt is-current" href="/" lang={v.lang} title={v.label} aria-current="true"><span class="isk-variety__long">{v.label}</span><span class="isk-variety__short">{v.code}</span></a>
+            ? <span class="isk-variety__opt is-current" lang={v.lang} title={v.label} aria-current="true"><span class="isk-variety__long">{v.label}</span><span class="isk-variety__short">{v.code}</span></span>
             : <a class="isk-variety__opt" href={`${course.siteOrigin}${v.base}/`} data-variety-base={v.base} data-variety-port={v.devPort} lang={v.lang} title={`Switch to ${v.label}`}><span class="isk-variety__long">{v.label}</span><span class="isk-variety__short">{v.code}</span></a>)}
         </span>
       )}</span>
@@ -229,9 +230,19 @@ const knowledgeRail = !APP && isKnowledgePage(railPath, {
         a.href = origin + a.getAttribute("data-variety-base") + (rest || "/") + location.search + location.hash;
         // Remember the pick: the hub's card then opens this site (apps/hub/src/pages/index.astro).
         a.addEventListener("click", function () {
-          try { localStorage.setItem(varietyKey, a.getAttribute("data-variety-base")); } catch (e) {}
+          try { localStorage.setItem(varietyKey, a.getAttribute("data-variety-base")); sessionStorage.removeItem(varietyKey + ":sticker"); } catch (e) {}
         });
       });
+
+      // The pill's sticker ("Brasil") flies in on arrival: the first page of a visit and after
+      // each switch, not on every page (brand.css .is-arriving).
+      var sticker = document.querySelector(".isk-pill-sticker");
+      try {
+        if (sticker && !sessionStorage.getItem(varietyKey + ":sticker")) {
+          sessionStorage.setItem(varietyKey + ":sticker", "1");
+          sticker.classList.add("is-arriving");
+        }
+      } catch (e) {}
 
       // The sliding thumb: sits under the current variety, glides to the clicked one, then the
       // other site loads.
@@ -257,7 +268,16 @@ const knowledgeRail = !APP && isKnowledgePage(railPath, {
         addEventListener("resize", home);
         // Back from the other site (bfcache): put the thumb home again.
         addEventListener("pageshow", function () { box.classList.remove("is-switching"); home(); });
-        box.querySelectorAll("a[data-variety-base]").forEach(function (a) {
+        // The whole pill is the switch: a click on the current side or the border goes to the
+        // other variety's link (modifier keys kept, so Ctrl+click still opens a tab).
+        var others = box.querySelectorAll("a[data-variety-base]");
+        if (others.length === 1) {
+          box.classList.add("is-toggle");
+          box.addEventListener("click", function (e) {
+            if (!others[0].contains(e.target)) others[0].dispatchEvent(new MouseEvent("click", e));
+          });
+        }
+        others.forEach(function (a) {
           a.addEventListener("click", function (e) {
             if (reduce || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
             e.preventDefault();

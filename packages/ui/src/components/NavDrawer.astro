@@ -85,7 +85,10 @@ const vars = (v) => (v ? JSON.stringify(v) : undefined);
   <div class="lp-drawer-panel" role="dialog" aria-modal="true" aria-label="Menü" data-i18n-attr="aria-label:nav.menu">
     <div class="lp-drawer-top">
       {/* The course lockup; a course without one (brand.forkLogo, English) shows the bare wordmark. */}
-      {course.brand.forkLogo ? <img src="/logos/icanspeak-wordmark.svg" alt={`icanspeak ${course.name}`} /> : <Wordmark />}
+      {/* With a variety switch the nav has no course pill on phones, so the logo here links home. */}
+      {course.varieties?.length > 1
+        ? <a href="/" aria-label={`icanspeak ${course.name}, home`}><img src="/logos/icanspeak-wordmark.svg" alt="" /></a>
+        : course.brand.forkLogo ? <img src="/logos/icanspeak-wordmark.svg" alt={`icanspeak ${course.name}`} /> : <Wordmark />}
       {/* Language sits up here, first thing in the drawer, not in the footer with the
           theme toggle. For a visitor who cannot read the rows below it, it is the one
           control in the drawer that matters, and it was the last one on the screen. */}
@@ -110,6 +113,7 @@ const vars = (v) => (v ? JSON.stringify(v) : undefined);
         <a class="lp-drawer-einfach" href={SECTION_PATHS.stepByStep} data-einfach-entry>
           <span class="lp-drawer-einfach-bruno" aria-hidden="true" set:html={einfachBruno} />
           <span class="lp-drawer-einfach-paw" aria-hidden="true">🐾</span>
+          {/* One small line that says who it is for; the name is there for screen readers (site-nav.css). */}
           <span class="lp-drawer-txt">
             <b data-i18n="einfach.name">Einfach lernen</b>
             <i data-i18n="nav.einfach.drawerSub">Ganz neu? Hier anfangen</i>
