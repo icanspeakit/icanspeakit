@@ -218,7 +218,7 @@ const workspaceCount = grammarWorkspaceLevels.reduce((n, row) => n + row.topics.
     import { getProgress, getWeeklyCount, getWeeklyGoal, setWeeklyGoal, getDisplayName, setDisplayName, activeToday, dayStr as todayStr } from "../../lib/progress.js";
     import { getLang, loadDict, onLangChange } from "../../lib/i18n.js";
     import { mountPracticePicker } from "../../lib/practicePicker.js";
-    import { BASE_PATH } from "../../lib/paths.js";
+    import { BASE_PATH, withBase } from "../../lib/paths.js";
 
     // The picker is the default view, so it mounts on load rather than with the dashboard.
     // `remote` stays null until there is an account to read a last session from; see
@@ -529,7 +529,7 @@ const workspaceCount = grammarWorkspaceLevels.reduce((n, row) => n + row.topics.
       // CTA: continue with the last-touched skill, or a sensible default
       const lastSkill = SKILLS.find((s) => s.key === data.lastSkill);
       const cta = document.getElementById("dash-cta");
-      cta.href = lastSkill ? lastSkill.href : "/vocabulary";
+      cta.href = withBase(lastSkill ? lastSkill.href : "/vocabulary");
       cta.textContent = lastSkill ? tr("dash.cta.continue", { skill: tr(lastSkill.labelKey) }) : tr("dash.cta.start");
 
       // Stat tiles

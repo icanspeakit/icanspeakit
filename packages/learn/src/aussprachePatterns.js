@@ -7,15 +7,12 @@
 // src/course/speaking.js):
 //   „Jetzt üben →"          <checkPage>?lang=<id>&drill=<drill>
 //   „Warum passiert das? →" <mistakesPage>?lang=<id>#<error id>
-import course from "virtual:icanspeak/course";
 import pronunciation from "virtual:icanspeak/app/course/pronunciation.js";
 import speaking from "virtual:icanspeak/app/course/speaking.js";
 import { getLang, loadDict, translate, onLangChange } from "virtual:icanspeak/app/lib/i18n.js";
 import { withBase } from "virtual:icanspeak/app/lib/paths.js";
 
 const { detectPatterns } = pronunciation;
-// features.pronunciationLegacy (English): both links without the base path (latent bugs, kept as
-// they were). Off = withBase().
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
