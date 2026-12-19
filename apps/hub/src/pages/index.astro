@@ -44,6 +44,12 @@ const ABOUT_SITES = [
   ...GERMAN_SITES.map((s) => ({ domain: s.domain, key: `german.meta.${s.id}` })),
 ];
 
+const ME_PHOTOS = [
+  { id: 'qingdao-1', alt: 'Edgar teaching adults in Qingdao, China' },
+  { id: 'berlin-1', alt: 'Group photo of a class in Berlin' },
+  { id: 'philippinen-2', alt: 'A class in the Philippines' },
+];
+
 // The linguistics band: four tiles in the word-card style (apps/linguistics WordCards.astro).
 const lingTiles = [
   { href: '/linguistics/blog/', title: 'Word stories', tag: 'Magazine', desc: 'Where words came from, told properly.', bg: 'var(--isk-sky)', motif: 'isk-tile--half', a: 'var(--isk-navy)', b: 'var(--isk-yellow)' },
@@ -194,7 +200,7 @@ const metaKey = (c: Course) => `course.meta.${c.slug}${liveVariants(c).length > 
       </div>
     </section>
 
-    <!-- About: the four sites by name. Plain text on purpose: the German cards above already carry the links. -->
+    <!-- About: the four sites by name, then Edgar. Plain text on purpose: the German cards above already carry the links. -->
     <section class="l-about" id="about" aria-labelledby="about-title">
       <div class="l-wrap">
         <h2 id="about-title" data-i18n="about.title">{tEn('about.title')}</h2>
@@ -204,6 +210,22 @@ const metaKey = (c: Course) => `course.meta.${c.slug}${liveVariants(c).length > 
             <li><strong lang="en">{s.domain}</strong><span data-i18n={s.key}>{tEn(s.key)}</span></li>
           ))}
         </ul>
+        {/* Who is behind it: the short version of deutschacademy.com/ueber-mich (same facts, same portrait). */}
+        <div class="l-me">
+          <img src="/about/edgar.webp" alt="Edgar Kretschmann" width="240" height="240" loading="lazy" decoding="async" />
+          <div>
+            <h3 data-i18n="about.me.hi">{tEn('about.me.hi')}</h3>
+            {['p1', 'p2', 'p3'].map((p) => <p data-i18n={`about.me.${p}`}>{tEn(`about.me.${p}`)}</p>)}
+            <ul class="l-me__facts">
+              {[0, 1, 2, 3].map((i) => <li data-i18n={`about.me.fact.${i}`}>{tEn(`about.me.fact.${i}`)}</li>)}
+            </ul>
+            <a href="https://deutschacademy.com/ueber-mich" data-i18n="about.me.more">{tEn('about.me.more')}</a>
+          </div>
+          <figure class="l-me__photos">
+            {ME_PHOTOS.map((p) => <img src={`/about/${p.id}.webp`} srcset={`/about/${p.id}-600.webp 600w, /about/${p.id}.webp 1200w`} sizes="(min-width: 1100px) 360px, 33vw" alt={p.alt} width="1200" height="900" loading="lazy" decoding="async" />)}
+            <figcaption data-i18n="about.me.photos">{tEn('about.me.photos')}</figcaption>
+          </figure>
+        </div>
       </div>
     </section>
   </main>
