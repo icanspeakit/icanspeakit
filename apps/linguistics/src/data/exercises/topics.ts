@@ -1,4 +1,4 @@
-import { u } from '../../lib/url';
+import { strip, u } from '../../lib/url';
 export type TopicStatus = 'live' | 'worksheet' | 'read' | 'soon';
 export type Locale = 'en' | 'de';
 
@@ -20,13 +20,16 @@ export interface Topic {
   description: LocalizedText;
   tags: string[];
   aspects: TopicAspect[];
-  /** Unprefixed path — pass through `hrefFor` to get the locale-correct link. */
+  /** Path without a locale (u() has added the base) — pass through `hrefFor` to get the locale-correct link. */
   href: string;
   featured?: boolean;
 }
 
+/** The locale goes between the base and the path. The blog exists in English only. */
 export function hrefFor(href: string, locale: Locale) {
-  return locale === 'de' ? u(`/de${href}`) : href;
+  const path = strip(href);
+  if (locale !== 'de' || path.startsWith('/blog/')) return u(path);
+  return u(`/de${path}`);
 }
 
 const statusCopy: Record<TopicStatus, { badge: LocalizedText; cta: LocalizedText }> = {
