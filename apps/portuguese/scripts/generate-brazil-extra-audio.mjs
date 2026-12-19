@@ -8,7 +8,10 @@
 // The text is what the Brazilian site shows: the data as brazilize() makes it. Existing files are
 // skipped, so a run can be stopped and resumed.
 //
-//   node apps/portuguese/scripts/generate-brazil-extra-audio.mjs [set ...] [--dry] [--max-chars N]
+//   node apps/portuguese/scripts/generate-brazil-extra-audio.mjs [set ...] [--dry] [--max-chars N] [--list FILE]
+//
+// --list writes every clip with its text as JSON. After a text change, compare two lists: a clip
+// whose file name does not contain its text (berufe, lindenau) must be deleted to be recorded again.
 //
 // Needs AZURE_SPEECH_KEY and AZURE_SPEECH_REGION in the repo-root .env.local; ffmpeg on PATH trims
 // the silence of words and sentences (optional).
@@ -16,12 +19,12 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { brazilize } from "../src/integrations/brazil-variety.mjs";
+import { brazilData, brazilGame } from "../src/integrations/brazil-variety.mjs";
 import { spokenForm } from "../src/course/articles.js";
 import { satzSlug } from "../src/lib/audioSlug.js";
 import { drillSlug, drillTexts } from "../src/lib/drillAudio.js";
-import { allClips } from "../src/lib/lindenau/quests.js";
-import { allLines } from "../src/lib/satzmelodieData.js";
+import { marks } from "../src/lib/satzmelodieData.js";
+import { createSatzmelodieData } from "@icanspeak/learn/satzmelodieData.js";
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ROOT = path.resolve(APP, "../..");
@@ -37,11 +40,18 @@ const DRY = args.includes("--dry");
 const MAX = args.includes("--max-chars") ? Number(args[args.indexOf("--max-chars") + 1]) : Infinity;
 const wanted = args.filter((a) => SETS.includes(a));
 const on = (s) => !wanted.length || wanted.includes(s);
-const read = (rel) => brazilize(JSON.parse(readFileSync(path.join(APP, rel), "utf8")));
+const read = (rel) => brazilData(`/${rel}`, JSON.parse(readFileSync(path.join(APP, rel), "utf8")));
+const { allLines } = createSatzmelodieData({ data: read("src/data/satzmelodie.json"), satzSlug, marks });
+// quests.js imports nothing, so its Brazilian source can be loaded as a data: module.
+const QUESTS = "/src/lib/lindenau/quests.js";
+const { allClips } = await import(`data:text/javascript;base64,${Buffer.from(brazilGame(QUESTS, readFileSync(path.join(APP, QUESTS), "utf8"))).toString("base64")}`);
 
+const LIST = args.includes("--list") ? args[args.indexOf("--list") + 1] : null;
+const listed = {};
 const jobs = new Map();
 const add = (set, name, text, voice = FRANCISCA, rate = null) => {
   const file = path.join(OUT, set, `${name}.mp3`);
+  if (name && text) listed[`${set}/${name}`] ??= text;
   if (on(set) && name && text && !jobs.has(file) && !existsSync(file)) jobs.set(file, { set, text, voice, rate });
 };
 
@@ -57,6 +67,8 @@ for (const dir of ["berufe", "imt", "business-portuguese"]) {
 for (const d of Object.values(read("src/data/aussprache-muttersprache.json").drills ?? {})) for (const t of drillTexts(d)) add("muttersprache", drillSlug(t), t);
 for (const { src, text } of allLines()) add("satzmelodie", path.basename(src, ".mp3"), text);
 for (const { clip, text } of allClips()) add("lindenau", clip, text, clip.endsWith("-du") ? CAST.du : CAST[clip.split("-")[0]] ?? FRANCISCA);
+
+if (LIST) { writeFileSync(LIST, JSON.stringify(listed, null, 1)); console.log(`${Object.keys(listed).length} clips listed`); process.exit(0); }
 
 const total = [...jobs.values()].reduce((n, j) => n + j.text.length, 0);
 for (const s of SETS.filter(on)) {

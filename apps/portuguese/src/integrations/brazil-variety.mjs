@@ -9,6 +9,8 @@
 //      `ptBR.form` replaces the item's Portuguese text, `ptBR.skip` items are left out, the note
 //      is added to the item's explanation, and Portugal-only details of a swapped word (IPA,
 //      plural, example sentence without the new word or with another gender) are dropped.
+//      Sentences that need more than one swapped word come from brazil-texts.mjs (job decks,
+//      intonation page, town game).
 //   2. Code (Vite transform of the app's .astro/.js/.ts): `lang="pt-PT"`, `lang: "pt-PT"`,
 //      `speechLang: "pt-PT"` … become pt-BR, so screen readers, spell check, LanguageTool and
 //      the browser's voices use Brazilian Portuguese.
@@ -27,6 +29,7 @@
 import { cpSync, existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { EXAMPLES, GAME, MELODY, WORDS } from './brazil-texts.mjs';
 
 const APP = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const norm = (p) => p.replaceAll('\\', '/');
@@ -129,6 +132,18 @@ function applyItem(o) {
   return o;
 }
 
+/** A deck's own word (bv-…) without a ptBR form: the Brazilian word of brazil-texts.mjs; null = left out. */
+function applyWord(o) {
+  if (typeof o.lemma !== 'string' || !String(o.id ?? '').startsWith('bv-') || noteOf(o)?.form || !Object.hasOwn(WORDS, o.lemma)) return o;
+  const w = WORDS[o.lemma];
+  if (!w) return null;
+  o.lemma = w.form;
+  if (w.gender) o.gender = w.gender;
+  if (w.en) { o.translations = { en: w.en }; delete o.deHint; }
+  for (const k of ['plural', 'pluralOnly', 'fem', 'forms', 'irregular']) delete o[k];
+  return o;
+}
+
 /** The whole JSON value with Brazil mode applied (pure: returns a new value). */
 export function brazilize(value) {
   // null inside an array is data (a gap in a table row): only DROP leaves an item out.
@@ -152,10 +167,37 @@ export function brazilize(value) {
     if (typeof o.lemma === 'string' && 'ipa' in o) { delete o.ipa; delete o.ipaSource; }
     // A grammar topic, a deck or a file keeps its own note for the page banner.
     if (noteOf(o) && ('exercises' in o || 'units' in o || 'groups' in o || 'sets' in o)) return o;
-    return applyItem(o) ?? DROP;
+    const example = typeof v.example === 'string' && Object.hasOwn(EXAMPLES, v.example) ? EXAMPLES[v.example] : null;
+    const item = applyWord(o) && applyItem(o);
+    if (!item) return DROP;
+    if (example) item.example = example;
+    return item;
   };
   const out = walk(structuredClone(value));
   return out === DROP ? value : out;
+}
+
+/** The intonation lines with their Brazilian sentences (MELODY: whole strings). */
+function brazilMelody(v) {
+  if (typeof v === 'string') return Object.hasOwn(MELODY, v) ? MELODY[v] : v;
+  if (Array.isArray(v)) return v.map(brazilMelody);
+  return v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, brazilMelody(x)])) : v;
+}
+
+/** One data file of the Brazilian site. `file`: path with forward slashes, ending in /src/… */
+export function brazilData(file, value) {
+  const data = brazilCulture(file, brazilize(value));
+  return file.endsWith('/src/data/satzmelodie.json') ? brazilMelody(data) : data;
+}
+
+/** Source text of the town game (quests.js, story.js) in Brazilian Portuguese; others unchanged. */
+export function brazilGame(file, src) {
+  const pairs = GAME[file.match(/\/src\/lib\/lindenau\/(quests|story)\.js$/)?.[0].split('/').pop()];
+  if (!pairs) return src;
+  return pairs.reduce((s, [from, to]) => {
+    if (!s.includes(from)) throw new Error(`brazil-texts.mjs: not in ${path.basename(file)} any more: ${from}`);
+    return s.replaceAll(from, () => to);
+  }, src);
 }
 
 /** The culture data of the Brazilian site: Brazil's topics first, Portugal's marked as such. */
@@ -336,10 +378,10 @@ export default function brazilVariety({ enabled, fromBase = '/portugues', toBase
                   try { parsed = JSON.parse(src); } catch { return null; }
                   data++;
                   if (file.endsWith('/src/data/kultur.json')) this.addWatchFile(path.join(APP, 'src/data/kultur-brasil.json'));
-                  return { code: JSON.stringify(brazilCulture(file, brazilize(parsed))), map: null };
+                  return { code: JSON.stringify(brazilData(file, parsed)), map: null };
                 }
                 if (/\.(astro|[cm]?js|ts|jsx|tsx)$/.test(file) && !file.endsWith('/src/lib/variety.js') && !file.endsWith('/src/course/config.js')) {
-                  const out = retagLang(src);
+                  const out = retagLang(brazilGame(file, src));
                   if (out === src) return null;
                   code++;
                   return { code: out, map: null };

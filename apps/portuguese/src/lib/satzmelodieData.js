@@ -6,7 +6,7 @@ import { satzSlug } from "./audioSlug.js";
 import { createSatzmelodieData } from "@icanspeak/learn/satzmelodieData.js";
 
 /** The marks of a line type. Portuguese has no opening ¿ or ¡: …? and …! only. */
-const marks = { aussage: ["", "."], echo: ["", "?"], ausruf: ["", "!"] };
+export const marks = { aussage: ["", "."], echo: ["", "?"], ausruf: ["", "!"] };
 
 export const { AUDIO_DIR, MARKS, baseAs, familyLines, stressText, ruleText, audioKey, allLines } = createSatzmelodieData({ data, satzSlug, marks });
 

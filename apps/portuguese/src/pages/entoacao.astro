@@ -15,7 +15,8 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import data, { familyLines, stressText, ruleText, audioKey, baseAs } from "../lib/satzmelodieData.js";
 
-const onDisk = (src: string) => existsSync(path.join(process.cwd(), "public", src));
+// ICANSPEAK_AUDIO_DIR: the Brazilian build serves public/audio-br as /audio (brazil-variety.mjs).
+const onDisk = (src: string) => existsSync(path.join(process.cwd(), "public", src.replace(/^\/audio\//, `/${process.env.ICANSPEAK_AUDIO_DIR ?? "audio"}/`)));
 const srcOf = (kind: string, text: string) => {
   const s = audioKey(kind, text);
   return onDisk(s) ? s : "";
