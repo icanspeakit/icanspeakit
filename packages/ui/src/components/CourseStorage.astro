@@ -5,6 +5,10 @@
 //
 // Once per course and browser, keys saved before the split (no suffix) are copied to this
 // course's suffix. The old keys stay, so every course starts from what was there once.
+//
+// Exception: from its launch on 2026-12-18 until this fix the Brazilian site was missing in COURSES
+// and saved without a suffix. Nothing else has written such keys since the split (2026-11-24), so a
+// suffixless progress record last active since that launch is Brazilian: only that site copies it.
 import { COURSE, COURSES, SHARED_KEYS, SHARED_PREFIXES } from "@icanspeak/core/courseStorage.js";
 ---
 
@@ -31,6 +35,11 @@ import { COURSE, COURSES, SHARED_KEYS, SHARED_PREFIXES } from "@icanspeak/core/c
     try {
       var ls = window.localStorage, mark = "__course_migrated:" + COURSE;
       if (get.call(ls, mark)) return;
+      if (COURSE !== "portugues-brasil") {
+        var old = null;
+        try { old = JSON.parse(get.call(ls, "da_progress_v1")); } catch (e) {}
+        if (old && old.lastActiveDate >= "2026-12-18") { set.call(ls, mark, "1"); return; }
+      }
       var legacy = [];
       for (var i = 0; i < ls.length; i++) {
         var k = key.call(ls, i);

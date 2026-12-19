@@ -38,6 +38,7 @@ import Admin from "../layouts/Admin.astro";
         <option value="espanol">Español</option>
         <option value="francais">Français</option>
         <option value="portugues">Português</option>
+        <option value="portugues-brasil">Português (Brasil)</option>
         <option value="italiano">Italiano</option>
       </select>
       <span class="small muted" data-sum role="status">loading …</span>
@@ -58,7 +59,8 @@ import Admin from "../layouts/Admin.astro";
   };
   const PAGES: Record<string, string> = {
     english: "english/tutors", espanol: "espanol/profesores-particulares", francais: "francais/professeurs-particuliers",
-    portugues: "portugues/professores-particulares", italiano: "italiano/insegnanti-privati",
+    portugues: "portugues/professores-particulares", "portugues-brasil": "portugues-brasil/professores-particulares",
+    italiano: "italiano/insegnanti-privati",
   };
   const box = document.getElementById("tutors")!;
   const $ = <E extends HTMLElement = HTMLElement>(s: string) => box.querySelector<E>(s)!;

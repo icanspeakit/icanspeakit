@@ -13,8 +13,10 @@
 // The same file in every course app; only BASE_PATH (src/lib/paths.js) differs.
 import { BASE_PATH } from "virtual:icanspeak/app/lib/paths.js";
 
-/** Every course's URL segment = its storage suffix. */
-export const COURSES = ["english", "espanol", "francais", "portugues", "italiano"];
+/** Every course's URL segment = its storage suffix. Brazilian Portuguese is a site of its own here:
+ *  other words and answers than /portugues/, so its progress is kept apart. The database accepts the
+ *  same names (supabase/migrations/20261219120000_portuguese_brasil.sql): add a new one there first. */
+export const COURSES = ["english", "espanol", "francais", "portugues", "portugues-brasil", "italiano"];
 
 /** This course's suffix, e.g. "english". */
 export const COURSE = BASE_PATH.replace(/^\/+|\/+$/g, "");

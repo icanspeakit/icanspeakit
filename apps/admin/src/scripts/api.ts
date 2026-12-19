@@ -80,6 +80,7 @@ export const COURSE_NAMES: Record<string, string> = {
   espanol: "Español",
   francais: "Français",
   portugues: "Português",
+  "portugues-brasil": "Português (Brasil)",
   italiano: "Italiano",
   ellinika: "Ελληνικά",
 };
