@@ -10,9 +10,7 @@ export default defineLiveQuiz({
   emptySetHint: "a/an/some",
   // The Wortfallen titles strip the German articles of the fork (kept as they were).
   wortfallenArticle: /^(der|die|das) /,
-  // English's live quiz links as they were (latent base-path bugs; see legacy.noBaseLinks in
-  // packages/classroom/src/liveQuiz/course.js). Fix = drop the switch.
-  legacy: { noBaseLinks: true },
+  legacy: {},
 
   // Default nicknames: a friendly English adjective and an animal ("Brave Fox", "Clever Owl",
   // "Busy Bee").

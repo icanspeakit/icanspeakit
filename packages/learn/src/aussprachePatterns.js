@@ -16,7 +16,6 @@ import { withBase } from "virtual:icanspeak/app/lib/paths.js";
 const { detectPatterns } = pronunciation;
 // features.pronunciationLegacy (English): both links without the base path (latent bugs, kept as
 // they were). Off = withBase().
-const linkBase = course.features?.pronunciationLegacy ? (p) => p : withBase;
 
 export const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
@@ -58,8 +57,8 @@ export function findingsFor({ words, assessment, inserted, lang, info, max = 2 }
 }
 
 export const langName = (info, lang) => info?.languages?.find((l) => l.id === lang)?.name ?? lang;
-export const practiceHref = (lang, drill) => linkBase(`${speaking.checkPage}?lang=${encodeURIComponent(lang)}&drill=${encodeURIComponent(drill)}`);
-export const whyHref = (lang, errorId) => linkBase(`${speaking.mistakesPage}?lang=${encodeURIComponent(lang)}#${encodeURIComponent(errorId)}`);
+export const practiceHref = (lang, drill) => withBase(`${speaking.checkPage}?lang=${encodeURIComponent(lang)}&drill=${encodeURIComponent(drill)}`);
+export const whyHref = (lang, errorId) => withBase(`${speaking.mistakesPage}?lang=${encodeURIComponent(lang)}#${encodeURIComponent(errorId)}`);
 
 /**
  * The findings as a list. `practice` false leaves out „Jetzt üben" (when the drill is the

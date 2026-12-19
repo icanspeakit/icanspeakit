@@ -18,27 +18,18 @@ export default defineCourse({
   // The course's own language as an interface language (COURSE_LANG in src/lib/languages.js).
   courseLang: null,
   // Switches documented in packages/core/src/course.js (CourseFeatures).
-  // touchpointsNoBase: English's hint links had no base path; kept as it was (fix: drop the switch).
-  // htmlDataBase … learnShellNoBase: English's layout shell as it was (data-base is harmless; the
-  // others are latent base-path bugs: the older click handler, the dead active state of the
-  // progress / step-by-step icons, the canonical built with the base, the progress page's links
-  // without it. Fix = drop the switch; see the extract-layout-shell report).
+  // The *NoBase switches are all off: without the base path their links were 404s (icanspeak.it/…
+  // instead of icanspeak.it/english/…). htmlDataBase, routeWithBase: English's layout shell as it
+  // was (data-base is harmless; the canonical is built with the base).
   features: {
-    touchpointsNoBase: true, entrySwitcher: true, entrySlashFree: true, entryLd: true,
-    htmlDataBase: true, clickNoBaseNet: true, navActiveNoBase: true, routeWithBase: true, learnShellNoBase: true,
-    // progressNoBase, mistakesNoLang: English's progress family as it was (extract-progress report).
-    progressNoBase: true, mistakesNoLang: true,
-    // cardsFork: English's flashcard trainer as it was (extract-cards-srs report). cardsNoBase is off:
-    // without the base path the card pictures and the word-sets panel led to 404s.
+    entrySwitcher: true, entrySlashFree: true, entryLd: true,
+    htmlDataBase: true, routeWithBase: true,
+    // mistakesNoLang: English's progress family as it was (extract-progress report).
+    mistakesNoLang: true,
+    // cardsFork: English's flashcard trainer as it was (extract-cards-srs report).
     cardsFork: true,
-    // grammarNoBase: English's grammar workspace family as it was (extract-grammar-workspace report).
-    grammarNoBase: true,
-    // searchNoBase, searchFork: English's search overlay as it was (extract-search report).
-    searchNoBase: true, searchFork: true,
-    // einfachNoBase: English's step-by-step path as it was (extract-einfach report).
-    einfachNoBase: true,
-    // examRailNoBase: English's exam rail as it was (extract-exam report).
-    examRailNoBase: true,
+    // searchFork: English's search overlay as it was (extract-search report).
+    searchFork: true,
     // pronunciationLegacy: English's pronunciation family as it was (extract-pronunciation report).
     pronunciationLegacy: true,
     // componentsFork: English's small shared components as they were (extract-components-rest report).

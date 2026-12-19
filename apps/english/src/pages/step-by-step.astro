@@ -32,6 +32,7 @@ import hoeren from "../data/hoeren.json";
 import aussprache from "../data/aussprache-check.json";
 import redemittel from "../data/redemittel.json";
 import einstufung from "../data/einstufung.json";
+import { topicPath } from "../lib/routes.js";
 
 const grammatik = Object.fromEntries(
   Object.entries(import.meta.glob("../data/grammatik/*.json", { eager: true, import: "default" })).map(([f, mod]) => [
@@ -55,7 +56,8 @@ errors.push(...checkUnits(units));
 const placementJson = JSON.stringify(einstufung.levels.A1).replaceAll("<", String.fromCharCode(92) + "u003c");
 // The Android app build adds its glue after the page has mounted (src/lib/appEinfach.js).
 const APP = import.meta.env.PUBLIC_TARGET === "app";
-const unitsJson = JSON.stringify(units).replaceAll("<", String.fromCharCode(92) + "u003c");
+const playable = units.map((u) => (u.grammar ? { ...u, grammarPath: topicPath(u.grammar) } : u));
+const unitsJson = JSON.stringify(playable).replaceAll("<", String.fromCharCode(92) + "u003c");
 if (errors.length) throw new Error(`einfach-pfad.json:\n  ${errors.join("\n  ")}`);
 ---
 <!-- Indexed since the placement pass (EINFACH-PLATZIERUNG): "English for beginners, step

@@ -3,7 +3,7 @@
 // language details of the flashcards. Browser and Astro code only (Vite: the engine imports it
 // as `virtual:icanspeak/app/course/cards.js`). Paths are without the base path. Shape: CardsCourse
 // in packages/learn/src/cardsCourse.js. English's older trainer (the German fork's) is kept by
-// the switches features.cardsFork / cardsNoBase in config.js.
+// the switch features.cardsFork in config.js.
 
 export default {
   // deckSwap: the trainer routes a side-list link may swap to without a page load.

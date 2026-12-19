@@ -7,17 +7,10 @@ import { defineGames } from '@icanspeak/games/config.js';
 
 export default defineGames({
   features: {
-    voiceClipNoBase: true,
     quakiLangEn: true,
     safariLegacyVoice: true,
     safariGlossDeEn: true,
-    safariImgNoBase: true,
-    safariLoginLegacy: true,
-    printCurrentPath: true,
-    impostorNoBase: true,
     impostorLangDe: true,
-    sprintCurrentPath: true,
-    sprintLoginLegacy: true,
     kniggeLegacy: true,
   },
   print: {

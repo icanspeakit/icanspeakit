@@ -135,7 +135,7 @@ import { currentPath, BASE_PATH } from "../lib/paths.js";
           ? t("kl.join.done.already", "Du bist schon in der Klasse „{name}“.", { name: res.name })
           : t("kl.join.done.title", "Du bist jetzt in der Klasse „{name}“.", { name: res.name });
         gate("done");
-        history.replaceState(null, "", currentPath());
+        history.replaceState(null, "", location.pathname);
       });
     })();
   </script>
