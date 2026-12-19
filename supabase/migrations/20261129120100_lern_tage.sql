@@ -10,7 +10,7 @@
 
 create table if not exists public.lern_tage (
   user_id    uuid not null references auth.users (id) on delete cascade,
-  course     text not null check (course in ('english', 'espanol', 'francais', 'portugues', 'italiano')),
+  course     text not null check (course in ('english', 'espanol', 'francais', 'portugues', 'portugues-brasil', 'italiano')),
   day        date not null,
   aktiv_sek  int  not null default 0 check (aktiv_sek between 0 and 86400),
   richtig    int  not null default 0 check (richtig >= 0),

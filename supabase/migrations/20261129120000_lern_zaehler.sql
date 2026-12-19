@@ -21,7 +21,7 @@
 
 create table if not exists public.lern_zaehler_tag (
   day       date   not null,
-  course    text   not null check (course in ('english', 'espanol', 'francais', 'portugues', 'italiano')),
+  course    text   not null check (course in ('english', 'espanol', 'francais', 'portugues', 'portugues-brasil', 'italiano')),
   bereich   text   not null,
   uebungen  int    not null default 0 check (uebungen >= 0),
   richtig   int    not null default 0 check (richtig >= 0),
@@ -46,7 +46,7 @@ declare
 begin
   -- Keep in step with packages/learn/src/lernZaehlerRegeln.js.
   if p_course is null or p_bereich is null or p_richtig is null or p_gesamt is null or p_sek is null then return false; end if;
-  if p_course not in ('english', 'espanol', 'francais', 'portugues', 'italiano') then return false; end if;
+  if p_course not in ('english', 'espanol', 'francais', 'portugues', 'portugues-brasil', 'italiano') then return false; end if;
   if p_bereich not in ('grammatik', 'wortschatz', 'fuehrerschein', 'hoeren', 'lesen', 'kultur', 'schreiben',
                        'sprechen', 'aussprache', 'pruefung', 'kartenset', 'sonst', 'spiel') then
     return false;
