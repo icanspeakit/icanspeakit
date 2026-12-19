@@ -1,0 +1,38 @@
+/* icanspeak.it/about (pages/about.astro). Shell and tokens: landing.css, tokens.css. */
+.a-intro { padding: 56px 0; }
+.a-intro h1 { font-size: clamp(2.2rem, 5vw, 52px); line-height: 1.08; }
+.a-intro p { margin: 16px 0 24px; font-size: 18px; max-width: 38em; }
+.a-intro ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.a-intro li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 16px; }
+.a-intro li a { min-width: 11.5em; padding: 6px 0; font-weight: 700; color: var(--isk-navy); }
+
+.a-why { padding: 72px 0; background: var(--isk-navy); color: #fff; }
+.a-why .l-wrap { display: grid; justify-items: center; gap: 24px; text-align: center; }
+.landing .a-why h2 { color: #fff; font-size: clamp(2rem, 4.5vw, 46px); line-height: 1.1; }
+.a-why p { margin: 0; font-size: clamp(17px, 2vw, 20px); line-height: 1.6; max-width: 38em; }
+.a-why figure { margin: 8px 0 0; max-width: 34em; }
+.a-why blockquote { margin: 0; font: 600 clamp(20px, 2.6vw, 27px)/1.35 var(--isk-font-display); color: var(--isk-yellow); }
+.a-why figcaption { margin-top: 12px; font-size: 15px; }
+.a-crew { display: flex; gap: 12px; }
+.a-crew span { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 18px; }
+.a-crew img { width: 70%; height: auto; }
+
+.a-me { padding: 64px 0; }
+.a-me .l-wrap { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px 40px; align-items: start; }
+.a-me img { display: block; width: 100%; height: auto; object-fit: cover; border: 3px solid var(--isk-navy); border-radius: 20px; }
+.a-me__face { aspect-ratio: 1; }
+.a-me h2 { font-size: 34px; line-height: 1.15; }
+.a-me p { margin: 12px 0 0; font-size: 17px; line-height: 1.6; max-width: 40em; }
+.a-me ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 12px; padding: 0; }
+.a-me li { padding: 4px 12px; border: 2px solid var(--isk-navy); border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--isk-navy); }
+.a-me a { display: inline-block; padding: 10px 0; font-weight: 600; color: var(--isk-navy); text-underline-offset: 3px; }
+.a-me figure { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 8px 0 0; }
+.a-me figure img { aspect-ratio: 4 / 3; }
+.a-me figcaption { grid-column: 1 / -1; font-size: 15px; }
+@media (max-width: 640px) {
+  .a-intro { padding: 36px 0; }
+  .a-why, .a-me { padding: 48px 0; }
+  .a-me .l-wrap { grid-template-columns: minmax(0, 1fr); }
+  .a-me__face { max-width: 150px; }
+  .a-me figure { grid-template-columns: minmax(0, 1fr); }
+}

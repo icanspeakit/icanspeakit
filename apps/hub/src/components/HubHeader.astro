@@ -1,0 +1,26 @@
+---
+// The hub's header: logo and interface language (the menu's script is HubLang.astro).
+import LogoDrop from './LogoDrop.astro';
+import { HUB_LANGS, tEn } from '../data/hubText';
+---
+  <header class="l-header">
+    <div class="l-wrap">
+      <a href="/" aria-label={tEn('aria.home')} data-i18n-aria="aria.home"><LogoDrop src="/logos/icanspeak-wordmark.svg" alt="icanspeak!" width={164} height={34} /></a>
+      <nav class="l-nav" aria-label={tEn('aria.main')} data-i18n-aria="aria.main">
+        <!-- Interface language: the courses' seven, stored under da_lang so the courses follow (data/hubText.ts). -->
+        <div class="l-lang">
+          <button type="button" class="l-lang__btn" id="l-lang-btn" aria-haspopup="true" aria-expanded="false" aria-controls="l-lang-menu" aria-label={tEn('lang.label')} data-i18n-aria="lang.label">
+            <svg class="l-lang__globe" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.6 2.8 3.9 6 3.9 9.5s-1.3 6.7-3.9 9.5c-2.6-2.8-3.9-6-3.9-9.5s1.3-6.7 3.9-9.5z"/></svg>
+            <span class="l-lang__code" data-lang-code>EN</span>
+            <svg class="l-lang__caret" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <ul class="l-lang__menu" id="l-lang-menu" hidden>
+            {HUB_LANGS.map((l) => (
+              <li><button type="button" lang={l.htmlLang} data-lang={l.code} aria-pressed={l.code === 'en' ? 'true' : 'false'}><span>{l.native}</span><span class="l-lang__tick" aria-hidden="true">✓</span></button></li>
+            ))}
+          </ul>
+        </div>
+        <a href="/linguistics/" data-i18n="nav.ling">Linguistics</a>
+      </nav>
+    </div>
+  </header>

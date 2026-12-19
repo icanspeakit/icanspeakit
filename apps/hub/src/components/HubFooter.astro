@@ -1,0 +1,14 @@
+---
+// The hub's footer.
+import { GERMAN_SITES } from '../data/courses';
+import { tEn } from '../data/hubText';
+const PFLEGE = GERMAN_SITES.find((s) => s.id === 'pflegeplace')!;
+const ARZT = GERMAN_SITES.find((s) => s.id === 'arztdeutsch')!;
+---
+  <footer class="l-footer">
+    <div class="l-wrap">
+      <img src="/logos/icanspeak-wordmark-dark.svg" alt="icanspeak!" width="145" height="30" />
+      <nav aria-label={tEn('aria.footer')} data-i18n-aria="aria.footer"><a href="/about/" data-i18n="about.title">{tEn('about.title')}</a><a href="/linguistics/former-site/impressum/">Impressum</a></nav>
+      <p class="l-footer__work"><span data-i18n="german.work">{tEn('german.work')}</span> <a href={PFLEGE.href}><span data-i18n="german.work.nurse">{tEn('german.work.nurse')}</span> (pflegeplace.com)</a> · <a href={ARZT.href}><span data-i18n="german.work.doc">{tEn('german.work.doc')}</span> (arztdeutsch.com)</a></p>
+    </div>
+  </footer>

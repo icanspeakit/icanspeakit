@@ -1,0 +1,73 @@
+---
+// Interface language of the hub's pages. meta: the key prefix of the page's title and description.
+import { HUB_LANGS, HUB_TEXT } from '../data/hubText';
+const { meta = 'meta' } = Astro.props;
+---
+  <script is:inline define:vars={{ HUB_TEXT, HUB_LANGS, META: meta }}>
+    (function () {
+      // Interface language. The HTML is English; a saved choice (da_lang, shared with every course)
+      // wins, else the browser's first language the hub has, else English. Only a pick in the menu
+      // is saved, so a browser guess never decides the courses' language on its own.
+      var KEY = 'da_lang';
+      var codes = HUB_LANGS.map(function (l) { return l.code; });
+      function saved() { try { var v = localStorage.getItem(KEY); return codes.indexOf(v) >= 0 ? v : null; } catch (e) { return null; } }
+      function guess() {
+        var list = navigator.languages || [navigator.language || ''];
+        for (var i = 0; i < list.length; i++) {
+          var c = String(list[i]).slice(0, 2).toLowerCase();
+          if (codes.indexOf(c) >= 0) return c;
+        }
+        return 'en';
+      }
+      var btn = document.getElementById('l-lang-btn');
+      var menu = document.getElementById('l-lang-menu');
+      var codeEl = btn.querySelector('[data-lang-code]');
+      function apply(code) {
+        var d = HUB_TEXT[code] || HUB_TEXT.en, en = HUB_TEXT.en;
+        var meta = HUB_LANGS.filter(function (l) { return l.code === code; })[0] || HUB_LANGS[0];
+        document.documentElement.lang = meta.htmlLang;
+        document.title = d[META + '.title'] || en[META + '.title'];
+        var md = document.querySelector('meta[name="description"]');
+        if (md) md.setAttribute('content', d[META + '.desc'] || en[META + '.desc']);
+        document.querySelectorAll('[data-i18n]').forEach(function (el) {
+          var k = el.getAttribute('data-i18n'); el.textContent = d[k] || en[k] || el.textContent;
+        });
+        document.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+          var k = el.getAttribute('data-i18n-aria'); el.setAttribute('aria-label', d[k] || en[k]);
+        });
+        codeEl.textContent = meta.code.toUpperCase();
+        menu.querySelectorAll('[data-lang]').forEach(function (b) {
+          b.setAttribute('aria-pressed', b.dataset.lang === meta.code ? 'true' : 'false');
+        });
+      }
+      var start = saved() || guess();
+      if (start !== 'en') apply(start);
+
+      function open(on) {
+        menu.hidden = !on;
+        btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+        if (on) (menu.querySelector('[aria-pressed="true"]') || menu.querySelector('button')).focus();
+      }
+      btn.addEventListener('click', function () { open(menu.hidden); });
+      menu.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-lang]');
+        if (!b) return;
+        try { localStorage.setItem(KEY, b.dataset.lang); } catch (err) {}
+        apply(b.dataset.lang);
+        open(false);
+        btn.focus();
+      });
+      menu.addEventListener('keydown', function (e) {
+        var items = Array.prototype.slice.call(menu.querySelectorAll('button'));
+        var i = items.indexOf(document.activeElement);
+        if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+      });
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !menu.hidden) { open(false); btn.focus(); }
+      });
+      document.addEventListener('click', function (e) {
+        if (!menu.hidden && !e.target.closest('.l-lang')) open(false);
+      });
+    })();
+  </script>

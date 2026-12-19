@@ -1,0 +1,75 @@
+---
+// icanspeak.it/about: what icanspeak is, why (the text of /influence, "Why we do this") and who is
+// behind it (the short version of deutschacademy.com/ueber-mich: same facts, same photos).
+// /about used to redirect to the linguistics site's own about page, /linguistics/about/.
+import Brand from '../layouts/Brand.astro';
+import HubHeader from '../components/HubHeader.astro';
+import HubFooter from '../components/HubFooter.astro';
+import HubLang from '../components/HubLang.astro';
+import { GERMAN_SITES } from '../data/courses';
+import { tEn } from '../data/hubText';
+import '../styles/about.css';
+
+const SITES = [
+  { domain: 'icanspeak.it', href: '/', key: 'about.icanspeak' },
+  ...GERMAN_SITES.map((s) => ({ domain: s.domain, href: s.href, key: `german.meta.${s.id}` })),
+];
+const CREW = [['bruno', 'yellow'], ['regi', 'sky'], ['quaki', 'coral'], ['hamsti', 'green']];
+const PHOTOS = [
+  { id: 'qingdao-1', alt: 'Edgar teaching adults in Qingdao, China' },
+  { id: 'berlin-1', alt: 'Group photo of a class in Berlin' },
+  { id: 'philippinen-2', alt: 'A class in the Philippines' },
+];
+---
+<Brand title={tEn('about.meta.title')} description={tEn('about.meta.desc')}>
+  <div class="l-frame">
+  <HubHeader />
+  <main>
+    <section class="a-intro">
+      <div class="l-wrap">
+        <h1 data-i18n="about.title">{tEn('about.title')}</h1>
+        <p data-i18n="about.body">{tEn('about.body')}</p>
+        <ul>
+          {SITES.map((s) => (
+            <li><a href={s.href} lang="en">{s.domain}</a><span data-i18n={s.key}>{tEn(s.key)}</span></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="a-why" id="why" aria-labelledby="why-title">
+      <div class="l-wrap">
+        <h2 id="why-title" data-i18n="about.why.title">{tEn('about.why.title')}</h2>
+        <p data-i18n="about.why.body">{tEn('about.why.body')}</p>
+        <figure>
+          <blockquote data-i18n="about.why.quote">{tEn('about.why.quote')}</blockquote>
+          <figcaption>Edgar Kretschmann, <span data-i18n="about.why.role">{tEn('about.why.role')}</span></figcaption>
+        </figure>
+        <div class="a-crew" aria-hidden="true">
+          {CREW.map(([m, c]) => <span style={`background:var(--isk-${c})`}><img src={`/mascots/${m}.svg`} alt="" width="64" height="64" /></span>)}
+        </div>
+      </div>
+    </section>
+
+    <section class="a-me" aria-labelledby="me-title">
+      <div class="l-wrap">
+        <img class="a-me__face" src="/edgar/edgar.webp" alt="Edgar Kretschmann" width="240" height="240" />
+        <div>
+          <h2 id="me-title" data-i18n="about.me.hi">{tEn('about.me.hi')}</h2>
+          {['p1', 'p2', 'p3'].map((p) => <p data-i18n={`about.me.${p}`}>{tEn(`about.me.${p}`)}</p>)}
+          <ul>
+            {[0, 1, 2, 3].map((i) => <li data-i18n={`about.me.fact.${i}`}>{tEn(`about.me.fact.${i}`)}</li>)}
+          </ul>
+          <a href="https://deutschacademy.com/ueber-mich" data-i18n="about.me.more">{tEn('about.me.more')}</a>
+        </div>
+        <figure>
+          {PHOTOS.map((p) => <img src={`/edgar/${p.id}.webp`} srcset={`/edgar/${p.id}-600.webp 600w, /edgar/${p.id}.webp 1200w`} sizes="(min-width: 1100px) 360px, 33vw" alt={p.alt} width="1200" height="900" loading="lazy" decoding="async" />)}
+          <figcaption data-i18n="about.me.photos">{tEn('about.me.photos')}</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+  <HubFooter />
+  </div>
+  <HubLang meta="about.meta" />
+</Brand>
